@@ -4,8 +4,8 @@ import { addLane, addNote, analysedNames, enterChord, focusLane, freshStart, ope
 import { stepRecorder } from './steps.ts';
 
 /**
- * S9, old jazz: a melody built on the chords (04). Covers step 1 (the chords comp in the lens's
- * swing rhythm), step 2 (a skeleton for the lead: E | C♯ | F | B), step 4 with the tritone sub
+ * S9, old jazz: a melody built on the chords (04). Covers step 1 (with held chords: comping is
+ * there to ask for in the rhythm tools, but no longer automatic, D38), step 2 (a skeleton for the lead: E | C♯ | F | B), step 4 with the tritone sub
  * typed, and step 5, editing bar 3 through the analysed chords lane, with the clash in the lead
  * marked, moved to the nearest chord tone, and then the span redone. Step 3's decoration comes
  * with M4, so its notes are entered by hand.
@@ -22,13 +22,13 @@ test('S9: old jazz, editing through the analysed chords lane', async ({ page }, 
   const symbols = ['C6', 'A7', 'Dm7', 'G7'];
   for (const [bar, symbol] of symbols.entries()) await enterChord(page, bar * 4, bar * 4 + 4, 16, symbol);
 
-  // The chords comp in the lens's rhythm: the Charleston, on 1 and the "and" of 2, every bar.
-  expect(await rollOnsets(page)).toEqual(steps(0, 6, 16, 22, 32, 38, 48, 54));
+  // Held blocks, one per bar (D38).
+  expect(await rollOnsets(page)).toEqual(steps(0, 16, 32, 48));
 
   // The analysed chords lane reads them back.
   const analysed = analysedNames(page);
   await expect(analysed).toHaveText(['C6', 'A7', 'Dm7', 'G7']);
-  await step('chords-comping');
+  await step('chords-read');
 
   // Step 2: a skeleton for the lead. One long note per bar, the note that best defines each
   // chord: E | C♯ | F | B. Everything fits.

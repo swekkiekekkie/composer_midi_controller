@@ -720,7 +720,8 @@ and colours), S4 (steps 1, 3, 4 and 7), S7 (steps 1, 2, 6 and 7, one pattern per
 3 and 4, with step 2's D♭7 typed), S9 (steps 1, 2, 4 and 5, with step 3's notes entered by hand)
 and S10 (steps 1–3); a full one for S13.
 
-**After the M3 try-out (D37):** tests switch Analysis on and open a lane's rhythm tools before
+**After the M3 try-out (D37, D38):** a typed chord is a held block again, so S1 asks for its
+stab rhythm in the rhythm tools (step 3), and S9's chords no longer comp by themselves. Tests switch Analysis on and open a lane's rhythm tools before
 using them, since both are hidden by default. S4 now rolls on until the hats leave room for the
 stabs' answers; with 16th hats, answers land on top of the drums rather than not at all.
 

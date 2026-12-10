@@ -200,7 +200,8 @@ for the span.
 
 ### Flow 5. Shape a rhythm (FR-T1–T4, FR-E4)
 
-1. **Focus** the lane. It already plays a rhythm from its function and lens.
+1. **Focus** the lane. As built, it plays what you entered (a typed chord is a held block, D38)
+   until you open its rhythm tools and re-roll.
 2. **Rhythm** in the action bar opens the panel: other rhythms from the lens, **Re-roll**, the
    re-roll history (the last few rolls, each one clickable), and "build against: Drums ▾".
 3. **Lock** hits or chord stabs by clicking their lock icon. Re-roll keeps them.
@@ -213,9 +214,8 @@ As built in M3:
   redo. It starts closed (D37): a lane is just its notes until you ask for help. While it's
   closed, the padlocks, the faint hits of other lanes, Lock in the action bar, and the L and R
   shortcuts are hidden too.
-- **Entering a chord** in an empty span already plays it in the lens's first stab or comping
-  rhythm (offbeat stabs in deep house, the Charleston in old jazz). Without a lens it's a held
-  block, as before.
+- **Entering a chord** in an empty span gives one held block (D38). The lens's stab and comping
+  rhythms come only when you re-roll.
 - **Rhythm ▾** (chords and bass): `lens`, `against <lane>` with
   `[double|sparser|fill gaps|answer]`, or `spread` with `3 hits over 8 steps` (R3).
 - **[⟳ Re-roll]** (or R) changes the notes straight away (F9). It keeps the chords: each new stab

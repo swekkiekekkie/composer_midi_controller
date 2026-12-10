@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { audition } from '../audio/audition';
-import { entryRhythm, getLens } from '../engine/lenses/lenses';
+import { getLens } from '../engine/lenses/lenses';
 import { clearSpan, enterChord, fromChordRef } from '../engine/model/chords';
 import { deleteNotes, toggleLock } from '../engine/model/notes';
 import { TICKS_PER_BEAT, formatPosition } from '../engine/model/time';
@@ -38,7 +38,7 @@ function SpanActions({ selection }: { selection: Extract<Selection, { kind: 'spa
           return;
         }
         setError(null);
-        actions.changeLane(lane.id, (l) => enterChord(l, selection.start, selection.end, chord, getLens(lensId).texture, entryRhythm(getLens(lensId))));
+        actions.changeLane(lane.id, (l) => enterChord(l, selection.start, selection.end, chord, getLens(lensId).texture));
         // Play the new voicing: the notes on the first onset in the span.
         const entered = getAppStore().getState().song.lanes.find((l) => l.id === lane.id);
         const inSpan = entered ? currentPattern(entered).notes.filter((n) => n.start >= selection.start && n.start < selection.end) : [];

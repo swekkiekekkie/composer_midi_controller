@@ -9,19 +9,18 @@
  *   old top, moving the same way as before (up, down or staying) from the previous stab's top
  *   where a chord tone allows it. The rest of the stab is built down from it in close position.
  *
- * An empty span gets the lens voicing, led smoothly from what came before, in the lens's stab or
- * comping rhythm (FR-T1), or as one held chord when there's no lens.
+ * An empty span gets one held chord, voiced by the lens and led smoothly from what came before
+ * (D38: no automatic rhythm).
  */
 
-import { parseSteps, tile } from '../generators/rhythm';
-import type { Steps, Texture } from '../lenses/lenses';
+import type { Texture } from '../lenses/lenses';
 import { getQuality, type Chord } from '../theory/chord';
 import type { Midi } from '../theory/pitch';
 import { tonesForCount, tonesNear, voiceChord, voiceUnderTop } from '../voicing/voicing';
 import { newId } from './ids';
 import { withPattern } from './notes';
-import { STEPS_PER_BAR, TICKS_PER_STEP, type Tick } from './time';
-import { currentPattern, patternTicks, type ChordRef, type ChordSpan, type Lane, type Note, type Pattern } from './types';
+import type { Tick } from './time';
+import { currentPattern, type ChordRef, type ChordSpan, type Lane, type Note, type Pattern } from './types';
 
 export function toChordRef(chord: Chord): ChordRef {
   const ref: ChordRef = { root: chord.root, qualityId: chord.quality.id };
@@ -73,27 +72,19 @@ export function voicingBefore(pattern: Pattern, tick: Tick): Midi[] {
 }
 
 /**
- * Set the chord for [start, end). Existing stabs are re-voiced (D35). An empty span gets the
- * lens voicing, led from the voicing before it: played in `rhythm` (the lens's stab or comping
- * rhythm, FR-T1, S1 step 3) when there is one, else as one held chord.
+ * Set the chord for [start, end). Existing stabs are re-voiced (D35). An empty span gets one
+ * held chord, voiced by the lens and led from the voicing before it. Rhythms are for you to ask
+ * for, in the lane's rhythm tools (D38).
  */
-export function enterChord(lane: Lane, start: Tick, end: Tick, chord: Chord, texture: Texture, rhythm: Steps | null = null): Lane {
+export function enterChord(lane: Lane, start: Tick, end: Tick, chord: Chord, texture: Texture): Lane {
   return withPattern(lane, (pattern) => {
     const { kept, removed } = cutNotes(pattern.notes, start, end);
     const notes = [...kept];
 
     if (removed.length === 0) {
       const previous = voicingBefore({ ...pattern, notes: kept }, start);
-      const pitches = voiceChord(chord, { texture, previous });
-      const total = patternTicks(pattern) / TICKS_PER_STEP;
-      const hits = rhythm
-        ? tile(parseSteps(rhythm), STEPS_PER_BAR, total).filter((h) => h.step * TICKS_PER_STEP >= start && h.step * TICKS_PER_STEP < end)
-        : [];
-      if (hits.length === 0) hits.push({ step: start / TICKS_PER_STEP, length: (end - start) / TICKS_PER_STEP, accent: false });
-      for (const hit of hits) {
-        const at = hit.step * TICKS_PER_STEP;
-        const duration = Math.min(hit.length * TICKS_PER_STEP, end - at);
-        for (const pitch of pitches) notes.push({ id: newId('n'), pitch, start: at, duration, velocity: 96 });
+      for (const pitch of voiceChord(chord, { texture, previous })) {
+        notes.push({ id: newId('n'), pitch, start, duration: end - start, velocity: 96 });
       }
     } else {
       notes.push(...revoiceStabs(removed, chord, texture));

@@ -12,7 +12,7 @@
  */
 
 import { enterChord } from '../model/chords';
-import type { Steps, Texture } from '../lenses/lenses';
+import type { Texture } from '../lenses/lenses';
 import { updateNotes } from '../model/notes';
 import type { Tick } from '../model/time';
 import { currentPattern, patternTicks, type Id, type Lane } from '../model/types';
@@ -46,15 +46,7 @@ export interface ApplyResult {
   clashes: Clash[];
 }
 
-export function applyAnalysedChord(
-  lanes: Lane[],
-  laneIds: Iterable<Id>,
-  start: Tick,
-  end: Tick,
-  chord: Chord,
-  texture: Texture,
-  rhythm: Steps | null = null,
-): ApplyResult {
+export function applyAnalysedChord(lanes: Lane[], laneIds: Iterable<Id>, start: Tick, end: Tick, chord: Chord, texture: Texture): ApplyResult {
   const chosen = new Set(laneIds);
   const changed: Lane[] = [];
   const clashes: Clash[] = [];
@@ -62,7 +54,7 @@ export function applyAnalysedChord(
     if (!chosen.has(lane.id) || lane.function === 'drums') continue;
     if (lane.function === 'chords') {
       const span = spanInPattern(lane, start, end);
-      changed.push(enterChord(lane, span.start, span.end, chord, texture, rhythm));
+      changed.push(enterChord(lane, span.start, span.end, chord, texture));
       continue;
     }
     const ids = new Set(notesInSpan(lane, start, end));

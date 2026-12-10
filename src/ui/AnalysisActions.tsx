@@ -15,7 +15,7 @@ import { audition } from '../audio/audition';
 import { applyAnalysedChord, moveToChordTones, notesInSpan } from '../engine/analysis/apply';
 import { redoSpan } from '../engine/generators/generate';
 import { currentPattern } from '../engine/model/types';
-import { entryRhythm, getLens } from '../engine/lenses/lenses';
+import { getLens } from '../engine/lenses/lenses';
 import { fromChordRef, toChordRef } from '../engine/model/chords';
 import { TICKS_PER_BAR, TICKS_PER_BEAT, formatPosition, type Tick } from '../engine/model/time';
 import { formatChord, parseChordSymbol } from '../engine/theory/chord';
@@ -48,7 +48,7 @@ export function AnalysisActions({ selection }: { selection: Extract<Selection, {
         if (chosen.size === 0) return setError('Pick at least one lane');
         setError(null);
         const store = getAppStore().getState();
-        const result = applyAnalysedChord(store.song.lanes, chosen, selection.start, selection.end, chord, getLens(lensId).texture, entryRhythm(getLens(lensId)));
+        const result = applyAnalysedChord(store.song.lanes, chosen, selection.start, selection.end, chord, getLens(lensId).texture);
         for (const lane of result.changed) store.changeLane(lane.id, () => lane);
         const firstChords = result.changed[0];
         if (firstChords) {

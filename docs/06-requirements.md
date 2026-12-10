@@ -110,7 +110,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
-| FR-T1 | A lane plays fitting material from its function and lens, from tools behind a Rhythm button in its header, closed by default (D37): stab rhythms, drum patterns, comping. Built in M3: chords enter in the lens's rhythm, and re-rolls draw on the lens's grooves and rhythms | D22, D36 | Proto |
+| FR-T1 | A lane plays fitting material from its function and lens, from tools behind a Rhythm button in its header, closed by default (D37): stab rhythms, drum patterns, comping. Built in M3: re-rolls draw on the lens's grooves and rhythms. A typed chord is a held block (D38) | D22, D36 | Proto |
 | FR-T2 | Re-roll, with locks on parts you want to keep: notes, drum hits and drum rows. Anchors from the lens stay too | R9, S4, F6, D36 | Proto |
 | FR-T3 | Re-rolls have their own short history: the last 8, one click each | F17 | Proto |
 | FR-T4 | Build against another lane (double, sparser, fill gaps, answer), with other lanes' hits shown faintly | R10, P2 | Proto |

@@ -32,7 +32,7 @@ export type Steps = string;
  */
 export type Groove = Record<string, Steps[]>;
 
-/** Rhythms a pitched lane can play, per function (FR-T1). The first is the one chords enter with. */
+/** Rhythms a pitched lane can play on a re-roll, per function (FR-T1). */
 export interface Rhythms {
   chords: Steps[];
   bass: Steps[];
@@ -61,7 +61,6 @@ const NO_LENS: Lens = {
     snare: ['....x.......x...'],
     closedHat: ['x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxxxxxx', '..x...x...x...x.'],
   },
-  // No lens: chords enter as held blocks, as before lenses had rhythms.
   rhythms: {
     chords: ['x-------x-------', 'x---x---x---x---', 'x--x--x-x--x--x-', '..x-..x-..x-..x-'],
     bass: ['x---x---x---x---', 'x-------x-------', 'x--x--x-x--x--x-'],
@@ -182,11 +181,6 @@ export const LENSES: Lens[] = [
     stabSteps: 4,
   },
 ];
-
-/** The rhythm chords enter with in an empty span (S1 step 3, S9 step 1), or null for held blocks. */
-export function entryRhythm(lens: Lens): Steps | null {
-  return lens.id === 'none' ? null : (lens.rhythms.chords[0] ?? null);
-}
 
 export function getLens(id: string | null): Lens {
   if (id === null) return NO_LENS;

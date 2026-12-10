@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DRUM_ROWS } from '../lenses/drums';
-import { entryRhythm, getLens } from '../lenses/lenses';
+import { getLens } from '../lenses/lenses';
 import { enterChord } from '../model/chords';
 import { addNote, toggleLock, toggleRowLock } from '../model/notes';
 import { createLane, createSong } from '../model/song';
@@ -107,21 +107,6 @@ describe('drum re-rolls', () => {
   });
 });
 
-describe('chord entry with the lens rhythm (S1 step 3)', () => {
-  it('plays deep house stabs on the offbeats', () => {
-    const lens = getLens('deep-house');
-    const lane = enterChord(emptyLane(createSong(), 'chords', 1), 0, TICKS_PER_BAR, chord('Am9'), lens.texture, entryRhythm(lens));
-    expect(steps(lane)).toEqual([2, 6, 10, 14]);
-    expect(notesOf(lane).filter((n) => n.start === 2 * TICKS_PER_STEP).map((n) => n.pitch)).toEqual([60, 64, 67, 71]);
-  });
-
-  it('still holds one block without a lens', () => {
-    const lane = enterChord(emptyLane(createSong(), 'chords', 1), 0, TICKS_PER_BAR, chord('C'), getLens(null).texture, entryRhythm(getLens(null)));
-    expect(steps(lane)).toEqual([0]);
-    expect(notesOf(lane)[0]!.duration).toBe(TICKS_PER_BAR);
-  });
-});
-
 describe('chords lane re-rolls', () => {
   it('keep each span’s pitches (P2)', () => {
     const song = songWithChords('deep-house', ['Am9', 'Gm9']);
@@ -181,9 +166,13 @@ describe('bass re-rolls', () => {
   });
 
   it('fill the gaps of the stabs (S1 step 6)', () => {
-    const lens = getLens('deep-house');
     let song = { ...createSong(), lensId: 'deep-house' };
-    const chords = enterChord(emptyLane(song, 'chords', 1), 0, TICKS_PER_BAR, chord('Am9'), lens.texture, entryRhythm(lens));
+    // Offbeat stabs of C E G B, entered by hand.
+    let chords = emptyLane(song, 'chords', 1);
+    for (const st of [2, 6, 10, 14])
+      for (const p of [60, 64, 67, 71]) chords = addNote(chords, { pitch: p, start: st * TICKS_PER_STEP, duration: 2 * TICKS_PER_STEP, velocity: 90 }).lane;
+    // Typed as Am9, so the stabs read as Am9 rather than Cmaj7.
+    chords = enterChord(chords, 0, TICKS_PER_BAR, chord('Am9'), getLens('deep-house').texture);
     song = { ...song, lanes: [chords] };
     song = { ...song, lanes: [chords, emptyLane(song, 'bass', 1)] };
     const rolled = rollLane(song, song.lanes[1]!.id, { kind: 'against', laneId: chords.id, mode: 'fill' }, seeded(2));
