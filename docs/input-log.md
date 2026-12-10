@@ -434,7 +434,7 @@ The M2 try-out ends here: the analysis still feels clunky (logged as a rough edg
 
 **Commits:**
 
-- (pending) M3: lanes that play: lens rhythms, re-roll with locks and a roll history, building against another lane, skeleton, span redo; M3 scenario tests
+- `63a48c8` M3: lanes that play: lens rhythms, re-roll with locks and a roll history, building against another lane, skeleton, span redo; M3 scenario tests
 
 Everything works great! except for the chord analysis, which is still really clunky.
 However I have thought about how to proceed, and for now I think it'd be best if you just continue on to the next milestone. While you do so, I will continue reading your code, and testing the application, as I have for the past 25 minutes
