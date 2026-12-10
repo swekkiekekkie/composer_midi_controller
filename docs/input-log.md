@@ -278,7 +278,7 @@ I'm reading P2, option C next and after that 05. I really liked this document. W
 
 ## Turn 7: more scenarios, requirements, UX flows
 
-**Commit:** (pending)
+**Commit:** `4e37ef5`
 
 Ok I have read everything and am now happy with how documents 00-05 look. However I must say on 05, even though I read all of it, i understood not nearly all of it, as I am not knowledgeable on music theory.
 
