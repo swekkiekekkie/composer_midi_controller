@@ -288,7 +288,7 @@ That being said. I want to move on. I think we should 1. draft more scenarios fo
 
 ## Turn 8: start building
 
-**Commit:** (pending)
+**Commit:** `889f24e`
 
 Wait for my review
 
