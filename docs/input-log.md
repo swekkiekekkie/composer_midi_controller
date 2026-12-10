@@ -177,3 +177,36 @@ I like the log. Please add the commit hash to every Turn section so I can easily
 **Commit:** `bafb9e6`
 
 Yes, start both
+
+---
+
+## Turn 4: review of the design problems doc
+
+**Commit:** `PENDING`
+
+03-design-problems.md
+
+P1. yep. Three ways: 1. split: yes, 2. realisations instead of knobs. meh. 3. yes i guess this makes sense. However make the moves too small and it becomes burdensome to make a singular change. So there is a balance.
+
+P2. I like the first proposal. As for the how grooves should be shared between lanes, I like neither A nor B. I don't want them fully linked, nor fully seperate with only copy/derive. Not sure yet how to resolve. At any rate, what I dont want is that making changes in one part causes major (or even any) downstream changes in other parts. So no global controls that have far fetching implications when changed. This leans more towards weaker coupling. Maybe coupling should be more based in what is suggested to the user, not changes cascading to other changes in coupled song components. Lastly, flattening indeed feels like a weaker step. this also relates to P3:
+
+P3: coupling: Measureable relationships: sure could be. But I don't know if these are oh so very useful... Sure you could look at them, but the feel of the music is way more important. As for melody-harmony coupling: I was also thinking: chords are something global, but in a way they are something that transcends the chords you hear. You could have one instrument playing chords. But a melody or baseline over that could completely change the harmonic context. So in that way, you could have base chords, but the application must also recognise the effect of the melody, which really **alters** the chords (not the ones you hear, but the underlying harmonic analysis, and with that also future suggestions in terms of melody building, harmony, etc.)
+
+P4. This is fine. Desnsity meter sounds bad as a visual concept. If the user requests additional space beyond the note/bar budget, the application should stretch the bars if feasibly with current density, and if not, should let the user know it is not available and should be done over multiple patterns.
+As for how I usually use the patterns: I usually use it in a sort of commit-ish fashion, mostly for rhythms but also for melodies and chords: you can build a certain chord, melody or rythm, and keep it really simple, then clone the pattern, make it more elaborate, clone, elaborate, etc., or alternatively make a variation off a pattern. this way you can incrementally make it more complicated, and then play with composing the tracks with different patterns (creating scenes, which on the OP-XY can then be composed into a song).
+
+P5. Yep. good.
+
+P6. Good again. But I would also like multiple lenses per layer. for instance a rhythm that is both latin-ish, but also techno-ish (4 on the floor). That is often cool. About the honest limitation: I am also not too familiar with all kinds of subgenres, but we'll get there together. Might need internet research. Least sure: Yes indeed mood axes and lenses overlap. Mood axes are less important and can be axed (pun intended).
+
+P7. Sure. But indeed the music never **has to** stop. not **must not** stop.
+
+P8. Yep.
+
+----
+
+I'll continue by reading 04-scenario's next. You can already act on this feedback. If you see stuff that you'd like changed in the scenarios while I'm reading it, let me know ASAP. I'm starting now.
+
+### Sent while that turn was running
+
+No its fine, you can edit it now. I don't really care that you edit it before I ever read it. I don't like reading things (and/or giving feedback on them) that are immediately deprecated

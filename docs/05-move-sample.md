@@ -18,8 +18,9 @@ replace that check:
 
 **Column guide:**
 
-- **Versions** are what you'd audition instead of adjusting parameters.
-- **Control** is any input needed beyond picking a version. A dash means none.
+- **Main choice** is the one decision the move can't avoid. It could be shown as options to
+  audition, or as a control.
+- **Other input** is anything needed beyond that. A dash means none.
 - **Bars** is the change in length.
 - **Adv** is my guess on the familiar (1) to adventurous (5) axis. It depends on context and lens.
 
@@ -27,7 +28,7 @@ replace that check:
 
 ## Harmony: discrete moves (22)
 
-| ID | Move | Example | Versions | Control | Bars | Adv | Lenses | Conf |
+| ID | Move | Example | Main choice | Other input | Bars | Adv | Lenses | Conf |
 |---|---|---|---|---|---|---|---|---|
 | H1 | Tritone substitution | G7 → C becomes D♭7 → C | Plain, with extensions | – | 0 | 3 | Jazz, neo-soul | A |
 | H2 | Secondary dominant | Am7 → Dm7 becomes A7 → Dm7 | Plain, altered | – | 0 | 2 | Jazz, pop, gospel | A |
@@ -63,7 +64,7 @@ replace that check:
 
 ## Melody: discrete moves (8)
 
-| ID | Move | Example | Versions | Control | Bars | Adv | Lenses | Conf |
+| ID | Move | Example | Main choice | Other input | Bars | Adv | Lenses | Conf |
 |---|---|---|---|---|---|---|---|---|
 | M1 | Passing tone | E → G becomes E F G | Diatonic, chromatic | – | 0 | 1 | All | A |
 | M2 | Neighbour tone | E E becomes E F E | Upper, lower | – | 0 | 1 | All | A |
@@ -85,7 +86,7 @@ replace that check:
 
 ## Rhythm: discrete moves (5)
 
-| ID | Move | Example | Versions | Control | Bars | Adv | Lenses | Conf |
+| ID | Move | Example | Main choice | Other input | Bars | Adv | Lenses | Conf |
 |---|---|---|---|---|---|---|---|---|
 | R1 | Push the arrival | The chord on bar 3 lands a sixteenth early | Which changes | **Amount** | 0 | 2 | Most | A |
 | R2 | Offbeat placement | Hits on the "and" of each beat | Straight, with exceptions | – | 0 | 1–2 | House, dub, reggae | A |
@@ -101,7 +102,7 @@ replace that check:
 | R7 | Swing | Continuous | One amount | A |
 | R8 | Tension curve | Goal-seeking | Draw it, and patterns are matched | C |
 | R9 | Re-roll | Generator | A button, with locks | C |
-| R10 | Derive from another lane | Generator | Source lane and relationship (double, sparser, fill gaps, answer…) | C |
+| R10 | Fit to another lane | Generator | Which lane to build against, and how (double, sparser, fill gaps, answer…). It reads that lane's current notes, with no ongoing link | C |
 
 ---
 
@@ -150,22 +151,23 @@ to use it, and how it goes wrong.
 
 ### Do parameters explode?
 
-| Group | Moves | No control beyond versions | One or two controls |
+| Group | Moves | Main choice only | Plus one or two inputs |
 |---|---|---|---|
 | Harmony, discrete | 22 | 15 | 7 |
 | Melody, discrete | 8 | 6 | 2 |
 | Rhythm, discrete | 5 | 1 | 4 |
 | **Total** | **35** | **22** | **13** |
 
-**On paper, no.** Across 35 discrete moves, none needed more than two controls, and most needed
-none beyond picking a version to hear. Your layer split contributes a lot to this, because no
-harmony move here needs a rhythm parameter.
+**Not at this level, on paper.** Across 35 discrete moves, none needed more than three inputs (a main
+choice plus up to two others), and 22 needed only the main choice. Your layer split contributes a lot to
+this, because no harmony move here needs a rhythm parameter.
 
 Three reasons not to trust that too far:
 
-- **Versions hide parameters.** I chose which versions to list. In reality each one conceals voicing
-  decisions that the engine has to make well.
-- **Harmony's controls are mostly targets and shapes,** like a key or an interval. Rhythm's are mostly
+- **Voicing is hidden.** Almost every harmony move also implies voicing decisions. I've assumed the engine
+  makes these well with the section's texture, and if it doesn't, they'd become more inputs. You found
+  choosing between versions by ear "meh", so that's not a safe way to absorb them.
+- **Harmony's inputs are mostly targets and shapes,** like a key or an interval. Rhythm's are mostly
   amounts, so rhythm may need a different kind of control, like a dial.
 - **I wrote it to make this point,** so someone else's selection may look different.
 
@@ -181,8 +183,12 @@ Three reasons not to trust that too far:
 | Generator | 3 | Poor: output changes each time |
 
 So roughly 80% of the catalogue can be uniform, and the rest are distinct tools. This supports your
-suspicion and suggests a practical split: a catalogue of discrete moves with one consistent UI, plus
+suspicion and suggests the split now in P1: a catalogue of discrete moves with one consistent UI, plus
 a small, fixed set of tools with custom UI.
+
+**Are the moves the right size?** You warned against moves so small that one change gets burdensome. The
+sample has a mix: H3 and H12 are sized as musical ideas, while M1 and M2 are quite small and might be tedious
+applied note by note. Melody decoration may need to apply across a selection in one action.
 
 **Other cracks the sample exposed:**
 

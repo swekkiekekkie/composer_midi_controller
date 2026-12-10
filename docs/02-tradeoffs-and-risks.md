@@ -63,8 +63,8 @@ between harmonic identity and voicing.
 
 **You:** a live stack looks really problematic, so leaning baked (D3).
 
-**New wrinkle:** some liked ideas imply limited liveness, particularly grooves shared
-between lanes. See P2 in the design problems doc.
+Notes as the only truth, with spans and rhythm as views of them, would keep everything
+baked with no flatten step. See P2 in the design problems doc.
 
 ### T7. Rule engine, LLM or a mix
 
@@ -76,9 +76,8 @@ and doesn't conflict with this decision, but it makes A1 more serious.
 
 ### T8. Strict vs. free coupling between layers (X2 vs. X3)
 
-**Leaning:** coupling influences generation and ranking only. It never blocks anything.
-
-**You:** can't decide without concrete designs. Keep the tension in mind. See P3.
+**You:** leaning weaker. Coupling should be based in what's suggested, and nothing should
+cascade (D9). Details still need concrete designs. See P2 and P3.
 
 ### T9. Inferring song context vs. declaring it (RU3)
 
@@ -98,8 +97,8 @@ give the breadth a direction.
 
 ### T11. Fixed grid vs. rhythmic freedom for chords
 
-**You:** no decision. This is really about how the rhythm and chord domains interact.
-See P2.
+**Mostly settled by P2, which you liked:** harmony stays on a coarse grid and rhythm
+provides the syncopation. Whether beats are fine enough for harmony remains to be checked.
 
 ### T12. Workflow openness vs. simplicity (M2)
 
@@ -120,9 +119,21 @@ treat stasis as a legitimate destination.
 ### T15. Mirroring OP-XY limits vs. general composing (new, from you)
 
 Designing around the device makes the app fit its main purpose, but the app should
-also work without the device. **Leaning:** model the limits as soft budgets, visible
-as a density and voice meter, with warnings and print-time help. Don't enforce them
-during composing. See P4.
+also work without the device.
+
+**You (D11):** no density meter. If you ask for more space than fits, the app stretches
+the bars if density permits, and otherwise tells you it needs multiple patterns. See P4.
+
+### T16. Small moves vs. one action per musical change (new, from you)
+
+Small moves keep parameters down and let you combine them freely, but too small makes a
+single musical change burdensome. **Leaning:** size moves by musical intention, and let
+pairings be switched on during the preview. See P1.
+
+### T17. Choosing by ear vs. direct parameters (new, from you)
+
+Realisations limit visible controls, but you found them "meh". Open until I know what put
+you off. See P1.
 
 ---
 
@@ -138,7 +149,8 @@ during composing. See P4.
 | **RU4** Not comprehensive | Rank and never hide. A catalogue that grows as data. |
 | **RU5** Cluttered UI | One focused lane. Selection-driven panels. On-request explanations. To be proven by scenarios and mockups. |
 | **RU6** Endless lists | Hierarchical browsing by family. Lenses and the axis for ordering. |
-| **RU7** Forcing a uniform mould | Keep moves as an engine concept, with UI that varies. See P1. |
+| **RU7** Forcing a uniform mould | One catalogue for discrete moves, plus a small set of tools with custom UI. See P1. |
+| **RU8** Surprising changes elsewhere | The no-cascades rule (D9). Each lane's notes change only when you change that lane. |
 
 ### Additional risks
 
@@ -163,7 +175,8 @@ reach it? The test measures capability, so a boring-on-purpose house loop passes
 long as the app can produce it.
 
 **A4. The tension model is pseudo-precise.**
-*You:* agreed, and it's an analysis as well as a control (X6).
+*You:* agreed, it's an analysis as well as a control (X6), and feel matters more than
+measures (X7).
 *Mitigations:* present it as a rough sketch and validate by ear. It would also need to
 vary by genre. The rest of the design shouldn't depend on it.
 
@@ -201,15 +214,21 @@ authored, which is an accepted cost given D1.
 Niche subgenre lenses risk being stereotypes, and much of what defines electronic
 genres is sound and arrangement, which this app deliberately doesn't go deep on. Mashing
 lenses could also produce meaningless averages.
-*Mitigations:* start with a few well-researched lenses. Have lenses cover harmony,
-rhythm, voicing and sound suggestions together. You're the best judge of the electronic
-genres, so your ear is the test.
+*Mitigations:* start with a few well-researched lenses, using internet research. Combine
+rhythm lenses by role and not by averaging (P6). We work out subgenres together, with your
+ear as the test.
 
 **A12. Coupling and pairing features add hidden automation. New.**
 Pairing suggestions could feel like the app has opinions on everything, and could crowd
 the UI.
 *Mitigations:* a pairing is only ever an offer, and changes stay scoped to the focused
 lane (R6).
+
+**A13. Effective harmony is the most ambitious engine job. New.**
+Deciding which melody and bass notes change the harmonic meaning is hard and often
+ambiguous, and suggestions across the app would depend on it. A wrong reading misleads both
+suggestions and teaching (A1).
+*Mitigations:* test on real examples early, show multiple readings, let you override.
 
 ---
 
@@ -225,7 +244,7 @@ The brief lists what you've confirmed. What the design takes from those facts:
 | Quantisation 0–100, master groove parameter | The app should send timing as intended and tell you which device settings matter. Could quantise-at-100 undo the app's groove? Worth a note in the print flow. |
 | OP-XY can be clock master | Print flow: the device starts, and the app follows the clock and plays in sync. |
 | 24 voices device-wide | Rich chords + bass + melody + drums add up. The voice budget is another reason for H8. |
-| 9 patterns per track, 99 scenes (from online sources) | Suits the scene/clone model. Soft limit in the app. |
+| 9 patterns per track, 99 scenes (from online sources) | Suits clone-and-elaborate, though ladders can use up 9 quickly. The app can hold more, and you print the keepers. |
 
 **Still unknown:**
 

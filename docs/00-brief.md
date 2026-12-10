@@ -12,6 +12,8 @@ exact words are in [the input log](input-log.md).
 - Commit every turn in which files are edited. Update documents in place, with no
   new document for each turn. Git holds the earlier states.
 - Every turn in [the input log](input-log.md) lists its commit hash.
+- Docs are kept current. When feedback overtakes something, I update it straight away,
+  even if you're in the middle of reading it, so you never review outdated material.
 
 ## What it is
 
@@ -37,6 +39,7 @@ isn't your area of knowledge.
 - Ideally universally applicable, but mainly **house, breakbeat, techno** and
   **jazz, both old and modern**.
 - The app should encode a lot of domain knowledge about **genres** as well as theory.
+  We work subgenres out together, possibly with internet research.
 - Lenses for broad flavours and for very niche subgenres.
 - Multiple lenses at once, to mash genres together.
 - "Interesting" isn't always the goal. In electronic genres, sound design matters
@@ -55,6 +58,12 @@ isn't your area of knowledge.
 | D6 | A chord is never reduced to its numeral in the data model. |
 | D7 | Must be very usable by mouse + keyboard and by mouse alone. Not keyboard-first. |
 | D8 | All harmony arsenal families go in, at my discretion. |
+| D9 | **No cascades.** A change in one part causes no downstream changes in other parts. No global controls with far-reaching implications. Coupling lives in what's suggested. |
+| D10 | **Clone and elaborate** is the core variation workflow, following how you use patterns on the OP-XY. |
+| D11 | **No density meter.** Limits come up only when you ask for more than fits. |
+| D12 | **Mood axes are cut.** They overlap with lenses. |
+| D13 | Multiple lenses per layer are wanted, as well as different lenses across layers. |
+| D14 | Chord rhythm splits into spans (harmony) and articulation and anticipation (rhythm). |
 
 ## Requirements
 
@@ -72,6 +81,11 @@ isn't your area of knowledge.
 - **H8** Progressions usually keep a fairly consistent number of notes per chord,
   especially when that number is low. Tools like the spice dial must respect this
   and not turn a section of triads into four-note chords just to add sevenths.
+- **H9** Chords transcend what the chord instrument plays. A melody or bass line can
+  completely change the harmonic context. The notes you hear stay as they are, but the
+  underlying analysis must recognise the change, and it must feed future suggestions for
+  melody, harmony and so on.
+- **H10** A move must not be so small that making one musical change becomes burdensome.
 
 ### Melody
 
@@ -95,7 +109,11 @@ isn't your area of knowledge.
 - **R6** Adding rhythm to one part must not automatically add it to others. The parts
   need to be able to stay separate.
 - **R7** A rhythm lane per instrument could be cluttering, and the parts should stay
-  somewhat congruent. Unresolved.
+  somewhat congruent.
+- **R8** Grooves between lanes shouldn't be fully linked, nor fully separate with only
+  copy/derive. How to resolve this is open.
+- **R9** Multiple rhythm influences at once, such as Latin-ish and techno-ish (four on
+  the floor).
 
 ### Sound
 
@@ -108,11 +126,14 @@ isn't your area of knowledge.
 - **X1** One instrument at a time is fine.
 - **X2** Harmony, melody and rhythm should be somewhat in tune with each other.
 - **X3** They must not be 100% in sync. They should be able to diverge or contrast.
-- **X4** Coupling must work both ways: **analysed** from what exists, or **used as a
-  control** for generation.
+- **X4** Coupling should lean weak, and be based in what's suggested to you, not in
+  changes spreading through the song (D9).
 - **X5** One three-setting control per pair of layers is too constraining. Output range
-  must stay large, through more settings or by other means.
-- **X6** Tension is likewise both an analysis and a control.
+  must stay large.
+- **X6** Coupling and tension can be analysed from what exists, or used as a guide when
+  generating.
+- **X7** You doubt the value of displaying measured relationships. The feel of the music
+  matters far more.
 
 ### Workflow
 
@@ -132,6 +153,16 @@ isn't your area of knowledge.
 
 - **V1** A variation tree is hard in UI terms. Take inspiration from the OP-XY: scenes
   made of swappable patterns across tracks, with a clone / "make unique" feature.
+- **V2** Your actual workflow, mostly for rhythm but also melody and chords: patterns as
+  commits. Build something simple, clone, elaborate, clone, elaborate, or make a variation
+  off a pattern. Then compose tracks from different patterns into scenes, and scenes into a song.
+- **V3** When you ask for more space than the note and bar budget allows, the app stretches
+  the bars if the current density permits. If not, it tells you, and says the passage has
+  to go across multiple patterns.
+
+### Playing
+
+- **J1** The music never **has to** stop. That doesn't mean it must not stop.
 
 ### Views
 
@@ -145,7 +176,12 @@ Unused tricks, harmonic map / Tonnetz, your own toolbox, learn from real songs.
 
 ### Liked, but placement unknown
 
-Morph and mood axes.
+Morph.
+
+### Mixed feelings
+
+Realisations instead of knobs, meaning choosing between versions by ear in place of
+adjusting parameters: "meh".
 
 ## Risks you named
 
@@ -157,6 +193,7 @@ Morph and mood axes.
   becoming "cluttered slop".
 - **RU6** Endless lists. Showing everything can't mean scrolling through everything.
 - **RU7** Forcing different concepts into one uniform mould.
+- **RU8** Changes in one part causing surprising changes elsewhere.
 
 ## OP-XY facts from you
 

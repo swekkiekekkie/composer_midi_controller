@@ -169,9 +169,10 @@ note. It's visible without reading any explanation, so you learn passively, and
 it can be switched off.
 
 **"Keep the pitch" or "follow the chord". [core]**
-When you change a chord under a melody, you choose between the two. Keeping the
-pitch might turn a plain root into a #11, which is one of the best ways to
-discover what those colours sound like.
+Changing a chord never changes the melody, so "keep the pitch" is what happens by
+default, and following the chord is an offer. Keeping the pitch might turn a plain
+root into a #11, which is one of the best ways to discover what those colours sound
+like.
 
 **Draw the contour. [strong]**
 Sketch a line over the bars and it snaps to chord or scale tones, with density as
@@ -215,10 +216,10 @@ described groove.
 Tap a rhythm on the OP-XY or the computer, and the app extracts the *curve* rather
 than the notes. You get a groove you felt, in reusable form.
 
-**Groove as a shared template. [core]**
-The same groove object can drive drums, chord rhythm (comping) and melody rhythm.
-Each lane can inherit from it, offset it or ignore it. This is a concrete
-mechanism for keeping the parts related (X2) without locking them together (X3).
+**Grooves that relate through suggestions. [core, form unresolved]**
+Lanes keep their own notes and never drive each other, but each lane's rhythm
+suggestions are built against the others as they currently are. See
+[the design problems doc](03-design-problems.md), P2.
 
 ---
 
@@ -236,11 +237,15 @@ A single vocabulary across layers:
 Plot these as thin stacked curves. It's then visible when parts rise together or
 pull apart, and neither is treated as wrong.
 
-**Coupling, both analysed and controlled. [strong, form unresolved]**
-You rejected my single *locked ↔ loose ↔ contrasting* control per pair as too
-constraining. Coupling must work both ways: read from what exists, or set as a
-target for generation. It never restricts what you enter by hand. See
-[the design problems doc](03-design-problems.md), P3.
+**Effective harmony. [core, new from you]**
+What a lane plays and what the music means are different things. A melody on B♭ over
+a C chord makes it sound like C7, and suggestions everywhere should respond, though no
+note changes. See [the design problems doc](03-design-problems.md), P3.
+
+**Coupling through suggestions. [strong, form unresolved]**
+Coupling shapes what's offered and never changes existing notes. When you ask for
+something, you can say how it should relate to another lane, such as answer, fill the
+gaps or counter. Displaying measured relationships is low priority.
 
 Examples of the contrasting end:
 
@@ -360,12 +365,11 @@ matters little to you, but jamming should be fun, and this helps that.
 
 - **Natural-language requests. [cut]** No LLM integration.
 - **Morph. [strong, placement unknown]** Interpolate between two versions of a passage.
-- **Mood axes. [strong, placement unknown]** A bright↔dark and stable↔unstable space
-  for filtering moves.
+- **Mood axes. [cut]** They overlap with lenses.
 - **Anti-cliché flags. [strong]** An optional note that "this is the four-chord loop",
   as information and not criticism. Making clichéd music stays fully allowed.
 - **Guided lessons. [unproven]** Short exercises built on your own progression. You're
   unsure.
 - **Genre lenses. [core, new from you]** A lot of encoded genre knowledge, from broad
-  flavours to niche subgenres, with multiple lenses active at once. See
+  flavours to niche subgenres, with several lenses active on any layer. See
   [the design problems doc](03-design-problems.md), P6.

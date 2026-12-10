@@ -1,16 +1,28 @@
 # Hard design problems
 
-My thinking on the problems your review opened up. These are proposals to attack, not
-decisions. Each ends with what I'm least sure about.
+My thinking on the open design problems, updated after your review. **You** marks your
+position, and everything else is still a proposal. Each section ends with what's still
+open.
+
+## Principle: no cascades (new, from you)
+
+> Making a change in one part must not cause major, or even any, downstream changes in
+> other parts. There are no global controls with far-reaching implications.
+
+Coupling lives in **what's suggested**, not in changes spreading through the song. I now
+treat this as a design rule, and it settles several things below. A change to one lane
+changes that lane's notes and nothing else. It can change what the app *suggests* or how it
+*reads* the music anywhere.
+
+An explicit, whole-song action you ask for, like transposing everything, isn't a cascade.
 
 ---
 
 ## P1. How uniform are moves?
 
-You suspect the UI can't be uniform around moves. I agree, and I think the fix is to
-separate two things that I blurred together.
+**You:** agreed that not everything fits one mould.
 
-**Not everything is a move.** The ideas so far include at least six kinds of action:
+**Not everything is a move.** There are at least six kinds of action:
 
 | Kind | Harmony | Melody | Rhythm | Natural UI |
 |---|---|---|---|---|
@@ -19,188 +31,233 @@ separate two things that I blurred together.
 | **Continuous control** | Spice dial | Density of decoration | Density / syncopation pad | Dial or pad |
 | **Goal-seeking tool** | Detour planner | Contour drawing | Draw a tension curve | Its own small editor |
 | **Generator** | Evolve | Skeleton from chords | Re-roll pattern | A button, repeated freely |
-| **Analysis** | Numeral readings | Note colouring | Density and syncopation readout | Overlay or panel |
+| **Analysis** | Chord readings | Note colouring | Density and syncopation readout | Overlay or panel |
 
-**What can be uniform is the life of a change, not its form.** Everything except direct
-edit and analysis produces a **candidate**, and every candidate behaves the same way:
+**Two speeds of change.** What can be uniform is how a change behaves once made, and
+scenarios showed there are two kinds:
 
-> appears as a ghost → plays in context → A/B against current → adjust → commit or discard → explain on request
+| | Considered change | Live change |
+|---|---|---|
+| Examples | Tritone sub, detour | Re-roll, dials, pads, swapping a pattern |
+| Applied | After you commit a preview | Immediately, at the next boundary |
+| Going back | Discard the preview | History: "the one from three rolls ago" |
 
-So the app has one thing to learn (the candidate) and many different ways to produce
-one. A detour planner and a tritone sub can look entirely different, and still feel like
-the same app once you're auditioning the result.
+**A practical split** from the move sample: a catalogue of discrete moves with one consistent
+UI (35 of 44 sampled), plus a small, fixed set of tools with custom UI.
 
-**Three ways to contain parameters:**
+**Keeping parameters under control:**
 
-1. **Split across layers**, your proposal. A tritone sub knows nothing about rhythm.
-   See P2.
-2. **Realisations instead of knobs.** Instead of showing parameters, show 2–4 concrete
-   versions you can hear ("smooth bass", "keeps top note"). Choosing by ear also suits
-   someone who doesn't know what the parameters mean yet. Knobs are available behind that.
-3. **Pairings instead of bundles.** A move stays small, and congruent moves are offered
-   afterwards. After a tritone sub, a small "pairs with: push the arrival" appears. It
-   adds tension in the rhythm domain, as a separate change you can decline.
+1. **Split across layers. You: yes.** A tritone sub knows nothing about rhythm. See P2.
+2. **Realisations instead of knobs. You: meh.** So this is no longer something to rely on,
+   and the parameter question remains partly open (see doc 05).
+3. **Pairings. You: makes sense, but with a warning.** Moves that are too small make a single
+   musical change burdensome.
 
-**Least sure:** whether "candidate" holds for the goal-seeking tools, and whether most
-moves can really get by with realisations. A sample of moves would show this (see the
-next steps in the conversation).
+**Finding the right move size.** A musical change should take one action, even if it's several
+technical edits. Two things could help:
+
+- **Moves are sized by musical intention, not technical operation.** "Related ii–V before this
+  chord" is one move, though it adds two chords.
+- **Pairings can be taken during the preview.** While a tritone sub is previewing, a toggle
+  adds "+ push the arrival" so that they commit as one action. They're independent moves
+  underneath, but you don't have to make two trips.
+
+**Open:**
+
+- Why realisations felt "meh" to you. Was it the idea of listening through options, or losing
+  direct control? The replacement depends on this.
+- Whether a preview-time toggle is enough to balance move size.
 
 ---
 
 ## P2. Where does chord rhythm live?
 
-This one question touches your T11, R5, R6, R7 and A6. I think "chord rhythm" is really
-three separate things:
+**You:** you like splitting chord rhythm into three levels, spans in harmony and articulation
+and anticipation in rhythm. Flattening felt weak. You like neither A nor B for sharing grooves.
 
-| Level | Example | Layer |
-|---|---|---|
-| **Harmonic rhythm:** which chord occupies which span | "Dm for 2 beats, G7 for 2 beats" | Harmony |
-| **Articulation:** how the chord is struck inside its span | Long pad, or offbeat stabs | Rhythm |
-| **Anticipation:** an attack that lands early, taking the next chord | Push into bar 3 by a sixteenth | Rhythm |
+### Replacing the flatten step
 
-**Proposal:** the harmony layer stays on a coarse grid (beats), and the rhythm layer
-provides all the syncopation. An anticipation is simply a rhythm hit just before a chord
-boundary that plays the upcoming chord. The chord lane's notes are then:
+I think flattening was a symptom of storing chord lanes as three parts combined at playback. A
+simpler alternative:
 
-```
-chord spans  ×  chord rhythm  ×  voicing  =  the notes you hear
-```
+**Notes are the only truth. Spans and rhythm are views of them.**
 
-This would resolve T11 without needing free chord placement in the harmony view, and it
-means harmony moves don't need any rhythm parameters. Your tritone-sub-plus-syncopation
-pairing becomes exactly two independent moves.
+- A chord lane is stored as ordinary notes, plus markers for which chord spans where.
+- The **harmony view** shows those notes as chords. Changing a chord moves the notes in that span
+  to the new chord's voicing, at the same times. The rhythm stays because it's just where the notes are.
+- The **rhythm view** shows those notes as hits. A rhythm move changes when they play, and the
+  pitches stay.
+- An **anticipation** is just a hit before the boundary, holding the next chord's notes.
+- The **piano roll** edits those notes directly, with no conversion. If you edit one so it doesn't
+  match the chord, it stays as a deliberate exception, and it can change the reading.
 
-**Rhythm isn't a lane, it's a view of a lane.** Rather than a rhythm lane per
-instrument, the focused lane switches between **pitch** and **rhythm** views. Lane count
-stays the same, and clutter doesn't grow with the instrument count. Unfocused lanes show
-a thin density strip, which is enough to see whether they're congruent.
+There's no flatten step because nothing needs flattening. This also fits baked (D3), and it means
+hand-played and generated material can be treated alike.
 
-**Each layer relates to rhythm differently**, so this isn't uniform either:
+**The hard part** moves to voice mapping: when a chord changes, each existing note has to find its
+place in the new voicing. That's simple for block chords and harder for arpeggios, or for a change
+in note count.
 
-| Lane | Rhythm's role |
-|---|---|
-| Drums | Rhythm is all there is. A groove realised as hits. |
-| Chords | Separable. Chord spans and rhythm combine cleanly. |
-| Melody | Entangled. A motif *is* its pitches and rhythm together, so separating them damages it. Rhythm moves apply to the notes once and are baked. |
+### Sharing grooves: a third option
 
-**How should grooves be shared between lanes?** This revises my earlier "shared groove
-template" idea, because of R6.
+You don't want full links or full separation, and you don't want cascades. So the data must be
+separate, and the relationship must live somewhere other than the notes.
 
-| | A: Each lane owns its rhythm, with copy/derive | B: Lanes link to shared grooves, with "make unique" |
-|---|---|---|
-| Your R6 (no automatic spread) | Guaranteed | Needs care: editing a shared groove changes every linked lane |
-| Congruence | Through analysis and explicit "derive from drums" | Built in |
-| Mental model | Simple | Matches OP-XY-style cloning, but links can surprise |
+**Option C: every lane owns its notes, and every lane's suggestions know about the others.**
 
-**Leaning: A.** Congruence comes from a one-off "derive this rhythm from another lane",
-where you choose how: same, sparser, offset, or filling the gaps. Pairings can offer
-"also apply to drums?" as an explicit choice.
+- **Separate storage.** Changing drums never changes chord notes. Nothing propagates.
+- **Visible context.** A lane's rhythm view shows other lanes' hits faintly, so you can see and
+  feel how they fit together while you work.
+- **Suggestions read the current song.** Offered rhythms for the chords are built against the drums
+  as they are at that moment, so the relationship stays current without any link.
+- **Offers after changes.** After a rhythm move on one lane: "also try this on drums?". You can ignore
+  it, and nothing happens unless you take it.
+- **Optional reference groove** (more speculative). A groove that plays nothing and writes nothing,
+  and only informs suggestions. Changing it changes zero notes.
 
-**What this does to "baked" (D3).** Chord spans × rhythm × voicing is a small piece of
-liveness, since changing a chord under an existing chord rhythm has to re-render. I'd
-call that acceptable: moves are baked *within* each of those three, and only those three
-combine. The risk is hand-editing the resulting notes in the piano roll, because edits
-to rendered notes don't map back. It may need an explicit one-way "flatten to notes",
-done on a clone so the original is still there.
+This is close to your "coupling based on what's suggested". What differs from option A is that A
+kept lanes related only through deliberate copying, whereas here the relationship is present in
+every suggestion.
 
-**Least sure:** the flatten step feels like the weak point here, and I'd also like you
-to check the claim that beat-level harmonic rhythm is fine-grained enough.
+### Open
+
+- Whether C feels like enough connection, or still too separate. It needs testing in a session.
+- Whether a reference groove adds anything over reading the actual drum lane.
+- Whether beat-level harmonic rhythm is fine enough.
 
 ---
 
-## P3. Coupling, in both directions and with real range
+## P3. Coupling and harmonic context
 
-You objected that one three-way control per pair is too limiting. I now think there are
-two distinct concepts here, and neither is a single setting.
+**You:** measurable relationships could exist, but you doubt their usefulness, since feel matters far
+more. Then you raised a more important idea: chords transcend what the chord instrument plays.
 
-**As analysis: several measurable relationships.**
+### Measures: demoted
 
-| Relationship | Between | Reads as |
+The table of relationship metrics is now low priority. A few may still be useful **inside the
+engine** to shape suggestions, without ever being shown. Showing them can wait until someone wants them.
+
+### Harmonic context: what the music is actually doing
+
+Your point, with examples. The chord lane plays the same thing in each row:
+
+| Chord lane plays | Other lanes add | Heard as | Effect on what's next |
+|---|---|---|---|
+| C E G | Melody on B♭ | C7 | Now leans toward F |
+| C E G | Bass on A | Am7 | Function shifts toward minor |
+| C E G | Bass on G | C/G | Can act as a dominant-like arrival, wants G7 → C |
+| C E G B | Bass on A | Am9 | Same stab as Cmaj7, different meaning |
+
+So I'd separate three things:
+
+| Level | What it is | Changed by |
 |---|---|---|
-| Onset overlap | Any two lanes | Do they hit together or interlock? |
-| Density correlation | Any two lanes | Do they get busy at the same time? |
-| Tension correlation | Any two lanes | Do they rise and fall together? |
-| Chord-tone ratio | Melody, harmony | How inside or outside is the melody? |
-| Rate of change | Melody, harmony | Is the melody busy while chords are static, or the reverse? |
-| Register distance | Any two pitched lanes | Do they crowd each other? |
+| **Played** | The notes in each lane | Only you, one lane at a time |
+| **Base chords** | The chords you say the music is based on. They may be played by a chord lane, or by nothing at all | Only you |
+| **Effective harmony** | What it adds up to, from every sounding lane in context | Computed, read-only |
 
-These vary over time, so they're curves or per-bar values rather than a single number
-for the song. Shown only on request.
+Effective harmony is what drives suggestions and explanations for **every** lane: the next chord,
+the next melody note, the bass options. Adding a B♭ to the melody changes no notes anywhere, but
+chord suggestions now lean toward F. That's coupling exactly as you described: it's real, and
+nothing cascades.
 
-**As control: a musical relationship chosen when generating.**
-Rather than a global setting, whenever you generate or derive something you can say how
-it relates to another lane. It's a choice in that action, so it takes no permanent UI
-space, and it can differ per span:
+**This has useful consequences:**
 
-> double · follow · simplify · answer (call and response) · fill the gaps · counter · hold against · ignore
+- **No shared plan that lanes follow.** That idea would have implied cascades.
+- **Melody first needs no special case (S3).** With no chords, effective harmony comes from the
+  melody alone, and base chords are simply empty until you add them.
+- **Implied harmony works.** Bass and melody with no chord lane can still follow base chords nobody plays.
+- **Extends the "reading" in P5.** A reading is now across all lanes, not just one.
+- **Explanations get more interesting.** "Your B♭ turns this C into a C7, which is why it wants to go to F."
 
-These are musical ideas you can hear and learn, and they give a wider range than a
-slider. Contrast moves then aren't a separate concept. They're just these options on an
-existing passage.
+**The hard parts:**
 
-**Tension** works the same way: read off as a curve, and drawable as a target.
+- **Which notes count?** A passing B♭ on a weak beat shouldn't turn C into C7, but a long one on a strong
+  beat should. The engine has to judge this using duration, metric position and approach. It'll
+  sometimes be wrong, so you'll need a way to override it.
+- **Stability.** The reading mustn't flicker with every note. It should summarise by span.
+- **Showing it quietly.** Perhaps base chords as written, plus a small marker only where effective harmony
+  differs. Details belong to UI design.
+- **A1 applies strongly here.** Multiple readings are common, and this is the engine's most ambitious job.
 
-**Least sure:** whether these measures match what you hear. They need checking on real
-music before any UI relies on them. The analysis side could come much later than the
-control side.
+### How relationships get requested
+
+Musical choices stay available when you ask for something: double, follow, simplify, answer, fill the
+gaps, counter, hold against, ignore. They only shape what's offered.
+
+### Open
+
+- How much of this engine is really feasible. I'd test it early on real examples, as it's now central.
+- Whether base chords should be a visible lane of their own, or a property of the chord lane.
 
 ---
 
-## P4. Variations with scenes, patterns and clones
+## P4. Variations: the elaboration ladder
 
-Your OP-XY suggestion looks better than the tree I proposed. It's simpler, and it matches
-the print target (track + pattern) directly.
+**You:** the scene and clone model is fine, and you described how you actually work, which is more
+specific than what I'd proposed.
+
+### Your workflow
+
+Patterns act like commits:
 
 ```
-              Chords   Melody   Drums
-Scene 1         A        A        A
-Scene 2         A′       A        A      ← chords cloned, then a tritone sub applied
-Scene 3         A′       B        A
-Scene 4         C        B        B
+Pattern 1: simple  →  clone  →  Pattern 2: more elaborate  →  clone  →  Pattern 3: more still
+                                      └→ clone → Pattern 4: a variation
 ```
 
-- **Clone / make unique** is how you try something. A′ remembers it came from A.
-- **Swap** a lane's pattern within a scene while the loop keeps running. That's your
-  A/B, and it's also fun to jam with.
-- **Candidates vs. clones:** a candidate is a temporary preview. Committing either
-  replaces the pattern, or saves as a clone. Linear undo still exists for mistakes.
-- **Interesting side effect:** melody A over chords A′ just works, because melodies are
-  baked notes, and note colouring shows what changed. It's a form of the "keep the pitch"
-  discovery from the ideation doc.
+Then you compose scenes by combining different elaboration levels across tracks, and scenes form a song.
 
-**What we give up compared with a tree:** a full record of every branch you explored. If
-you need that, lineage labels get you part of the way there.
+```
+              Chords   Bass   Lead   Drums
+Scene 1         1       –      –      1        Sparse opening
+Scene 2         2       1      –      2
+Scene 3         2       2      1      3
+Scene 4         3       3      2      3        Everything elaborated
+Scene 5         1       3      –      2        Pull back
+```
 
-**OP-XY limits as soft budgets (T15):**
+This is close to how a whole song's arc can come together, and it fits your M1 (start simple, then refine).
 
-- **Density meter** per pattern, against the device's limit once we know it.
-- **Length:** a detour that takes a pattern past 4 bars implies stretching the scale. It's
-  fine as long as the density fits, since off-step notes survive. Otherwise the app could
-  offer to split it across two patterns.
-- **Voices:** a live count against 24, since it's a good reason to think about chord size.
-- **Pattern count:** a soft warning at 9 per track.
+**Implications:**
 
-Composing without the device means these become gentle indicators you can ignore.
+- **Clone-then-elaborate should be the main loop,** a single, obvious action. Moves then go onto the clone.
+- **Earlier patterns are kept and stay useful.** They're musical material for later scenes, more than a mere history.
+- **The ladder lines up with printing.** Each pattern you keep maps to track + pattern on the device.
+- **Scene changes touch nothing else.** A clone is independent of its parent, which satisfies no cascades.
+- **"Simplify" matters as much as "elaborate"** for making a sparser variation.
+- **Linear undo still exists** for mistakes between clones.
 
-**Least sure:** how long patterns should relate to scenes in the app. Is a 16-bar journey
-one long pattern or several scenes? Your workflow on the device should decide this.
+### Device limits: no meters
+
+**You:** a density meter is a bad visual concept. Instead, limits appear only when they matter:
+
+- You ask for more space than fits (like a 4-bar detour).
+- If density allows, the app **stretches the bars** by changing the scale.
+- If it doesn't, the app **tells you**, and says it has to go over multiple patterns.
+
+I'd apply the same treatment to voices and pattern counts: silent until you actually run into them.
+
+### Open
+
+- Whether long passages spanning several patterns need to behave as a single unit while you edit them.
+- Whether app-side patterns can exceed the 9 per track, with only those you keep being printed. I'd assume yes.
+- The OP-XY's exact density limit and scale values, which I still need.
 
 ---
 
 ## P5. Chord identity, voicing and note count
 
-Your spice dial concern reveals a broader rule. I'd separate:
+**You:** good.
 
 | Part | Example | Notes |
 |---|---|---|
 | **Identity** | G7, or D♭7 | Root, quality, extensions |
 | **Voicing** | G B F | The actual notes, and how many |
-| **Reading** | V7 of C, or a shell of a blues I | Derived from context, and can be multiple |
+| **Reading** | V7 of C | Derived from all lanes in context (P3), and can be multiple |
 
-A section gets a **texture**: a typical note count and register. Every move and dial
-respects it by default, so colour *replaces* notes rather than adding them.
-
-Three-note example, in C:
+A section gets a **texture**: a typical note count and register. Every move and dial respects it by
+default, so colour *replaces* notes rather than adding them.
 
 ```
 Plain triads:    C E G   →  D F A   →  G B D   →  C E G
@@ -208,84 +265,86 @@ Spiced, still 3: C E B   →  D F C   →  G B F   →  C E B     (Cmaj7, Dm7, G
 Tritone sub:                            D♭ F C♭               (shares the B/F tritone with G7)
 ```
 
-That last line shows why this also helps teaching: the reason for a tritone sub is
-visible right in a three-note voicing.
+The constraint stays soft. Some colours don't fit in a small count, and a thicker chord at a climax can be
+deliberate. A move should say what it needs, and you decide. Texture is also set per section, and changing it
+applies only when you ask, so it doesn't break the no-cascades rule.
 
-The constraint has to stay soft. Some colours don't fit in a small count, and a thicker
-chord at a climax can be a deliberate choice. In those cases a move should say what it
-needs, and you decide. Lenses can suggest a typical texture for a genre.
+**Voicing can also come first.** Moving a stab shape as a block gives a chord name
+as a result, so both directions must work.
 
-This gives your T5 a concrete form: numerals are a *reading* derived from notes and
-context, and never the stored chord.
-
-**Least sure:** how to choose which note to drop automatically. It's a real voicing
-problem that varies by genre, and realisations (P1) may be the honest answer.
+**Open:** which note to drop automatically. It's a real voicing problem that varies by genre.
 
 ---
 
 ## P6. Genre lenses
 
-Your request for niche subgenres and mashups changes what a lens needs to be. It can't
-be just a sort order.
+**You:** good, with multiple lenses per layer, like a rhythm that's both Latin-ish and techno-ish. We'll work
+out subgenres together, possibly with internet research. Mood axes are cut.
 
 **A lens is a bundle of knowledge:**
 
 - Which moves are idiomatic, and which are characteristic surprises
 - Typical harmonic vocabulary and rate of change, including how much stasis is normal
 - Texture: note count and register
-- Groove starting points: density, syncopation, and repetition period
+- Groove starting points and rhythmic roles
 - Sound suggestions for the in-browser engine or the OP-XY
-- How the tension model should be read for that genre
 
-**Lens per layer, which solves mashing.** Averaging "techno" and "jazz" gives nonsense
-(A11). Assigning them gives something you can picture: **jazz harmony, breakbeat rhythm,
-house sound.** Multiple lenses on one layer can still blend for neighbouring styles. A
-lens only ever orders and suggests, so nothing's ever blocked.
+**Lens per layer, and more than one per layer.** A lens only orders and suggests, and it never changes
+existing notes, so lenses can be swapped freely without breaking no cascades.
 
-**Hierarchy** handles niche subgenres: a child lens, such as *jazz → modal* or *house →
-deep*, states only what it changes.
+**Combining without averaging.** Your example shows what combining should mean. Averaging Latin and techno
+gives mush, but layering them works, because each one contributes different roles:
 
-**Honest limitation:** I can write up jazz harmony with reasonable confidence, since it's
-a well-documented tradition. Club music is defined more by sound, arrangement and culture
-than by written theory, and I'd be on thinner ground there. This is where I'd need your
-ear the most.
+| Role | From techno | From Latin |
+|---|---|---|
+| Kick | Four on the floor | – |
+| Hats | Offbeat pulse | – |
+| Percussion | – | Clave-based pattern |
+| Bass rhythm | – | Tumbao-like syncopation |
 
-**Least sure:** whether the app's mood axes and lenses overlap. They might both be
-facets of the same ordering system.
+So a rhythm lens would provide things per **role**, and combining means choosing which lens supplies each
+role, or letting them both. Harmony is different: there, lenses combine as a union of vocabularies, with
+weights for ordering. The combination rule isn't uniform across domains either, which matches P1.
+
+**Hierarchy** handles niche subgenres: a child lens, such as *jazz → modal* or *house → deep*, states only what
+it changes.
+
+**Limitation:** I'm better placed on jazz harmony, since it's a well-documented tradition, than on club music,
+which is defined more by sound, arrangement and culture. Lens content will need research when we get to it,
+and your ear to check it.
+
+**Open:** whether a combined lens needs conflict handling, like two lenses that want different kicks.
 
 ---
 
-## P7. Jamming as a design principle
+## P7. Jamming
 
-You want it to be fun and interactive, more than a live instrument. I think that can be
-one strong rule: **the music never has to stop.**
+**You:** the music never **has to** stop. That doesn't mean it must not stop.
 
-- The loop keeps playing while you browse.
+The rule is that nothing in the app *requires* stopping:
+
+- The loop can keep playing while you browse.
 - Previews and swaps come in at the next bar or loop boundary, as on the OP-XY.
 - Re-rolling, dials and the groove pad take effect while it plays.
 - Chord pads play over the loop, and what you play can be captured.
 
-This has useful side effects. Audition, jamming and A/B all become the same activity, and
-it answers some of the UI load, because you judge by listening and read less. It does put
-a hard requirement on the engine: changes must never glitch or drop out.
-
-**Least sure:** reading explanations while music loops may be annoying. One-key pause
-may be all that's needed.
+Play and stop remain ordinary controls, and stopping loses nothing. You might well stop to read an
+explanation or to think, so nothing auto-starts or forces playback.
 
 ---
 
 ## P8. Assistance on every path (W1)
 
-Flexible order means the app can't assume what exists. One simple framing is that
-assistance depends only on what's present:
+**You:** agreed.
+
+Assistance depends only on what's present:
 
 | Exists so far | Offered |
 |---|---|
 | Nothing | Starting points, filtered by lens |
-| Chords only | Skeleton melody, chord rhythm, groove to match |
+| Chords only | Skeleton melody, chord rhythm, a groove to match |
 | Melody only | Harmonisation routes |
-| Groove only | Chord rhythms and melody rhythms derived from it, then chords |
+| Groove only | Chord rhythms and melody rhythms that fit it, then chords |
 | Fragments | Analysis of what's there, and moves for the selection |
 
-Since this is only about what's present, no fixed workflow has to be designed, which
-keeps the UI simple. Whether it feels guided enough is something scenarios should test.
+This is the same principle as effective harmony (P3): suggestions read whatever currently exists.
