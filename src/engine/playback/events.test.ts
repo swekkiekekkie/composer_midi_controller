@@ -5,9 +5,9 @@ import { TICKS_PER_BAR, TICKS_PER_STEP } from '../model/time';
 import type { Song } from '../model/types';
 import { eventsInWindow, swingOffset } from './events';
 
-function songWithNotes(starts: number[], loopBars: 1 | 2 | 4 = 1): Song {
-  const song = { ...createSong(), loopBars };
-  let lane = createLane(song, 'lead');
+function songWithNotes(starts: number[], lengthBars: 1 | 2 | 4 = 1): Song {
+  const song = createSong();
+  let lane = createLane(song, 'lead', lengthBars);
   for (const start of starts) lane = addNote(lane, { pitch: 60, start, duration: TICKS_PER_STEP, velocity: 90 }).lane;
   return { ...song, lanes: [lane] };
 }
@@ -24,7 +24,19 @@ describe('playback events', () => {
     expect(ticks).toEqual([TICKS_PER_BAR]);
   });
 
-  it('keeps notes beyond a shortened loop silent', () => {
+  it('loops each lane at its own pattern length', () => {
+    const song = createSong();
+    let oneBar = createLane(song, 'drums', 1);
+    oneBar = { ...oneBar, patterns: [{ ...oneBar.patterns[0]!, notes: [] }] };
+    oneBar = addNote(oneBar, { pitch: 36, start: 0, duration: 24, velocity: 90 }).lane;
+    let fourBars = createLane(song, 'lead', 4);
+    fourBars = addNote(fourBars, { pitch: 60, start: 0, duration: 24, velocity: 90 }).lane;
+    const events = eventsInWindow({ ...song, lanes: [oneBar, fourBars] }, 0, 4 * TICKS_PER_BAR);
+    expect(events.filter((e) => e.pitch === 36).map((e) => e.tick)).toEqual([0, 1, 2, 3].map((b) => b * TICKS_PER_BAR));
+    expect(events.filter((e) => e.pitch === 60)).toHaveLength(1);
+  });
+
+  it('keeps notes beyond a shortened pattern silent', () => {
     const song = songWithNotes([TICKS_PER_BAR + 10], 1);
     expect(eventsInWindow(song, 0, 4 * TICKS_PER_BAR)).toEqual([]);
   });

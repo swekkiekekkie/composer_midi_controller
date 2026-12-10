@@ -37,3 +37,10 @@
   stroke-dasharray: 3 2;
   pointer-events: none;
 }
+
+/* A lane whose pattern is shorter than the song's longest: the extra bars repeat it faintly. */
+.beyond-pattern { fill: #000; fill-opacity: 0.4; pointer-events: none; }
+.pattern-end { stroke: var(--accent); stroke-width: 2; stroke-opacity: 0.7; pointer-events: none; }
+.roll-note.repeat { fill-opacity: 0.25; pointer-events: none; }
+.strip-cell.beyond { opacity: 0.4; }
+.strip-span.repeat { opacity: 0.35; pointer-events: none; }

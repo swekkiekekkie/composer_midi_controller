@@ -13,7 +13,7 @@ export const STEPS_PER_BAR = 16; // 4/4 only, for now
 export const TICKS_PER_BAR = TICKS_PER_STEP * STEPS_PER_BAR;
 export const TICKS_PER_BEAT = TICKS_PER_QUARTER;
 
-/** Loops are 1, 2 or 4 bars at full precision (D19). */
+/** A pattern is 1, 2 or 4 bars at full precision (D19). Each pattern has its own length. */
 export const LOOP_BAR_OPTIONS = [1, 2, 4] as const;
 export type LoopBars = (typeof LOOP_BAR_OPTIONS)[number];
 

@@ -6,9 +6,9 @@ exact words are in [the input log](input-log.md).
 
 ## Working agreements
 
-- Design carefully before implementing. Not ready for implementation yet, but the next
-  phase is aimed at a prototype: more scenarios, functional requirements, and UX flows
-  and UI designs.
+- Design carefully before implementing. The design phase is done; we skipped a
+  throwaway prototype and are building the real app in slices, in React, keeping the
+  build plan's file descriptions current as files are written.
 - You aren't knowledgeable on music theory, so theory-heavy material (like the move
   sample) is hard for you to review. Your ear is the check there.
 - Expect to iterate and to throw away ideas. We won't get it right the first try.
@@ -18,6 +18,9 @@ exact words are in [the input log](input-log.md).
 - Every turn in [the input log](input-log.md) lists its commit hash.
 - Docs are kept current. When feedback overtakes something, I update it straight away,
   even if you're in the middle of reading it, so you never review outdated material.
+- Everything you say is reflected in every doc it's relevant to, in the same turn,
+  including [the input log](input-log.md). Feedback on the app updates the design docs
+  too, not only the code.
 
 ## What it is
 
@@ -72,13 +75,19 @@ isn't your area of knowledge.
 | D16 | Harmony and melody don't split cleanly. A bass line is a melody, and a melody can hold a little harmony. |
 | D17 | **An analysed chords lane** shows the harmony read from all lanes. You can edit it, and you choose per edit which lanes the change reaches. This is the one deliberate exception to D9. When such an edit badly affects a melody, the app shows it and offers ways to resolve it. |
 | D18 | **Swing is a song-wide setting.** |
-| D19 | **Long passages are deferred.** Design for loops of at most 4 bars at full precision for now. |
+| D19 | **Long passages are deferred.** Design for loops of at most 4 bars at full precision for now (per pattern, D28). |
 | D20 | **No jam mode.** If something doesn't suit live playing, you just don't use it then. Pausing and jumping in the music aren't priorities. |
 | D21 | **Nothing appears unless you ask for it.** Picking a lens doesn't open tools on its own. A clear UI matters more than a clever one. |
 | D22 | Rhythm is never only dials. A lane's function and lens produce an idiomatic rhythm, you can edit directly (single notes or a whole chord stab), and lenses contribute their own moves. |
 | D23 | Browser sounds: a small set with enough variety to fit the genres. The OP-XY's sounds are chosen on the device. |
 | D24 | When a lane breaks because another changed length, the app offers to regenerate it now or put it on a to-do list. You choose. |
 | D25 | Scenarios only use mechanisms described in other docs, or mark a gap. Write many more of them. Later, turn them into end-to-end tests with a screenshot per step. |
+| D26 | **A lane's function is fixed once the lane exists.** Some changes don't make sense (chords to bass), so functions aren't changeable. |
+| D27 | **Lanes can be muted.** |
+| D28 | **Loop length is not a global control.** It belongs to each lane's patterns. |
+| D29 | Piano roll editing: a click selects a single note, not the whole chord. Drag to select several notes. Right-click deletes a note. Ctrl+C and Ctrl+V copy and paste. |
+| D30 | **Removing a lane is a heavy, destructive action.** It doesn't sit on the same row as undo and redo or look like them. It goes at the top right of the lane header. |
+| D31 | A lane stays in the octave range intended for its function, and copying notes between lanes with different ranges must not cause problems. |
 
 ## Requirements
 

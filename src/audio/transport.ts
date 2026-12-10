@@ -10,7 +10,7 @@
 
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
-import { TICKS_PER_QUARTER, loopTicks } from '../engine/model/time';
+import { TICKS_PER_QUARTER } from '../engine/model/time';
 import { eventsInWindow } from '../engine/playback/events';
 import { getAppStore } from '../state/store';
 import { audioContext } from './context';
@@ -112,10 +112,11 @@ export function togglePlay(): void {
   else play();
 }
 
-/** The current position within the loop, in ticks, or null when stopped. */
-export function loopPosition(): number | null {
+/**
+ * Ticks since play was pressed, or null when stopped. Each editor takes this modulo the cycle
+ * it shows, since lanes can loop at different lengths.
+ */
+export function playPosition(): number | null {
   if (!timer) return null;
-  const tick = tickAt(audioContext().currentTime);
-  if (tick < 0) return 0;
-  return tick % loopTicks(getAppStore().getState().song.loopBars);
+  return Math.max(0, tickAt(audioContext().currentTime));
 }

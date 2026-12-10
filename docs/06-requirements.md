@@ -39,7 +39,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
 | FR-L1 | A song has a key (read from the music or set), a tempo and a song-wide swing amount | P3, D18 | Proto |
-| FR-L2 | Loops are 1, 2 or 4 bars at full precision. Nothing longer for now | D19 | Proto |
+| FR-L2 | Each pattern has its own length: 1, 2 or 4 bars at full precision, nothing longer for now. There's no song-wide loop length. Lanes loop independently, and the editors line up on the longest pattern playing, with shorter patterns repeating faintly. Changing a length is an undoable edit to that lane | D19, D28 | Proto |
 | FR-L3 | You add lanes with a function: chords, bass, lead, drums | D15 | Proto |
 | FR-L4 | More functions, such as pad or arpeggio | F1 | Later |
 | FR-L5 | You select a lane, and anything you enter goes into it | D15 | Proto |
@@ -47,6 +47,11 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-L7 | One lens for the whole song | P6 | Proto |
 | FR-L8 | Lenses per lane, several at once, combined by role for rhythm | D13, P6 | Core |
 | FR-L9 | Each lane is played by the app or by the device, with an obvious toggle | F11 | Core |
+| FR-L10 | A lane's function is chosen when you add it and can't be changed afterwards | D26 | Proto |
+| FR-L11 | Mute per lane. Muting is a listening switch, not an edit: it isn't undone with the lane's notes, but it's saved with the song | D27 | Proto |
+| FR-L12 | Rename a lane. The function is only shown separately when the name doesn't already say it | D15 | Proto |
+| FR-L13 | Removing a lane asks for confirmation, and its control is kept apart from everyday ones like undo and redo | D30 | Proto |
+| FR-L14 | Each function has a home octave range. The editor opens there, and the sound choices offered suit the function | D31 | Proto |
 
 ## Entering and editing notes
 
@@ -63,6 +68,10 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-E9 | Chord capture into a "last played" slot that you place yourself | S11 | Core |
 | FR-E10 | A chord you played or placed by hand keeps its exact voicing. Moves keep it or ask first | F21 | Core |
 | FR-E11 | Set harmonic rhythm (how often chords change) by hand | S3 | Core |
+| FR-E12 | Piano roll selection: a click selects one note, a double-click selects its whole stab, and a drag over empty space selects every note in the rectangle | D29, D22 | Proto |
+| FR-E13 | Right-click deletes a note. Holding the right button and sweeping deletes every note passed over | D29 | Proto |
+| FR-E14 | Copy, cut and paste notes (Ctrl+C, Ctrl+X, Ctrl+V), also between lanes. Paste lands at the mouse position, or straight after the copied notes | D29 | Proto |
+| FR-E15 | Pasting into a lane with another function moves the notes by whole octaves into that lane's range | D31 | Proto |
 
 ## Analysis
 

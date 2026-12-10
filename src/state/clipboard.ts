@@ -8,8 +8,8 @@
  */
 
 import { copyNotes, deleteNotes, pasteNotes, type CopiedNotes } from '../engine/model/notes';
-import { loopTicks, type Tick } from '../engine/model/time';
-import type { Id } from '../engine/model/types';
+import type { Tick } from '../engine/model/time';
+import { currentPattern, patternTicks, type Id } from '../engine/model/types';
 import { getAppStore } from './store';
 
 let clipboard: CopiedNotes | null = null;
@@ -54,7 +54,7 @@ export function paste(): boolean {
   const at = hover?.laneId === laneId ? hover.tick : nextPasteAt;
   let ids: Id[] = [];
   state.changeLane(laneId, (l) => {
-    const result = pasteNotes(l, copied, at, loopTicks(state.song.loopBars));
+    const result = pasteNotes(l, copied, at, patternTicks(currentPattern(l)));
     ids = result.ids;
     return result.lane;
   });

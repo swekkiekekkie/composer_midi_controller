@@ -19,12 +19,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { addNote, deleteNotes, moveNotes, resizeNotes, stabGroup } from '../engine/model/notes';
-import { TICKS_PER_BEAT, TICKS_PER_BAR, TICKS_PER_STEP, loopTicks, type Tick } from '../engine/model/time';
+import { TICKS_PER_BEAT, TICKS_PER_BAR, TICKS_PER_STEP, type Tick } from '../engine/model/time';
 import { FULL_RANGE, registerCentre } from '../engine/model/registers';
-import { currentPattern, type Id, type Lane, type Note } from '../engine/model/types';
+import { currentPattern, patternTicks, type Id, type Lane, type Note } from '../engine/model/types';
 import { setPasteTarget } from '../state/clipboard';
 import { getAppStore, useApp } from '../state/store';
-import { tickToX, usePlayhead, useWidth, xToStep } from './grid';
+import { repeatOffsets, tickToX, useCycle, usePlayhead, useWidth, xToStep } from './grid';
 import './editors.css';
 
 const ROW_HEIGHT = 10;
@@ -54,14 +54,18 @@ export function PianoRoll({ lane }: { lane: Lane }) {
 
   const { low, high } = FULL_RANGE;
   const height = (high - low + 1) * ROW_HEIGHT;
-  const loopLength = loopTicks(song.loopBars);
-  const steps = loopLength / TICKS_PER_STEP;
-  const stepWidth = width / steps;
+  // The roll spans the song's longest pattern so it lines up with the other lanes; this lane's
+  // own pattern may be shorter, and is edited only within its own length (loopLength).
+  const cycle = useCycle();
   const pattern = currentPattern(lane);
+  const loopLength = patternTicks(pattern);
+  const stepWidth = width / (cycle / TICKS_PER_STEP);
   const selectedIds = new Set(selection?.kind === 'notes' && selection.laneId === lane.id ? selection.noteIds : []);
 
   const yOf = (pitch: number) => (high - pitch) * ROW_HEIGHT;
-  const xOf = (tick: Tick) => tickToX(tick, width, loopLength);
+  const xOf = (tick: Tick) => tickToX(tick, width, cycle);
+  /** The step under x, kept inside this lane's pattern. */
+  const stepAt = (x: number) => Math.min(loopLength / TICKS_PER_STEP - 1, xToStep(x, width, cycle));
   const pitchAt = (y: number) => Math.min(high, Math.max(low, high - Math.floor(y / ROW_HEIGHT)));
 
   // Start scrolled to the notes, or to the function's home register.
@@ -71,9 +75,10 @@ export function PianoRoll({ lane }: { lane: Lane }) {
     const pitches = currentPattern(lane).notes.map((n) => n.pitch);
     const centre = pitches.length ? pitches.reduce((a, b) => a + b, 0) / pitches.length : registerCentre(lane.function);
     el.scrollTop = Math.max(0, yOf(centre) - VIEW_HEIGHT / 2);
-    // Only when a different lane is shown.
+    // Only when a different lane is shown, or once the roll is first drawn (it isn't until its
+    // width is known, and scrolling an empty box does nothing).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lane.id]);
+  }, [lane.id, width > 0]);
 
   // When notes appear outside the visible part (say, a chord was just entered), bring them into
   // view. Only reacts to the lowest and highest pitch changing, so it doesn't fight scrolling.
@@ -161,7 +166,7 @@ export function PianoRoll({ lane }: { lane: Lane }) {
       store.changeLane(lane.id, (l) => {
         const result = addNote(l, {
           pitch: pitchAt(d.y),
-          start: xToStep(d.x, width, loopLength) * TICKS_PER_STEP,
+          start: stepAt(d.x) * TICKS_PER_STEP,
           duration: TICKS_PER_STEP,
           velocity: 96,
         });
@@ -246,8 +251,9 @@ export function PianoRoll({ lane }: { lane: Lane }) {
   // The notes as they'd look with the current drag applied.
   const dragIds = new Set(drag && (drag.kind === 'move' || drag.kind === 'resize') ? drag.ids : []);
   const erasing = new Set(drag?.kind === 'erase' ? drag.ids : []);
+  // Notes past the pattern's end (after shortening it) are kept but silent, so not shown.
   const shown = pattern.notes
-    .filter((n) => !erasing.has(n.id))
+    .filter((n) => n.start < loopLength && !erasing.has(n.id))
     .map((n) => {
       if (!drag || !dragIds.has(n.id)) return n;
       if (drag.kind === 'move') {
@@ -266,7 +272,10 @@ export function PianoRoll({ lane }: { lane: Lane }) {
   const otherOnsets = new Set<Tick>();
   for (const other of song.lanes) {
     if (other.id === lane.id) continue;
-    for (const n of currentPattern(other).notes) if (n.start < loopLength) otherOnsets.add(n.start);
+    const otherPattern = currentPattern(other);
+    const otherLength = patternTicks(otherPattern);
+    for (const at of repeatOffsets(otherLength, cycle))
+      for (const n of otherPattern.notes) if (n.start < otherLength) otherOnsets.add(at + n.start);
   }
 
   const rows = [];
@@ -288,7 +297,7 @@ export function PianoRoll({ lane }: { lane: Lane }) {
   }
 
   const columns = [];
-  for (let tick = 0; tick <= loopLength; tick += TICKS_PER_STEP) {
+  for (let tick = 0; tick <= cycle; tick += TICKS_PER_STEP) {
     const className = tick % TICKS_PER_BAR === 0 ? 'roll-bar-line' : tick % TICKS_PER_BEAT === 0 ? 'roll-beat-line' : 'roll-step-line';
     columns.push(<line key={tick} className={className} x1={xOf(tick)} x2={xOf(tick)} y1={0} y2={height} />);
   }
@@ -310,7 +319,7 @@ export function PianoRoll({ lane }: { lane: Lane }) {
             onMouseDown={onBackgroundDown}
             onMouseMove={(e) => {
               const { x } = pointer(e);
-              setPasteTarget({ laneId: lane.id, tick: xToStep(x, width, loopLength) * TICKS_PER_STEP });
+              setPasteTarget({ laneId: lane.id, tick: stepAt(x) * TICKS_PER_STEP });
             }}
             onMouseLeave={() => setPasteTarget(null)}
             onContextMenu={(e) => e.preventDefault()}
@@ -319,6 +328,29 @@ export function PianoRoll({ lane }: { lane: Lane }) {
           >
             {rows}
             {columns}
+            {loopLength < cycle && (
+              <>
+                <rect className="beyond-pattern" x={xOf(loopLength)} y={0} width={xOf(cycle - loopLength)} height={height} />
+                <line className="pattern-end" x1={xOf(loopLength)} x2={xOf(loopLength)} y1={0} y2={height} />
+                {repeatOffsets(loopLength, cycle)
+                  .slice(1)
+                  .flatMap((at) =>
+                    pattern.notes
+                      .filter((n) => n.start < loopLength)
+                      .map((n) => (
+                        <rect
+                          key={`${at}-${n.id}`}
+                          className="roll-note repeat"
+                          x={xOf(at + n.start) + 0.5}
+                          y={yOf(n.pitch) + 0.5}
+                          width={Math.max(3, xOf(Math.min(n.duration, loopLength - n.start)) - 1)}
+                          height={ROW_HEIGHT - 1}
+                          rx={2}
+                        />
+                      )),
+                  )}
+              </>
+            )}
             {pattern.chordSpans.map((span) => (
               <g key={span.id}>
                 <line className="roll-span-line" x1={xOf(span.start)} x2={xOf(span.start)} y1={0} y2={height} />
@@ -326,7 +358,8 @@ export function PianoRoll({ lane }: { lane: Lane }) {
               </g>
             ))}
             {shown.map((n) => {
-              const w = Math.max(3, xOf(n.duration) - 1);
+              // Drawn cut at the pattern's end, the way it plays.
+              const w = Math.max(3, xOf(Math.min(n.duration, loopLength - n.start)) - 1);
               const selected = selectedIds.has(n.id) || marqueeIds.has(n.id);
               return (
                 <rect

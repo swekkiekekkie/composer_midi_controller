@@ -9,7 +9,7 @@
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import { createLane, createSong } from '../engine/model/song';
-import type { LoopBars, Tick } from '../engine/model/time';
+import type { Tick } from '../engine/model/time';
 import type { Id, Lane, LaneFunction, Song, SongKey, Swing } from '../engine/model/types';
 import { record, redo, undo, type History } from './history';
 
@@ -26,7 +26,6 @@ export interface AppState {
   loadSong: (song: Song) => void;
   setTempo: (tempo: number) => void;
   setSwing: (swing: Swing) => void;
-  setLoopBars: (bars: LoopBars) => void;
   setKey: (key: SongKey | null) => void;
   setLens: (lensId: string | null) => void;
 
@@ -57,7 +56,6 @@ export function createAppStore(initial: Song = createSong()) {
     loadSong: (song) => set({ song, focusedLaneId: song.lanes[0]?.id ?? null, selection: null, history: {} }),
     setTempo: (tempo) => set((s) => ({ song: { ...s.song, tempo: Math.min(300, Math.max(30, tempo)) } })),
     setSwing: (swing) => set((s) => ({ song: { ...s.song, swing } })),
-    setLoopBars: (loopBars) => set((s) => ({ song: { ...s.song, loopBars } })),
     setKey: (key) => set((s) => ({ song: { ...s.song, key } })),
     setLens: (lensId) => set((s) => ({ song: { ...s.song, lensId } })),
 

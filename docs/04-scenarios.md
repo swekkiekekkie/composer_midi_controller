@@ -31,7 +31,7 @@ right, and it's listed under [Gaps](#gaps-mechanisms-the-scenarios-use-that-no-d
    Am9, and I in C as the alternative.
 3. **Shape the rhythm.** The lane knows it plays chord stabs, so it already plays a stab rhythm
    from the lens (gap). You audition a few, keep an offbeat one (R2), and then drag one stab late
-   in bar 2 (the whole chord moves together). Density and syncopation (R6) are available as
+   in bar 2 (a double-click selects the whole chord, so it moves together, D29). Density and syncopation (R6) are available as
    tweaks, but you didn't need them.
 4. **Add a second chord?** You open the "parallel stab" move (H20), which moves the same
    voicing as a block, and you try moving it by different intervals:

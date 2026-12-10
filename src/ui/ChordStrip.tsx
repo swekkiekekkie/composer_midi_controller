@@ -8,11 +8,11 @@
 
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { fromChordRef } from '../engine/model/chords';
-import { TICKS_PER_BAR, TICKS_PER_BEAT, loopTicks, type Tick } from '../engine/model/time';
-import { currentPattern, type ChordSpan, type Lane } from '../engine/model/types';
+import { TICKS_PER_BAR, TICKS_PER_BEAT, type Tick } from '../engine/model/time';
+import { currentPattern, patternTicks, type ChordSpan, type Lane } from '../engine/model/types';
 import { formatChord } from '../engine/theory/chord';
 import { getAppStore, useApp } from '../state/store';
-import { tickToX, useWidth } from './grid';
+import { repeatOffsets, tickToX, useCycle, useWidth } from './grid';
 import './editors.css';
 
 const HEIGHT = 28;
@@ -24,21 +24,23 @@ interface BeatDrag {
 }
 
 export function ChordStrip({ lane }: { lane: Lane }) {
-  const song = useApp((s) => s.song);
   const selection = useApp((s) => s.selection);
   const [boxRef, width] = useWidth<HTMLDivElement>();
   const svgRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<BeatDrag | null>(null);
   const [dragging, setDragging] = useState(false);
 
-  const loopLength = loopTicks(song.loopBars);
+  // Spans the song's longest pattern; spans can only be selected within this lane's own pattern.
+  const cycle = useCycle();
+  const loopLength = patternTicks(currentPattern(lane));
   const beats = loopLength / TICKS_PER_BEAT;
-  const xOf = (tick: Tick) => tickToX(tick, width, loopLength);
+  const cycleBeats = cycle / TICKS_PER_BEAT;
+  const xOf = (tick: Tick) => tickToX(tick, width, cycle);
 
   function beatAt(clientX: number): number {
     const rect = svgRef.current!.getBoundingClientRect();
     const x = clientX - rect.left;
-    return Math.min(beats - 1, Math.max(0, Math.floor((x / Math.max(1, width)) * beats)));
+    return Math.min(beats - 1, Math.max(0, Math.floor((x / Math.max(1, width)) * cycleBeats)));
   }
 
   function selectBeats(a: number, b: number) {
@@ -95,12 +97,15 @@ export function ChordStrip({ lane }: { lane: Lane }) {
   const selected = selection?.kind === 'span' && selection.laneId === lane.id ? selection : null;
 
   const cells = [];
-  for (let beat = 0; beat < beats; beat++) {
+  for (let beat = 0; beat < cycleBeats; beat++) {
     const tick = beat * TICKS_PER_BEAT;
+    const classes = ['strip-cell'];
+    if (tick % TICKS_PER_BAR === 0) classes.push('bar-start');
+    if (tick >= loopLength) classes.push('beyond');
     cells.push(
       <rect
         key={beat}
-        className={tick % TICKS_PER_BAR === 0 ? 'strip-cell bar-start' : 'strip-cell'}
+        className={classes.join(' ')}
         x={xOf(tick)}
         y={0}
         width={xOf(TICKS_PER_BEAT)}
@@ -124,9 +129,28 @@ export function ChordStrip({ lane }: { lane: Lane }) {
           {selected && (
             <rect className="strip-selection" x={xOf(selected.start)} y={1} width={xOf(selected.end - selected.start)} height={HEIGHT - 2} />
           )}
-          {spans.map((span) => {
+          {repeatOffsets(loopLength, cycle)
+            .slice(1)
+            .flatMap((at) =>
+              spans
+                .filter((span) => span.start < loopLength)
+                .map((span) => {
+                  const w = xOf(Math.min(span.end, loopLength) - span.start);
+                  return (
+                    <g key={`${at}-${span.id}`} className="strip-span repeat">
+                      <rect x={xOf(at + span.start) + 1} y={3} width={Math.max(2, w - 2)} height={HEIGHT - 6} rx={3} />
+                      {w > 18 && (
+                        <text x={xOf(at + span.start) + 6} y={HEIGHT / 2 + 4}>
+                          {formatChord(fromChordRef(span.chord))}
+                        </text>
+                      )}
+                    </g>
+                  );
+                }),
+            )}
+          {spans.filter((span) => span.start < loopLength).map((span) => {
             const x = xOf(span.start);
-            const w = xOf(span.end - span.start);
+            const w = xOf(Math.min(span.end, loopLength) - span.start);
             const label = formatChord(fromChordRef(span.chord));
             return (
               <g key={span.id} className="strip-span" onMouseDown={(e) => onDown(e, span)}>

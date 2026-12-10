@@ -10,7 +10,6 @@
 import { requestMidi, selectOutput, useMidi } from '../audio/midi';
 import { togglePlay, useTransport } from '../audio/transport';
 import { LENSES } from '../engine/lenses/lenses';
-import { LOOP_BAR_OPTIONS, type LoopBars } from '../engine/model/time';
 import { parseNoteName } from '../engine/theory/pitch';
 import type { Mode } from '../engine/theory/key';
 import { getAppStore, useApp } from '../state/store';
@@ -118,22 +117,6 @@ export function TopBar() {
             <option value={16}>16ths</option>
             <option value={8}>8ths</option>
           </select>
-        </Field>
-        <Field label="Loop">
-          <div className="segmented small" role="radiogroup" aria-label="Loop length">
-            {LOOP_BAR_OPTIONS.map((bars) => (
-              <button
-                key={bars}
-                role="radio"
-                aria-checked={song.loopBars === bars}
-                className={song.loopBars === bars ? 'active' : ''}
-                onClick={() => actions.setLoopBars(bars as LoopBars)}
-              >
-                {bars}
-              </button>
-            ))}
-          </div>
-          <span className="unit">bars</span>
         </Field>
         <Field label="Key">
           <select

@@ -1,12 +1,13 @@
 /**
  * What to play in a window of time. Pure, so the timing logic is tested without audio.
  *
- * The transport asks for events in [from, to), in absolute ticks since play was pressed. The
- * loop repeats, so a window can cover the end of one pass and the start of the next.
+ * The transport asks for events in [from, to), in absolute ticks since play was pressed. Each
+ * lane loops at its own pattern's length, so a 1-bar drum loop repeats four times under a
+ * 4-bar chord pattern. A window can cover the end of one pass and the start of the next.
  */
 
-import { TICKS_PER_STEP, loopTicks, type Tick } from '../model/time';
-import { currentPattern, type Id, type Song, type Swing } from '../model/types';
+import { TICKS_PER_STEP, type Tick } from '../model/time';
+import { currentPattern, patternTicks, type Id, type Song, type Swing } from '../model/types';
 
 export interface NoteEvent {
   laneId: Id;
@@ -30,17 +31,18 @@ export function swingOffset(start: Tick, swing: Swing): number {
 }
 
 export function eventsInWindow(song: Song, from: number, to: number): NoteEvent[] {
-  const length = loopTicks(song.loopBars);
   const events: NoteEvent[] = [];
-  const firstPass = Math.floor(from / length);
-  const lastPass = Math.floor((to - 1) / length);
 
   for (const lane of song.lanes) {
     if (lane.muted) continue;
-    const notes = currentPattern(lane).notes;
+    const pattern = currentPattern(lane);
+    const length = patternTicks(pattern);
+    const notes = pattern.notes;
+    const firstPass = Math.floor(from / length);
+    const lastPass = Math.floor((to - 1) / length);
     for (let pass = firstPass; pass <= lastPass; pass++) {
       for (const note of notes) {
-        if (note.start >= length) continue; // beyond a shortened loop: kept, but silent
+        if (note.start >= length) continue; // beyond a shortened pattern: kept, but silent
         const tick = pass * length + note.start;
         if (tick < from || tick >= to) continue;
         events.push({

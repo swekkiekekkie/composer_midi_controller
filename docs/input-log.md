@@ -335,3 +335,20 @@ After that: still in chords: deleting the lane should not be on the same row, si
 **Commit:** `e5a7a51`
 
 if i start a lane as chords but then switch to bass, i can get a different octave range than is intended for bass. Also, the differing octave ranges cause problems when copying notes from chords to bass.
+
+---
+
+## Turn 12: fixed lane functions, mute, per-pattern length
+
+**Commit:** (pending)
+
+hmmm that is a tough one. I'm not sure. I think they should? Some changes do not really make sense though..... like chords -> bass. I guess lets make them not changeable? Lets make them muteable though
+
+### Sent while that turn was running
+
+also, loop should not be a global control, but instead a control of patterns belonging to individual lanes.
+Lets make lanes muteable.
+
+----------
+
+are you making sure all of what I'm saying is reflected in every doc that is relevant for it? including the input log

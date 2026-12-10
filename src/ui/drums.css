@@ -75,3 +75,6 @@
 .strip-note { fill: var(--muted); }
 .strip-hit { fill: var(--muted); opacity: 0.8; }
 .strip-playhead { stroke: var(--text); stroke-width: 1; opacity: 0.6; }
+
+/* Steps past a shorter pattern's end: its repeat, shown faintly and not clickable. */
+.drum-cell.repeat { opacity: 0.35; cursor: default; }

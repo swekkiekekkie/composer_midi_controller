@@ -5,15 +5,18 @@
  *
  * The mute button is always visible, so any lane can be silenced without focusing it.
  *
- * When focused, it also shows the preview sound, MIDI channel, and undo and redo for this lane
+ * When focused, it also shows the pattern length (1, 2 or 4 bars, per pattern rather than
+ * song-wide, and undoable), the preview sound, MIDI channel, and undo and redo for this lane
  * only (F17). Removing the lane is a separate, quieter button in the top right, away from the
  * everyday controls, because it's destructive and can't be undone.
  */
 
 import { useState } from 'react';
 import { functionName } from '../engine/model/song';
+import { setPatternLength } from '../engine/model/notes';
 import { SOUNDS_FOR } from '../engine/model/registers';
-import type { Lane, SoundId } from '../engine/model/types';
+import { LOOP_BAR_OPTIONS } from '../engine/model/time';
+import { currentPattern, type Lane, type SoundId } from '../engine/model/types';
 import { canRedo, canUndo } from '../state/history';
 import { getAppStore, useApp } from '../state/store';
 
@@ -105,6 +108,25 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
       </div>
       {focused && (
         <div className="lane-controls">
+          <div className="mini-field">
+            <span>Bars</span>
+            <div className="segmented small" role="radiogroup" aria-label={`${lane.name} pattern length`}>
+              {LOOP_BAR_OPTIONS.map((bars) => {
+                const on = currentPattern(lane).lengthBars === bars;
+                return (
+                  <button
+                    key={bars}
+                    role="radio"
+                    aria-checked={on}
+                    className={on ? 'active' : ''}
+                    onClick={() => actions.changeLane(lane.id, (l) => setPatternLength(l, bars))}
+                  >
+                    {bars}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <label className="mini-field">
             <span>Sound</span>
             <select

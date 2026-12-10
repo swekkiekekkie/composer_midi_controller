@@ -26,8 +26,8 @@ describe('creating lanes', () => {
   });
 
   it('gives a drum lane the lens pattern (Flow 1)', () => {
-    const song = { ...createSong(), lensId: 'deep-house', loopBars: 2 as const };
-    const drums = createLane(song, 'drums');
+    const song = { ...createSong(), lensId: 'deep-house' };
+    const drums = createLane(song, 'drums', 2);
     const kicks = currentPattern(drums).notes.filter((n) => n.pitch === 36);
     expect(kicks).toHaveLength(8); // four on the floor, two bars
   });
@@ -145,6 +145,24 @@ describe('saving', () => {
     const song = createSong();
     const withLane = { ...song, lanes: [enterChord(createLane(song, 'chords'), 0, BAR, chord('Am9'), texture)] };
     expect(parseSong(serializeSong(withLane))).toEqual(withLane);
+  });
+
+  it('makes a new lane as long as the longest pattern', () => {
+    const song = createSong();
+    const two = createLane(song, 'chords', 2);
+    expect(createLane({ ...song, lanes: [two] }, 'bass').patterns[0]!.lengthBars).toBe(2);
+    expect(createLane(song, 'bass').patterns[0]!.lengthBars).toBe(4);
+  });
+
+  it('upgrades a version 1 save: the song-wide loop becomes each pattern length', () => {
+    const lane = createLane(createSong(), 'bass');
+    const { lengthBars: _drop, ...pattern } = lane.patterns[0]!;
+    void _drop;
+    const v1 = { version: 1, tempo: 120, swing: { amount: 0, grid: 16 }, loopBars: 2, key: null, lensId: null, lanes: [{ ...lane, patterns: [pattern] }] };
+    const song = parseSong(JSON.stringify(v1))!;
+    expect(song.version).toBe(2);
+    expect(song.lanes[0]!.patterns[0]!.lengthBars).toBe(2);
+    expect('loopBars' in song).toBe(false);
   });
 
   it('loads a song saved before lanes could be muted', () => {

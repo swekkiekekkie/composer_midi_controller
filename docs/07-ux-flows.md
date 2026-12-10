@@ -2,8 +2,9 @@
 
 A first draft of how the app is laid out and how the main tasks flow through it. It covers the
 Proto requirements in [the requirements doc](06-requirements.md) (FR IDs below) and follows the
-scenarios in [04](04-scenarios.md). Wireframes are text for now. A clickable mockup is the next
-step, so we can walk the scenarios through it before writing real code.
+scenarios in [04](04-scenarios.md). Wireframes are text. We skipped the clickable mockup and the
+throwaway prototype and are building the real app in slices ([the build plan](08-build-plan.md)),
+so this doc is updated whenever your feedback on the app changes a flow.
 
 ---
 
@@ -29,9 +30,8 @@ Collected from the earlier docs. Each screen below should be checked against the
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ TOP BAR   transport · tempo · swing · lens · key · device · to-do · print         │
-├───────────────────────────────────────────────────────────────────────────────────┤
-│ VIEW SWITCH   [Lanes] [Scenes]                               playing: Scene 2     │
+│ TOP BAR   transport · [Lanes|Scenes] · tempo · swing · key · lens · device ·      │
+│           to-do · print                                                           │
 ├───────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                   │
 │ MAIN AREA    the Lanes view or the Scenes view                                    │
@@ -43,6 +43,10 @@ Collected from the earlier docs. Each screen below should be checked against the
 └───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
+The view switch lives in the top bar, next to play: it's only two choices, so it doesn't need its
+own row. The song settings in the top bar are labelled fields with clear separation between them.
+There's no loop length in the top bar: length belongs to each lane's pattern (D28).
+
 The panel sits at the bottom so the music stays visible above it while a ghost plays. It closes
 when you keep or discard, or when you press its close button.
 
@@ -52,33 +56,48 @@ when you keep or discard, or when you press its close button.
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ ▶ ■  122 BPM  swing 0%   Lens: deep house ▾   Key: A minor   ● OP-XY   To-do 0  ⎙  │
-├───────────────────────────────────────────────────────────────────────────────────┤
-│ [Lanes] [Scenes]                                               playing: Scene 1   │
+│ ▶ [Lanes|Scenes] │ Tempo 122 │ Swing 0% │ Key A minor │ Lens deep house ▾ │ OP-XY ▾ │
 ├────────────────────┬──────────────────────────────────────────────────────────────┤
 │                    │ 1              2              3              4               │
 │ Analysed chords    │ Am9            │ Am9          │ Gm9          │ Gm9           │
 │                    │ (or Cmaj7)                                                   │
 ├────────────────────┼──────────────────────────────────────────────────────────────┤
-│ ▸ Drums   pat 1 ▾  │ ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ ·      │
+│ Drums [M]   pat 1  │ ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ ┆ ░ · ░ · ░ · ░ · ░ · ░ · ░ · ░ │
+│                    │   (a 2-bar pattern: bars 3–4 repeat it faintly)              │
 ├────────────────────┼──────────────────────────────────────────────────────────────┤
-│ ▾ Stabs   pat 1 ▾  │  B ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
+│ Stabs [M]      [×] │  B ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
 │   chords · app     │  G ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
-│   [Clone]          │  E ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
+│   pat 1 ▾  [Clone] │  E ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
+│   Length [1|2|4]   │                                                              │
+│   Sound ▾  Ch 1    │                                                              │
+│   [↶ Undo][↷ Redo] │                                                              │
 │                    │  C ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
 │                    │      faint drum hits shown under the roll                    │
 ├────────────────────┼──────────────────────────────────────────────────────────────┤
-│ ▸ Bass    pat 1 ▾  │ ─   ─     ─   ─       ─   ─     ─   ─                        │
+│ Bass [M]    pat 1  │ ─   ─     ─   ─       ─   ─     ─   ─                        │
 ├────────────────────┼──────────────────────────────────────────────────────────────┤
 │ + Add lane         │                                                              │
 └────────────────────┴──────────────────────────────────────────────────────────────┘
 ```
 
-- **Lane header:** name, pattern picker, function, who plays it (app or device), and a Clone
+- **Lane header:** name, mute, pattern picker, function, who plays it (app or device), and a Clone
   button. Click a header to focus that lane.
+  - **Name:** double-click to rename. The function is shown under the name only when the name
+    doesn't already say it, so a new chords lane reads "Chords" once, not twice. The function is
+    fixed once the lane exists (D26).
+  - **Mute [M]:** always visible, lit when on. A listening switch, not an edit, so undo doesn't
+    touch it (D27).
+  - **Remove [×]:** small, at the top right of the header, red on hover, and it asks first. It's
+    kept away from undo and redo because it's far heavier (D30).
+  - **Focused lane only:** pattern length (1, 2 or 4 bars, undoable, D28), sound (only sounds that
+    suit the function, D31), MIDI channel, and that lane's undo and redo.
+- **Lengths:** lanes loop independently. Every editor spans the longest pattern that's playing, so
+  bars line up across lanes, and a shorter pattern repeats faintly in the rest. You edit only the
+  real bars, not the faint repeats.
 - **Analysed chords lane:** always at the top, one row, with alternative readings in small text.
   Click a chord to edit it (Flow 4).
-- **Focused lane:** a piano roll for chords, bass and lead lanes, and a step grid for drums.
+- **Focused lane:** a piano roll for chords, bass and lead lanes, and a step grid for drums. The
+  piano roll covers the whole piano range and opens on the lane function's home register (D31).
 - **Thin strips:** the other lanes, so you can see how they line up.
 
 ---
@@ -87,7 +106,7 @@ when you keep or discard, or when you press its close button.
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ [Lanes] [Scenes]                                                                  │
+│ ▶ [Lanes|Scenes] │ Tempo 122 │ …                                 playing: Scene 3   │
 ├───────────────────────────────────────────────────────────────────────────────────┤
 │              Chords     Bass      Lead      Drums                                 │
 │ ▶ Scene 1      1         –         –         1                                    │
@@ -114,7 +133,9 @@ become the end-to-end tests later (04, last section).
 1. **New song.** The screen is empty apart from the top bar and **+ Add lane**.
 2. **Lens.** Pick a lens from the top bar. Nothing else changes yet (D21).
 3. **Add lane.** Click + Add lane and pick a function: chords, bass, lead or drums. The lane appears
-   with a preview sound from the lens. A drum lane comes with a starting pattern from the lens.
+   with a preview sound from the lens. A drum lane comes with a starting pattern from the lens. The
+   function can't be changed later (D26). The new lane's pattern is as long as the longest one
+   already there, and you can change it in the lane header (D28).
 4. **Play.** Press ▶. Whatever exists loops.
 
 ### Flow 2. Enter chords (FR-E1, FR-E2, FR-A1–A3)
@@ -167,7 +188,8 @@ become the end-to-end tests later (04, last section).
 2. **Rhythm** in the action bar opens the panel: other rhythms from the lens, **Re-roll**, the
    re-roll history (the last few rolls, each one clickable), and "build against: Drums ▾".
 3. **Lock** hits or chord stabs by clicking their lock icon. Re-roll keeps them.
-4. **Edit directly** at any time: drag a whole stab, or one note with Alt.
+4. **Edit directly** at any time (Flow 10): click a note to move it alone, or double-click it to
+   select its whole stab and drag that.
 
 ### Flow 6. Clone and elaborate (FR-P1)
 
@@ -205,12 +227,28 @@ become the end-to-end tests later (04, last section).
 
 4. **Done.** The pattern loses its "changed" marker.
 
+### Flow 10. Edit notes by hand (FR-E3, FR-E4, FR-E12–E15, D29)
+
+In the focused lane's piano roll:
+
+1. **Add:** click empty space. A one-step note appears.
+2. **Select:** click a note to select just that note, not its chord. Double-click selects the whole
+   stab. Drag over empty space to select every note inside the rectangle. Ctrl+A selects all.
+3. **Move and resize:** drag selected notes to move them, or drag a note's right edge to resize.
+4. **Delete:** right-click a note. Hold the right button and sweep to delete several. Delete or
+   Backspace removes the selection, as does Delete in the action bar.
+5. **Copy and paste:** Ctrl+C or Ctrl+X, then Ctrl+V. The notes land at the mouse position, or
+   straight after the copied notes if the mouse isn't over the roll. Paste works across lanes: into
+   a lane with another function, the notes move by whole octaves into that lane's range (D31).
+6. **Undo:** Ctrl+Z, or the lane's own Undo button. Undo is per lane (FR-H1).
+
 ---
 
 ## Open UX questions
 
 - **Action bar or right-click menu?** A right-click menu is tidier but harder to discover. I'd start
-  with the bar and see.
+  with the bar and see. Right-click in the piano roll now deletes notes (D29), so a menu couldn't
+  live there anyway.
 - **Where do patterns get picked?** Both in the lane header and in the scene grid. Is that one too
   many places?
 - **How much does the analysed chords lane show?** Always visible, or only when the reading differs
@@ -222,7 +260,6 @@ become the end-to-end tests later (04, last section).
 
 ## Next steps
 
-1. **Clickable mockup** of the Lanes view, with flows 2, 3 and 4 working on fake data, so you can
-   click through S1 and S9. No sound and no engine: it only tests layout and flow.
-2. **Walk the scenarios** through it, step by step, and note where it breaks.
-3. **Then the prototype** for V1–V5, starting with the riskiest engine part: effective harmony (V3).
+You chose to skip the mockup and the throwaway prototype. The real app is built in milestones,
+tracked in [the build plan](08-build-plan.md), and the scenarios become end-to-end tests as it goes
+(D25).

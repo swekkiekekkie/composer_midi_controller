@@ -7,7 +7,7 @@ import { stepRecorder } from './steps.ts';
  */
 test('S1: deep house stab loop', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's1-deep-house');
-  const notes = page.locator('.piano-roll .roll-note:not(.preview)');
+  const notes = page.locator('.piano-roll .roll-note:not(.preview):not(.repeat)');
 
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
@@ -16,16 +16,21 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
 
   // Step 1: pick a lens and add lanes.
   await page.getByLabel('Lens').selectOption({ label: 'Deep house' });
-  await page.getByLabel('Loop length').getByRole('radio', { name: '2' }).click();
   await page.getByRole('button', { name: '+ Add lane' }).click();
   await page.getByRole('button', { name: 'Drums', exact: true }).click();
   await expect(page.getByRole('gridcell', { name: 'Kick step 1', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('gridcell', { name: 'Kick step 2', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  // Pattern length lives in the lane header, per pattern (D28): make the drums 2 bars.
+  await page.getByLabel('Drums pattern length').getByRole('radio', { name: '2' }).click();
+  await expect(page.getByRole('gridcell', { name: 'Kick step 32', exact: true })).toBeVisible();
+  await expect(page.getByRole('gridcell', { name: 'Kick step 33', exact: true })).toHaveCount(0);
   await step('lens-and-drums');
 
   await page.getByRole('button', { name: '+ Add lane' }).click();
   await page.getByRole('button', { name: 'Chords', exact: true }).click();
   await expect(page.locator('[data-lane="Chords"] .lane-header.focused')).toBeVisible();
+  // A new lane is as long as the longest pattern.
+  await expect(page.getByLabel('Chords pattern length').getByRole('radio', { name: '2' })).toHaveAttribute('aria-checked', 'true');
   await step('chords-lane');
 
   // Step 2: select bars 1–2 in the stab lane and enter Am9.
@@ -91,4 +96,11 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await expect(page.locator('[data-lane="Drums"]')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mute Drums' })).toHaveAttribute('aria-pressed', 'true');
   await step('after-reload');
+
+  // Shorten the chords to 1 bar: the editor still spans the drums' 2 bars, and bar 2 shows the
+  // chords repeating faintly.
+  await page.locator('[data-lane="Chords"] .lane-strip').click();
+  await page.getByLabel('Chords pattern length').getByRole('radio', { name: '1' }).click();
+  await expect(page.locator('.piano-roll .roll-note.repeat')).toHaveCount(4);
+  await step('chords-one-bar');
 });

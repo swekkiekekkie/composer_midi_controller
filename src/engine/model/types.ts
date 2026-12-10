@@ -10,7 +10,7 @@
 
 import type { Mode } from '../theory/key';
 import type { Midi, SpelledNote } from '../theory/pitch';
-import type { LoopBars, Tick } from './time';
+import { loopTicks, type LoopBars, type Tick } from './time';
 
 export type Id = string;
 
@@ -50,6 +50,8 @@ export interface ChordSpan {
 export interface Pattern {
   id: Id;
   name: string;
+  /** Each pattern loops at its own length, as on the OP-XY. */
+  lengthBars: LoopBars;
   notes: Note[];
   /** Only used by chords lanes for now. */
   chordSpans: ChordSpan[];
@@ -82,15 +84,28 @@ export interface Swing {
 }
 
 export interface Song {
-  version: 1;
+  version: 2;
   tempo: number;
   swing: Swing;
-  loopBars: LoopBars;
   /** Null until set. Reading it from the music comes with analysis (M2). */
   key: SongKey | null;
   /** One lens for the whole song for now (FR-L7). Null means no lens. */
   lensId: string | null;
   lanes: Lane[];
+}
+
+/** How long a pattern is, in ticks. */
+export function patternTicks(pattern: Pattern): Tick {
+  return loopTicks(pattern.lengthBars);
+}
+
+/**
+ * The cycle every editor shows: the longest current pattern, so all lanes line up. Shorter
+ * patterns repeat inside it (lengths are 1, 2 or 4 bars, so they always divide it evenly).
+ */
+export function songCycleTicks(song: Song): Tick {
+  if (song.lanes.length === 0) return loopTicks(4);
+  return Math.max(...song.lanes.map((l) => patternTicks(currentPattern(l))));
 }
 
 export function currentPattern(lane: Lane): Pattern {

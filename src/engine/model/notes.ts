@@ -6,7 +6,7 @@
 import { ACCENT_VELOCITY, NORMAL_VELOCITY } from '../lenses/drums';
 import { newId } from './ids';
 import { octaveShiftInto } from './registers';
-import type { Tick } from './time';
+import type { LoopBars, Tick } from './time';
 import { currentPattern, type Id, type Lane, type LaneFunction, type Note, type Pattern } from './types';
 
 export function withPattern(lane: Lane, change: (pattern: Pattern) => Pattern): Lane {
@@ -62,6 +62,15 @@ export function stabGroup(lane: Lane, noteId: Id): Id[] {
   const note = notes.find((n) => n.id === noteId);
   if (!note) return [];
   return notes.filter((n) => n.start === note.start).map((n) => n.id);
+}
+
+/**
+ * Change the current pattern's length. Notes past a shorter length are kept, silent and
+ * hidden, and come back if the pattern gets longer again. Nothing is filled in when it gets
+ * longer: the new bars start empty.
+ */
+export function setPatternLength(lane: Lane, lengthBars: LoopBars): Lane {
+  return withPattern(lane, (p) => (p.lengthBars === lengthBars ? p : { ...p, lengthBars }));
 }
 
 /** Notes as copied: positions relative to the earliest one, plus the length of the block. */

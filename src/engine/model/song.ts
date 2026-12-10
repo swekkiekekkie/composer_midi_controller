@@ -3,15 +3,14 @@
 import { DRUM_ROWS, ACCENT_VELOCITY, NORMAL_VELOCITY } from '../lenses/drums';
 import { getLens, type Lens } from '../lenses/lenses';
 import { newId } from './ids';
-import { TICKS_PER_STEP, STEPS_PER_BAR, type LoopBars } from './time';
-import type { Lane, LaneFunction, Note, Song } from './types';
+import { TICKS_PER_BAR, TICKS_PER_STEP, STEPS_PER_BAR, type LoopBars } from './time';
+import { songCycleTicks, type Lane, type LaneFunction, type Note, type Song } from './types';
 
 export function createSong(): Song {
   return {
-    version: 1,
+    version: 2,
     tempo: 120,
     swing: { amount: 0, grid: 16 },
-    loopBars: 4,
     key: null,
     lensId: null,
     lanes: [],
@@ -67,7 +66,12 @@ export function lensDrumNotes(lens: Lens, loopBars: LoopBars): Note[] {
   return notes;
 }
 
-export function createLane(song: Song, fn: LaneFunction): Lane {
+/** A new lane's length: the longest pattern already in the song, or 4 bars. */
+function defaultLength(song: Song): LoopBars {
+  return (songCycleTicks(song) / TICKS_PER_BAR) as LoopBars;
+}
+
+export function createLane(song: Song, fn: LaneFunction, lengthBars: LoopBars = defaultLength(song)): Lane {
   const lens = getLens(song.lensId);
   const patternId = newId('p');
   return {
@@ -81,7 +85,8 @@ export function createLane(song: Song, fn: LaneFunction): Lane {
       {
         id: patternId,
         name: 'Pattern 1',
-        notes: fn === 'drums' ? lensDrumNotes(lens, song.loopBars) : [],
+        lengthBars,
+        notes: fn === 'drums' ? lensDrumNotes(lens, lengthBars) : [],
         chordSpans: [],
       },
     ],
