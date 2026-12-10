@@ -85,7 +85,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-A3 | An analysed chords lane shows the reading | D17, F15 | Proto |
 | FR-A4 | You can edit the analysed chords lane and pick which lanes the change reaches | D17 | Proto |
 | FR-A5 | After such an edit, clashes in the affected lanes are marked, with options: nearest chord tone, keep, redo that span | D17, S9 | Proto |
-| FR-A6 | Notes are coloured by how they fit the effective harmony, and colouring can be switched off | 01, F13 | Proto |
+| FR-A6 | Notes are coloured by how they fit the effective harmony (measured against the chord you typed in a chords lane where there is one, so a held melody note can still show as tense), and colouring can be switched off | 01, F13 | Proto |
 | FR-A7 | Read a key from a melody alone, with weaker alternatives listed | S3 | Core |
 | FR-A8 | The reading follows the scene you're hearing | F12 | Core |
 | FR-A9 | Mark which notes are structural, to correct the reading | P3, S3 | Later |

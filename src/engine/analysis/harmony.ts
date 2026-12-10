@@ -19,17 +19,22 @@
  *    reads Am9, "or Cmaj7". A slash bass is shown only when a bass lane plays it, not when a
  *    voicing happens to have another chord tone at the bottom. Where the other lanes take the
  *    harmony outside the typed chord, the plain reading wins.
- * 6. Neighbouring beats with the same top reading (or silence with the same notes) merge into
+ * 6. Without a bass lane playing, no reading gets a slash bass: the lowest note of a voicing or
+ *    a melody isn't a bass line. With one, the bass lane's note decides.
+ * 7. A melody alone has one note at a time, so a beat can't be read. Where a whole bar has at
+ *    most one counted note per beat, the bar's notes are read together instead: D F A outlines
+ *    D minor (S3, P3 "melody first needs no special case").
+ * 8. Neighbouring beats with the same top reading (or silence with the same notes) merge into
  *    one span, so the reading doesn't flicker. The span's alternatives are read again from the
  *    whole span, but the shared top reading stays first.
  */
 
-import { TICKS_PER_BEAT, TICKS_PER_STEP, type Tick } from '../model/time';
+import { TICKS_PER_BAR, TICKS_PER_BEAT, TICKS_PER_STEP, type Tick } from '../model/time';
 import { currentPattern, patternTicks, songCycleTicks, type Song } from '../model/types';
 import { chordPitchClasses, formatChord, type Chord } from '../theory/chord';
 import { fromChordRef } from '../model/chords';
 import { defaultSpelling, mod12, pitchClassOf, type PitchClass } from '../theory/pitch';
-import { readChord, type Reading } from './readings';
+import { PENALTY, readChord, type Reading } from './readings';
 
 export interface HarmonySpan {
   /** Ticks within the song cycle (the longest pattern), start inclusive, end exclusive. */
@@ -41,6 +46,8 @@ export interface HarmonySpan {
   counted: PitchClass[];
   /** The lowest structural note's pitch class, or null when nothing sounds. */
   bass: PitchClass | null;
+  /** The chord typed in a chords lane over this span (a base chord, P3), if any. */
+  base: Chord | null;
 }
 
 /** Weights. Exported so tests and explanations can refer to them by name. */
@@ -162,7 +169,28 @@ function read(sounding: Sounding, beatCount: number): Read {
     used = used.filter((pc) => pc !== weakest);
     readings = readChord({ pitchClasses: used, bass }, READINGS_LIMIT);
   }
+  // Step 6: a slash bass only from a bass lane.
+  if (![...sounding.lowBass.keys()].some((pc) => used.includes(pc))) readings = withoutSlash(readings);
   return { readings: withBaseChords(readings, sounding, used), counted: used, bass };
+}
+
+/** Readings with any slash bass removed (and its penalty), best first, without duplicates. */
+function withoutSlash(readings: Reading[]): Reading[] {
+  const seen = new Set<string>();
+  return readings
+    .map((r) => {
+      if (!r.chord.bass) return r;
+      const { bass: _bass, ...chord } = r.chord;
+      void _bass;
+      return { ...r, chord, penalty: r.penalty - PENALTY.bassNotRoot };
+    })
+    .sort((a, b) => a.penalty - b.penalty)
+    .filter((r) => {
+      const key = `${pitchClassOf(r.chord.root)}:${r.chord.quality.id}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 }
 
 /**
@@ -212,6 +240,17 @@ export function analyseHarmony(song: Song): HarmonySpan[] {
   const beats = beatSoundings(song, cycle);
   const reads = beats.map((b) => read(b, 1));
 
+  // Step 7: read a melody-only bar as a whole.
+  const beatsPerBar = TICKS_PER_BAR / TICKS_PER_BEAT;
+  for (let bar = 0; bar * beatsPerBar < beats.length; bar++) {
+    const range = Array.from({ length: beatsPerBar }, (_, i) => bar * beatsPerBar + i).filter((b) => b < beats.length);
+    if (range.some((b) => reads[b]!.counted.length > 1) || range.every((b) => reads[b]!.counted.length === 0)) continue;
+    const sum = emptySounding();
+    for (const b of range) addTo(sum, beats[b]!);
+    const whole = read(sum, 1);
+    if (whole.readings.length) for (const b of range) reads[b] = whole;
+  }
+
   const spans: HarmonySpan[] = [];
   let first = 0;
   for (let i = 1; i <= beats.length; i++) {
@@ -238,6 +277,7 @@ export function analyseHarmony(song: Song): HarmonySpan[] {
       readings: whole.readings,
       counted: whole.counted,
       bass: whole.bass,
+      base: beats[first]!.hints.values().next().value ?? null,
     });
     first = i;
   }

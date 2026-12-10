@@ -1,10 +1,11 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
+import { addLane, addNote, analysedNames } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 /**
- * S1, deep house stab loop (04). Covers the steps M1 supports: lens, lanes, entering Am9
- * into the stab lane, and the rootless voicing. Later steps join as their features land.
+ * S1, deep house stab loop (04). Covers steps 1–2 (lens, lanes, Am9 as a rootless voicing and
+ * its two readings) and step 6 with the bass entered by hand. Steps 3–5 join with M3 and M4.
  */
 test('S1: deep house stab loop', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's1-deep-house');
@@ -136,4 +137,12 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await expect(page.locator('.piano-roll .roll-note.repeat')).toHaveCount(0);
   await expect(strip).toContainText('Am9Am9');
   await step('chords-doubled');
+
+  // Step 6, with the bass entered by hand (its suggested rhythms come with M3): a held A under
+  // the stabs. Now the stab reads firmly as Am9: Cmaj7 drops out, though no stab note changed.
+  await addLane(page, 'Bass');
+  await addNote(page, 33, 0, 8, 8);
+  await expect(analysedNames(page)).toHaveText(['Am9']);
+  await expect(page.locator('.analysed-span:not(.empty) .analysed-alt')).not.toContainText('Cmaj7');
+  await step('bass-added');
 });

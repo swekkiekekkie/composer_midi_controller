@@ -10,6 +10,11 @@
  * - **clash:** rubs against the chord, like an 11th over a major third (F over C major) or a
  *   major 7th over a ♭7.
  *
+ * Notes are measured against the chord you typed over them in a chords lane (the base chord,
+ * P3) where there is one, and against the most likely reading elsewhere. Otherwise a held
+ * melody note would always count as part of the chord it helps make, and never show as tense:
+ * S7's F over a typed Em7 is a ♭9 and shows as a clash, even though the reading includes it.
+ *
  * Fit is about pitch only. Whether a clash matters (a short passing note, or a long one on the
  * beat) is for the reading (harmony.ts) and for you to judge by ear.
  */
@@ -68,8 +73,8 @@ export function spanAt(spans: HarmonySpan[], tick: Tick): HarmonySpan | undefine
 }
 
 /**
- * The fit of every note in a lane's current pattern, against the most likely reading where it
- * starts. A pattern shorter than the cycle plays under several spans; the worst fit counts, so
+ * The fit of every note in a lane's current pattern, against the base chord or the most likely
+ * reading where it starts. A pattern shorter than the cycle plays under several spans; the worst fit counts, so
  * a clash anywhere shows. Notes with no reading under them, and drum lanes, get no fit.
  */
 export function laneFits(lane: Lane, spans: HarmonySpan[], cycle: Tick): Map<Id, Fit> {
@@ -80,7 +85,8 @@ export function laneFits(lane: Lane, spans: HarmonySpan[], cycle: Tick): Map<Id,
   for (const note of pattern.notes) {
     if (note.start >= length) continue;
     for (let at = note.start; at < cycle; at += length) {
-      const chord = spanAt(spans, at)?.readings[0]?.chord;
+      const span = spanAt(spans, at);
+      const chord = span?.base ?? span?.readings[0]?.chord;
       if (!chord) continue;
       const fit = pitchFit(note.pitch, chord);
       const before = fits.get(note.id);

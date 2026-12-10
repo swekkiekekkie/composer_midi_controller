@@ -99,7 +99,7 @@ when you keep or discard, or when you press its close button.
 - **Analysed chords lane:** always at the top, one row, with alternative readings in small text.
   Click a chord to edit it (Flow 4). A switch in its header colours notes by how they fit the
   harmony: chord tones in the accent colour, colour tones (tensions that sit well) teal, clashes
-  red (FR-A6).
+  red (FR-A6). Notes are measured against the chord you typed where there is one.
 - **Focused lane:** a piano roll for chords, bass and lead lanes, and a step grid for drums. The
   piano roll covers the whole piano range and opens on the lane function's home register (D31).
 - **Thin strips:** the other lanes, so you can see how they line up.

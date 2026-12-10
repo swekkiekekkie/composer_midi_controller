@@ -715,8 +715,19 @@ Each scenario becomes a Playwright test in `e2e/`, with one screenshot per step 
 `e2e/screenshots/<scenario>/` (D25), so you can look through a scenario step by step. A test starts
 as soon as some of its steps work, and grows as milestones land. The table says when.
 
-**Now:** S1 has a partial test since M1 (steps 1–2), S13 a full one since the song library, and
-S9 a partial one in M2 (steps 1, 4 and 5).
+**Now (M2):** partial tests for S1 (steps 1, 2 and 6, the bass entered by hand), S3 (the melody
+entered by hand, its reading and colours), S7 (steps 1, 2, 6 and 7, one pattern per lane), S9
+(steps 1, 4 and 5, with steps 2–3's notes entered by hand) and S10 (steps 1–2); a full one for S13.
+
+**What the M2 tests found, and what changed:**
+
+- A melody alone got no reading, since the analysis read one beat at a time. Now a bar with at
+  most one note at a time is read as a whole: S3's D F A reads Dm.
+- S7's G with the lead's F read "G7/D", the D being the stab voicing's lowest note. Now a slash
+  bass only comes from a bass lane.
+- S7's F over a typed Em7 didn't show as tense, because the reading counts a held melody note as
+  part of the chord. Now notes are coloured against the chord you typed where there is one.
+- S3's last C♯ stands alone in its bar, so it has no chord under it and no colour until you add one.
 
 | Scenario | Partial test after | Full test after | Steps that wait, and why | Device-only steps |
 |---|---|---|---|---|

@@ -113,7 +113,7 @@ describe('effective harmony', () => {
 
   it('returns one empty span for an empty song', () => {
     const song = createSong();
-    expect(analyseHarmony(song)).toEqual([{ start: 0, end: songCycleTicks(song), readings: [], counted: [], bass: null }]);
+    expect(analyseHarmony(song)).toEqual([{ start: 0, end: songCycleTicks(song), readings: [], counted: [], bass: null, base: null }]);
   });
 
   it('covers the cycle without gaps when chords and silence alternate', () => {
@@ -154,5 +154,18 @@ describe('effective harmony', () => {
       const song = songWith(typed('C', [60, 64, 67]), (s) => lane(s, 'lead', 1, held([70], 0, TICKS_PER_BAR)));
       expect(names(analyseHarmony(song))[0]).toBe('C7');
     });
+  });
+
+  it('reads a melody-only bar as a whole: D F A outlines D minor (S3)', () => {
+    const melody: N[] = [[74, 0, 96], [77, 96, 96], [81, 192, 192]];
+    expect(tops(analyseHarmony(songWith((s) => lane(s, 'lead', 1, melody))))).toEqual(['Dm']);
+  });
+
+  it("gives no slash bass without a bass lane: G B D voiced from D plus a held F is G7 (S7)", () => {
+    const song = songWith(
+      (s) => lane(s, 'chords', 1, held([62, 67, 71], 0, TICKS_PER_BAR)),
+      (s) => lane(s, 'lead', 1, held([77], 0, TICKS_PER_BAR)),
+    );
+    expect(tops(analyseHarmony(song))).toEqual(['G7']);
   });
 });

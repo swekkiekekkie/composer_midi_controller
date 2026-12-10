@@ -17,6 +17,7 @@ const span = (start: number, end: number, symbol: string): HarmonySpan => ({
   readings: [{ chord: chord(symbol), penalty: 0, missing: [], rootless: false }],
   counted: [],
   bass: null,
+  base: null,
 });
 
 function leadWith(pitches: [number, number][], bars: 1 | 2 | 4 = 4): Lane {
@@ -42,6 +43,14 @@ describe('note fit', () => {
     expect(pitchFit(64, chord('Fm7'))).toBe('clash');
     expect(pitchFit(65, chord('Fm7'))).toBe('tone');
     expect(pitchFit(67, chord('Fm7'))).toBe('colour');
+  });
+
+  it("measures against the typed chord where there is one: S7's F over Em7 clashes", () => {
+    const lane = leadWith([[77, 0]], 1);
+    const id = currentPattern(lane).notes[0]!.id;
+    const reading = span(0, TICKS_PER_BAR, 'Dm7'); // a reading that includes the F
+    expect(laneFits(lane, [reading], TICKS_PER_BAR).get(id)).toBe('tone');
+    expect(laneFits(lane, [{ ...reading, base: chord('Em7') }], TICKS_PER_BAR).get(id)).toBe('clash');
   });
 
   it('takes the worst fit when a short pattern plays under several chords', () => {
