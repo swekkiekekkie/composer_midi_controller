@@ -82,7 +82,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 
 | File | What it does |
 |---|---|
-| `voicing.ts` | Turns a chord into notes (P5). It keeps the tones that matter most for the texture's note count (3rd and 7th last, the 5th first, the root first of all in rootless textures), lists close-position stacks in the texture's range, and picks the one that moves least from the previous chord. A slash bass goes underneath. |
+| `voicing.ts` | Turns a chord into notes (P5). It keeps the tones that matter most for the texture's note count (3rd and 7th last, the 5th first, the root first of all in rootless textures), lists close-position stacks in the texture's range, and picks the one that moves least from the previous chord. A slash bass goes underneath. Also the other way in, for re-voicing (D35): the tones for a given note count (doubling the most important when there are more notes than tones), the chord tones near a pitch, and a close-position stack built down from a chosen top note. |
 | `voicing.test.ts` | Am9 in deep house as C E G B (S1), Cmaj7 in three notes as C E B (H8), range limits, voice leading, slash bass. |
 
 **Engine: model** (`src/engine/model/`)
@@ -95,9 +95,9 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `ids.ts` | Short random ids for model objects. |
 | `song.ts` | Creates songs (named, "Untitled" by default) and lanes. A new lane gets a name from its function, a free MIDI channel, the lens's preview sound, a pattern as long as the song's longest (4 bars in an empty song), and for drums the lens's starting pattern (Flow 1). |
 | `notes.ts` | Editing notes: add, delete, move, resize, find a whole stab from one note (D22), toggle drum hits and accents, set a pattern's length (notes past it are kept, silent and hidden, and come back when it grows), double a pattern by repeating its notes and chord spans into the new half (D33), and copy and paste (positions relative to the block, notes past the pattern's end left out, and moved by octaves into the target's register when the lane functions differ). Each function returns a new lane, so the old one can be kept for undo. |
-| `chords.ts` | Entering a chord over a span (P2). It re-voices the notes that were there and keeps their timing, or adds one held chord to an empty span. Overlapping spans are trimmed or split, and notes ringing in from before are cut. Also clears spans and converts between `Chord` and the stored `ChordRef`. |
+| `chords.ts` | Entering a chord over a span (P2). Over notes already there (D35), each stab keeps its onset, its number of notes, and each note's length, velocity and id; the top note becomes the chord tone nearest the old top, moving the same way as before from the previous stab's top where a tone allows, and the rest is stacked closely below. An empty span gets one held chord from the lens, led from what came before. Overlapping spans are trimmed or split, and notes ringing in from before are cut. Also clears spans and converts between `Chord` and the stored `ChordRef`. |
 | `serialize.ts` | Saving songs as JSON and loading them, with a structure check that refuses damaged data. Older saves are upgraded: version 1's song-wide loop length becomes each pattern's length, version 2 songs get the name "Untitled", and lanes saved before mute existed load unmuted. |
-| `model.test.ts` | Lane creation (a new lane as long as the longest pattern), doubling a pattern, the version 1 upgrade, chord entry (keeping rhythm, splitting spans), stabs, drum hits, copy and paste (including chords into bass), saving. |
+| `model.test.ts` | Lane creation (a new lane as long as the longest pattern), doubling a pattern, chord entry over existing stabs (note counts, top-line contour, top kept close, ids kept, slash bass), the version 1 upgrade, chord entry (keeping rhythm, splitting spans), stabs, drum hits, copy and paste (including chords into bass), saving. |
 
 **Engine: lenses** (`src/engine/lenses/`)
 
@@ -174,7 +174,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `e2e/s10-techno-one-chord.spec.ts` | S10 steps 1–2: drums, bass and a stab lane from the techno lens, one Fm7 for 4 bars, and one chord in the analysed lane. |
 | `e2e/s9-old-jazz.spec.ts` | S9 as far as M2 goes: C6, A7, Dm7, G7 entered and read back by the analysed chords lane; a lead line (C♯ in bar 2, G E F in bar 3); A7 swapped for E♭7 with the C♯ still fitting (step 4); bar 3 set to Fm7 through the analysed lane for chords and lead; the lead's E marked as a clash and moved to E♭; colours switched off. |
 | `e2e/s13-start-over.spec.ts` | S13: rename the song, add a lane, New song, open the first one again from the list (Ctrl+O), save to a file and load it back as a new song, a non-song file refused, the open song surviving a reload, and deleting a song. |
-| `e2e/s1-deep-house.spec.ts` | S1 as far as M1 goes: lens, a drums lane with the lens pattern set to 2 bars in its header, a chords lane, Am9 entered as four notes. Placing a drum hit and entering the chord each start a sound (counted by wrapping the audio context). Then note editing: select one note, right-click delete, drag-select, copy and paste. Then undo and redo in that lane, muting the drums, the song surviving a reload, the chords shortened to 1 bar repeating faintly, ×2 doubling them back to 2 bars with Am9 twice, and step 6: a hand-entered bass A making the stab read firmly as Am9. |
+| `e2e/s1-deep-house.spec.ts` | S1 as far as M1 goes: lens, a drums lane with the lens pattern set to 2 bars in its header, a chords lane, Am9 entered as four notes. Placing a drum hit and entering the chord each start a sound (counted by wrapping the audio context). Then note editing: select one note, right-click delete, drag-select, copy and paste. Then undo and redo in that lane, muting the drums, the song surviving a reload, the chords shortened to 1 bar repeating faintly, ×2 doubling them back to 2 bars with Am9 twice, step 6: a hand-entered bass A making the stab read firmly as Am9, and Gm9 entered over a 3-note and a 4-note stab, keeping both counts. |
 | `vite.config.ts` | Vite and Vitest settings. The dev server is on port 5310. |
 | `playwright.config.ts` | Runs the scenario tests in Firefox against the dev server. |
 
@@ -257,10 +257,11 @@ committed.
 - click a span of the analysed lane, type a chord and choose which lanes it reaches (Flow 4)
 - after that, resolve marked clashes: nearest chord tone or keep (redo comes with M3)
 - see notes coloured by fit (chord tone, colour tone, clash), and switch colours off
+- change the chord over stabs that are already there, keeping their note counts and top line (D35)
 
 M2's scenario tests are all in (see Scenario tests above).
 
-Unit tests (112) and the S1, S3, S7, S9, S10 and S13 scenario tests pass. Not tested yet: MIDI out to the real OP-XY, and how
+Unit tests (117) and the S1, S3, S7, S9, S10 and S13 scenario tests pass. Not tested yet: MIDI out to the real OP-XY, and how
 the preview sounds feel.
 
 **Known rough edges:**
@@ -268,7 +269,6 @@ the preview sounds feel.
 - Readings list chords that add tones nobody plays, such as D♭9 for D♭ F A♭ C♭. They should rank lower or drop out.
 - Some readings are odd when a held melody note joins a thin voicing: S7's 3-note Em7 stab (E G D) with the lead's F reads Dm11. The colours still show the F as a clash against the typed Em7.
 - Which notes count in the analysis uses fixed weights (lead 0.6, passing notes 0.3, threshold 0.25 of a beat). There's no way to override it yet (FR-A9, Later).
-- Entering a chord over existing notes turns every stab into the full chord. It should keep each stab's note count and the top-note contour (D35, FR-E17). Planned right after M2.
 - A chords lane plays entered chords as held blocks. Stab rhythms from the lane's function come in M3 (FR-T1).
 - Shortening a pattern hides notes beyond it without deleting them. They come back when the pattern gets longer again.
 - Song-wide settings (tempo, swing, key, lens) and mute aren't undoable. Only lane edits are.

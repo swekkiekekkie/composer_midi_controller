@@ -1,14 +1,21 @@
 /**
  * Chord spans in a chords lane (P2).
  *
- * Entering a chord over a span re-voices the notes in that span and keeps their timing: the
- * rhythm stays because it's just where the notes are. An empty span gets one held chord.
+ * Entering a chord over a span re-voices the notes in that span (D35, FR-E17):
+ *
+ * - **Timing stays:** every stab keeps its onset, and each note its length and velocity.
+ * - **Note count stays:** a stab of two notes stays two notes, a single note stays one.
+ * - **The top line keeps its contour:** each stab's top note becomes the chord tone nearest its
+ *   old top, moving the same way as before (up, down or staying) from the previous stab's top
+ *   where a chord tone allows it. The rest of the stab is built down from it in close position.
+ *
+ * An empty span gets one held chord, voiced by the lens and led smoothly from what came before.
  */
 
 import type { Texture } from '../lenses/lenses';
 import { getQuality, type Chord } from '../theory/chord';
 import type { Midi } from '../theory/pitch';
-import { voiceChord } from '../voicing/voicing';
+import { tonesForCount, tonesNear, voiceChord, voiceUnderTop } from '../voicing/voicing';
 import { newId } from './ids';
 import { withPattern } from './notes';
 import type { Tick } from './time';
@@ -66,33 +73,51 @@ export function voicingBefore(pattern: Pattern, tick: Tick): Midi[] {
 export function enterChord(lane: Lane, start: Tick, end: Tick, chord: Chord, texture: Texture): Lane {
   return withPattern(lane, (pattern) => {
     const { kept, removed } = cutNotes(pattern.notes, start, end);
-
-    // Onsets to keep: the rhythm of the notes that were there, or one held chord.
-    const onsets = new Map<Tick, { duration: Tick; velocity: number }>();
-    for (const n of removed) {
-      const prev = onsets.get(n.start);
-      onsets.set(n.start, {
-        duration: Math.max(prev?.duration ?? 0, n.duration),
-        velocity: Math.max(prev?.velocity ?? 0, n.velocity),
-      });
-    }
-    if (onsets.size === 0) onsets.set(start, { duration: end - start, velocity: 96 });
-
     const notes = [...kept];
-    let previous = voicingBefore({ ...pattern, notes: kept }, start);
-    for (const [onset, { duration, velocity }] of [...onsets].sort((a, b) => a[0] - b[0])) {
-      const pitches = voiceChord(chord, { texture, previous });
-      for (const pitch of pitches) {
-        notes.push({ id: newId('n'), pitch, start: onset, duration: Math.min(duration, end - onset), velocity });
+
+    if (removed.length === 0) {
+      // An empty span: one held chord, led from the voicing before it.
+      const previous = voicingBefore({ ...pattern, notes: kept }, start);
+      for (const pitch of voiceChord(chord, { texture, previous })) {
+        notes.push({ id: newId('n'), pitch, start, duration: end - start, velocity: 96 });
       }
-      // Lead the next onset from the upper notes, not from a slash bass.
-      previous = chord.bass ? pitches.slice(1) : pitches;
+    } else {
+      notes.push(...revoiceStabs(removed, chord, texture));
     }
 
     const span: ChordSpan = { id: newId('s'), start, end, chord: toChordRef(chord) };
     const spans = [...cutSpans(pattern.chordSpans, start, end), span].sort((a, b) => a.start - b.start);
     return { ...pattern, notes, chordSpans: spans };
   });
+}
+
+/**
+ * Re-voice existing stabs into `chord`, keeping each stab's note count and the contour of the
+ * top notes. Notes keep their ids, onsets, lengths and velocities, matched by rank (lowest to
+ * lowest), so a selection survives.
+ */
+function revoiceStabs(notes: Note[], chord: Chord, texture: Texture): Note[] {
+  const onsets = [...new Set(notes.map((n) => n.start))].sort((a, b) => a - b);
+  const result: Note[] = [];
+  let oldTopBefore: Midi | null = null;
+  let newTopBefore: Midi | null = null;
+  for (const onset of onsets) {
+    const stab = notes.filter((n) => n.start === onset).sort((a, b) => a.pitch - b.pitch);
+    const oldTop = stab[stab.length - 1]!.pitch;
+    const upperCount = chord.bass && stab.length >= 2 ? stab.length - 1 : stab.length;
+    const candidates = tonesNear(oldTop, tonesForCount(chord, upperCount, texture));
+    let top = candidates[0] ?? oldTop;
+    if (oldTopBefore !== null && newTopBefore !== null) {
+      const direction = Math.sign(oldTop - oldTopBefore);
+      const before = newTopBefore;
+      top = candidates.find((c) => Math.sign(c - before) === direction) ?? top;
+    }
+    const pitches = voiceUnderTop(chord, stab.length, top, texture);
+    stab.forEach((n, i) => result.push({ ...n, pitch: pitches[i]! }));
+    oldTopBefore = oldTop;
+    newTopBefore = top;
+  }
+  return result;
 }
 
 /** Remove chords and notes from [start, end). */

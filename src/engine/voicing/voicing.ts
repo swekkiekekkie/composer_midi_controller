@@ -10,6 +10,9 @@
  *    voicing, the one centred in the range.
  *
  * A slash chord's bass note is added below the rest.
+ *
+ * `voiceUnderTop` is the other way in, for re-voicing notes that are already there (D35): a
+ * given number of notes, built down in close position from a chosen top note.
  */
 
 import type { Texture } from '../lenses/lenses';
@@ -105,4 +108,63 @@ export function voiceChord(chord: Chord, { texture, previous }: VoicingOptions):
     return [bass, ...best];
   }
   return best;
+}
+
+/**
+ * The pitch classes for `count` notes of `chord`, most important first (the order selectTones
+ * keeps them in). With more notes than chord tones, the most important tones are doubled.
+ */
+export function tonesForCount(chord: Chord, count: number, texture: Texture): PitchClass[] {
+  const all = selectTones(chord, { ...texture, noteCount: chord.quality.degrees.length });
+  const pcs = all.slice(0, Math.min(count, all.length));
+  for (let i = 0; pcs.length < count; i++) pcs.push(all[i % all.length]!);
+  return pcs;
+}
+
+/** The pitches near `around` (within a tritone either way) whose pitch class is in `pcs`, nearest first. */
+export function tonesNear(around: Midi, pcs: PitchClass[]): Midi[] {
+  const set = new Set(pcs);
+  const found: Midi[] = [];
+  for (let d = 0; d <= 6; d++) {
+    if (set.has(mod12(around - d))) found.push(around - d);
+    if (d > 0 && set.has(mod12(around + d))) found.push(around + d);
+  }
+  return found;
+}
+
+/**
+ * `count` notes of `chord`, lowest first, with `top` as the highest. The others are stacked
+ * downward in close position: each the nearest remaining chord tone below the last. A slash
+ * chord's bass takes the lowest note when there are at least two.
+ */
+export function voiceUnderTop(chord: Chord, count: number, top: Midi, texture: Texture): Midi[] {
+  const withBass = chord.bass !== undefined && count >= 2;
+  const upper = withBass ? count - 1 : count;
+  const remaining = tonesForCount(chord, upper, texture);
+  const topIndex = remaining.indexOf(mod12(top));
+  if (topIndex >= 0) remaining.splice(topIndex, 1);
+  else remaining.pop(); // the top isn't among the kept tones: it replaces the least important one
+  const notes = [top];
+  while (remaining.length) {
+    const lowest = notes[notes.length - 1]!;
+    // The remaining tone that sits nearest below the current lowest note.
+    let best = -1;
+    let bestPitch = -Infinity;
+    remaining.forEach((pc, i) => {
+      let p = lowest - 1;
+      while (mod12(p) !== pc) p--;
+      if (p > bestPitch) {
+        bestPitch = p;
+        best = i;
+      }
+    });
+    notes.push(bestPitch);
+    remaining.splice(best, 1);
+  }
+  if (withBass) {
+    let bass = notes[notes.length - 1]! - 1;
+    while (mod12(bass) !== pitchClassOf(chord.bass!)) bass--;
+    notes.push(bass);
+  }
+  return notes.reverse();
 }

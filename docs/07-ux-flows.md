@@ -148,6 +148,8 @@ become the end-to-end tests later (04, last section).
 2. **Type.** Type `Am9` and press Enter, or click **Chord…** in the action bar and pick from a list.
 3. **See.** The notes appear, voiced by the lens and played in the lane's rhythm (FR-T1). The
    analysed chords lane shows the reading, with alternatives.
+4. **Over notes already there:** each stab keeps its number of notes, its timing, and the way the
+   top notes move (up, down or staying); only the pitches change to fit the new chord (D35).
 
 ### Flow 3. Try a move (FR-M2–M5, FR-M11)
 

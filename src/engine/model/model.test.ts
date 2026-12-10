@@ -73,6 +73,58 @@ describe('entering chords (P2)', () => {
     expect(first.every((n) => n.duration === BAR)).toBe(true);
   });
 
+  describe('over notes already there (D35, FR-E17)', () => {
+    /** A chords lane with stabs: [onset step, pitches]. */
+    const stabs = (...list: [number, number[]][]) => {
+      let lane = chordsLane();
+      for (const [step, pitches] of list) {
+        for (const pitch of pitches) lane = addNote(lane, { pitch, start: step * TICKS_PER_STEP, duration: TICKS_PER_STEP, velocity: 100 }).lane;
+      }
+      return lane;
+    };
+    const byOnset = (lane: Lane) => {
+      const notes = currentPattern(lane).notes;
+      const onsets = [...new Set(notes.map((n) => n.start))].sort((a, b) => a - b);
+      return onsets.map((o) => notes.filter((n) => n.start === o).map((n) => n.pitch).sort((a, b) => a - b));
+    };
+
+    it('keeps the number of notes in each stab', () => {
+      const lane = enterChord(stabs([0, [60, 64]], [4, [67]], [8, [55, 60, 64, 67, 72]]), 0, BAR, chord('Am7'), texture);
+      expect(byOnset(lane).map((s) => s.length)).toEqual([2, 1, 5]);
+      for (const stab of byOnset(lane)) for (const p of stab) expect([9, 0, 4, 7]).toContain(p % 12);
+    });
+
+    it('keeps the top line moving the same way', () => {
+      // Tops go up C, D, E, then stay: re-voiced as F, the tops still go up, up, then stay.
+      const lane = enterChord(stabs([0, [64, 67, 72]], [4, [65, 69, 74]], [8, [67, 72, 76]], [12, [67, 72, 76]]), 0, BAR, chord('F'), texture);
+      const tops = byOnset(lane).map((s) => s.at(-1)!);
+      expect(tops[1]! > tops[0]!).toBe(true);
+      expect(tops[2]! > tops[1]!).toBe(true);
+      expect(tops[3]).toBe(tops[2]);
+      expect(tops[0]).toBe(72); // C is in F: the first top stays where it was
+    });
+
+    it('keeps the top close to where it was, and stacks the rest closely below it', () => {
+      const lane = enterChord(stabs([0, [60, 64, 67]]), 0, BAR, chord('Am'), texture);
+      expect(byOnset(lane)).toEqual([[60, 64, 69]]); // G goes to the nearest A; C and E sit below
+    });
+
+    it('keeps note ids, lengths and velocities', () => {
+      const before = stabs([0, [60, 64, 67]]);
+      const ids = currentPattern(before).notes.map((n) => n.id).sort();
+      const after = currentPattern(enterChord(before, 0, BAR, chord('Dm'), texture)).notes;
+      expect(after.map((n) => n.id).sort()).toEqual(ids);
+      expect(after.every((n) => n.duration === TICKS_PER_STEP && n.velocity === 100)).toBe(true);
+    });
+
+    it('puts a slash chord bass at the bottom', () => {
+      const lane = enterChord(stabs([0, [60, 64, 67]]), 0, BAR, chord('C/G'), texture);
+      const [stab] = byOnset(lane);
+      expect(stab).toHaveLength(3);
+      expect(stab![0]! % 12).toBe(7);
+    });
+  });
+
   it('clears a span', () => {
     let lane = enterChord(chordsLane(), 0, BAR, chord('Am9'), texture);
     lane = clearSpan(lane, 0, BAR);

@@ -402,6 +402,7 @@ Starting M2 while you keep testing M1. Feedback on M2 is added here.
 - `b581392` chord entry semantics request recorded (D35, FR-E17)
 - `b19bb78` M2: analysis, analysed chords lane, edit through it, clashes, note colours; scenario test plan
 - `9a98e8d` M2 scenario tests: S1 step 6, S3, S7, S9 step 4, S10; analysis fixes they found
+- (pending) chord entry keeps each stab's note count and top-line contour (D35, FR-E17)
 
 I don't like the current semantics of setting a span to a chord in a Chords lane, when it already has some notes in there. It should keep intact the number of notes, and also their top note contour. Currently it just changes every occurrence of one or more notes to the chord exactly.
 
@@ -414,3 +415,7 @@ Please spin up a subagent who judges for the existing scenarios in 04: after whi
 ----------
 
 Yes, build them
+
+----------
+
+Yes, chord entry

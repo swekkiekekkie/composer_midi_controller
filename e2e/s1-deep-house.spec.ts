@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { addLane, addNote, analysedNames } from './helpers.ts';
+import { addLane, addNote, analysedNames, enterChord, focusLane, rollNotes } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 /**
@@ -145,4 +145,14 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await expect(analysedNames(page)).toHaveText(['Am9']);
   await expect(page.locator('.analysed-span:not(.empty) .analysed-alt')).not.toContainText('Cmaj7');
   await step('bass-added');
+
+  // Changing the chord over stabs that are already there keeps each stab's note count and the
+  // top line (D35): drop a note from the first stab, then enter Gm9 over both bars.
+  await focusLane(page, 'Chords');
+  await rollNotes(page).first().click({ button: 'right' });
+  await expect(rollNotes(page)).toHaveCount(7);
+  await enterChord(page, 0, 8, 8, 'Gm9');
+  await expect(rollNotes(page)).toHaveCount(7);
+  await expect(page.locator('.chord-strip')).toContainText('Gm9');
+  await step('chord-changed-keeping-stabs');
 });
