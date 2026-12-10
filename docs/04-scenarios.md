@@ -15,14 +15,17 @@ them. The findings are the useful part, so skip to that if you're short on time.
 
 **Goal:** a 2-bar hypnotic chord loop, deliberately simple.
 
-1. **Pick a lens.** Deep house on all layers. The app starts a kick-and-hat loop and a
-   stab sound, so you're hearing something straight away.
-2. **Choose a chord.** You enter Am9, and the lens suggests a four-note rootless voicing:
-   **C E G B**. With no bass underneath, that's literally Cmaj7. The bass decides what it
-   means, so the app shows both readings: i9 in A minor and I in C.
-3. **Shape the rhythm.** Switch the lane to its rhythm view. On the pad you set low
-   density and medium syncopation, with a 2-bar cycle. You re-roll four times while
-   listening, and keep an offbeat pattern with one late hit in bar 2.
+1. **Pick a lens and add lanes.** Deep house as the lens. You add two lanes: drums and chord
+   stabs. The lens gives each a starting sound and the drums a kick-and-hat pattern, so you're
+   hearing something straight away.
+2. **Choose a chord.** You select the stab lane and enter Am9, so the notes belong to the stabs.
+   The lens suggests a four-note rootless voicing: **C E G B**. With no bass underneath, that's
+   literally Cmaj7. The chord lane shows both readings: i9 in A minor first, because you asked for
+   Am9, and I in C as the alternative.
+3. **Shape the rhythm.** The lane knows it plays chord stabs, so it already plays a stab rhythm
+   from the lens. You audition a few, keep an offbeat one, and then drag one stab late in bar 2
+   (the whole chord moves together). Density and syncopation are available as tweaks, but you
+   didn't need them.
 4. **Add a second chord?** You open a family called "parallel stab", which moves the same
    voicing as a block, and you try moving it by different intervals:
 
@@ -35,7 +38,7 @@ them. The findings are the useful part, so skip to that if you're short on time.
    You keep Gm9, placed in bar 2.
 5. **Push it.** The app offers "push the arrival". The stab before bar 2 moves a sixteenth
    early and takes the Gm9 notes. The chord span stays on the bar line.
-6. **Add bass.** In the new bass lane, the stab hits show faintly, and suggested rhythms are built
+6. **Add bass.** You add a lane with the bass function. The stab hits show faintly, and suggested rhythms are built
    against them. You choose one that fills the gaps, on the roots. Now the stab reads firmly as Am9,
    and later suggestions take that into account, though no note changed.
 7. **Print.** Chords to track 3, pattern 1. Bass to track 4, pattern 1.
@@ -45,8 +48,11 @@ push for anything more, as you asked (T14).
 
 **Findings:**
 
-- **Bass isn't in our model.** We've been saying harmony, melody and rhythm, but this session
-  has stabs, bass and drums. See F1.
+- **Lanes are instruments with a function.** This session has stabs, bass and drums, not
+  harmony, melody and rhythm. The bass is a melody, just a low one. The function decides what a lane
+  generates, so the stab lane came up with stab rhythms by itself. See F1.
+- **The analysed chords need a home.** The two readings of C E G B belong in a chord lane that
+  reads all the other lanes. See F15.
 - **Sound came first.** The lens had to choose a sound before any chord, and this genre lives
   on it. See F2.
 - **Voicing came first, and the chord name followed from it.** Moving a shape as a block turns
@@ -99,18 +105,22 @@ push for anything more, as you asked (T14).
 7. **Voice it.** The lens suggests rootless four-note voicings. The classic version of the
    last line would be Dm9 (F A C E), G13 (F A B E), Cmaj9 (E G B D), with barely any movement
    between chords. You can see the voices move.
-8. **Add feel.** Swing and a comping rhythm for chords, then a walking bass.
+8. **Add feel.** Set the song's swing, give the chords lane a comping rhythm, then add a bass
+   lane with a walking line.
 
 **Findings:**
 
 - **The planner's routes needed hand editing.** You'll want to change one chord in a route. So
   a route needs to become ordinary chords the moment it's accepted, consistent with "baked".
-- **Melody, if it existed, would break here.** Adding 4 bars in the middle: what happens to the
-  other lanes? See F5.
+- **Melody, if it existed, would break here.** Adding 4 bars changes what's under it. The app
+  should detect that and let you choose: generate a new melody now, or put it on a to-do list for
+  later. See F5.
 - **Swing is missing from your groove definition.** Density, syncopation and repetition don't
-  describe swing, and jazz depends on it. See F6.
-- **Walking bass is a composition in its own right.** It's more than rhythm plus roots. See F1.
-- **12 bars is long for the device.** See S6 and F7.
+  describe swing, and jazz depends on it. It's a song-wide setting. See F6.
+- **Walking bass is a composition in its own right.** It's a melody with a bass function, more than
+  rhythm plus roots. See F1.
+- **12 bars fits the device at low density.** At x4 it's 48 steps, with one note event per beat.
+  The walking bass sits exactly at that limit. See S6 and F7.
 
 ---
 
@@ -148,7 +158,8 @@ push for anything more, as you asked (T14).
 - **No matrix needed.** Routes plus a small per-note popover cover what the matrix was for,
   and that fits your doubt about it. See F8.
 - **Harmonisation has one hard first question,** which is harmonic rhythm. The melody doesn't
-  determine it, and it strongly changes the result.
+  determine it, and it strongly changes the result. You can always set or tweak it, but the UI for
+  that is still to design.
 - **Which notes matter?** The engine must decide which notes are structural, for routes and for
   effective harmony alike. A wrong guess gives routes that sound off. You may need a way to mark notes.
 - **It reuses the planner,** as hoped: routes grouped by strategy, then accepted as chords.
@@ -179,8 +190,8 @@ push for anything more, as you asked (T14).
 **Findings:**
 
 - **Curve and pad aren't sufficient for drums.** A pattern can match the numbers and still fail
-  the genre. Roles and anchors like the backbeat are needed, and they could come from the lens.
-  See F6.
+  the genre. Roles and anchors like the backbeat are needed, and they could come from the lens and
+  the lane's function. It's the same point as the stab rhythm in S1. See F6.
 - **Locking is essential for re-rolling.** Without it you lose what you liked on every roll.
 - **Accents are missing from the model.** See F6.
 - **Rhythm without pitch needs a placeholder,** and it must be obvious that it's one.
@@ -196,7 +207,7 @@ push for anything more, as you asked (T14).
 **Goal:** no plan, just playing.
 
 1. **Set up.** Pick a lens and a groove. A loop runs.
-2. **Pads.** A grid of chords appears: the key's chords, some borrowed ones, and a few "spicy"
+2. **Pads.** You open the chord pads. A grid appears with the key's chords, some borrowed ones, and a few "spicy"
    pads chosen for the current chord. Colours run familiar to adventurous.
 3. **Play.** You play chords in time, voice-led so they connect smoothly, and it sounds good
    without effort.
@@ -213,6 +224,8 @@ push for anything more, as you asked (T14).
 - **Capture keeps your notes exactly as played.** Only the chord markers are inferred, and a
   pushed chord may get marked in the wrong place. See F10.
 - **The pad grid is the arsenal in another form.** It needs the same ranking and lenses.
+- **The pads open when you ask.** Picking a lens and a groove isn't a request for pads, because
+  you might have meant to do something else. See F16.
 - **Who plays what?** If a lane has been printed, the device plays it. If the app plays it too,
   you get doubled notes and flams. See F11.
 - **No selection exists in a jam,** so "the selection is the query" doesn't apply. Current playing
@@ -225,9 +238,12 @@ push for anything more, as you asked (T14).
 *Tests: the print flow, on the 12 bars from S2.*
 
 1. **Target.** Chords, 12 bars, to track 1, pattern 2.
-2. **Fit.** At one step per sixteenth, 12 bars would be 192 steps against a limit of 64. At one
-   step per quarter it's 48 steps, and off-step notes survive. The app stretches the scale if the
-   density permits. If not, it tells you this passage has to go across multiple patterns.
+2. **Fit.** At one step per sixteenth, 12 bars would be 192 steps against a limit of 64. With the
+   scale at x4, one step is a quarter note, so 12 bars is 48 steps and fits in one pattern. The
+   cost is density: at most one note event per step. Each event can still sit anywhere inside its
+   step, and a full chord counts as one event. These chords change at most twice a bar, so they
+   fit. If a lane were too dense, the app would tell you the passage has to go across multiple
+   patterns.
 3. **Prepare the device.** Unless remote control exists, the app shows a short checklist: select the
    track and pattern, set scale and length, clear old notes, set quantise to your preference.
 4. **Record.** The OP-XY as clock master. You press record and play on the device, and the app
@@ -240,8 +256,11 @@ push for anything more, as you asked (T14).
 - **Each print is several manual steps per lane.** That's acceptable for a final print but not for
   frequent changes, so the app should make it easy to keep working without the device copy
   (F11). Remote pattern selection would help here if it exists.
-- **Scale choices matter.** I don't know the available values, so I can't tell whether 12 bars fits
-  neatly. See F7.
+- **x4 makes 12 bars fit, but it limits density.** One event per quarter suits these chords, and a
+  walking bass (one note per beat) sits exactly at the limit. A comping rhythm with two hits in one
+  beat wouldn't fit. So the app should warn you while you edit, not only at print time. Still to
+  confirm on the device: the other scale values, and whether an event can really sit anywhere in
+  its step. See F7.
 - **Notes crossing the loop point** need a decision: cut or wrap them.
 - **Quantise settings on the device could erase groove** you worked on in the app.
 
@@ -267,10 +286,12 @@ push for anything more, as you asked (T14).
 5. **Variation.** Chords 3b is a clone of 3 with Em7 in bar 4 in place of G.
 6. **Lead.** Lead 1 is sparse, holding an F across bar 4. No notes change anywhere, but over G
    that F makes G7. The loop back to Am now reads as a deceptive resolution, and it's what the
-   app explains if you ask. Suggestions in every lane now take this into account.
+   app explains if you ask. The chord lane shows G7 in bar 4 for this combination, and suggestions
+   in every lane now take it into account.
 7. **Clash.** You try Chords 3b with Lead 1. The F is now a ♭9 over Em7. Nothing changes
    automatically. The note is coloured as tense, and you judge it by ear. You could clone the lead
-   and change it, or leave it.
+   and change it, or leave it. Or you could set Em7 in the chord lane and choose to apply it to the
+   lead only, which moves the F to a chord tone (F15).
 8. **Compose scenes.**
 
    ```
@@ -288,8 +309,9 @@ push for anything more, as you asked (T14).
 
 - **The ladder holds up as the main loop.** Each step felt like one small decision, and earlier
   patterns found use again in scene 5.
-- **No cascades held, and it created useful moments.** The Em7 clash in step 7 is informative because
-  nothing fixed it behind your back. See F13.
+- **No automatic cascades held, and it created useful moments.** The Em7 clash in step 7 is
+  informative because nothing fixed it behind your back. When you did want a change to spread, the
+  chord lane let you choose where it went. See F13 and F15.
 - **Effective harmony depends on the combination.** The same lead pattern means different things
   against different chord patterns, so the reading belongs to a **scene**, not to a pattern. Moves
   suggested in a pattern need to know which scene they're being heard in. See F12.
@@ -302,17 +324,20 @@ push for anything more, as you asked (T14).
 
 ### New problems
 
-**F1. Lanes and layers aren't the same thing. This is the biggest finding.**
+**F1. Lanes are instruments with a function. This is the biggest finding.**
 We've used "harmony, melody, rhythm" as if they were the tracks. In practice, a session has stabs, pads,
-bass, lead and drums. Harmony, melody and rhythm are better treated as *kinds of content*, and each
-instrument lane has a mix of them.
+bass, lead and drums. Each is an **instrument lane** with a **function** (name not settled: function,
+role or intent). The function decides what the lane generates and offers. A chord-stab lane comes up
+with stab rhythms by itself, and a bass lane suggests lines against the other lanes.
 
-Bass is the clearest test: it follows harmony, it can be a melody (walking), and it's strongly
-rhythmic. A pedal point or inversion is also a harmony decision that lands in the bass.
+Harmony and melody don't split cleanly either. A bass line is a melody, just a low one. A melody can
+have two overlapping voices, which is already a little harmony. So the app shouldn't sort lanes into
+harmony and melody. It reads the notes in every lane, and the function shapes the suggestions.
 
-*Proposal:* instrument lanes with a **role** (chords, bass, lead, drums). The role decides what views
-and moves the lane offers. No lane follows another. Harmonic meaning is worked out across all of them
-(effective harmony, P3).
+*Proposal:* you add lanes with a function (chords, bass, lead, drums, and so on). You enter notes into
+a selected lane, and they belong to it. Harmonic meaning is worked out across all lanes (effective
+harmony, P3) and shown in the chord lane (F15). No lane follows another unless you send a change
+there yourself.
 
 **F2. Sound has to be available from the first second.**
 Choosing a sound isn't a late step, because in house it decides whether a chord works at all. It should
@@ -328,24 +353,32 @@ and view, and shouldn't assume a harmony-led workflow.
 
 **F5. Changing length affects other lanes.**
 Inserting bars in the chords needs an answer for everything else, and no cascades means other lanes
-don't change. They keep looping at their own length, and the app can show that they no longer line up,
-with an offer to extend them. This affects melody the most.
+don't change. They keep looping at their own length, and the app can show that they no longer line up.
+This affects melody the most. The app should detect that a lane broke and let you choose: generate a new
+version now, or put it on a to-do list and deal with it later.
 
 **F6. The groove model needs extending.**
 Your definition (density, syncopation, repetition) gave the right core, but the scenarios needed more:
 
 | Added | Why |
 |---|---|
-| Swing / microtiming | Jazz and house feel (S2) |
+| Swing / microtiming | Jazz and house feel (S2). Swing is a song-wide setting, not per lane |
 | Accents and ghost notes | Much of a drum feel (S4) |
 | Roles and anchors, like a backbeat | A pattern can fit the curve and fail the genre (S4) |
 | Locks | Re-rolling must keep what you like (S4) |
 | Where variation occurs | Fills belong at phrase ends (S4) |
 
+Dials alone are never enough (S1, S4). A lane's function and lens should produce an idiomatic rhythm by
+default: a stab lane plays stab rhythms, a drum lane has a backbeat. Density and syncopation are tweaks
+on top. You can also edit directly: drag or delete a single note, or move a whole chord stab at once.
+
 **F7. Long sections remain unresolved.**
 Your workflow is now clear (S7), and stretching or splitting is decided (V3). Still open: whether a passage
-across multiple patterns behaves as one unit while you edit it. That and the rest depend on the OP-XY's scale
-values and density limit.
+across multiple patterns behaves as one unit while you edit it.
+
+The density limit is now clearer. At x4, 48 steps give 12 bars, with at most one note event per step (a
+chord counts as one, and it can sit anywhere inside its step). So 12 bars works at low density (S6). The
+other scale values still need checking on the device.
 
 **F9. Two speeds of change, not one.**
 Ghost, compare and commit suits a tritone sub but ruins re-rolling, dials and jamming. So there are
@@ -366,11 +399,22 @@ hearing. Suggestions could be based on the scene you're currently playing. Any p
 scenes will have several readings.
 
 **F13. Clashes are information.**
-No cascades means combinations can clash. The app shows this through note colour and can offer a fix, and
-never applies one by itself.
+No automatic cascades means combinations can clash. The app shows this through note colour and can offer a
+fix, and never applies one by itself.
 
 **F14. The scene grid is a primary view.**
 It's where arrangement happens, so it needs a real place in the UI alongside the lane editor.
+
+**F15. The analysed chords get their own lane.**
+A chord lane shows the harmony the app reads from all the other lanes together. You can edit it, and
+when you do, you choose which lanes the change reaches. That's a cascade, but you trigger it for each
+edit and pick the lanes, so nothing spreads behind your back. Open questions: since effective harmony
+belongs to a scene (F12), the chord lane probably shows the current scene's reading. And what does
+applying a chord to a lane do exactly: move notes to the nearest chord tone, or regenerate?
+
+**F16. Nothing appears unless you ask for it.**
+Choosing a lens and a groove doesn't mean you want chord pads. You might be about to do something else
+(S5). Tools open when you open them. A clear UI matters more than a clever one.
 
 ### Concepts that held up
 

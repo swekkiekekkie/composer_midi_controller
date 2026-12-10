@@ -98,8 +98,8 @@ replace that check:
 
 | ID | Move | Kind | What you use | Conf |
 |---|---|---|---|---|
-| R6 | Density and syncopation | Continuous | A pad, plus repetition | C |
-| R7 | Swing | Continuous | One amount | A |
+| R6 | Density and syncopation | Continuous | A pad, plus repetition. A tweak on top of the rhythm the lane's function and lens produce, not the main way in | C |
+| R7 | Swing | Continuous | One amount, song-wide | A |
 | R8 | Tension curve | Goal-seeking | Draw it, and patterns are matched | C |
 | R9 | Re-roll | Generator | A button, with locks | C |
 | R10 | Fit to another lane | Generator | Which lane to build against, and how (double, sparser, fill gaps, answer…). It reads that lane's current notes, with no ongoing link | C |
@@ -196,7 +196,9 @@ applied note by note. Melody decoration may need to apply across a selection in 
   and H20 act on the voicing. That backs F1 and F3 in the scenarios doc.
 - **Domain boundaries blur.** M7, rhythmic displacement, could equally be a rhythm move. If rhythm
   moves apply to any lane, then melody may not need its own version, though its result is baked.
-- **Rhythm moves change with the role.** R1 on chords takes the next chord's notes, and on drums it
+  The harmony/melody line is just as vague: a bass line is a melody, and a melody with two voices is
+  a little harmony (F1). So the domains here sort the catalogue, and they don't describe lanes.
+- **Rhythm moves change with the lane's function.** R1 on chords takes the next chord's notes, and on drums it
   means something different. The same name may hide several behaviours.
 - **Adv depends heavily on context.** A chromatic mediant is adventurous in pop and ordinary in film
   music. A fixed number won't work, and the lens needs to supply it.

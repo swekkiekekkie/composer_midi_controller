@@ -210,3 +210,41 @@ I'll continue by reading 04-scenario's next. You can already act on this feedbac
 ### Sent while that turn was running
 
 No its fine, you can edit it now. I don't really care that you edit it before I ever read it. I don't like reading things (and/or giving feedback on them) that are immediately deprecated
+
+---
+
+## Turn 5: review of scenarios S1–S5
+
+**Commit:** (pending)
+
+Below are my comments from a first read of 04-scenarios (I have read documents 01 through 03, and am yet to read 05 after this):
+
+S1:
+1. ok sure start with genre selection.
+2. problem: where is the chord entered? I think drums and the stab should have gotten two "instrument lanes"? and then we'll say we select the stab lane, and ONLY THEN enter the chord. So the notes belong to the stab, and the analysed chords (which could be a kind of meta lane, also possibly editable, where you select which lanes the changes should cascade to (yes i know this contradicts what I said earlier about cascading)) no clue if that is Deep House-y, but yes indeed it should show the two interpretations. However given this scenario i9 is the more likely one, as the user entered Am9, making A the bass note. But yes with the selected voicing it could be interpreted as I in C.
+3. sure. But selecting density and syncopation + rolling should not be the only way to set the chord rhythm. If the lane sort of knows that its function is to be chord stabs, it should generate a chord stab rhythm. It could be cool if in the editor, you can either drag individual notes left/right (or delete), but also the entire chord stab.
+4. ok this sounds cool
+5. ok
+6. Ok. More precisely you add a lane with "intent" or "instrument" or "function" (name TBD) bass.
+7. ok
+Findings: "Bass isn't in our model. We've been saying harmony, melody and rhythm, but this session has stabs, bass and drums. See F1." I disagree. I'd call this a melody. Melody is just whatever instrument that plays singular notes. Or few, melodies could even have a little harmony (i.e. consist of two simultaneous, or partly overlapping melodies). So really the border between these two concepts is really vague. Other findings ok, except where already discussed.
+
+S2:
+Ok. harder to judge this scenario as this relies on a lot of music theory which I do not know.
+Findings: Ok yes. About melody, we should detect that it gets broken here. Offer to generate a new one, or put an interactive generation process on a TODO list, so that we can tackle that afterwards. Choice should be left to the user. Swing is a global property if you ask me. but yea we need it. Walking bass ok. 12 bars is doable on the device, but only with low note density. That is three bars, stretched x4, meaning we have a max density of 1 note / (16 divided by 4) steps = 1 note / 4 steps. If I remember correctly, that note can still be placed anywhere within those 4 steps. And with a note I mean a note event, so that could also be a full chord.
+
+S3:
+Very hard to judge from text. But talks about a use case which I definitely want. The workflow sounds like it is nice.
+Findings: no matrix - nice. that confused me before. Harmonic rhythm. not sure how we'd do that. but the user can always set or tweak it, must think about UI/UXs for this later. Other than that yes good findings.
+
+S4:
+Sounds good but chords/melody are the main focus.
+Findings: "Curve and pad aren't sufficient for drums. A pattern can match the numbers and still fail the genre. Roles and anchors like the backbeat are needed, and they could come from the lens. See F6.", Yes like I said in S1 step 3. Simple settings like that cannot be enough. "Re-rolling doesn't suit the candidate process. Ghost, compare and commit on every roll would kill the flow. See F9." yep.
+
+S5:
+Sure? however step 2. "**Pads.** A grid of chords appears: ...", I don't know if it should just appear. The user should cause it to appear somehow. Picking a lens and a groove should not be sufficient condition for this to just pop up on screen. The user might very well have intended to do something else. Clarity in UI/UX is important.
+Other than that yea agreed.
+
+----
+
+I'm going to continue reading from S6 and onwards right now. I wanted to give you this so you already have something to do while I do that. If my findings affect whatever I am about to read or am reading, change it immediately, so I am reading the most up to date version and then immediately let me know after you edit them
