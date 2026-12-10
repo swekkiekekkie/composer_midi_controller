@@ -45,3 +45,11 @@
 .roll-note.repeat { fill-opacity: 0.25; pointer-events: none; }
 .strip-cell.beyond { opacity: 0.4; }
 .strip-span.repeat { opacity: 0.35; pointer-events: none; }
+
+/* Fit with the harmony (FR-A6): chord tones in the accent colour, colour tones teal, clashes red.
+   Marked clashes (after an edit through the analysed chords lane) get a bright outline. */
+.roll-note.fit-colour { fill: #4fc3b0; }
+.roll-note.fit-clash { fill: #f0605a; }
+.roll-note.marked { stroke: #fff; stroke-width: 2; stroke-dasharray: 3 2; }
+.strip-note.fit-colour { fill: #4fc3b0; }
+.strip-note.fit-clash { fill: #f0605a; }

@@ -97,7 +97,9 @@ when you keep or discard, or when you press its close button.
   bars line up across lanes, and a shorter pattern repeats faintly in the rest. You edit only the
   real bars, not the faint repeats.
 - **Analysed chords lane:** always at the top, one row, with alternative readings in small text.
-  Click a chord to edit it (Flow 4).
+  Click a chord to edit it (Flow 4). A switch in its header colours notes by how they fit the
+  harmony: chord tones in the accent colour, colour tones (tensions that sit well) teal, clashes
+  red (FR-A6).
 - **Focused lane:** a piano roll for chords, bass and lead lanes, and a step grid for drums. The
   piano roll covers the whole piano range and opens on the lane function's home register (D31).
 - **Thin strips:** the other lanes, so you can see how they line up.
@@ -181,8 +183,13 @@ become the end-to-end tests later (04, last section).
    └──────────────────────────────────────────────┘
    ```
 
-3. **Apply.** The chosen lanes change. If a note now clashes, it's marked in its lane, and the
-   action bar offers `1 clash in Lead, bar 3   [Nearest chord tone] [Keep] [Redo this bar]`.
+3. **Apply.** Chosen chords lanes take the chord. Other chosen lanes keep their pitches (01): if a
+   note now clashes, it's marked in its lane, and the action bar offers
+   `1 clash with Fm7 in Lead, bar 3   [Nearest chord tone] [Keep] [Redo bar 3]`.
+
+As built in M2: chords and lead lanes are ticked by default and bass lanes aren't, since the bass
+usually decides the chord rather than following it. Preview comes with ghosts in M4, and Redo with
+the generators in M3; until then Redo is shown but disabled.
 
 ### Flow 5. Shape a rhythm (FR-T1–T4, FR-E4)
 

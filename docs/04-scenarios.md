@@ -706,3 +706,36 @@ An idea from you for when we get to prototyping: turn every scenario into an end
 so the prototype has to support all of them. The test takes a screenshot after every step, so each
 scenario can be checked visually, step by step. This is one more reason to keep the scenarios concrete,
 with numbered steps that each have a visible result.
+
+---
+
+## Automated tests
+
+Each scenario becomes a Playwright test in `e2e/`, with one screenshot per step in
+`e2e/screenshots/<scenario>/` (D25), so you can look through a scenario step by step. A test starts
+as soon as some of its steps work, and grows as milestones land. The table says when.
+
+**Now:** S1 has a partial test since M1 (steps 1–2), S13 a full one since the song library, and
+S9 a partial one in M2 (steps 1, 4 and 5).
+
+| Scenario | Partial test after | Full test after | Steps that wait, and why | Device-only steps |
+|---|---|---|---|---|
+| S1 Deep house stab loop | M1 (1–2). M2 adds the readings in 2 and the bass reading in 6, with the bass entered by hand | M6 | 3 and 6 need lane rhythms and building against a lane (M3). 4–5 need moves H20, R1 (M4). 7 needs printing (FR-R1, Core, M6). Step 2 wants Am9 first "because you asked for it": M2 does that, since typed chords count as base chords, with Cmaj7 as the alternative | 7: mocked MIDI output |
+| S2 Modern jazz reharmonisation | M4: a 4-bar version (1, 2, 3 short answer, 5, 7, 8 swing and comping) | Not within M0–M6 | It's 8 to 12 bars, and long passages are deferred (F7, D19). Walking bass is Later (FR-T13). The pairing toggle (FR-M7) and "hear with and without" (FR-X4) are Core, so M6. The detour planner (FR-T6) is Proto but not yet in a milestone; assumed M4 | None |
+| S3 Melody first | M2: the melody entered by hand, the reading from the melody alone, note colours (6) | M6 | Capture and partial quantise (FR-E7, Core), key from a melody (FR-A7, Core), harmonise (FR-T8, Core) and the chord list for one note all come with M6 | 1: mocked MIDI input, or enter the melody by hand |
+| S4 Groove-first breakbeat | M3 (1, 3, 4, 7, with one breakbeat lens for the song) | Not within M0–M6 | 2 needs the tension curve (FR-T14, Later). 5–6 need moves R5, R11 (M4). A lens on rhythm only needs lenses per lane (FR-L8, Core, M6). 8 needs printing (M6) | 8: mocked MIDI output |
+| S5 Free jam | M6 (1, 4–5: "keep that" from capture) | Not within M0–M6 | Chord pads are Later (FR-T12). Capture is Core (FR-E8, M6). Following the device clock is Core (FR-S5, M6) | 3–4: mocked MIDI input. 6: mocked MIDI clock |
+| S6 Printing a long progression | M6: a 4-bar print | Not within M0–M6 | 12 bars need long passages and fitting with the device's scale (FR-R4, Later) | 3–5: mocked MIDI output and clock. 6 (listening back on the device) is left out |
+| S7 Clone and elaborate, scenes | M2 (1, 2, 6 and 7, with one pattern per lane: the lead's F turning G into G7, the F coloured as tense over Em7) | M6 | Clones (FR-P1) and scenes (FR-P2) come with M5. Building against drums is M3. Ghost notes and fills (R5, R11) are M4; colour H23 isn't in the first catalogue (M6). Latin on rhythm needs lenses per lane (FR-L8, Core, M6). 9 needs printing (M6) | 9: mocked MIDI output |
+| S8 Changing your mind | M1 (1, and 4 with hand edits) | M5 | 3 needs re-rolls and their history (FR-T2, FR-T3, M3). 2 needs moves H1, H4 (M4). 6 needs clones and scenes (M5). Step 5 is the problem that clones answer; it needs nothing more | None |
+| S9 Old jazz melody | M2 (1, 4 with the chord typed, 5) | M4 | Comping in 1 and the skeleton in 2 need M3. The enclosure in 3, the tritone sub in 4 and "why?" in 6 need M4 | None |
+| S10 Techno, one chord | M2 (1–2) | M6 | Three hits over eight steps (R3) isn't in the first catalogue: M3 if its generators cover it, otherwise M6. Periodic variation (R11) is M4; offering it as a clone (FR-T10) and "can't do that with notes" (FR-T11) are Core, M6. Step 5 happens on the device and has nothing to test | None |
+| S11 Building backward | M4 (3–4, with the chord typed instead of captured) | M6 | Chord capture and keeping a played voicing (FR-E9, FR-E10) are Core, M6. The planner is assumed M4 | 1: mocked MIDI input |
+| S12 The next evening | M1 (1, reopening the song) | M6 | 2 needs the no-device notice and app/device lanes (FR-S4, FR-L9, Core). 3 needs the to-do list (FR-H3, Core). 4 needs clones (M5) and R11 (M4). 5 needs print state (FR-R3, Core) and the scene grid (M5) | 6: mocked MIDI output |
+| S13 Starting over | – | Done (song library, during M1 try-out) | – | None |
+
+**The device in tests.** The tests run in Firefox with no OP-XY. Steps that send to the device use
+a mocked MIDI output: the test replaces `navigator.requestMIDIAccess` with a fake that records every
+message, and checks the notes, channels and timing. Steps that play into the app (capture, the
+device clock) use a mocked MIDI input that sends notes or clock. Steps that need ears on the real
+device are left out; the screenshot of the step before still shows what the app looked like.

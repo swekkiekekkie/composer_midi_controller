@@ -72,6 +72,11 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 |---|---|
 | `readings.ts` | Lists the chords a set of sounding notes could be, most likely first, with a short list of named penalties (missing root, bass not the root, missing 3rd or 7th, and so on). The first building block of effective harmony (P3). |
 | `readings.test.ts` | The P3 table and both readings of C E G B from S1. |
+| `harmony.ts` | Effective harmony (P3, FR-A1, FR-A2): what all sounding lanes add up to, summarised per span. Every lane that isn't muted or drums plays on repeat over the song cycle, as in playback. Beat by beat, each pitch class is weighted by how long it sounds (lead lanes count 0.6, a short note off the beat 0.3 more), and counts when it reaches 0.25 of a beat. The counted notes are read as chords; if none holds them all, the weakest is set aside as a non-chord tone. Chords typed in a chords lane are base chords: where what sounds fits inside one, it goes first (C E G A under a typed C6 reads C6, not Am7), and a slash bass is shown only when a bass lane plays it. Neighbouring beats with the same top reading merge into one span, so the reading doesn't flicker. |
+| `harmony.test.ts` | S1's C E G B alone and over an A bass, the P3 table (held B♭ makes C7, a passing B♭ doesn't), spans splitting at a chord change, a short bass repeating under a longer chords pattern, non-chord tones set aside, muted lanes and drums ignored, no gaps, and base chords (C6 over Am7, Am9 over Cmaj7, no slash for an inverted voicing, the plain reading winning when the lead goes outside the typed chord). |
+| `fit.ts` | How a note fits the chord around it (FR-A6): chord tone, colour tone (a tension that sits well, like a 9th, an 11th on minor, a ♯11 on major, altered tones on dominants) or clash (like an 11th over a major third). Gives every note in a lane its fit; a pattern shorter than the song plays under several chords, and the worst fit counts. |
+| `apply.ts` | Editing through the analysed chords lane (D17, FR-A4, FR-A5): chosen chords lanes take the chord (re-voiced over the span, mapped into a shorter pattern); other chosen lanes keep their pitches (01) and their clashing notes are returned. Also the "nearest chord tone" fix, which prefers the tone below on a tie. |
+| `fit.test.ts` | Fit categories, S9's E clashing with Fm7, worst fit across repeats, the S9 edit (chords re-voiced, the lead's E marked, the bass untouched), nearest chord tone. |
 
 **Engine: voicing** (`src/engine/voicing/`)
 
@@ -112,13 +117,14 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 
 | File | What it does |
 |---|---|
-| `store.ts` | The Zustand store: the open song and its id in the library, focused lane, selection and undo history. Every lane edit goes through `changeLane`, which records it for that lane's undo. Song-wide settings (name included) and mute sit outside lane history. Loading another song clears focus, selection and undo history. A vanilla store, so the audio transport can read it without React. |
+| `store.ts` | The Zustand store: the open song and its id in the library, focused lane, selection (notes, a chord-strip span, or a span of the analysed chords lane), undo history, clashes waiting for a choice after an edit through the analysed lane, and whether notes are coloured by fit. Every lane edit goes through `changeLane`, which records it for that lane's undo. Song-wide settings (name included) and mute sit outside lane history. Loading another song clears focus, selection and undo history. A vanilla store, so the audio transport can read it without React. |
 | `history.ts` | Undo and redo per lane (F17). Each lane has its own past and future, so undoing in the drums never takes back a chord. |
 | `clipboard.ts` | Copy, cut and paste of notes, across lanes. Paste goes to the step under the mouse in the focused lane's editor, otherwise straight after the copied block. Repeated pastes keep going, so Ctrl+V several times fills the pattern. |
 | `persist.ts` | Automatic saving of the open song into its library slot shortly after every change, and right away when switching songs or leaving the page. On start it reopens the last song, brings in the single song saved before the library existed, or makes a new one. A song that can't be read is never overwritten. Tracks whether the last save worked, for the "Not saved" warning. |
 | `library.ts` | The song library (D34): one stored entry per song plus an index of names, dates, lens and lane count, and the id of the open song. Behind a small key-value interface, so it can move from local storage to IndexedDB later. Every storage access is guarded: reads fall back to nothing, writes report failure. |
 | `songs.ts` | The song menu's actions: new, open, duplicate, delete, save to file (a download, as Firefox has no save-to-file API) and load from file (added as a new song, never overwriting; a non-song file is refused with a message). Each switch writes the pending autosave first. |
 | `library.test.ts` | The library over an in-memory storage (including full and missing storage, and ordering of saves in the same millisecond), and the song actions: bringing in the old single save, reopening the last song, new and open again, never overwriting an unreadable song, duplicate and delete, loading files, safe file names. |
+| `harmony.ts` (state) | Computes the song's effective harmony once per song version and shares it with the analysed chords lane and the note colours. |
 | `store.test.ts` | S8's undo case (drums undo leaves the chords alone), muting without touching history, tempo limits, and a lens change that changes no notes. |
 
 **Audio** (`src/audio/`)
@@ -138,14 +144,16 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `main.tsx` | Opens the last song from the library, creates the store, starts autosave and renders the app. |
 | `App.tsx` | The page: top bar, Lanes view, action bar, keyboard shortcuts. |
 | `TopBar.tsx` | One row: play, the song menu and the Lanes/Scenes switch on the left, the song's settings as labelled fields in the middle (tempo, swing and its grid, key, lens; no loop length, which is per pattern, D28), and the sound output on the right. |
-| `LanesView.tsx` | The analysed chords row (a placeholder until M2), one row per lane, and "+ Add lane". The focused lane shows its editor; the others show a thin strip. |
+| `LanesView.tsx` | The analysed chords row, one row per lane, and "+ Add lane". The focused lane shows its editor; the others show a thin strip. |
 | `LaneHeader.tsx` | A lane's name, renamed by double-clicking. The function is shown only when the name doesn't already say it, and can't be changed (D26). A mute button is always visible (D27). Remove is a small, separate button in the top right, red on hover, because it's destructive. When focused, also the pattern length (1, 2 or 4 bars, undoable) with ×2 beside it to double the pattern and repeat its contents (D33), the sound (only those that suit the function), MIDI channel, and undo and redo for this lane. |
 | `AddLane.tsx` | "+ Add lane", which opens the four function choices when clicked. |
 | `ChordStrip.tsx` | The row of beat cells above a chords lane, with chord spans as labelled blocks. Drag across beats, or click a chord, to select a span for the action bar. Past a shorter pattern's end the chords repeat faintly and can't be selected. |
-| `PianoRoll.tsx` | The note editor for chords, bass and lead lanes. It covers the whole piano range, so no note is ever out of sight, with black-key rows darker than white-key rows, like a keyboard, and opens on the notes or on the function's home register. Click a note to select it (Shift adds), double-click to select its whole stab (D22), drag to move, drag the right edge to resize. Drag on empty space draws a selection rectangle, and a plain click there adds a note. Adding or clicking a note plays it, and dragging notes to another pitch plays them there (D32). Right-click deletes; sweeping with the right button held deletes several. Each gesture is one undo step. Shows the other lanes' note starts faintly (P2), scrolls to notes that appear out of view, and tells the clipboard where the mouse is. When the pattern is shorter than the song's longest, the bars after it are shaded behind an accent line and show the notes repeating faintly; editing happens in the first pass only. |
+| `PianoRoll.tsx` | The note editor for chords, bass and lead lanes. It covers the whole piano range, so no note is ever out of sight, with black-key rows darker than white-key rows, like a keyboard, and opens on the notes or on the function's home register. Click a note to select it (Shift adds), double-click to select its whole stab (D22), drag to move, drag the right edge to resize. Drag on empty space draws a selection rectangle, and a plain click there adds a note. Adding or clicking a note plays it, and dragging notes to another pitch plays them there (D32). Right-click deletes; sweeping with the right button held deletes several. Each gesture is one undo step. Colours notes by how they fit the harmony (chord tone in the accent colour, colour tone teal, clash red) when colours are on, outlines notes marked as clashes, shows the other lanes' note starts faintly (P2), scrolls to notes that appear out of view, and tells the clipboard where the mouse is. When the pattern is shorter than the song's longest, the bars after it are shaded behind an accent line and show the notes repeating faintly; editing happens in the first pass only. |
 | `DrumGrid.tsx` | The step grid for drums lanes, with row labels in the shared gutter. Click toggles a hit, Shift-click toggles its accent. A new hit plays. Cells are labelled buttons, so tests can click them. Steps past a shorter pattern's end show its repeat faintly and are disabled. |
-| `LaneStrip.tsx` | The thin view of an unfocused lane: its notes in miniature, with bar lines and the playhead, and a shorter pattern's repeats drawn faintly. Click to focus. |
-| `ActionBar.tsx` | Appears at the bottom when something is selected. For a span: the chord input (Flow 2) and Clear; an entered chord plays its new voicing. For notes: Delete. |
+| `LaneStrip.tsx` | The thin view of an unfocused lane: its notes in miniature, with bar lines and the playhead, and a shorter pattern's repeats drawn faintly. Notes are coloured by fit when colours are on. Click to focus. |
+| `ActionBar.tsx` | Appears at the bottom when something is selected. For a span: the chord input (Flow 2) and Clear; an entered chord plays its new voicing. For notes: Delete. For a span of the analysed chords lane and for clashes: see `AnalysisActions.tsx`. Clashes waiting for a choice take priority. |
+| `AnalysedLane.tsx` | The analysed chords lane (D17): one block per span with the most likely reading and up to two alternatives, the playhead, and the Colours switch in its header (FR-A6). Click a block to edit it through the action bar. |
+| `AnalysisActions.tsx` | Flow 4 in the action bar: type a chord for an analysed span and tick the lanes it reaches (chords and lead ticked by default, bass not, since the bass usually decides the chord), then Apply. Afterwards, any clashes: "Nearest chord tone", "Keep", and "Redo" (disabled until the generators of M3). |
 | `useKeyboard.ts` | Shortcuts for visible buttons: Space to play, Delete, Escape, Ctrl+Z / Ctrl+Shift+Z for undo and redo in the focused lane, Ctrl+C / X / V for copy, cut and paste, Ctrl+A to select all notes in the lane, Ctrl+S to save to a file and Ctrl+O to open a song (these two also while typing, so the browser's own dialogs never appear). |
 | `SongMenu.tsx` | The song's name (click to rename) and the ▾ menu: New song, Open…, Duplicate, Save to file…, Load from file… (through a hidden file input). Shows "Not saved" when the browser won't store the song, and an error when a file isn't a song. Stops playback before switching songs. |
 | `OpenDialog.tsx` | The Open list: songs most recently edited first, with lens, lane count and when edited, the open one marked. Click to open, × to delete after a confirm. |
@@ -160,6 +168,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | File | What it does |
 |---|---|
 | `e2e/steps.ts` | Saves a numbered screenshot per scenario step to `e2e/screenshots/<scenario>/` (D25). |
+| `e2e/s9-old-jazz.spec.ts` | S9 as far as M2 goes: C6, A7, Dm7, G7 entered and read back by the analysed chords lane; a lead line in bar 3; bar 3 set to Fm7 through the analysed lane for chords and lead; the lead's E marked as a clash and moved to E♭; colours switched off. |
 | `e2e/s13-start-over.spec.ts` | S13: rename the song, add a lane, New song, open the first one again from the list (Ctrl+O), save to a file and load it back as a new song, a non-song file refused, the open song surviving a reload, and deleting a song. |
 | `e2e/s1-deep-house.spec.ts` | S1 as far as M1 goes: lens, a drums lane with the lens pattern set to 2 bars in its header, a chords lane, Am9 entered as four notes. Placing a drum hit and entering the chord each start a sound (counted by wrapping the audio context). Then note editing: select one note, right-click delete, drag-select, copy and paste. Then undo and redo in that lane, muting the drums, the song surviving a reload, the chords shortened to 1 bar repeating faintly, and ×2 doubling them back to 2 bars with Am9 twice. |
 | `vite.config.ts` | Vite and Vitest settings. The dev server is on port 5310. |
@@ -191,6 +200,37 @@ These need you and the device, so I'll write the scripts and you run them.
 
 ---
 
+## Scenario tests
+
+Every scenario in 04 becomes a Playwright test with a screenshot per step (D25). A milestone is
+done only when the scenario tests listed for it are added or extended, and pass. When a test can't
+cover a step yet, it stops before it; the next milestone extends it. The full table, with the
+reasons per step, is in [04, Automated tests](04-scenarios.md#automated-tests).
+
+| Milestone | Scenario tests to add or extend |
+|---|---|
+| M1 (done) | S1 steps 1–2. S13 in full. Possible but not built yet: S8 steps 1 and 4, S12 step 1 |
+| M2 | S9 steps 1, 4, 5 (being built). S1 readings in step 2, and step 6 with the bass entered by hand. S3 with the melody entered by hand, the reading and the colours. S7 steps 1, 2, 6, 7 with one pattern per lane. S10 steps 1–2 |
+| M3 | S1 steps 3 and 6. S4 steps 1, 3, 4, 7. S8 steps 3–4. S9 comping in step 1, and step 2 (skeleton). S10 step 3, if the generators cover R3 |
+| M4 | S1 steps 4–5. S2 as a 4-bar version. S4 steps 5–6. S8 step 2. S9 in full. S11 steps 3–4 with the chord typed |
+| M5 | S7 steps 3, 5, 8. S8 in full. S12 step 4 |
+| M6 | S1, S3, S7, S10, S11 and S12 in full. S4, S5 and S6 as far as they go |
+| Not within M0–M6 | S2 in full (long passages, walking bass), S4 step 2 (tension curve), S5 pads, S6 in full (long passages, the device's scale) |
+
+The detour planner (FR-T6) is Proto but isn't in a milestone yet. The table assumes it comes with
+the moves in M4.
+
+**The device in tests:** steps that send to the OP-XY use a mocked MIDI output that records every
+message; steps that play into the app (capture, clock) use a mocked MIDI input. Steps that need
+ears on the real device are left out.
+
+**Looking at the screenshots:** run `pnpm e2e`, then open
+`e2e/screenshots/<scenario>/NN-step.png`, numbered in step order (for example
+`e2e/screenshots/s9-old-jazz/04-clash-marked.png`). They're rewritten on every run and not
+committed.
+
+---
+
 ## Status
 
 **M0 is done,** apart from the two OP-XY measurements.
@@ -206,12 +246,24 @@ These need you and the device, so I'll write the scripts and you run them.
 - reload without losing anything
 - start new songs, open, duplicate, rename and delete them, and save and load song files
 
-Unit tests (90) and the S1 and S13 scenario tests pass. Not tested yet: MIDI out to the real OP-XY, and how
+**M2 is built and needs your try-out.** You can:
+
+- see the analysed chords lane read what all lanes add up to, with alternatives, per span
+- see a chord you typed read back as typed, with the other reading as an alternative (S1: Am9, or Cmaj7)
+- click a span of the analysed lane, type a chord and choose which lanes it reaches (Flow 4)
+- after that, resolve marked clashes: nearest chord tone or keep (redo comes with M3)
+- see notes coloured by fit (chord tone, colour tone, clash), and switch colours off
+
+Still to do for M2's definition of done (Scenario tests above): S9 step 4, S1 step 6 with a bass
+entered by hand, S3, S7 steps 1, 2, 6, 7 and S10 steps 1–2.
+
+Unit tests (109) and the S1, S9 and S13 scenario tests pass. Not tested yet: MIDI out to the real OP-XY, and how
 the preview sounds feel.
 
 **Known rough edges:**
 
-- Readings list chords that add tones nobody plays, such as D♭9 for D♭ F A♭ C♭. They should rank lower or drop out. For M2.
+- Readings list chords that add tones nobody plays, such as D♭9 for D♭ F A♭ C♭. They should rank lower or drop out.
+- Which notes count in the analysis uses fixed weights (lead 0.6, passing notes 0.3, threshold 0.25 of a beat). There's no way to override it yet (FR-A9, Later).
 - Entering a chord over existing notes turns every stab into the full chord. It should keep each stab's note count and the top-note contour (D35, FR-E17). Planned right after M2.
 - A chords lane plays entered chords as held blocks. Stab rhythms from the lane's function come in M3 (FR-T1).
 - Shortening a pattern hides notes beyond it without deleting them. They come back when the pattern gets longer again.

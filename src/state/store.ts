@@ -13,12 +13,26 @@ import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import { createLane, createSong } from '../engine/model/song';
 import type { Tick } from '../engine/model/time';
-import type { Id, Lane, LaneFunction, Song, SongKey, Swing } from '../engine/model/types';
+import type { Clash } from '../engine/analysis/apply';
+import type { ChordRef, Id, Lane, LaneFunction, Song, SongKey, Swing } from '../engine/model/types';
 import { record, redo, undo, type History } from './history';
 
 export type Selection =
   | { kind: 'notes'; laneId: Id; noteIds: Id[] }
-  | { kind: 'span'; laneId: Id; start: Tick; end: Tick };
+  | { kind: 'span'; laneId: Id; start: Tick; end: Tick }
+  /** A span of the analysed chords lane, in ticks of the song cycle (Flow 4). */
+  | { kind: 'analysis'; start: Tick; end: Tick };
+
+/**
+ * Notes marked after an edit through the analysed chords lane, waiting for you to choose:
+ * nearest chord tone, keep, or redo the span (FR-A5).
+ */
+export interface PendingClashes {
+  chord: ChordRef;
+  start: Tick;
+  end: Tick;
+  clashes: Clash[];
+}
 
 export interface AppState {
   /** The open song's id in the library. */
@@ -27,6 +41,9 @@ export interface AppState {
   focusedLaneId: Id | null;
   selection: Selection | null;
   history: History;
+  pendingClashes: PendingClashes | null;
+  /** Colour notes by how they fit the harmony (FR-A6). A view setting: not saved, not undone. */
+  showFit: boolean;
 
   loadSong: (song: Song, songId: string) => void;
   renameSong: (name: string) => void;
@@ -46,6 +63,13 @@ export interface AppState {
   redoLane: (laneId: Id) => void;
 
   select: (selection: Selection | null) => void;
+  setPendingClashes: (pending: PendingClashes | null) => void;
+  setShowFit: (show: boolean) => void;
+}
+
+/** The lane a selection belongs to, or null for a span of the analysed chords lane. */
+export function selectionLane(selection: Selection | null): Id | null {
+  return selection && selection.kind !== 'analysis' ? selection.laneId : null;
 }
 
 function replaceLane(song: Song, lane: Lane): Song {
@@ -59,8 +83,11 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     focusedLaneId: initial.lanes[0]?.id ?? null,
     selection: null,
     history: {},
+    pendingClashes: null,
+    showFit: true,
 
-    loadSong: (song, songId) => set({ songId, song, focusedLaneId: song.lanes[0]?.id ?? null, selection: null, history: {} }),
+    loadSong: (song, songId) =>
+      set({ songId, song, focusedLaneId: song.lanes[0]?.id ?? null, selection: null, history: {}, pendingClashes: null }),
     renameSong: (name) => {
       const trimmed = name.trim();
       if (trimmed) set((s) => ({ song: { ...s.song, name: trimmed } }));
@@ -88,12 +115,12 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
           song: { ...s.song, lanes },
           history,
           focusedLaneId: s.focusedLaneId === laneId ? (lanes[0]?.id ?? null) : s.focusedLaneId,
-          selection: s.selection?.laneId === laneId ? null : s.selection,
+          selection: selectionLane(s.selection) === laneId ? null : s.selection,
         };
       }),
 
     focusLane: (laneId) =>
-      set((s) => ({ focusedLaneId: laneId, selection: s.selection?.laneId === laneId ? s.selection : null })),
+      set((s) => ({ focusedLaneId: laneId, selection: selectionLane(s.selection) === laneId ? s.selection : null })),
 
     changeLane: (laneId, edit) => {
       const before = get().song.lanes.find((l) => l.id === laneId);
@@ -116,6 +143,8 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     },
 
     select: (selection) => set({ selection }),
+    setPendingClashes: (pendingClashes) => set({ pendingClashes }),
+    setShowFit: (showFit) => set({ showFit }),
   }));
 }
 

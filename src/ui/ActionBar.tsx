@@ -1,7 +1,8 @@
 /**
  * The action bar (07): appears when something is selected, and offers what can be done with
- * it. In M1 that's entering a chord over a span (Flow 2) and deleting notes. Moves, rhythm
- * and "why?" join in later milestones.
+ * it: entering a chord over a span (Flow 2), deleting notes, editing through the analysed
+ * chords lane (Flow 4), and the clashes such an edit leaves (they take priority). Moves,
+ * rhythm and "why?" join in later milestones.
  */
 
 import { useState } from 'react';
@@ -13,6 +14,7 @@ import { TICKS_PER_BEAT, formatPosition } from '../engine/model/time';
 import { currentPattern } from '../engine/model/types';
 import { formatChord, parseChordSymbol } from '../engine/theory/chord';
 import { getAppStore, useApp, type Selection } from '../state/store';
+import { AnalysisActions, ClashActions } from './AnalysisActions';
 
 function SpanActions({ selection }: { selection: Extract<Selection, { kind: 'span' }> }) {
   const lane = useApp((s) => s.song.lanes.find((l) => l.id === selection.laneId));
@@ -89,16 +91,26 @@ function NoteActions({ selection }: { selection: Extract<Selection, { kind: 'not
 
 export function ActionBar() {
   const selection = useApp((s) => s.selection);
-  if (!selection) return null;
+  const pending = useApp((s) => s.pendingClashes);
+  if (!selection && !pending) return null;
+  const store = getAppStore().getState();
   return (
     <div className="action-bar" role="toolbar" aria-label="Selection actions">
-      {selection.kind === 'span' ? (
+      {pending ? (
+        <ClashActions pending={pending} />
+      ) : selection!.kind === 'span' ? (
         // Keyed by the span, so a new selection gets a fresh, focused input.
-        <SpanActions key={`${selection.laneId}:${selection.start}:${selection.end}`} selection={selection} />
+        <SpanActions key={`${selection!.laneId}:${selection!.start}:${selection!.end}`} selection={selection!} />
+      ) : selection!.kind === 'analysis' ? (
+        <AnalysisActions key={`analysis:${selection!.start}:${selection!.end}`} selection={selection!} />
       ) : (
-        <NoteActions selection={selection} />
+        <NoteActions selection={selection!} />
       )}
-      <button className="quiet close" aria-label="Clear selection" onClick={() => getAppStore().getState().select(null)}>
+      <button
+        className="quiet close"
+        aria-label={pending ? 'Keep and close' : 'Clear selection'}
+        onClick={() => (pending ? store.setPendingClashes(null) : store.select(null))}
+      >
         ×
       </button>
     </div>

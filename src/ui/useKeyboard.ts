@@ -58,7 +58,8 @@ export function useKeyboard(): void {
         if (!sel) return;
         e.preventDefault();
         if (sel.kind === 'notes') state.changeLane(sel.laneId, (l) => deleteNotes(l, sel.noteIds));
-        else state.changeLane(sel.laneId, (l) => clearSpan(l, sel.start, sel.end));
+        else if (sel.kind === 'span') state.changeLane(sel.laneId, (l) => clearSpan(l, sel.start, sel.end));
+        else return; // the analysed chords lane has nothing to delete
         state.select(null);
       } else if (mod && e.key.toLowerCase() === 'z' && state.focusedLaneId) {
         e.preventDefault();

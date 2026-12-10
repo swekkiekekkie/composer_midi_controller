@@ -69,6 +69,10 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await expect(notes).toHaveCount(4);
   // Entering a chord plays its voicing.
   expect(await soundsStarted()).toBeGreaterThan(beforeChord);
+  // The analysed chords lane reads it as typed, with the stab's other reading (S1: C E G B is
+  // Cmaj7 on its own).
+  await expect(page.locator('.analysed-span:not(.empty) .analysed-name')).toHaveText(['Am9']);
+  await expect(page.locator('.analysed-span:not(.empty) .analysed-alt')).toContainText('Cmaj7');
   await step('am9-entered');
 
   // Note editing: click one note selects only that note; right-click deletes it.

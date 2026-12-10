@@ -6,7 +6,9 @@
 
 import { TICKS_PER_BAR } from '../engine/model/time';
 import { currentPattern, patternTicks, type Lane } from '../engine/model/types';
-import { getAppStore } from '../state/store';
+import { laneFits } from '../engine/analysis/fit';
+import { useHarmony } from '../state/harmony';
+import { getAppStore, useApp } from '../state/store';
 import { repeatOffsets, tickToX, useCycle, usePlayhead, useWidth } from './grid';
 import './drums.css';
 
@@ -21,6 +23,9 @@ export function LaneStrip({ lane }: { lane: Lane }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const playhead = usePlayhead();
   const notes = pattern.notes;
+  const showFit = useApp((s) => s.showFit);
+  const harmony = useHarmony();
+  const fits = showFit ? laneFits(lane, harmony, cycle) : new Map();
 
   // Melodic lanes map pitch to height over the lane's own range; drums draw one tick per hit.
   const pitches = notes.map((n) => n.pitch);
@@ -64,7 +69,7 @@ export function LaneStrip({ lane }: { lane: Lane }) {
                   return <rect key={key} className="strip-hit" style={faint} x={x} y={PAD} width={2} height={HEIGHT - 2 * PAD} />;
                 }
                 const w = Math.max(2, tickToX(Math.min(n.duration, loopLength - n.start), width, cycle) - 1);
-                return <rect key={key} className="strip-note" style={faint} x={x} y={y(n.pitch)} width={w} height={2} />;
+                return <rect key={key} className={`strip-note${fits.has(n.id) ? ` fit-${fits.get(n.id)}` : ''}`} style={faint} x={x} y={y(n.pitch)} width={w} height={2} />;
               }),
           )}
           {playhead !== null && (

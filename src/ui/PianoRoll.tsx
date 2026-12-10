@@ -23,7 +23,9 @@ import { addNote, deleteNotes, moveNotes, resizeNotes, stabGroup } from '../engi
 import { TICKS_PER_BEAT, TICKS_PER_BAR, TICKS_PER_STEP, type Tick } from '../engine/model/time';
 import { FULL_RANGE, registerCentre } from '../engine/model/registers';
 import { currentPattern, patternTicks, type Id, type Lane, type Note } from '../engine/model/types';
+import { laneFits } from '../engine/analysis/fit';
 import { setPasteTarget } from '../state/clipboard';
+import { useHarmony } from '../state/harmony';
 import { getAppStore, useApp } from '../state/store';
 import { repeatOffsets, tickToX, useCycle, usePlayhead, useWidth, xToStep } from './grid';
 import './editors.css';
@@ -62,6 +64,13 @@ export function PianoRoll({ lane }: { lane: Lane }) {
   const loopLength = patternTicks(pattern);
   const stepWidth = width / (cycle / TICKS_PER_STEP);
   const selectedIds = new Set(selection?.kind === 'notes' && selection.laneId === lane.id ? selection.noteIds : []);
+  // Note colours by fit with the harmony (FR-A6), and notes marked as clashes after an edit
+  // through the analysed chords lane (FR-A5).
+  const showFit = useApp((s) => s.showFit);
+  const harmony = useHarmony();
+  const fits = showFit ? laneFits(lane, harmony, cycle) : new Map();
+  const pending = useApp((s) => s.pendingClashes);
+  const markedIds = new Set(pending?.clashes.filter((c) => c.laneId === lane.id).flatMap((c) => c.noteIds) ?? []);
 
   const yOf = (pitch: number) => (high - pitch) * ROW_HEIGHT;
   const xOf = (tick: Tick) => tickToX(tick, width, cycle);
@@ -369,7 +378,12 @@ export function PianoRoll({ lane }: { lane: Lane }) {
               return (
                 <rect
                   key={n.id}
-                  className={selected ? 'roll-note selected' : 'roll-note'}
+                  className={[
+                    'roll-note',
+                    fits.has(n.id) ? `fit-${fits.get(n.id)}` : '',
+                    markedIds.has(n.id) ? 'marked' : '',
+                    selected ? 'selected' : '',
+                  ].join(' ')}
                   data-note-id={n.id}
                   x={xOf(n.start) + 0.5}
                   y={yOf(n.pitch) + 0.5}

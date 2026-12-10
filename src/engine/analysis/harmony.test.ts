@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest';
+import { addNote } from '../model/notes';
+import { createLane, createSong } from '../model/song';
+import { TICKS_PER_BAR, TICKS_PER_STEP } from '../model/time';
+import { songCycleTicks, type Lane, type LaneFunction, type Song } from '../model/types';
+import { formatChord, parseChordSymbol } from '../theory/chord';
+import { toChordRef } from '../model/chords';
+import { analyseHarmony, type HarmonySpan } from './harmony';
+
+type N = [pitch: number, start: number, duration: number];
+
+function lane(song: Song, fn: LaneFunction, bars: 1 | 2 | 4, notes: N[]): Lane {
+  let l = createLane(song, fn, bars);
+  l = { ...l, patterns: [{ ...l.patterns[0]!, notes: [] }] };
+  for (const [pitch, start, duration] of notes) l = addNote(l, { pitch, start, duration, velocity: 90 }).lane;
+  return l;
+}
+
+function songWith(...build: ((song: Song) => Lane)[]): Song {
+  const song = createSong();
+  return { ...song, lanes: build.map((b) => b(song)) };
+}
+
+const held = (pitches: number[], start: number, duration: number): N[] => pitches.map((p) => [p, start, duration]);
+const tops = (spans: HarmonySpan[]) => spans.map((s) => (s.readings[0] ? formatChord(s.readings[0].chord) : null));
+const CEGB = [60, 64, 67, 71];
+
+function expectContiguous(song: Song, spans: HarmonySpan[]) {
+  expect(spans[0]!.start).toBe(0);
+  expect(spans.at(-1)!.end).toBe(songCycleTicks(song));
+  for (let i = 1; i < spans.length; i++) expect(spans[i]!.start).toBe(spans[i - 1]!.end);
+}
+
+describe('effective harmony', () => {
+  it('reads C E G B alone as Cmaj7, in one span (S1)', () => {
+    const song = songWith((s) => lane(s, 'chords', 2, held(CEGB, 0, 2 * TICKS_PER_BAR)));
+    const spans = analyseHarmony(song);
+    expect(tops(spans)).toEqual(['Cmaj7']);
+    expectContiguous(song, spans);
+  });
+
+  it('reads the same stab over an A bass as Am9, with Cmaj7 among the alternatives (S1)', () => {
+    const song = songWith(
+      (s) => lane(s, 'chords', 2, held(CEGB, 0, 2 * TICKS_PER_BAR)),
+      (s) => lane(s, 'bass', 2, [[33, 0, 2 * TICKS_PER_BAR]]),
+    );
+    const spans = analyseHarmony(song);
+    expect(tops(spans)).toEqual(['Am9']);
+    expect(spans[0]!.bass).toBe(9);
+    // Cmaj13/A: the same stab with C as root, over the A bass.
+    expect(spans[0]!.readings.some((r) => formatChord(r.chord).startsWith('Cmaj'))).toBe(true);
+  });
+
+  it('turns C into C7 with a held B♭ in the lead (P3)', () => {
+    const song = songWith(
+      (s) => lane(s, 'chords', 1, held([60, 64, 67], 0, TICKS_PER_BAR)),
+      (s) => lane(s, 'lead', 1, [[70, 0, TICKS_PER_BAR]]),
+    );
+    expect(tops(analyseHarmony(song))).toEqual(['C7']);
+  });
+
+  it('ignores a passing B♭: a 16th off the beat (P3)', () => {
+    const song = songWith(
+      (s) => lane(s, 'chords', 1, held([60, 64, 67], 0, TICKS_PER_BAR)),
+      (s) => lane(s, 'lead', 1, [[70, TICKS_PER_STEP, TICKS_PER_STEP]]),
+    );
+    const spans = analyseHarmony(song);
+    expect(tops(spans)).toEqual(['C']);
+    expect(spans[0]!.counted).toEqual([0, 4, 7]);
+  });
+
+  it('splits at the bar line when the chord changes', () => {
+    const song = songWith(
+      (s) => lane(s, 'chords', 2, [...held(CEGB, 0, TICKS_PER_BAR), ...held([62, 65, 69, 72], TICKS_PER_BAR, TICKS_PER_BAR)]),
+      (s) => lane(s, 'bass', 2, [[33, 0, TICKS_PER_BAR], [38, TICKS_PER_BAR, TICKS_PER_BAR]]),
+    );
+    const spans = analyseHarmony(song);
+    expect(tops(spans)).toEqual(['Am9', 'Dm7']);
+    expect(spans.map((s) => [s.start, s.end])).toEqual([[0, TICKS_PER_BAR], [TICKS_PER_BAR, 2 * TICKS_PER_BAR]]);
+  });
+
+  it('repeats a 1-bar bass pattern under a 2-bar chords pattern', () => {
+    const song = songWith(
+      (s) => lane(s, 'chords', 2, held(CEGB, 0, 2 * TICKS_PER_BAR)),
+      (s) => lane(s, 'bass', 1, [[33, 0, TICKS_PER_BAR]]),
+    );
+    const spans = analyseHarmony(song);
+    expect(tops(spans)).toEqual(['Am9']);
+    expect(spans[0]!.end).toBe(2 * TICKS_PER_BAR);
+  });
+
+  it('sets aside a non-chord tone that no chord holds', () => {
+    // C E G with a held C♯ and D in the lead: no chord quality holds C, C♯, D, E and G.
+    const song = songWith(
+      (s) => lane(s, 'chords', 1, held([60, 64, 67], 0, TICKS_PER_BAR)),
+      (s) => lane(s, 'lead', 1, [[73, 0, TICKS_PER_BAR], [74, 0, 2 * 96]]),
+    );
+    const spans = analyseHarmony(song);
+    expect(spans.every((s) => s.readings.length > 0)).toBe(true);
+    // The chords lane's notes always stay; only lead notes are set aside.
+    for (const span of spans) for (const pc of [0, 4, 7]) expect(span.counted).toContain(pc);
+    expect(spans[0]!.counted.length).toBeLessThan(5);
+  });
+
+  it('ignores muted lanes and drums', () => {
+    const song = songWith(
+      (s) => lane(s, 'chords', 2, held(CEGB, 0, 2 * TICKS_PER_BAR)),
+      (s) => ({ ...lane(s, 'bass', 2, [[33, 0, 2 * TICKS_PER_BAR]]), muted: true }),
+      (s) => createLane(s, 'drums', 2),
+    );
+    expect(tops(analyseHarmony(song))).toEqual(['Cmaj7']);
+  });
+
+  it('returns one empty span for an empty song', () => {
+    const song = createSong();
+    expect(analyseHarmony(song)).toEqual([{ start: 0, end: songCycleTicks(song), readings: [], counted: [], bass: null }]);
+  });
+
+  it('covers the cycle without gaps when chords and silence alternate', () => {
+    const song = songWith((s) => lane(s, 'chords', 4, [...held([60, 64, 67], 0, 96), ...held([62, 65, 69], 2 * TICKS_PER_BAR, TICKS_PER_BAR)]));
+    const spans = analyseHarmony(song);
+    expectContiguous(song, spans);
+    expect(tops(spans)).toEqual(['C', null, 'Dm', null]);
+  });
+
+  describe('chords typed in a chords lane (base chords)', () => {
+    /** A chords lane holding `pitches` for a bar, with `symbol` typed over that bar. */
+    const typed = (symbol: string, pitches: number[]) => (song: Song) => {
+      const l = lane(song, 'chords', 1, held(pitches, 0, TICKS_PER_BAR));
+      const span = { id: 's1', start: 0, end: TICKS_PER_BAR, chord: toChordRef(parseChordSymbol(symbol)!) };
+      return { ...l, patterns: [{ ...l.patterns[0]!, chordSpans: [span] }] };
+    };
+    const names = (spans: HarmonySpan[]) => spans[0]!.readings.map((r) => formatChord(r.chord));
+
+    it('reads A C E G under a typed C6 as C6, with Am7 as an alternative', () => {
+      const spans = analyseHarmony(songWith(typed('C6', [57, 60, 64, 67])));
+      expect(names(spans)[0]).toBe('C6');
+      expect(names(spans)).toContain('Am7');
+    });
+
+    it('reads a rootless C E G B under a typed Am9 as Am9, or Cmaj7 (S1)', () => {
+      const spans = analyseHarmony(songWith(typed('Am9', CEGB)));
+      expect(names(spans)[0]).toBe('Am9');
+      expect(names(spans)).toContain('Cmaj7');
+    });
+
+    it("doesn't call an inverted voicing a slash chord, but shows a bass lane's note", () => {
+      expect(names(analyseHarmony(songWith(typed('Dm7', [57, 60, 62, 65]))))[0]).toBe('Dm7');
+      const withBass = songWith(typed('Dm7', [57, 60, 62, 65]), (s) => lane(s, 'bass', 1, held([33], 0, TICKS_PER_BAR)));
+      expect(names(analyseHarmony(withBass))[0]).toBe('Dm7/A');
+    });
+
+    it('lets the plain reading win when other lanes go outside the typed chord', () => {
+      const song = songWith(typed('C', [60, 64, 67]), (s) => lane(s, 'lead', 1, held([70], 0, TICKS_PER_BAR)));
+      expect(names(analyseHarmony(song))[0]).toBe('C7');
+    });
+  });
+});

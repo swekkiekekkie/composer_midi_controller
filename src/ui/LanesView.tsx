@@ -6,6 +6,7 @@
 import { useApp } from '../state/store';
 import type { Lane } from '../engine/model/types';
 import { AddLane } from './AddLane';
+import { AnalysedHeader, AnalysedStrip } from './AnalysedLane';
 import { ChordStrip } from './ChordStrip';
 import { DrumGrid } from './DrumGrid';
 import { LaneHeader } from './LaneHeader';
@@ -30,12 +31,12 @@ export function LanesView() {
   return (
     <div className="lanes-view">
       <div className="lane-row analysed">
-        <div className="lane-header">
-          <div className="lane-title">
-            <span className="lane-name">Analysed chords</span>
+        <AnalysedHeader />
+        <div className="lane-body">
+          <div className="editor-offset">
+            <AnalysedStrip />
           </div>
         </div>
-        <div className="lane-body placeholder">Analysis comes in M2</div>
       </div>
 
       {lanes.map((lane) => {
