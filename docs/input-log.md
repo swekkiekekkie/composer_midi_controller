@@ -3,9 +3,26 @@
 Your words, verbatim and append-only, one file for all turns. The other documents
 distil and interpret this. If they ever disagree with it, this one is right.
 
+Each turn lists the commit holding that turn's work, so you can look at that state:
+
+```bash
+git checkout <hash>
+```
+
+Return to the latest state with:
+
+```bash
+git checkout main
+```
+
+A commit can't contain its own hash, so each hash is added here in a small follow-up
+commit. That follow-up only touches this log and any working notes.
+
 ---
 
 ## Turn 1: initial brief
+
+**Commit:** `2b6cbd7`
 
 We're starting a new project that I've been meaning to make for a while:
 A web-based midi controller that allows one to compose chord progressions incrementally, but in a very guided fashion. I know some of the basics of music theory, with tension and release and I know roman chord symbol notation, and how to build the chords, inversions, etc. But really other than that I do not know much theory about how to actually create interesting sounding progressions, nor do I know a lot about more spicy chords and their functions.
@@ -39,6 +56,8 @@ For this first session, we will work only on ideation and design, and not worry 
 ---
 
 ## Turn 2: review of the first three documents
+
+**Commit:** `d31f3b8`
 
 I'm reading the docs you wrote first.
 00-brief.md:
@@ -146,3 +165,7 @@ To re-respond to your final questions: Moves are a great concept. Though I am un
 Record everything I said. I guess it is a fine idea to make a git repository, and commit every turn where files get edited. I want to keep the original state, but I do not want a seperate document for every time I speak.
 
 Afterwards give suggestions on how to proceed. We are not ready yet for any implementation I think. You have lots to think about based on my feedback. I will be thinking about it too while you work.
+
+### Sent while that turn was running
+
+I like the log. Please add the commit hash to every Turn section so I can easily revert to that state and check out the history

@@ -11,6 +11,7 @@ exact words are in [the input log](input-log.md).
 - Collaborative: you read along and give input, so I shouldn't run too far alone.
 - Commit every turn in which files are edited. Update documents in place, with no
   new document for each turn. Git holds the earlier states.
+- Every turn in [the input log](input-log.md) lists its commit hash.
 
 ## What it is
 
