@@ -3,7 +3,8 @@
 Your words, verbatim and append-only, one file for all turns. The other documents
 distil and interpret this. If they ever disagree with it, this one is right.
 
-Each turn lists the commit holding that turn's work, so you can look at that state:
+Each turn lists the commit holding that turn's work (or, for a turn of try-out feedback on one
+milestone, each commit made during it), so you can look at that state:
 
 ```bash
 git checkout <hash>
@@ -312,9 +313,21 @@ you can paralellize wherever possible
 
 ---
 
-## Turn 10: first try-out notes on M1
+## Turn 10: trying out M1
 
-**Commit:** `a7bf52b`
+Your try-out feedback on M1, one message after another. Feedback rounds on one milestone
+share one turn, so new M1 notes are added here.
+
+**Commits:**
+
+- `a7bf52b` piano roll editing: single-note selection, drag-select, right-click delete, copy and paste; remove-lane button moved
+- `e5a7a51` octave ranges: full-range piano roll, register-aware paste, sounds per function
+- `5432fe8` per-lane mute
+- `672973e` per-pattern loop length, fixed lane functions, docs synced
+- `18202e5` notes play when placed; dropped first step fixed
+- `dbacd9e` ×2 doubles a pattern, repeating its contents
+- `4f7c101` ×2 choice recorded
+- (pending) this log squashed into one turn
 
 I'll try it first
 
@@ -324,27 +337,19 @@ Ok I'll test it and continously drop requests/notes here:
 
 I just opened the prototype, created a chords lane and started playing with the piano roll: I cannot rmb-delete a note. I can only select the whole chord. I would like drag selecting notes. Also please add ctrl c ctrl v functionality
 
-### Sent while that turn was running
+----------
 
 After that: still in chords: deleting the lane should not be on the same row, similarly styled to undo/redo, it is a way heavier, more destructive operation. Maybe put it in the top right of the lane header (i.e. next to "chords".) Also explain why I see "Chords" twice? I guess once as the name and once as the type?
 
----
-
-## Turn 11: octave ranges
-
-**Commit:** `e5a7a51`
+----------
 
 if i start a lane as chords but then switch to bass, i can get a different octave range than is intended for bass. Also, the differing octave ranges cause problems when copying notes from chords to bass.
 
----
-
-## Turn 12: fixed lane functions, mute, per-pattern length
-
-**Commit:** 672973e
+----------
 
 hmmm that is a tough one. I'm not sure. I think they should? Some changes do not really make sense though..... like chords -> bass. I guess lets make them not changeable? Lets make them muteable though
 
-### Sent while that turn was running
+----------
 
 also, loop should not be a global control, but instead a control of patterns belonging to individual lanes.
 Lets make lanes muteable.
@@ -353,24 +358,22 @@ Lets make lanes muteable.
 
 are you making sure all of what I'm saying is reflected in every doc that is relevant for it? including the input log
 
-## Turn 13: notes play when placed; missing first step
-
-**Commit:** 18202e5
+----------
 
 notes should play when you place them
 
-### Sent while that turn was running
+----------
 
 also, I have been encountering some problems where the notes on the first step of the loop are not being played, however this does not always happen. I have been trying to figure out the conditions under which it happens, but I have not been able to
 
-## Turn 14: clone contents when making a pattern longer
-
-**Commit:** dbacd9e
+----------
 
 Also, I like that loop length is now a per-lane construct, but there is not yet the option when making a lane longer (i.e. 1 -> 2 or 4 bars), to clone the current contents to the new sections. Not sure how to present that visually
 
-## Turn 15: keep ×2
-
-**Commit:** 4f7c101
+----------
 
 Keep ×2
+
+----------
+
+also, lets squash turn 10 and onwards. Turn 9 was M0, but 10 and onwards was M1, which could all go into a single turn as it is a little bloated when I repeatedly give feedback
