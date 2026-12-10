@@ -283,3 +283,17 @@ I'm reading P2, option C next and after that 05. I really liked this document. W
 Ok I have read everything and am now happy with how documents 00-05 look. However I must say on 05, even though I read all of it, i understood not nearly all of it, as I am not knowledgeable on music theory.
 
 That being said. I want to move on. I think we should 1. draft more scenarios for 04, 2. start drafting a list of functional requirements based on our bluesky ideation and design ideas so far, and 3. we should start thinking about UX flows and UI designs, so we get started on making a prototype soon, and validating the main ideas.
+
+---
+
+## Turn 8: start building
+
+**Commit:** (pending)
+
+Wait for my review
+
+----------
+
+Ok I have not much to add. This is great!!!! Thank you so much. You're on a streak of writing stuff I do not have much to comment on. Please start working on a prototype. Or if you think it is feasible, we can skip the prototype and proceed straight to the main thing, since it will be quite complex anyway, i think skipping a prototype makes quite a lot of sense, as it will lead to a hellish amount of double work later.
+
+(Answered in a question: React for the UI framework.)
