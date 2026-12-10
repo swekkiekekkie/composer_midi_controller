@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { addNote } from '../model/notes';
+import { createLane, createSong } from '../model/song';
+import { TICKS_PER_BAR, TICKS_PER_STEP } from '../model/time';
+import type { Song } from '../model/types';
+import { eventsInWindow, swingOffset } from './events';
+
+function songWithNotes(starts: number[], loopBars: 1 | 2 | 4 = 1): Song {
+  const song = { ...createSong(), loopBars };
+  let lane = createLane(song, 'lead');
+  for (const start of starts) lane = addNote(lane, { pitch: 60, start, duration: TICKS_PER_STEP, velocity: 90 }).lane;
+  return { ...song, lanes: [lane] };
+}
+
+describe('playback events', () => {
+  it('returns notes inside the window', () => {
+    const song = songWithNotes([0, 96, 192]);
+    expect(eventsInWindow(song, 0, 100).map((e) => e.tick)).toEqual([0, 96]);
+  });
+
+  it('wraps around the loop', () => {
+    const song = songWithNotes([0]);
+    const ticks = eventsInWindow(song, TICKS_PER_BAR - 10, TICKS_PER_BAR + 10).map((e) => e.tick);
+    expect(ticks).toEqual([TICKS_PER_BAR]);
+  });
+
+  it('keeps notes beyond a shortened loop silent', () => {
+    const song = songWithNotes([TICKS_PER_BAR + 10], 1);
+    expect(eventsInWindow(song, 0, 4 * TICKS_PER_BAR)).toEqual([]);
+  });
+
+  it('cuts notes at the loop end', () => {
+    const song = songWithNotes([]);
+    song.lanes[0] = addNote(song.lanes[0]!, { pitch: 60, start: TICKS_PER_BAR - 24, duration: 500, velocity: 90 }).lane;
+    expect(eventsInWindow(song, 0, TICKS_PER_BAR)[0]!.duration).toBe(24);
+  });
+});
+
+describe('swing (D18)', () => {
+  it('leaves straight time alone', () => {
+    expect(swingOffset(TICKS_PER_STEP, { amount: 0, grid: 16 })).toBe(0);
+  });
+
+  it('delays only the offbeat 16th', () => {
+    const swing = { amount: 1, grid: 16 as const };
+    expect(swingOffset(0, swing)).toBe(0);
+    expect(swingOffset(TICKS_PER_STEP, swing)).toBe(12); // 75% of a 48-tick pair is 36, so +12
+    expect(swingOffset(TICKS_PER_STEP + 3, swing)).toBe(0); // hand-placed timing isn't moved
+  });
+
+  it('swings 8ths on the 8th grid', () => {
+    const swing = { amount: 0.5, grid: 8 as const };
+    expect(swingOffset(2 * TICKS_PER_STEP, swing)).toBe(12);
+    expect(swingOffset(TICKS_PER_STEP, swing)).toBe(0);
+  });
+});

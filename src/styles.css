@@ -1,62 +1,177 @@
+/* App-wide styles: colours, the top bar, lane rows and the action bar.
+   Editors have their own files (editors.css, drums.css). */
+
 :root {
-  --bg: #16171a;
-  --panel: #1e2024;
-  --line: #2c2f35;
-  --text: #e6e6e6;
-  --muted: #8b9099;
+  --bg: #15161a;
+  --panel: #1d1f24;
+  --panel-raised: #24272d;
+  --line: #2d3037;
+  --line-strong: #3a3e47;
+  --text: #e7e7e9;
+  --muted: #8a909a;
   --accent: #f5a524;
+  --accent-soft: rgba(245, 165, 36, 0.18);
+  --danger: #f0605a;
+  /* Left gutter inside every lane body: drum row labels live here, and every other editor is
+     offset by it, so all lanes line up step for step. */
+  --gutter: 92px;
   font-family: system-ui, sans-serif;
   font-size: 14px;
   color: var(--text);
   background: var(--bg);
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; }
-button, input { font: inherit; color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+
 button {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  background: var(--panel-raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
   padding: 4px 10px;
   cursor: pointer;
 }
-button:disabled { opacity: 0.45; cursor: default; }
-input {
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:disabled { opacity: 0.4; cursor: default; }
+button.quiet { background: none; border-color: transparent; color: var(--muted); }
+
+input, select {
   background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  padding: 3px 6px;
 }
-.muted { color: var(--muted); }
+input[type='number'] { width: 58px; }
+input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; border: none; background: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .app { display: flex; flex-direction: column; min-height: 100vh; }
+.main-area { flex: 1; padding-bottom: 64px; }
+
+/* ── Top bar ─────────────────────────────────────────────── */
 
 .top-bar {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 8px 12px;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
+  flex-wrap: wrap;
 }
-.top-bar .group { display: flex; align-items: center; gap: 12px; }
-.icon-button { width: 32px; padding: 4px 0; }
+.bar-group { display: flex; align-items: center; gap: 12px; }
 
-.view-switch { display: flex; gap: 4px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
-.tab { border-color: transparent; background: none; }
-.tab.active { border-color: var(--line); background: var(--panel); }
+.play-button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-size: 15px;
+  padding: 0;
+}
+.play-button.playing { background: var(--accent); border-color: var(--accent); color: #111; }
 
-.main-area { flex: 1; }
+.segmented {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 2px;
+}
+.segmented button {
+  border: none;
+  background: none;
+  border-radius: 4px;
+  padding: 4px 12px;
+  color: var(--muted);
+}
+.segmented button.active { background: var(--panel-raised); color: var(--text); }
+.segmented.small button { padding: 1px 8px; }
 
-.lane-row { display: grid; grid-template-columns: 180px 1fr; border-bottom: 1px solid var(--line); min-height: 48px; }
-.lane-header { padding: 10px 12px; border-right: 1px solid var(--line); background: var(--panel); }
-.lane-body { padding: 10px 12px; }
-.lane-row.analysed .lane-header { font-weight: 600; }
+/* The song settings: one block, each field labelled and divided from the next. */
+.settings {
+  display: flex;
+  align-items: stretch;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 14px;
+}
+.field + .field { border-left: 1px solid var(--line); }
+.field-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.field-control { display: flex; align-items: center; gap: 6px; }
+.field-control select, .field-control input[type='number'] { background: var(--panel); }
+.unit { color: var(--muted); font-size: 12px; }
+.unit.value { min-width: 32px; color: var(--text); }
+.bar-group .field { padding: 0; }
 
-.test-chord { margin: 24px 12px; padding: 12px 16px; border: 1px dashed var(--line); border-radius: 6px; max-width: 520px; }
-.test-chord h2 { font-size: 14px; margin: 0 0 4px; }
-.test-chord form { display: flex; gap: 8px; margin: 8px 0; }
-.test-chord dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0 0; }
-.test-chord dt { color: var(--muted); }
-.test-chord dd { margin: 0; }
+/* ── Lanes ───────────────────────────────────────────────── */
+
+.lane-row {
+  display: grid;
+  grid-template-columns: 200px 1fr; /* keep in sync with HEADER_WIDTH in ui/grid.ts */
+  border-bottom: 1px solid var(--line);
+  min-height: 36px;
+}
+.lane-row.focused { background: #181a1e; }
+
+.lane-header {
+  padding: 8px 12px;
+  border-right: 1px solid var(--line);
+  background: var(--panel);
+  cursor: pointer;
+}
+.lane-header.focused { box-shadow: inset 3px 0 0 var(--accent); cursor: default; }
+.lane-title { display: flex; align-items: baseline; gap: 8px; }
+.lane-name { font-weight: 600; }
+.lane-function { color: var(--muted); font-size: 12px; }
+.lane-controls { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.mini-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+.mini-field select { width: 90px; color: var(--text); }
+.lane-buttons { display: flex; gap: 4px; }
+.lane-buttons button { flex: 1; padding: 2px 0; }
+
+.lane-body { min-width: 0; }
+.editor-offset { margin-left: var(--gutter); border-left: 1px solid var(--line); }
+.lane-body.placeholder { padding: 10px 12px; color: var(--muted); }
+.lane-row.analysed .lane-header { cursor: default; }
+
+.add-lane { display: flex; }
+.add-lane-choices { display: flex; flex-wrap: wrap; gap: 4px; }
+.add-lane-choices button { padding: 2px 8px; }
+
+/* ── Action bar ──────────────────────────────────────────── */
+
+.action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-top: 1px solid var(--line-strong);
+  box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.35);
+}
+.action-bar-content { display: flex; align-items: center; gap: 10px; flex: 1; }
+.action-where { color: var(--muted); }
+.chord-input { display: flex; align-items: center; gap: 6px; }
+.chord-input input { width: 120px; }
+.action-error { color: var(--danger); }
+.action-bar .close { margin-left: auto; }

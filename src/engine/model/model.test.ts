@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import { getLens } from '../lenses/lenses';
+import { parseChordSymbol } from '../theory/chord';
+import { clearSpan, enterChord } from './chords';
+import { addNote, moveNotes, stabGroup, toggleHit } from './notes';
+import { parseSong, serializeSong } from './serialize';
+import { createLane, createSong } from './song';
+import { TICKS_PER_BAR, TICKS_PER_STEP } from './time';
+import { currentPattern, type Lane } from './types';
+
+const chord = (s: string) => parseChordSymbol(s)!;
+const texture = getLens('deep-house').texture;
+const BAR = TICKS_PER_BAR;
+
+function chordsLane(): Lane {
+  return createLane(createSong(), 'chords');
+}
+
+describe('creating lanes', () => {
+  it('names lanes by function and numbers duplicates', () => {
+    const song = createSong();
+    const first = createLane(song, 'chords');
+    const second = createLane({ ...song, lanes: [first] }, 'chords');
+    expect([first.name, second.name]).toEqual(['Chords', 'Chords 2']);
+    expect(second.channel).not.toBe(first.channel);
+  });
+
+  it('gives a drum lane the lens pattern (Flow 1)', () => {
+    const song = { ...createSong(), lensId: 'deep-house', loopBars: 2 as const };
+    const drums = createLane(song, 'drums');
+    const kicks = currentPattern(drums).notes.filter((n) => n.pitch === 36);
+    expect(kicks).toHaveLength(8); // four on the floor, two bars
+  });
+
+  it('takes the preview sound from the lens', () => {
+    const song = { ...createSong(), lensId: 'deep-house' };
+    expect(createLane(song, 'chords').sound).toBe('stab');
+  });
+});
+
+describe('entering chords (P2)', () => {
+  it('fills an empty span with one held chord', () => {
+    const lane = enterChord(chordsLane(), 0, 2 * BAR, chord('Am9'), texture);
+    const notes = currentPattern(lane).notes;
+    expect(notes.map((n) => n.pitch).sort()).toEqual([60, 64, 67, 71]);
+    expect(notes.every((n) => n.start === 0 && n.duration === 2 * BAR)).toBe(true);
+    expect(currentPattern(lane).chordSpans).toHaveLength(1);
+  });
+
+  it('keeps the rhythm when the chord changes', () => {
+    // Two stabs in bar 1, then change the chord: same times, new notes.
+    let lane = chordsLane();
+    for (const start of [2 * TICKS_PER_STEP, 6 * TICKS_PER_STEP]) {
+      lane = addNote(lane, { pitch: 60, start, duration: TICKS_PER_STEP, velocity: 100 }).lane;
+    }
+    lane = enterChord(lane, 0, BAR, chord('Gm9'), texture);
+    const starts = [...new Set(currentPattern(lane).notes.map((n) => n.start))].sort((a, b) => a - b);
+    expect(starts).toEqual([2 * TICKS_PER_STEP, 6 * TICKS_PER_STEP]);
+    expect(currentPattern(lane).notes.every((n) => n.duration === TICKS_PER_STEP && n.velocity === 100)).toBe(true);
+  });
+
+  it('splits an existing span when a chord goes in the middle of it', () => {
+    let lane = enterChord(chordsLane(), 0, 4 * BAR, chord('Am9'), texture);
+    lane = enterChord(lane, BAR, 2 * BAR, chord('Gm9'), texture);
+    const spans = currentPattern(lane).chordSpans.map((s) => [s.start / BAR, s.end / BAR, s.chord.qualityId]);
+    expect(spans).toEqual([
+      [0, 1, 'm9'],
+      [1, 2, 'm9'],
+      [2, 4, 'm9'],
+    ]);
+    // The held Am9 from bar 1 is cut short at bar 2 instead of ringing under the Gm9.
+    const first = currentPattern(lane).notes.filter((n) => n.start === 0);
+    expect(first.every((n) => n.duration === BAR)).toBe(true);
+  });
+
+  it('clears a span', () => {
+    let lane = enterChord(chordsLane(), 0, BAR, chord('Am9'), texture);
+    lane = clearSpan(lane, 0, BAR);
+    expect(currentPattern(lane).notes).toHaveLength(0);
+    expect(currentPattern(lane).chordSpans).toHaveLength(0);
+  });
+});
+
+describe('editing notes', () => {
+  it('finds a whole stab from one of its notes (D22)', () => {
+    const lane = enterChord(chordsLane(), 0, BAR, chord('Am9'), texture);
+    const one = currentPattern(lane).notes[0]!;
+    expect(stabGroup(lane, one.id)).toHaveLength(4);
+  });
+
+  it('keeps moved notes inside the loop', () => {
+    const { lane, id } = addNote(chordsLane(), { pitch: 60, start: 0, duration: 24, velocity: 90 });
+    const moved = moveNotes(lane, [id], -500, 0, 4 * BAR);
+    expect(currentPattern(moved).notes[0]!.start).toBe(0);
+  });
+
+  it('toggles drum hits and accents', () => {
+    let lane = createLane(createSong(), 'drums');
+    lane = { ...lane, patterns: [{ ...currentPattern(lane), notes: [] }] };
+    lane = toggleHit(lane, 36, 0, 24, false);
+    expect(currentPattern(lane).notes).toHaveLength(1);
+    lane = toggleHit(lane, 36, 0, 24, true);
+    expect(currentPattern(lane).notes[0]!.velocity).toBeGreaterThan(100);
+    lane = toggleHit(lane, 36, 0, 24, false);
+    expect(currentPattern(lane).notes).toHaveLength(0);
+  });
+});
+
+describe('saving', () => {
+  it('round-trips a song', () => {
+    const song = createSong();
+    const withLane = { ...song, lanes: [enterChord(createLane(song, 'chords'), 0, BAR, chord('Am9'), texture)] };
+    expect(parseSong(serializeSong(withLane))).toEqual(withLane);
+  });
+
+  it('refuses damaged data', () => {
+    expect(parseSong('{"version":1}')).toBeNull();
+    expect(parseSong('not json')).toBeNull();
+  });
+});

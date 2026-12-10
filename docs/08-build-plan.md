@@ -50,6 +50,111 @@ e2e/               one Playwright test per scenario
 **The rule:** `engine` never imports from anywhere else. The UI and audio read the engine, never
 the other way round. That keeps the hard part testable without a browser.
 
+`generators/` and `moves/` don't exist yet. They arrive in M3 and M4.
+
+### Files
+
+Kept up to date as files are added or changed. Tests sit next to the code they test, as
+`*.test.ts`.
+
+**Engine: theory** (`src/engine/theory/`)
+
+| File | What it does |
+|---|---|
+| `pitch.ts` | Pitch classes, MIDI numbers and spelled notes (a letter plus an accidental), so D♭ and C♯ stay different. Parses note names in ASCII or with ♭/♯, formats them, transposes while keeping the letter right (a 7th above D♭ is C♭), and gives a default spelling for a bare pitch class. |
+| `chord.ts` | Chord identity (P5): root, quality and optional slash bass. Holds the table of 29 qualities, each with its degrees, accepted suffixes and how it looks after a Roman numeral. Parses symbols like `Am9`, `Em7♭5`, `C6/9` and `C/G`, formats them back, and lists a chord's spelled tones. |
+| `key.ts` | Keys (tonic plus major or minor) and Roman numerals as a reading of a chord in a key, like `i9`, `♭II7` or `iiø7`. A numeral is never stored as the chord (D6). |
+| `theory.test.ts` | Tests for all three, using chords from the docs (S1, S2, P3). |
+
+**Engine: analysis** (`src/engine/analysis/`)
+
+| File | What it does |
+|---|---|
+| `readings.ts` | Lists the chords a set of sounding notes could be, most likely first, with a short list of named penalties (missing root, bass not the root, missing 3rd or 7th, and so on). The first building block of effective harmony (P3). |
+| `readings.test.ts` | The P3 table and both readings of C E G B from S1. |
+
+**Engine: voicing** (`src/engine/voicing/`)
+
+| File | What it does |
+|---|---|
+| `voicing.ts` | Turns a chord into notes (P5). It keeps the tones that matter most for the texture's note count (3rd and 7th last, the 5th first, the root first of all in rootless textures), lists close-position stacks in the texture's range, and picks the one that moves least from the previous chord. A slash bass goes underneath. |
+| `voicing.test.ts` | Am9 in deep house as C E G B (S1), Cmaj7 in three notes as C E B (H8), range limits, voice leading, slash bass. |
+
+**Engine: model** (`src/engine/model/`)
+
+| File | What it does |
+|---|---|
+| `types.ts` | The song model: `Song`, `Lane` (with its function, D15), `Pattern`, `Note`, `ChordSpan` and `ChordRef`. All plain JSON-safe data. Notes are the only truth; chord spans are markers over them (P2). |
+| `time.ts` | Musical time in ticks (96 per quarter, 24 per 16th step), loop lengths of 1, 2 or 4 bars (D19), snapping and "bar.beat" formatting. |
+| `ids.ts` | Short random ids for model objects. |
+| `song.ts` | Creates songs and lanes. A new lane gets a name from its function, a free MIDI channel, the lens's preview sound, and for drums the lens's starting pattern (Flow 1). |
+| `notes.ts` | Editing notes: add, delete, move, resize, find a whole stab from one note (D22), toggle drum hits and accents. Each function returns a new lane, so the old one can be kept for undo. |
+| `chords.ts` | Entering a chord over a span (P2). It re-voices the notes that were there and keeps their timing, or adds one held chord to an empty span. Overlapping spans are trimmed or split, and notes ringing in from before are cut. Also clears spans and converts between `Chord` and the stored `ChordRef`. |
+| `serialize.ts` | Saving songs as JSON and loading them, with a structure check that refuses damaged data. |
+| `model.test.ts` | Lane creation, chord entry (keeping rhythm, splitting spans), stabs, drum hits, saving. |
+
+**Engine: lenses** (`src/engine/lenses/`)
+
+| File | What it does |
+|---|---|
+| `lenses.ts` | The lenses as data (P6): deep house, house, techno, breakbeat, and old and modern jazz. In M1 each lens gives a chord texture (note count, rootless or not, range), a preview sound per lane function and a one-bar starting drum pattern. |
+| `drums.ts` | The drum rows (kick, rim, snare, clap, closed and open hat, ride) with their General MIDI notes, plus the normal and accent velocities. |
+
+**Engine: playback** (`src/engine/playback/`)
+
+| File | What it does |
+|---|---|
+| `events.ts` | Works out which notes fall in a window of time, wrapping around the loop and applying song-wide swing (D18) to notes exactly on the offbeat. Pure, so all timing logic is tested without audio. |
+| `events.test.ts` | Windows, loop wrap, shortened loops, notes cut at the loop end, swing on 16ths and 8ths. |
+
+**State** (`src/state/`)
+
+| File | What it does |
+|---|---|
+| `store.ts` | The Zustand store: the song, focused lane, selection and undo history. Every lane edit goes through `changeLane`, which records it for that lane's undo. Song-wide settings sit outside lane history. A vanilla store, so the audio transport can read it without React. |
+| `history.ts` | Undo and redo per lane (F17). Each lane has its own past and future, so undoing in the drums never takes back a chord. |
+| `persist.ts` | Automatic saving to local storage shortly after every change, and loading on start. If a save can't be read, it's kept under a backup key instead of being overwritten. |
+| `store.test.ts` | S8's undo case (drums undo leaves the chords alone), tempo limits, and a lens change that changes no notes. |
+
+**Audio** (`src/audio/`)
+
+| File | What it does |
+|---|---|
+| `context.ts` | The shared Web Audio context, created on first play, with a master gain and a gentle compressor. |
+| `sounds.ts` | The browser preview sounds (D23): keys, stab, pad, pluck and bass as small synth voices, plus a synthesised drum kit (kick, rim, snare, clap, hats, ride). |
+| `midi.ts` | Web MIDI out. Access is requested only when you choose "Connect MIDI…" (D21), and an OP-XY is picked automatically if it's found. Sends timestamped notes per lane channel, and all-notes-off on stop. While a MIDI output is chosen, the browser sounds stay silent, so nothing is doubled. |
+| `transport.ts` | Play, stop and the loop clock. Every 25 ms it schedules the next 120 ms of events, reading the song fresh each time, so edits are heard while it plays. Re-anchors on tempo changes so the loop doesn't jump. Exposes the playhead position. |
+
+**UI** (`src/ui/`, plus `src/App.tsx` and `src/main.tsx`)
+
+| File | What it does |
+|---|---|
+| `main.tsx` | Loads the saved song, creates the store, starts autosave and renders the app. |
+| `App.tsx` | The page: top bar, Lanes view, action bar, keyboard shortcuts. |
+| `TopBar.tsx` | One row: play and the Lanes/Scenes switch on the left, the song's settings as labelled fields in the middle (tempo, swing and its grid, loop length, key, lens), and the sound output on the right. |
+| `LanesView.tsx` | The analysed chords row (a placeholder until M2), one row per lane, and "+ Add lane". The focused lane shows its editor; the others show a thin strip. |
+| `LaneHeader.tsx` | A lane's name and function. When focused, also its sound, MIDI channel, undo and redo for this lane, and remove. |
+| `AddLane.tsx` | "+ Add lane", which opens the four function choices when clicked. |
+| `ChordStrip.tsx` | The row of beat cells above a chords lane, with chord spans as labelled blocks. Drag across beats, or click a chord, to select a span for the action bar. |
+| `PianoRoll.tsx` | The note editor for chords, bass and lead lanes, with a range set by the function. Click to add and drag to lengthen, drag to move, drag the right edge to resize. In a chords lane a drag moves the whole stab, unless Alt is held. Each drag is one undo step. Shows the other lanes' note starts faintly (P2), and scrolls to notes that appear out of view. |
+| `DrumGrid.tsx` | The step grid for drums lanes, with row labels in the shared gutter. Click toggles a hit, Shift-click toggles its accent. Cells are labelled buttons, so tests can click them. |
+| `LaneStrip.tsx` | The thin view of an unfocused lane: its notes in miniature, with bar lines and the playhead. Click to focus. |
+| `ActionBar.tsx` | Appears at the bottom when something is selected. For a span: the chord input (Flow 2) and Clear. For notes: Delete. |
+| `useKeyboard.ts` | Shortcuts for visible buttons: Space to play, Delete, Escape, and Ctrl+Z / Ctrl+Shift+Z for undo and redo in the focused lane. |
+| `grid.ts` | Shared editor geometry, so every lane lines up: tick and pixel conversion, a width-measuring hook, and the playhead hook. |
+| `styles.css` | App-wide colours and layout: top bar, lane rows, the shared editor gutter, action bar. |
+| `editors.css` | Piano roll and chord strip styles. |
+| `drums.css` | Drum grid and lane strip styles. |
+
+**Tests and tooling** (repo root and `e2e/`)
+
+| File | What it does |
+|---|---|
+| `e2e/steps.ts` | Saves a numbered screenshot per scenario step to `e2e/screenshots/<scenario>/` (D25). |
+| `e2e/s1-deep-house.spec.ts` | S1 as far as M1 goes: lens, a drums lane with the lens pattern, a chords lane, Am9 entered as four notes, undo and redo in that lane, and the song surviving a reload. |
+| `vite.config.ts` | Vite and Vitest settings. The dev server is on port 5310. |
+| `playwright.config.ts` | Runs the scenario tests in Firefox against the dev server. |
+
 ---
 
 ## Milestones
@@ -78,19 +183,26 @@ These need you and the device, so I'll write the scripts and you run them.
 
 ## Status
 
-**M0 is done, apart from the two measurements.**
+**M0 is done,** apart from the two OP-XY measurements.
 
-- Vite, React, TypeScript, Vitest and Playwright (Firefox) are set up. The dev server runs on port
-  5310, because 5173 is taken by another service on your machine.
-- The engine's theory core: spelled notes, chord symbols (29 qualities), chord tones, Roman numerals,
-  and chord readings from sounding notes. 35 unit tests, using the examples from the docs, such as the
-  P3 table and both readings of C E G B from S1.
-- The app shell shows the empty Lanes view, plus a temporary "engine check" box. You type a chord,
-  hear it through a first preview sound, and see its tones and how the engine reads them.
-- A first scenario-style test opens the app in Firefox and saves a screenshot per step.
+**M1 is built and needs your try-out.** You can:
 
-**Known rough edges for M2:** readings currently list chords that add tones nobody plays (D♭9 for
-D♭ F A♭ C♭). They should rank lower or drop out.
+- add chords, bass, lead and drums lanes
+- type chords over a span and get voicings from the lens
+- edit notes in a piano roll, and drum hits in a step grid
+- play the loop through the browser sounds or over MIDI
+- undo per lane
+- reload without losing anything
+
+Unit tests (64) and the S1 scenario test pass. Not tested yet: MIDI out to the real OP-XY, and how
+the preview sounds feel.
+
+**Known rough edges:**
+
+- Readings list chords that add tones nobody plays, such as D♭9 for D♭ F A♭ C♭. They should rank lower or drop out. For M2.
+- A chords lane plays entered chords as held blocks. Stab rhythms from the lane's function come in M3 (FR-T1).
+- Shortening the loop hides notes beyond it without deleting them. They come back when the loop gets longer again.
+- Song-wide settings (tempo, swing, loop, key, lens) aren't undoable. Only lane edits are.
 
 ## Working agreements for code
 

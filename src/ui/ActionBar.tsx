@@ -1,0 +1,100 @@
+/**
+ * The action bar (07): appears when something is selected, and offers what can be done with
+ * it. In M1 that's entering a chord over a span (Flow 2) and deleting notes. Moves, rhythm
+ * and "why?" join in later milestones.
+ */
+
+import { useState } from 'react';
+import { getLens } from '../engine/lenses/lenses';
+import { clearSpan, enterChord, fromChordRef } from '../engine/model/chords';
+import { deleteNotes } from '../engine/model/notes';
+import { TICKS_PER_BEAT, formatPosition } from '../engine/model/time';
+import { currentPattern } from '../engine/model/types';
+import { formatChord, parseChordSymbol } from '../engine/theory/chord';
+import { getAppStore, useApp, type Selection } from '../state/store';
+
+function SpanActions({ selection }: { selection: Extract<Selection, { kind: 'span' }> }) {
+  const lane = useApp((s) => s.song.lanes.find((l) => l.id === selection.laneId));
+  const lensId = useApp((s) => s.song.lensId);
+  const existing = lane ? currentPattern(lane).chordSpans.find((s) => s.start === selection.start && s.end === selection.end) : undefined;
+  const [text, setText] = useState(existing ? formatChord(fromChordRef(existing.chord)) : '');
+  const [error, setError] = useState<string | null>(null);
+
+  if (!lane) return null;
+  const actions = getAppStore().getState();
+  const where = `Bars ${formatPosition(selection.start)}–${formatPosition(selection.end - TICKS_PER_BEAT)} · ${lane.name}`;
+
+  return (
+    <form
+      className="action-bar-content"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const chord = parseChordSymbol(text);
+        if (!chord) {
+          setError('Not a chord symbol I know');
+          return;
+        }
+        setError(null);
+        actions.changeLane(lane.id, (l) => enterChord(l, selection.start, selection.end, chord, getLens(lensId).texture));
+      }}
+    >
+      <span className="action-where">{where}</span>
+      <label className="chord-input">
+        <span>Chord</span>
+        <input
+          autoFocus
+          aria-label="Chord"
+          value={text}
+          placeholder="e.g. Am9"
+          spellCheck={false}
+          onChange={(e) => setText(e.target.value)}
+        />
+      </label>
+      <button type="submit">Set</button>
+      <button type="button" onClick={() => actions.changeLane(lane.id, (l) => clearSpan(l, selection.start, selection.end))}>
+        Clear
+      </button>
+      {error && <span className="action-error">{error}</span>}
+    </form>
+  );
+}
+
+function NoteActions({ selection }: { selection: Extract<Selection, { kind: 'notes' }> }) {
+  const lane = useApp((s) => s.song.lanes.find((l) => l.id === selection.laneId));
+  if (!lane) return null;
+  const actions = getAppStore().getState();
+  const count = selection.noteIds.length;
+  return (
+    <div className="action-bar-content">
+      <span className="action-where">
+        {count} {count === 1 ? 'note' : 'notes'} · {lane.name}
+      </span>
+      <button
+        onClick={() => {
+          actions.changeLane(lane.id, (l) => deleteNotes(l, selection.noteIds));
+          actions.select(null);
+        }}
+      >
+        Delete
+      </button>
+    </div>
+  );
+}
+
+export function ActionBar() {
+  const selection = useApp((s) => s.selection);
+  if (!selection) return null;
+  return (
+    <div className="action-bar" role="toolbar" aria-label="Selection actions">
+      {selection.kind === 'span' ? (
+        // Keyed by the span, so a new selection gets a fresh, focused input.
+        <SpanActions key={`${selection.laneId}:${selection.start}:${selection.end}`} selection={selection} />
+      ) : (
+        <NoteActions selection={selection} />
+      )}
+      <button className="quiet close" aria-label="Clear selection" onClick={() => getAppStore().getState().select(null)}>
+        ×
+      </button>
+    </div>
+  );
+}

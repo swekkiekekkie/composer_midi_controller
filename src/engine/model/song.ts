@@ -1,0 +1,89 @@
+/** Creating songs and lanes. */
+
+import { DRUM_ROWS, ACCENT_VELOCITY, NORMAL_VELOCITY } from '../lenses/drums';
+import { getLens, type Lens } from '../lenses/lenses';
+import { newId } from './ids';
+import { TICKS_PER_STEP, STEPS_PER_BAR, type LoopBars } from './time';
+import type { Lane, LaneFunction, Note, Song } from './types';
+
+export function createSong(): Song {
+  return {
+    version: 1,
+    tempo: 120,
+    swing: { amount: 0, grid: 16 },
+    loopBars: 4,
+    key: null,
+    lensId: null,
+    lanes: [],
+  };
+}
+
+const FUNCTION_NAMES: Record<LaneFunction, string> = {
+  chords: 'Chords',
+  bass: 'Bass',
+  lead: 'Lead',
+  drums: 'Drums',
+};
+
+export function functionName(fn: LaneFunction): string {
+  return FUNCTION_NAMES[fn];
+}
+
+/** "Chords", then "Chords 2", "Chords 3"… */
+function uniqueName(song: Song, fn: LaneFunction): string {
+  const base = FUNCTION_NAMES[fn];
+  const taken = new Set(song.lanes.map((l) => l.name));
+  if (!taken.has(base)) return base;
+  let n = 2;
+  while (taken.has(`${base} ${n}`)) n++;
+  return `${base} ${n}`;
+}
+
+function freeChannel(song: Song): number {
+  const used = new Set(song.lanes.map((l) => l.channel));
+  for (let c = 1; c <= 16; c++) if (!used.has(c)) return c;
+  return 1;
+}
+
+/** The lens's starting drum pattern, repeated for every bar of the loop. */
+export function lensDrumNotes(lens: Lens, loopBars: LoopBars): Note[] {
+  const notes: Note[] = [];
+  for (const row of DRUM_ROWS) {
+    const steps = lens.drums[row.id];
+    if (!steps) continue;
+    for (let bar = 0; bar < loopBars; bar++) {
+      [...steps].forEach((ch, step) => {
+        if (ch === '.') return;
+        notes.push({
+          id: newId('n'),
+          pitch: row.pitch,
+          start: (bar * STEPS_PER_BAR + step) * TICKS_PER_STEP,
+          duration: TICKS_PER_STEP,
+          velocity: ch === 'X' ? ACCENT_VELOCITY : NORMAL_VELOCITY,
+        });
+      });
+    }
+  }
+  return notes;
+}
+
+export function createLane(song: Song, fn: LaneFunction): Lane {
+  const lens = getLens(song.lensId);
+  const patternId = newId('p');
+  return {
+    id: newId('l'),
+    name: uniqueName(song, fn),
+    function: fn,
+    sound: lens.sounds[fn],
+    channel: freeChannel(song),
+    patterns: [
+      {
+        id: patternId,
+        name: 'Pattern 1',
+        notes: fn === 'drums' ? lensDrumNotes(lens, song.loopBars) : [],
+        chordSpans: [],
+      },
+    ],
+    currentPatternId: patternId,
+  };
+}

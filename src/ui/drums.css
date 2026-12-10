@@ -1,0 +1,77 @@
+/* Drum step grid and thin lane strips. */
+
+.drum-grid {
+  display: grid;
+  grid-template-columns: var(--gutter) 1fr; /* the shared editor gutter, see styles.css */
+  user-select: none;
+}
+
+.drum-labels {
+  display: grid;
+  grid-auto-rows: 22px;
+  border-right: 1px solid var(--line);
+}
+
+.drum-label {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 22px;
+  padding: 0 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drum-cells {
+  position: relative;
+  display: grid;
+  grid-auto-rows: 22px;
+}
+
+.drum-cell {
+  border: none;
+  border-radius: 0;
+  border-left: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.drum-cell.alt { background: color-mix(in srgb, var(--panel) 60%, transparent); }
+.drum-cell.beat { border-left-color: var(--line); }
+.drum-cell.bar { border-left: 1px solid var(--muted); }
+.drum-cell:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.drum-cell:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+
+.drum-mark {
+  width: 60%;
+  height: 40%;
+  border-radius: 2px;
+}
+.drum-cell.hit .drum-mark { background: color-mix(in srgb, var(--accent) 65%, var(--bg)); }
+.drum-cell.hit.accent .drum-mark { background: var(--accent); height: 70%; }
+
+.drum-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--text);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.lane-strip {
+  height: 28px;
+  cursor: pointer;
+}
+.lane-strip:hover { background: color-mix(in srgb, var(--panel) 70%, transparent); }
+.lane-strip:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+.lane-strip svg { display: block; }
+.strip-bar { stroke: var(--line); stroke-width: 1; }
+.strip-note { fill: var(--muted); }
+.strip-hit { fill: var(--muted); opacity: 0.8; }
+.strip-playhead { stroke: var(--text); stroke-width: 1; opacity: 0.6; }

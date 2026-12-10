@@ -1,0 +1,125 @@
+/**
+ * The app's state: the song, which lane is focused, what's selected, and undo history.
+ *
+ * Built on Zustand's vanilla store so the audio transport can read the song without React.
+ * Every change to a lane goes through `changeLane`, which records it for undo. Song-wide
+ * settings (tempo, swing, loop, key, lens) aren't part of any lane's history.
+ */
+
+import { createStore } from 'zustand/vanilla';
+import { useStore } from 'zustand';
+import { createLane, createSong } from '../engine/model/song';
+import type { LoopBars, Tick } from '../engine/model/time';
+import type { Id, Lane, LaneFunction, Song, SongKey, Swing } from '../engine/model/types';
+import { record, redo, undo, type History } from './history';
+
+export type Selection =
+  | { kind: 'notes'; laneId: Id; noteIds: Id[] }
+  | { kind: 'span'; laneId: Id; start: Tick; end: Tick };
+
+export interface AppState {
+  song: Song;
+  focusedLaneId: Id | null;
+  selection: Selection | null;
+  history: History;
+
+  loadSong: (song: Song) => void;
+  setTempo: (tempo: number) => void;
+  setSwing: (swing: Swing) => void;
+  setLoopBars: (bars: LoopBars) => void;
+  setKey: (key: SongKey | null) => void;
+  setLens: (lensId: string | null) => void;
+
+  addLane: (fn: LaneFunction) => void;
+  removeLane: (laneId: Id) => void;
+  focusLane: (laneId: Id) => void;
+  /** Apply an edit to one lane, recorded for undo. */
+  changeLane: (laneId: Id, edit: (lane: Lane) => Lane) => void;
+  undoLane: (laneId: Id) => void;
+  redoLane: (laneId: Id) => void;
+
+  select: (selection: Selection | null) => void;
+}
+
+function replaceLane(song: Song, lane: Lane): Song {
+  return { ...song, lanes: song.lanes.map((l) => (l.id === lane.id ? lane : l)) };
+}
+
+export function createAppStore(initial: Song = createSong()) {
+  return createStore<AppState>()((set, get) => ({
+    song: initial,
+    focusedLaneId: initial.lanes[0]?.id ?? null,
+    selection: null,
+    history: {},
+
+    loadSong: (song) => set({ song, focusedLaneId: song.lanes[0]?.id ?? null, selection: null, history: {} }),
+    setTempo: (tempo) => set((s) => ({ song: { ...s.song, tempo: Math.min(300, Math.max(30, tempo)) } })),
+    setSwing: (swing) => set((s) => ({ song: { ...s.song, swing } })),
+    setLoopBars: (loopBars) => set((s) => ({ song: { ...s.song, loopBars } })),
+    setKey: (key) => set((s) => ({ song: { ...s.song, key } })),
+    setLens: (lensId) => set((s) => ({ song: { ...s.song, lensId } })),
+
+    addLane: (fn) =>
+      set((s) => {
+        const lane = createLane(s.song, fn);
+        return { song: { ...s.song, lanes: [...s.song.lanes, lane] }, focusedLaneId: lane.id, selection: null };
+      }),
+
+    removeLane: (laneId) =>
+      set((s) => {
+        const lanes = s.song.lanes.filter((l) => l.id !== laneId);
+        const history = { ...s.history };
+        delete history[laneId];
+        return {
+          song: { ...s.song, lanes },
+          history,
+          focusedLaneId: s.focusedLaneId === laneId ? (lanes[0]?.id ?? null) : s.focusedLaneId,
+          selection: s.selection?.laneId === laneId ? null : s.selection,
+        };
+      }),
+
+    focusLane: (laneId) =>
+      set((s) => ({ focusedLaneId: laneId, selection: s.selection?.laneId === laneId ? s.selection : null })),
+
+    changeLane: (laneId, edit) => {
+      const before = get().song.lanes.find((l) => l.id === laneId);
+      if (!before) return;
+      const after = edit(before);
+      if (after === before) return;
+      set((s) => ({ song: replaceLane(s.song, after), history: record(s.history, before) }));
+    },
+
+    undoLane: (laneId) => {
+      const current = get().song.lanes.find((l) => l.id === laneId);
+      const result = current && undo(get().history, current);
+      if (result) set((s) => ({ song: replaceLane(s.song, result.lane), history: result.history, selection: null }));
+    },
+
+    redoLane: (laneId) => {
+      const current = get().song.lanes.find((l) => l.id === laneId);
+      const result = current && redo(get().history, current);
+      if (result) set((s) => ({ song: replaceLane(s.song, result.lane), history: result.history, selection: null }));
+    },
+
+    select: (selection) => set({ selection }),
+  }));
+}
+
+export type AppStore = ReturnType<typeof createAppStore>;
+
+/** The one store the app uses. Created in main.tsx after loading the saved song. */
+let appStore: AppStore | null = null;
+
+export function initAppStore(song: Song): AppStore {
+  appStore = createAppStore(song);
+  return appStore;
+}
+
+export function getAppStore(): AppStore {
+  if (!appStore) throw new Error('Store not initialised');
+  return appStore;
+}
+
+export function useApp<T>(selector: (state: AppState) => T): T {
+  return useStore(getAppStore(), selector);
+}

@@ -1,23 +1,184 @@
-/** The top bar from 07: transport, tempo, swing, lens, key, device, to-do, print. Static in M0. */
+/**
+ * The top bar (07): transport and view switch on the left, the song's settings in the middle,
+ * the sound output on the right. Each setting is a labelled field, separated from its
+ * neighbours, so they read as distinct controls.
+ *
+ * The view switch lives here rather than on its own row: there are only two views (F4, F14),
+ * and the bar has room for the to-do counter and print button that come later.
+ */
+
+import { requestMidi, selectOutput, useMidi } from '../audio/midi';
+import { togglePlay, useTransport } from '../audio/transport';
+import { LENSES } from '../engine/lenses/lenses';
+import { LOOP_BAR_OPTIONS, type LoopBars } from '../engine/model/time';
+import { parseNoteName } from '../engine/theory/pitch';
+import type { Mode } from '../engine/theory/key';
+import { getAppStore, useApp } from '../state/store';
+import type { ReactNode } from 'react';
+
+const TONICS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="field">
+      <span className="field-label">{label}</span>
+      <span className="field-control">{children}</span>
+    </label>
+  );
+}
+
+function OutputField() {
+  const status = useMidi((s) => s.status);
+  const outputs = useMidi((s) => s.outputs);
+  const selected = useMidi((s) => s.selectedOutputId);
+
+  const note =
+    status === 'denied' ? 'MIDI access was refused' : status === 'unsupported' ? 'No Web MIDI in this browser' : undefined;
+
+  return (
+    <Field label="Output">
+      <select
+        aria-label="Output"
+        value={selected ?? 'browser'}
+        title={note}
+        onChange={(e) => {
+          const value = e.target.value;
+          if (value === 'connect') void requestMidi();
+          else selectOutput(value === 'browser' ? null : value);
+        }}
+      >
+        <option value="browser">Browser sounds</option>
+        {outputs.map((o) => (
+          <option key={o.id} value={o.id}>
+            MIDI: {o.name}
+          </option>
+        ))}
+        {status !== 'ready' && <option value="connect">{status === 'requesting' ? 'Connecting…' : 'Connect MIDI…'}</option>}
+      </select>
+    </Field>
+  );
+}
+
 export function TopBar() {
+  const playing = useTransport((s) => s.playing);
+  const song = useApp((s) => s.song);
+  const actions = getAppStore().getState();
+
   return (
     <header className="top-bar">
-      <div className="group">
-        <button className="icon-button" aria-label="Play" disabled title="Comes in M1">
-          ▶
+      <div className="bar-group">
+        <button
+          className={`play-button${playing ? ' playing' : ''}`}
+          aria-label={playing ? 'Stop' : 'Play'}
+          title="Play or stop (Space)"
+          onClick={togglePlay}
+        >
+          {playing ? '■' : '▶'}
         </button>
-        <button className="icon-button" aria-label="Stop" disabled title="Comes in M1">
-          ■
-        </button>
-        <span className="field">120 BPM</span>
-        <span className="field">swing 0%</span>
+        <div className="segmented" role="tablist" aria-label="View">
+          <button role="tab" aria-selected="true" className="active">
+            Lanes
+          </button>
+          <button role="tab" aria-selected="false" disabled title="Scenes come in M5">
+            Scenes
+          </button>
+        </div>
       </div>
-      <div className="group">
-        <span className="field">Lens: none</span>
-        <span className="field">Key: –</span>
+
+      <div className="settings">
+        <Field label="Tempo">
+          <input
+            aria-label="Tempo"
+            type="number"
+            min={30}
+            max={300}
+            value={song.tempo}
+            onChange={(e) => {
+              const value = Number(e.target.value);
+              if (Number.isFinite(value) && value > 0) actions.setTempo(value);
+            }}
+          />
+          <span className="unit">BPM</span>
+        </Field>
+        <Field label="Swing">
+          <input
+            aria-label="Swing amount"
+            type="range"
+            min={0}
+            max={100}
+            value={Math.round(song.swing.amount * 100)}
+            onChange={(e) => actions.setSwing({ ...song.swing, amount: Number(e.target.value) / 100 })}
+          />
+          <span className="unit value">{Math.round(song.swing.amount * 100)}%</span>
+          <select
+            aria-label="Swing grid"
+            value={song.swing.grid}
+            onChange={(e) => actions.setSwing({ ...song.swing, grid: Number(e.target.value) as 8 | 16 })}
+          >
+            <option value={16}>16ths</option>
+            <option value={8}>8ths</option>
+          </select>
+        </Field>
+        <Field label="Loop">
+          <div className="segmented small" role="radiogroup" aria-label="Loop length">
+            {LOOP_BAR_OPTIONS.map((bars) => (
+              <button
+                key={bars}
+                role="radio"
+                aria-checked={song.loopBars === bars}
+                className={song.loopBars === bars ? 'active' : ''}
+                onClick={() => actions.setLoopBars(bars as LoopBars)}
+              >
+                {bars}
+              </button>
+            ))}
+          </div>
+          <span className="unit">bars</span>
+        </Field>
+        <Field label="Key">
+          <select
+            aria-label="Key tonic"
+            value={song.key ? TONICS.find((t) => parseNoteName(t)?.note.letter === song.key!.tonic.letter && parseNoteName(t)?.note.accidental === song.key!.tonic.accidental) ?? '' : ''}
+            onChange={(e) => {
+              const parsed = parseNoteName(e.target.value);
+              actions.setKey(parsed ? { tonic: parsed.note, mode: song.key?.mode ?? 'major' } : null);
+            }}
+          >
+            <option value="">–</option>
+            {TONICS.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Key mode"
+            value={song.key?.mode ?? 'major'}
+            disabled={!song.key}
+            onChange={(e) => song.key && actions.setKey({ ...song.key, mode: e.target.value as Mode })}
+          >
+            <option value="major">major</option>
+            <option value="minor">minor</option>
+          </select>
+        </Field>
+        <Field label="Lens">
+          <select
+            aria-label="Lens"
+            value={song.lensId ?? ''}
+            onChange={(e) => actions.setLens(e.target.value || null)}
+          >
+            <option value="">None</option>
+            {LENSES.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </Field>
       </div>
-      <div className="group">
-        <span className="field muted">○ OP-XY not connected</span>
+
+      <div className="bar-group">
+        <OutputField />
       </div>
     </header>
   );

@@ -297,3 +297,15 @@ Wait for my review
 Ok I have not much to add. This is great!!!! Thank you so much. You're on a streak of writing stuff I do not have much to comment on. Please start working on a prototype. Or if you think it is feasible, we can skip the prototype and proceed straight to the main thing, since it will be quite complex anyway, i think skipping a prototype makes quite a lot of sense, as it will lead to a hellish amount of double work later.
 
 (Answered in a question: React for the UI framework.)
+
+---
+
+## Turn 9: top bar fixes, then M1
+
+**Commit:** (pending)
+
+Engine check is good. Other than that it looks fine-ish. all of the text in the header (bpm, swing, lens, key) looks kind of cheaply slapped on, no good seperation between adjacent elements. I also do not really see why [lanes]/[scenes] should have its own row. looks like it will fit in nicely in the top header at this moment. Or do you plan on adding many modes in that row, and many more UI elements in the top row? Fix these and then proceed to M1. As for the building plan, I like it. I want you to keep updating the architecture section with detailed file descriptions per file as you write them. Keep this up to datye
+
+### Sent while that turn was running
+
+you can paralellize wherever possible
