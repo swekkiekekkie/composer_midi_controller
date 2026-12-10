@@ -89,7 +89,7 @@ isn't your area of knowledge.
 | D30 | **Removing a lane is a heavy, destructive action.** It doesn't sit on the same row as undo and redo or look like them. It goes at the top right of the lane header. |
 | D31 | A lane stays in the octave range intended for its function, and copying notes between lanes with different ranges must not cause problems. |
 | D32 | **Notes play when you place them.** |
-| D33 | **Making a pattern longer can clone what's in it into the new bars.** Presentation was left open; first answer: a ×2 button next to the length switch (D28). |
+| D33 | **Making a pattern longer can clone what's in it into the new bars.** Presented as a ×2 button next to the length switch (D28), which you chose to keep over asking on every lengthen. |
 
 ## Requirements
 

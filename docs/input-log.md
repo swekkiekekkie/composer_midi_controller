@@ -368,3 +368,9 @@ also, I have been encountering some problems where the notes on the first step o
 **Commit:** dbacd9e
 
 Also, I like that loop length is now a per-lane construct, but there is not yet the option when making a lane longer (i.e. 1 -> 2 or 4 bars), to clone the current contents to the new sections. Not sure how to present that visually
+
+## Turn 15: keep ×2
+
+**Commit:** (pending)
+
+Keep ×2
