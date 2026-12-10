@@ -327,7 +327,7 @@ share one turn, so new M1 notes are added here.
 - `18202e5` notes play when placed; dropped first step fixed
 - `dbacd9e` ×2 doubles a pattern, repeating its contents
 - `4f7c101` ×2 choice recorded
-- (pending) this log squashed into one turn
+- `01d678f` this log squashed into one turn
 
 I'll try it first
 
