@@ -340,7 +340,7 @@ if i start a lane as chords but then switch to bass, i can get a different octav
 
 ## Turn 12: fixed lane functions, mute, per-pattern length
 
-**Commit:** (pending)
+**Commit:** 672973e
 
 hmmm that is a tough one. I'm not sure. I think they should? Some changes do not really make sense though..... like chords -> bass. I guess lets make them not changeable? Lets make them muteable though
 
