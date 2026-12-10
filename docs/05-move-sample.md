@@ -104,6 +104,20 @@ replace that check:
 | R9 | Re-roll | Generator | A button, with locks | C |
 | R10 | Fit to another lane | Generator | Which lane to build against, and how (double, sparser, fill gaps, answer…). It reads that lane's current notes, with no ongoing link | C |
 
+## Rhythm: added from your review (2, not in the counts below)
+
+Genre-specific moves of the kind you described. They come from the lens, so a lens doesn't only order
+moves but also contributes its own.
+
+| ID | Move | Example | Main choice | Other input | Bars | Adv | Lenses | Conf |
+|---|---|---|---|---|---|---|---|---|
+| R11 | Periodic variation | Extra kicks at the end of every 2nd bar, a bigger change every 4th or 8th | Small, medium or large per period | **Periods** (2, 4, 8…) | 0 | 1–2 | Four-on-the-floor genres | B |
+| R12 | Backspin | The loop "spins back" before a drop, now and then | Where it happens | – | 0 | 2 | DJ-ish genres | C |
+
+R4 (fill at cycle end) becomes one case of R11. R12 is mostly an audio effect, so it may not be possible
+with notes alone. It would need pitch bend or an effect on the OP-XY, and I don't know yet what MIDI can
+trigger there.
+
 ---
 
 ## Full explanations
@@ -210,7 +224,7 @@ applied note by note. Melody decoration may need to apply across a selection in 
   only wrote three explanations here.
 - **Jazz is well covered, and electronic genres are thin.** Only H20, H22 and a few rhythm moves are
   strongly electronic. Your genres need more moves of that kind, and it may be that much of what
-  makes them work isn't describable as moves at all, as S1 suggested.
+  makes them work isn't describable as moves at all, as S1 suggested. R11 and R12 are a start.
 - **Reliability:** I'd stand behind most of the A entries, but the C entries and "Adv" ratings are
   my own framing. A source-check pass is needed before anything reaches the app, particularly as
   you can't catch my mistakes yet (A1).

@@ -2,10 +2,16 @@
 
 Seven imagined sessions, written to find where the concepts break before any UI gets
 drawn. They assume the current proposals in [the design problems doc](03-design-problems.md),
-so they test those proposals and don't confirm them.
+so they test those proposals and don't confirm them. More will follow, because they've been the
+best tool so far for making design decisions.
 
 Each session lists what it exposed as **findings**, and the list at the end combines
 them. The findings are the useful part, so skip to that if you're short on time.
+
+**Rule: scenarios only use mechanisms that exist in the other docs.** A step that uses a move gives
+its ID from [the move sample](05-move-sample.md) in brackets, like (H20). Anything else points to
+where it's described, like (P5). A step that needs something no doc has yet is a finding in its own
+right, and it's listed under [Gaps](#gaps-mechanisms-the-scenarios-use-that-no-doc-describes-yet).
 
 ---
 
@@ -15,18 +21,19 @@ them. The findings are the useful part, so skip to that if you're short on time.
 
 **Goal:** a 2-bar hypnotic chord loop, deliberately simple.
 
-1. **Pick a lens and add lanes.** Deep house as the lens. You add two lanes: drums and chord
-   stabs. The lens gives each a starting sound and the drums a kick-and-hat pattern, so you're
-   hearing something straight away.
+1. **Pick a lens and add lanes.** Deep house as the lens (P6). You add two lanes: drums and chord
+   stabs (F1). The lens picks a fitting preview sound for each from the small browser set, and
+   gives the drums a kick-and-hat pattern, so you're hearing something straight away. The real
+   sounds come later, on the OP-XY.
 2. **Choose a chord.** You select the stab lane and enter Am9, so the notes belong to the stabs.
-   The lens suggests a four-note rootless voicing: **C E G B**. With no bass underneath, that's
-   literally Cmaj7. The chord lane shows both readings: i9 in A minor first, because you asked for
+   The lens suggests a four-note rootless voicing (P5): **C E G B**. With no bass underneath, that's
+   literally Cmaj7. The analysed chords lane shows both readings: i9 in A minor first, because you asked for
    Am9, and I in C as the alternative.
 3. **Shape the rhythm.** The lane knows it plays chord stabs, so it already plays a stab rhythm
-   from the lens. You audition a few, keep an offbeat one, and then drag one stab late in bar 2
-   (the whole chord moves together). Density and syncopation are available as tweaks, but you
-   didn't need them.
-4. **Add a second chord?** You open a family called "parallel stab", which moves the same
+   from the lens (gap). You audition a few, keep an offbeat one (R2), and then drag one stab late
+   in bar 2 (the whole chord moves together). Density and syncopation (R6) are available as
+   tweaks, but you didn't need them.
+4. **Add a second chord?** You open the "parallel stab" move (H20), which moves the same
    voicing as a block, and you try moving it by different intervals:
 
    | Move the shape | Notes | Chord |
@@ -36,10 +43,10 @@ them. The findings are the useful part, so skip to that if you're short on time.
    | Down 5 semitones | G B D F♯ | Em9 |
 
    You keep Gm9, placed in bar 2.
-5. **Push it.** The app offers "push the arrival". The stab before bar 2 moves a sixteenth
-   early and takes the Gm9 notes. The chord span stays on the bar line.
-6. **Add bass.** You add a lane with the bass function. The stab hits show faintly, and suggested rhythms are built
-   against them. You choose one that fills the gaps, on the roots. Now the stab reads firmly as Am9,
+5. **Push it.** The app offers "push the arrival" (R1). The stab before bar 2 moves a sixteenth
+   early and takes the Gm9 notes. The chord span stays on the bar line (P2).
+6. **Add bass.** You add a lane with the bass function. The stab hits show faintly, and suggested
+   rhythms are built against them (R10). You choose one that fills the gaps, on the roots. Now the stab reads firmly as Am9,
    and later suggestions take that into account, though no note changed.
 7. **Print.** Chords to track 3, pattern 1. Bass to track 4, pattern 1.
 
@@ -51,10 +58,10 @@ push for anything more, as you asked (T14).
 - **Lanes are instruments with a function.** This session has stabs, bass and drums, not
   harmony, melody and rhythm. The bass is a melody, just a low one. The function decides what a lane
   generates, so the stab lane came up with stab rhythms by itself. See F1.
-- **The analysed chords need a home.** The two readings of C E G B belong in a chord lane that
+- **The analysed chords need a home.** The two readings of C E G B belong in an analysed chords lane that
   reads all the other lanes. See F15.
-- **Sound came first.** The lens had to choose a sound before any chord, and this genre lives
-  on it. See F2.
+- **Sound came first.** This genre lives on sound, so a fitting preview sound had to be there
+  before any chord. The real sound is chosen on the OP-XY. See F2.
 - **Voicing came first, and the chord name followed from it.** Moving a shape as a block turns
   P5's order upside down. See F3.
 - **Most time was in the rhythm view.** So the "harmony lane as the main screen" in my
@@ -69,6 +76,9 @@ push for anything more, as you asked (T14).
 
 *Tests: moves in sequence, the detour planner, explanations, device limits on long forms.*
 
+This one goes past 4 bars, and long passages are deferred for now (F7). It stays as a test for
+when they come back.
+
 **Goal:** turn a plain 8-bar progression into something more interesting and longer.
 
 1. **Start.** Lens: jazz, modern. Starting point in C:
@@ -77,23 +87,23 @@ push for anything more, as you asked (T14).
    | Cmaj7 | Am7 | Dm7 | G7 | Cmaj7 | Am7 | Dm7 G7 | Cmaj7 |
    ```
 
-2. **Tritone sub.** Select the G7 in bar 4 and browse substitutions. The ghost shows D♭7 and
+2. **Tritone sub.** Select the G7 in bar 4 and browse substitutions (H1). The ghost shows D♭7 and
    you hear it in the loop. You compare, and keep it.
-3. **Ask why.** You ask on the D♭7: G7 is G B D F and D♭7 is D♭ F A♭ C♭. They share the
+3. **Ask why.** You ask on the D♭7 (its explanation in 05): G7 is G B D F and D♭7 is D♭ F A♭ C♭. They share the
    tritone B/F (C♭ = B), and the bass now falls by a semitone into C. There's a button to hear
    your bars with and without it.
-4. **Decline a pairing.** While the D♭7 was previewing, a small "+ push the arrival" toggle was on
-   offer. You left it off.
-5. **Secondary dominant.** Select Am7 in bar 2. A7 pulls harder into Dm7, so you keep it.
+4. **Decline a pairing.** While the D♭7 was previewing, a small "+ push the arrival" toggle (R1, a
+   pairing from P1) was on offer. You left it off.
+5. **Secondary dominant.** Select Am7 in bar 2 (H2). A7 pulls harder into Dm7, so you keep it.
 6. **Detour.** You want to avoid resolving at bar 8. Select the final Cmaj7, and open the
-   detour planner: same destination, 4 extra bars. It offers routes grouped by strategy:
+   detour planner (H24): same destination, 4 extra bars. It offers routes grouped by strategy:
 
    | Strategy | Route to Cmaj7 |
    |---|---|
-   | Backdoor | Fm7 → B♭7 → … |
-   | Falling major-seventh colours (Dameron-style) | E♭maj7 → A♭maj7 → D♭maj7 → … |
-   | Major-third cycle (Coltrane-style) | E♭7 → A♭maj7 → B7 → Emaj7 → G7 |
-   | Fake modulation | A7 → Dmaj7 → … then back |
+   | Backdoor (H4) | Fm7 → B♭7 → … |
+   | Falling major-seventh colours, Dameron-style (H13) | E♭maj7 → A♭maj7 → D♭maj7 → … |
+   | Major-third cycle, Coltrane-style (H12) | E♭7 → A♭maj7 → B7 → Emaj7 → G7 |
+   | Fake modulation (gap) | A7 → Dmaj7 → … then back |
 
    You keep the Dameron-style route and adjust the last bar to return through ii–subV:
 
@@ -102,11 +112,11 @@ push for anything more, as you asked (T14).
    | A♭maj7 | D♭maj7 | Dm7 D♭7 | Cmaj7 |
    ```
 
-7. **Voice it.** The lens suggests rootless four-note voicings. The classic version of the
+7. **Voice it.** The lens suggests rootless four-note voicings (P5, P6). The classic version of the
    last line would be Dm9 (F A C E), G13 (F A B E), Cmaj9 (E G B D), with barely any movement
    between chords. You can see the voices move.
-8. **Add feel.** Set the song's swing, give the chords lane a comping rhythm, then add a bass
-   lane with a walking line.
+8. **Add feel.** Set the song's swing (R7), give the chords a comping rhythm (gap), then add a
+   bass lane with a walking line (gap).
 
 **Findings:**
 
@@ -120,7 +130,7 @@ push for anything more, as you asked (T14).
 - **Walking bass is a composition in its own right.** It's a melody with a bass function, more than
   rhythm plus roots. See F1.
 - **12 bars fits the device at low density.** At x4 it's 48 steps, with one note event per beat.
-  The walking bass sits exactly at that limit. See S6 and F7.
+  The walking bass sits exactly at that limit. Deferred for now. See S6 and F7.
 
 ---
 
@@ -130,16 +140,17 @@ push for anything more, as you asked (T14).
 
 **Goal:** you have a melody in your fingers and want chords for it.
 
-1. **Capture it.** With only a click playing, you play this on the OP-XY keyboard over 4 bars:
+1. **Capture it.** With only a click playing (capture, P7), you play this on the OP-XY keyboard over 4 bars:
 
    ```
    | D  F  A  | G  E   | F  E  D | C♯ ... |
    ```
 
-2. **Key.** The app reads D minor from the melody alone, with the C♯ pointing to a dominant. It
+2. **Key.** The app reads D minor from the melody alone (P3), with the C♯ pointing to a dominant. It
    also lists F major as a weaker reading, until you choose or ignore it.
 3. **Clean up.** Timing gets a partial quantise, and you can drag anything by hand.
-4. **Harmonise.** Select the whole melody and open harmonise. First question: how often do
+4. **Harmonise.** Select the whole melody and open harmonise (gap: it would
+   reuse H24's routes). First question: how often do
    chords change? You pick once per bar. The routes, each one audible:
 
    | Route | Chords | What the melody becomes |
@@ -150,7 +161,7 @@ push for anything more, as you asked (T14).
    | Dark ending | Dm → C7 → B♭maj7 → E♭7 | C♯ = D♭ is the 7th of E♭7, a tritone sub for A7 |
 
 5. **Inspect a note.** You click the final C♯ and see a short list of chords it could belong to,
-   with its role in each. Pick one and the route updates.
+   with its role in each (P3). Pick one and the route updates.
 6. **Note colours.** Every note recolours as you switch routes, but no melody note moves.
 
 **Findings:**
@@ -172,18 +183,19 @@ push for anything more, as you asked (T14).
 
 **Goal:** start from a feel and build outward.
 
-1. **Lens.** Breakbeat on rhythm, nothing on harmony yet.
-2. **Draw the curve.** Over 2 bars you draw low-to-high, with a peak just before the end of bar 2.
-   You set density medium-high and syncopation high.
-3. **Re-roll.** Patterns arrive while it plays. Several have a kick where the snare should be,
+1. **Lens.** Breakbeat on rhythm, nothing on harmony yet (P6).
+2. **Draw the curve.** Over 2 bars you draw low-to-high, with a peak just before the end of bar 2
+   (R8). You set density medium-high and syncopation high (R6).
+3. **Re-roll.** Patterns arrive while it plays (R9). Several have a kick where the snare should be,
    and they don't feel like breakbeat at all, even though they match the curve.
-4. **Lock.** You anchor the snare on 2 and 4, and re-roll only the kick and hats. Now it works.
+4. **Lock.** You anchor the snare on 2 and 4, and re-roll only the kick and hats (R9's
+   locks). Now it works.
    You also lock one kick you like.
-5. **Ghost notes.** Quiet snare hits add most of the feel, but the curve didn't ask for them,
+5. **Ghost notes.** Quiet snare hits (R5) add most of the feel, but the curve didn't ask for them,
    because it only describes where hits are, not how loud.
-6. **Fill.** Every fourth bar gets a variation at the end. That's "repetition" with a position.
-7. **Add a chord lane.** The drum hits show faintly in its rhythm view, and suggested stab rhythms
-   are built against them. You choose one that answers the snare. There are no chords yet, so it plays
+6. **Fill.** Every fourth bar gets a variation at the end (R4, now part of R11). That's "repetition" with a position.
+7. **Add a chord-stab lane.** The drum hits show faintly in its rhythm view, and suggested stab rhythms
+   are built against them (R10). You choose one that answers the snare. There are no chords yet, so it plays
    a placeholder chord.
 8. **Print.** Drums need mapping to the OP-XY's kit notes.
 
@@ -207,11 +219,11 @@ push for anything more, as you asked (T14).
 **Goal:** no plan, just playing.
 
 1. **Set up.** Pick a lens and a groove. A loop runs.
-2. **Pads.** You open the chord pads. A grid appears with the key's chords, some borrowed ones, and a few "spicy"
+2. **Pads.** You open the chord pads (gap). A grid appears with the key's chords, some borrowed ones, and a few "spicy"
    pads chosen for the current chord. Colours run familiar to adventurous.
 3. **Play.** You play chords in time, voice-led so they connect smoothly, and it sounds good
    without effort.
-4. **Keep it.** You realise the last 8 bars were good and hit "keep that". The app was always
+4. **Keep it.** You realise the last 4 bars were good and hit "keep that" (capture, P7). The app was always
    listening, so nothing needed arming beforehand.
 5. **Refine.** It's now a pattern, editable as usual.
 6. **Jam with the device.** You'd like to play over what's already on the OP-XY, with it as clock
@@ -236,6 +248,9 @@ push for anything more, as you asked (T14).
 ## S6. Printing a long progression to the OP-XY
 
 *Tests: the print flow, on the 12 bars from S2.*
+
+Like S2, this goes past 4 bars, which is deferred (F7). The print steps themselves still apply
+to a 4-bar loop.
 
 1. **Target.** Chords, 12 bars, to track 1, pattern 2.
 2. **Fit.** At one step per sixteenth, 12 bars would be 192 steps against a limit of 64. With the
@@ -278,19 +293,20 @@ push for anything more, as you asked (T14).
    | Am | Am | F | G |
    ```
 
-2. **Simple drums.** Drums pattern 1, with four on the floor and offbeat hats from the techno lens.
-3. **Clone and elaborate drums.** Drums 2 adds a clave-based percussion part from the Latin lens,
-   and the kick stays. Drums 3 adds ghost notes and a fill in bar 4.
+2. **Simple drums.** Drums pattern 1, with four on the floor and offbeat hats from the techno lens
+   (P6).
+3. **Clone and elaborate drums (P4).** Drums 2 adds a clave-based percussion part from the Latin lens,
+   and the kick stays. Drums 3 adds ghost notes (R5) and a fill in bar 4 (R11).
 4. **Clone and elaborate chords.** Chords 2 has the same chords, with a stab rhythm built against
-   the current drums. Chords 3 adds colour, keeping three notes: A C G, F A E, and so on.
+   the current drums (R10). Chords 3 adds colour (H23), keeping three notes (P5 texture): A C G, F A E, and so on.
 5. **Variation.** Chords 3b is a clone of 3 with Em7 in bar 4 in place of G.
 6. **Lead.** Lead 1 is sparse, holding an F across bar 4. No notes change anywhere, but over G
    that F makes G7. The loop back to Am now reads as a deceptive resolution, and it's what the
-   app explains if you ask. The chord lane shows G7 in bar 4 for this combination, and suggestions
+   app explains if you ask. The analysed chords lane shows G7 in bar 4 for this combination, and suggestions
    in every lane now take it into account.
 7. **Clash.** You try Chords 3b with Lead 1. The F is now a ♭9 over Em7. Nothing changes
    automatically. The note is coloured as tense, and you judge it by ear. You could clone the lead
-   and change it, or leave it. Or you could set Em7 in the chord lane and choose to apply it to the
+   and change it, or leave it. Or you could set Em7 in the analysed chords lane and choose to apply it to the
    lead only, which moves the F to a chord tone (F15).
 8. **Compose scenes.**
 
@@ -310,8 +326,8 @@ push for anything more, as you asked (T14).
 - **The ladder holds up as the main loop.** Each step felt like one small decision, and earlier
   patterns found use again in scene 5.
 - **No automatic cascades held, and it created useful moments.** The Em7 clash in step 7 is
-  informative because nothing fixed it behind your back. When you did want a change to spread, the
-  chord lane let you choose where it went. See F13 and F15.
+  informative because nothing fixed it behind your back. When you did want a change to spread, the analysed
+  chords lane let you choose where it went. See F13 and F15.
 - **Effective harmony depends on the combination.** The same lead pattern means different things
   against different chord patterns, so the reading belongs to a **scene**, not to a pattern. Moves
   suggested in a pattern need to know which scene they're being heard in. See F12.
@@ -336,16 +352,18 @@ harmony and melody. It reads the notes in every lane, and the function shapes th
 
 *Proposal:* you add lanes with a function (chords, bass, lead, drums, and so on). You enter notes into
 a selected lane, and they belong to it. Harmonic meaning is worked out across all lanes (effective
-harmony, P3) and shown in the chord lane (F15). No lane follows another unless you send a change
+harmony, P3) and shown in the analysed chords lane (F15). No lane follows another unless you send a change
 there yourself.
 
 **F2. Sound has to be available from the first second.**
-Choosing a sound isn't a late step, because in house it decides whether a chord works at all. It should
-come with lenses and starting points, while still staying shallow (S1).
+In house, the sound decides whether a chord works at all (S1). The OP-XY is the main sound source, and
+you choose its sounds there, so the app doesn't control them. The browser only needs a small set of
+preview sounds with enough variety to fit each genre, and the lens picks one (your decision for now).
 
 **F3. Sometimes voicing comes first.**
 Parallel stabs and quartal shapes begin with a shape, and the chord name is only a result. P5 needs to
 support both directions: choosing a chord and voicing it, or moving a voicing and naming the result.
+It's the same flexibility as melody coming first (S3). Any part can be the starting point.
 
 **F4. No single main view.**
 Different genres spend their time in different views. The main screen should depend on the focused lane
@@ -372,17 +390,20 @@ Dials alone are never enough (S1, S4). A lane's function and lens should produce
 default: a stab lane plays stab rhythms, a drum lane has a backbeat. Density and syncopation are tweaks
 on top. You can also edit directly: drag or delete a single note, or move a whole chord stab at once.
 
-**F7. Long sections remain unresolved.**
-Your workflow is now clear (S7), and stretching or splitting is decided (V3). Still open: whether a passage
-across multiple patterns behaves as one unit while you edit it.
+Rhythm also gets moves, and a lens contributes its own. For example, four-on-the-floor genres add
+extra kicks every 2, 4 or 8 bars, with a small change at short periods and a bigger one at long
+periods (R11). DJ-ish genres do a backspin now and then (R12).
 
-The density limit is now clearer. At x4, 48 steps give 12 bars, with at most one note event per step (a
-chord counts as one, and it can sit anywhere inside its step). So 12 bars works at low density (S6). The
-other scale values still need checking on the device.
+**F7. Long sections: deferred.**
+For now we design for loops of at most 4 bars at full precision, and come back to this later. S2 and S6
+stay as tests for when we do. What we know: at x4, 48 steps give 12 bars, with at most one note event
+per step (a chord counts as one, and it can sit anywhere inside its step). Still open: whether a passage
+across multiple patterns behaves as one unit, and the OP-XY's other scale values.
 
-**F9. Two speeds of change, not one.**
-Ghost, compare and commit suits a tritone sub but ruins re-rolling, dials and jamming. So there are
-considered changes and live changes, now described in P1.
+**F9. Not every change needs a preview.**
+A tritone sub is previewed as a ghost, and you keep it or discard it. A re-roll or a dial just changes
+the notes, and undo takes you back. That's the whole practical implication: no confirming every roll.
+There's no jam mode. If something doesn't suit live playing, you don't use it then (P1, P7).
 
 **F10. Capture needs light interpretation.**
 With notes as the only truth (P2), played material is kept exactly, and only the chord markers are guessed.
@@ -406,11 +427,15 @@ fix, and never applies one by itself.
 It's where arrangement happens, so it needs a real place in the UI alongside the lane editor.
 
 **F15. The analysed chords get their own lane.**
-A chord lane shows the harmony the app reads from all the other lanes together. You can edit it, and
+An analysed chords lane shows the harmony the app reads from all the other lanes together. You can edit it, and
 when you do, you choose which lanes the change reaches. That's a cascade, but you trigger it for each
-edit and pick the lanes, so nothing spreads behind your back. Open questions: since effective harmony
-belongs to a scene (F12), the chord lane probably shows the current scene's reading. And what does
-applying a chord to a lane do exactly: move notes to the nearest chord tone, or regenerate?
+edit and pick the lanes, so nothing spreads behind your back.
+
+When an edit there clashes badly with an existing melody, the app shows you where and offers ways to
+resolve it, such as moving a note to the nearest chord tone (S7, step 7). You pick one, or leave it.
+
+Open: since effective harmony belongs to a scene (F12), the analysed chords lane probably shows the
+current scene's reading.
 
 **F16. Nothing appears unless you ask for it.**
 Choosing a lens and a groove doesn't mean you want chord pads. You might be about to do something else
@@ -425,6 +450,17 @@ Choosing a lens and a groove doesn't mean you want chord pads. You might be abou
 - **The P2 split** handled pushes in S1 and S2 cleanly, and notes as the only truth removed the
   flatten step.
 
+### Gaps: mechanisms the scenarios use that no doc describes yet
+
+| Gap | Used in | Likely home |
+|---|---|---|
+| A lane's default rhythm from its function and lens (stabs, comping) | S1, S2 | A generator in 05, or part of the lens (P6) |
+| Walking bass | S2 | A generator, close to M9 (skeleton from chords) |
+| Fake modulation as a detour strategy | S2 | A harmony move next to H9 |
+| Harmonise a melody | S3 | A goal-seeking tool reusing H24's routes |
+| Chord pads | S5 | A tool of its own (P7) |
+| Analysed chords lane | S1, S7 | F15, to be written up in 03 |
+
 ### Not tested yet
 
 - A session where you change your mind often, which would stress history.
@@ -432,3 +468,12 @@ Choosing a lens and a groove doesn't mean you want chord pads. You might be abou
 - Old jazz or techno. S1 and S2 aren't representative of those lenses.
 - Learning over time, with repeated sessions.
 - Any actual sound. None of this has been heard, so every "it works" here is on paper.
+
+---
+
+## Later: scenarios as end-to-end tests
+
+An idea from you for when we get to prototyping: turn every scenario into an end-to-end test procedure,
+so the prototype has to support all of them. The test takes a screenshot after every step, so each
+scenario can be checked visually, step by step. This is one more reason to keep the scenarios concrete,
+with numbered steps that each have a visible result.

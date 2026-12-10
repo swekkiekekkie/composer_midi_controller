@@ -15,7 +15,7 @@ changes that lane's notes and nothing else. It can change what the app *suggests
 *reads* the music anywhere.
 
 An explicit, whole-song action you ask for, like transposing everything, isn't a cascade.
-Editing the chord lane and choosing which lanes the change reaches is the same kind of action
+Editing the analysed chords lane and choosing which lanes the change reaches is the same kind of action
 ([scenarios, F15](04-scenarios.md)). Song-wide swing is the one global setting you've asked for:
 it changes how the song plays, not anyone's notes.
 
@@ -36,14 +36,17 @@ it changes how the song plays, not anyone's notes.
 | **Generator** | Evolve | Skeleton from chords | Re-roll pattern | A button, repeated freely |
 | **Analysis** | Chord readings | Note colouring | Density and syncopation readout | Overlay or panel |
 
-**Two speeds of change.** What can be uniform is how a change behaves once made, and
-scenarios showed there are two kinds:
+**Two ways a change lands.** This isn't a mode, and there's no jam mode. It only says how each
+kind of action applies its result:
 
-| | Considered change | Live change |
+| | Previewed | Immediate |
 |---|---|---|
-| Examples | Tritone sub, detour | Re-roll, dials, pads, swapping a pattern |
-| Applied | After you commit a preview | Immediately, at the next boundary |
-| Going back | Discard the preview | History: "the one from three rolls ago" |
+| Examples | Tritone sub, detour | Re-roll, dials, swapping a pattern |
+| Applied | You hear a ghost, then keep or discard it | The notes just change |
+| Going back | Discard the ghost | Undo, or "the one from three rolls ago" |
+
+The practical point: re-rolling shouldn't make you confirm every roll. Whether a tool suits
+live playing is your call, and the app doesn't police it.
 
 **A practical split** from the move sample: a catalogue of discrete moves with one consistent
 UI (35 of 44 sampled), plus a small, fixed set of tools with custom UI.
@@ -85,7 +88,9 @@ simpler alternative:
 
 **Notes are the only truth. Spans and rhythm are views of them.**
 
-- A chord lane is stored as ordinary notes, plus markers for which chord spans where.
+- A lane that plays chords is stored as ordinary notes, plus markers for which chord spans where.
+  (Not to be confused with the analysed chords lane in [scenarios, F15](04-scenarios.md), which
+  reads all lanes together.)
 - The **harmony view** shows those notes as chords. Changing a chord moves the notes in that span
   to the new chord's voicing, at the same times. The rhythm stays because it's just where the notes are.
 - The **rhythm view** shows those notes as hits. A rhythm move changes when they play, and the
@@ -241,11 +246,15 @@ This is close to how a whole song's arc can come together, and it fits your M1 (
 
 I'd apply the same treatment to voices and pattern counts: silent until you actually run into them.
 
-### Open
+**Deferred (you):** long passages are parked for now. We design for loops of at most 4 bars at full
+precision (64 sixteenth steps) and come back to stretching and splitting later. What we know so far:
+at x4, 48 steps give 12 bars, with one note event per step ([scenarios, S6](04-scenarios.md)).
+
+### Open (deferred)
 
 - Whether long passages spanning several patterns need to behave as a single unit while you edit them.
 - Whether app-side patterns can exceed the 9 per track, with only those you keep being printed. I'd assume yes.
-- The OP-XY's exact density limit and scale values, which I still need.
+- The OP-XY's other scale values.
 
 ---
 
@@ -290,7 +299,8 @@ out subgenres together, possibly with internet research. Mood axes are cut.
 - Typical harmonic vocabulary and rate of change, including how much stasis is normal
 - Texture: note count and register
 - Groove starting points and rhythmic roles
-- Sound suggestions for the in-browser engine or the OP-XY
+- A fitting sound from the small in-browser set. The OP-XY is the main sound source, and you
+  choose sounds there, so the lens doesn't control them
 
 **Lens per layer, and more than one per layer.** A lens only orders and suggests, and it never changes
 existing notes, so lenses can be swapped freely without breaking no cascades.
@@ -333,6 +343,10 @@ The rule is that nothing in the app *requires* stopping:
 
 Play and stop remain ordinary controls, and stopping loses nothing. You might well stop to read an
 explanation or to think, so nothing auto-starts or forces playback.
+
+**No jam mode (you).** Jamming isn't a main use case. If something doesn't work well mid-jam, you
+just don't use it then, and the app doesn't need special handling for it. Pausing and jumping around in
+the music aren't priorities either.
 
 ---
 

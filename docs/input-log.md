@@ -248,3 +248,28 @@ Other than that yea agreed.
 ----
 
 I'm going to continue reading from S6 and onwards right now. I wanted to give you this so you already have something to do while I do that. If my findings affect whatever I am about to read or am reading, change it immediately, so I am reading the most up to date version and then immediately let me know after you edit them
+
+---
+
+## Turn 6: review of S6, S7 and the combined findings
+
+**Commit:** (pending)
+
+S6 and S7, I do not have much to say about them. They sound good on paper. Good findings.
+F1. yes.
+F2. Yes. But we did agree that OP-XY is the primary sound source, so we do not really have control over the sound selection in this case, nor do we care that much currently about the browser sound selection. Indeed we should have some variety so they can fit the genres, but not a whole lot (at least that is my decision for now).
+F3. Yep. Just as melody can come first. We need that flexibility.
+F4. Agreed.
+F5. Yep.
+F6. This is better. But indeed as you note, direct editing should also be possible. And move-based actions should also be possible, perhaps with moves being determined by genre. To illustrate: a DJ-ish genre does a backspin every once in a while, and genres with 4-on-the-floor-based beats oftentimes adds some extra kicks every 2^i for some i. maybe little variation at i=1 and big variation at i=2 or 4.
+F7. I am unsure of how to handle this at the present moment. I think maybe we should defer this, and focus on the rest first. For now we could just design it for max 4 bar full precision loops.
+F8. missing? Ah I see, it was about the matrix
+
+To save time I will from here on out do a more terse style of feedback. If I don't comment on something, I accept it (at least for now)
+
+F9: I do not see the practical implications of this split. I do not want a jam mode or anything like that. If there are things that simply do not work well during a jam, for now I'd say: let the user figure that out by themselves, and let them be responsible for not using it during jams. It is not one of the main use cases. I do not care that much about pausing or jumping in the music.
+F15: open question: I think if the user uses the analysed chords lane to edit the chords, they should be shown whenever this badly affects existing melodies, and be offered resolution strategies, such as the one you say and which is demonstrated in S5.
+
+----
+
+I'm reading P2, option C next and after that 05. I really liked this document. We should do a lot more of these scenarios as I think they are really good for helping us make design decisions. We should make sure the scenarios in this document always uses moves/mechanisms that are outlined in other documents such as 05 (which I have not read yet). Also, I was thinking, later on, when we actually get to prototyping, we could turn all of these scenarios into e2e testing procedures, to make sure our prototype supports all of them, and we could have it take a screenshot after every scenario step, so that they can easily be visually inspected. Just an idea for later but I want you to write that down somewhere.
