@@ -329,7 +329,7 @@ share one turn, so new M1 notes are added here.
 - `4f7c101` ×2 choice recorded
 - `01d678f` this log squashed into one turn
 - `b96092a` new/save/load request recorded
-- (pending) song library: new, open, duplicate, save to and load from files
+- `f835143` song library: new, open, duplicate, save to and load from files
 
 I'll try it first
 
