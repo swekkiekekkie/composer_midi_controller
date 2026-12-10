@@ -512,6 +512,27 @@ it.
 - **Print state belongs to patterns, not lanes,** because patterns are what get printed. See F22.
 - **The to-do list needs a place in the UI,** and each item should take you to the spot. See F22.
 
+## S13. Starting over without losing anything
+
+*Tests: the song library, new, open, duplicate, saving to and loading from a file (FR-H4, FR-H6).*
+
+**Goal:** you've been trying things out and want a clean start, but keep what you made.
+
+1. **Name it.** You click the song's name at the top left and call it "Groove".
+2. **New song.** From the song menu (▾) you pick New song. An empty song called "Untitled" opens.
+   "Groove" is still in the library, saved as it was.
+3. **Back again.** Ctrl+O shows both songs, most recently edited first. You click "Groove" and it
+   opens where you left it. Undo starts fresh: it never reaches into another song.
+4. **A file for safety.** Save to file downloads `Groove.composer.json`. On another computer (or after
+   clearing the browser), Load from file brings it back as a new song. It never overwrites one.
+5. **Tidy up.** In the Open list you delete "Untitled", after a confirm.
+
+**Findings:**
+
+- **Saving stays automatic** (F22). "Save" means a file, for backup and moving songs between
+  browsers. There's no unsaved state to warn about.
+- **Ctrl+N can't be used:** the browser keeps it for a new window. New song is in the menu only.
+
 ---
 
 ## Combined findings

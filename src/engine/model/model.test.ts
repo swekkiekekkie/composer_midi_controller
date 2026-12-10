@@ -177,9 +177,23 @@ describe('saving', () => {
     void _drop;
     const v1 = { version: 1, tempo: 120, swing: { amount: 0, grid: 16 }, loopBars: 2, key: null, lensId: null, lanes: [{ ...lane, patterns: [pattern] }] };
     const song = parseSong(JSON.stringify(v1))!;
-    expect(song.version).toBe(2);
+    expect(song.version).toBe(3);
+    expect(song.name).toBe('Untitled');
     expect(song.lanes[0]!.patterns[0]!.lengthBars).toBe(2);
     expect('loopBars' in song).toBe(false);
+  });
+
+  it('upgrades a version 2 save: the song gets a name', () => {
+    const { name: _name, ...v2 } = { ...createSong(), version: 2 };
+    void _name;
+    const song = parseSong(JSON.stringify(v2))!;
+    expect(song).toMatchObject({ version: 3, name: 'Untitled' });
+  });
+
+  it('refuses a version 3 save without a name', () => {
+    const { name: _name, ...broken } = createSong();
+    void _name;
+    expect(parseSong(JSON.stringify(broken))).toBeNull();
   });
 
   it('loads a song saved before lanes could be muted', () => {

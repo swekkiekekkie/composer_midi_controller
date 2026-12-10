@@ -84,7 +84,9 @@ export interface Swing {
 }
 
 export interface Song {
-  version: 2;
+  version: 3;
+  /** Shown in the song menu and used as the file name when saving to a file. */
+  name: string;
   tempo: number;
   swing: Swing;
   /** Null until set. Reading it from the music comes with analysis (M2). */

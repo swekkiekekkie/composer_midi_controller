@@ -88,10 +88,10 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `time.ts` | Musical time in ticks (96 per quarter, 24 per 16th step), pattern lengths of 1, 2 or 4 bars (D19, D28), snapping and "bar.beat" formatting. |
 | `registers.ts` | Each lane function's home register (chords around C3–C6, bass around E1–G3, and so on) and the preview sounds that suit it. A register is a home, not a limit: it decides where the piano roll opens, and how many octaves pasted notes move when they go into a lane with a different function. |
 | `ids.ts` | Short random ids for model objects. |
-| `song.ts` | Creates songs and lanes. A new lane gets a name from its function, a free MIDI channel, the lens's preview sound, a pattern as long as the song's longest (4 bars in an empty song), and for drums the lens's starting pattern (Flow 1). |
+| `song.ts` | Creates songs (named, "Untitled" by default) and lanes. A new lane gets a name from its function, a free MIDI channel, the lens's preview sound, a pattern as long as the song's longest (4 bars in an empty song), and for drums the lens's starting pattern (Flow 1). |
 | `notes.ts` | Editing notes: add, delete, move, resize, find a whole stab from one note (D22), toggle drum hits and accents, set a pattern's length (notes past it are kept, silent and hidden, and come back when it grows), double a pattern by repeating its notes and chord spans into the new half (D33), and copy and paste (positions relative to the block, notes past the pattern's end left out, and moved by octaves into the target's register when the lane functions differ). Each function returns a new lane, so the old one can be kept for undo. |
 | `chords.ts` | Entering a chord over a span (P2). It re-voices the notes that were there and keeps their timing, or adds one held chord to an empty span. Overlapping spans are trimmed or split, and notes ringing in from before are cut. Also clears spans and converts between `Chord` and the stored `ChordRef`. |
-| `serialize.ts` | Saving songs as JSON and loading them, with a structure check that refuses damaged data. Older saves are upgraded: version 1's song-wide loop length becomes each pattern's length, and lanes saved before mute existed load unmuted. |
+| `serialize.ts` | Saving songs as JSON and loading them, with a structure check that refuses damaged data. Older saves are upgraded: version 1's song-wide loop length becomes each pattern's length, version 2 songs get the name "Untitled", and lanes saved before mute existed load unmuted. |
 | `model.test.ts` | Lane creation (a new lane as long as the longest pattern), doubling a pattern, the version 1 upgrade, chord entry (keeping rhythm, splitting spans), stabs, drum hits, copy and paste (including chords into bass), saving. |
 
 **Engine: lenses** (`src/engine/lenses/`)
@@ -112,10 +112,13 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 
 | File | What it does |
 |---|---|
-| `store.ts` | The Zustand store: the song, focused lane, selection and undo history. Every lane edit goes through `changeLane`, which records it for that lane's undo. Song-wide settings and mute sit outside lane history. A vanilla store, so the audio transport can read it without React. |
+| `store.ts` | The Zustand store: the open song and its id in the library, focused lane, selection and undo history. Every lane edit goes through `changeLane`, which records it for that lane's undo. Song-wide settings (name included) and mute sit outside lane history. Loading another song clears focus, selection and undo history. A vanilla store, so the audio transport can read it without React. |
 | `history.ts` | Undo and redo per lane (F17). Each lane has its own past and future, so undoing in the drums never takes back a chord. |
 | `clipboard.ts` | Copy, cut and paste of notes, across lanes. Paste goes to the step under the mouse in the focused lane's editor, otherwise straight after the copied block. Repeated pastes keep going, so Ctrl+V several times fills the pattern. |
-| `persist.ts` | Automatic saving to local storage shortly after every change, and loading on start. If a save can't be read, it's kept under a backup key instead of being overwritten. |
+| `persist.ts` | Automatic saving of the open song into its library slot shortly after every change, and right away when switching songs or leaving the page. On start it reopens the last song, brings in the single song saved before the library existed, or makes a new one. A song that can't be read is never overwritten. Tracks whether the last save worked, for the "Not saved" warning. |
+| `library.ts` | The song library (D34): one stored entry per song plus an index of names, dates, lens and lane count, and the id of the open song. Behind a small key-value interface, so it can move from local storage to IndexedDB later. Every storage access is guarded: reads fall back to nothing, writes report failure. |
+| `songs.ts` | The song menu's actions: new, open, duplicate, delete, save to file (a download, as Firefox has no save-to-file API) and load from file (added as a new song, never overwriting; a non-song file is refused with a message). Each switch writes the pending autosave first. |
+| `library.test.ts` | The library over an in-memory storage (including full and missing storage, and ordering of saves in the same millisecond), and the song actions: bringing in the old single save, reopening the last song, new and open again, never overwriting an unreadable song, duplicate and delete, loading files, safe file names. |
 | `store.test.ts` | S8's undo case (drums undo leaves the chords alone), muting without touching history, tempo limits, and a lens change that changes no notes. |
 
 **Audio** (`src/audio/`)
@@ -132,9 +135,9 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 
 | File | What it does |
 |---|---|
-| `main.tsx` | Loads the saved song, creates the store, starts autosave and renders the app. |
+| `main.tsx` | Opens the last song from the library, creates the store, starts autosave and renders the app. |
 | `App.tsx` | The page: top bar, Lanes view, action bar, keyboard shortcuts. |
-| `TopBar.tsx` | One row: play and the Lanes/Scenes switch on the left, the song's settings as labelled fields in the middle (tempo, swing and its grid, key, lens; no loop length, which is per pattern, D28), and the sound output on the right. |
+| `TopBar.tsx` | One row: play, the song menu and the Lanes/Scenes switch on the left, the song's settings as labelled fields in the middle (tempo, swing and its grid, key, lens; no loop length, which is per pattern, D28), and the sound output on the right. |
 | `LanesView.tsx` | The analysed chords row (a placeholder until M2), one row per lane, and "+ Add lane". The focused lane shows its editor; the others show a thin strip. |
 | `LaneHeader.tsx` | A lane's name, renamed by double-clicking. The function is shown only when the name doesn't already say it, and can't be changed (D26). A mute button is always visible (D27). Remove is a small, separate button in the top right, red on hover, because it's destructive. When focused, also the pattern length (1, 2 or 4 bars, undoable) with ×2 beside it to double the pattern and repeat its contents (D33), the sound (only those that suit the function), MIDI channel, and undo and redo for this lane. |
 | `AddLane.tsx` | "+ Add lane", which opens the four function choices when clicked. |
@@ -143,7 +146,10 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `DrumGrid.tsx` | The step grid for drums lanes, with row labels in the shared gutter. Click toggles a hit, Shift-click toggles its accent. A new hit plays. Cells are labelled buttons, so tests can click them. Steps past a shorter pattern's end show its repeat faintly and are disabled. |
 | `LaneStrip.tsx` | The thin view of an unfocused lane: its notes in miniature, with bar lines and the playhead, and a shorter pattern's repeats drawn faintly. Click to focus. |
 | `ActionBar.tsx` | Appears at the bottom when something is selected. For a span: the chord input (Flow 2) and Clear; an entered chord plays its new voicing. For notes: Delete. |
-| `useKeyboard.ts` | Shortcuts for visible buttons: Space to play, Delete, Escape, Ctrl+Z / Ctrl+Shift+Z for undo and redo in the focused lane, Ctrl+C / X / V for copy, cut and paste, and Ctrl+A to select all notes in the lane. |
+| `useKeyboard.ts` | Shortcuts for visible buttons: Space to play, Delete, Escape, Ctrl+Z / Ctrl+Shift+Z for undo and redo in the focused lane, Ctrl+C / X / V for copy, cut and paste, Ctrl+A to select all notes in the lane, Ctrl+S to save to a file and Ctrl+O to open a song (these two also while typing, so the browser's own dialogs never appear). |
+| `SongMenu.tsx` | The song's name (click to rename) and the ▾ menu: New song, Open…, Duplicate, Save to file…, Load from file… (through a hidden file input). Shows "Not saved" when the browser won't store the song, and an error when a file isn't a song. Stops playback before switching songs. |
+| `OpenDialog.tsx` | The Open list: songs most recently edited first, with lens, lane count and when edited, the open one marked. Click to open, × to delete after a confirm. |
+| `songList.ts` | Whether the Open list is showing, shared by the song menu and the keyboard shortcut. |
 | `grid.ts` | Shared editor geometry, so every lane lines up: tick and pixel conversion, a width-measuring hook, the cycle every editor spans (the longest pattern), the offsets of a shorter pattern's repeats, and the playhead hook. |
 | `styles.css` | App-wide colours and layout: top bar, lane rows, the shared editor gutter, action bar. |
 | `editors.css` | Piano roll and chord strip styles. |
@@ -154,6 +160,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | File | What it does |
 |---|---|
 | `e2e/steps.ts` | Saves a numbered screenshot per scenario step to `e2e/screenshots/<scenario>/` (D25). |
+| `e2e/s13-start-over.spec.ts` | S13: rename the song, add a lane, New song, open the first one again from the list (Ctrl+O), save to a file and load it back as a new song, a non-song file refused, the open song surviving a reload, and deleting a song. |
 | `e2e/s1-deep-house.spec.ts` | S1 as far as M1 goes: lens, a drums lane with the lens pattern set to 2 bars in its header, a chords lane, Am9 entered as four notes. Placing a drum hit and entering the chord each start a sound (counted by wrapping the audio context). Then note editing: select one note, right-click delete, drag-select, copy and paste. Then undo and redo in that lane, muting the drums, the song surviving a reload, the chords shortened to 1 bar repeating faintly, and ×2 doubling them back to 2 bars with Am9 twice. |
 | `vite.config.ts` | Vite and Vitest settings. The dev server is on port 5310. |
 | `playwright.config.ts` | Runs the scenario tests in Firefox against the dev server. |
@@ -197,8 +204,9 @@ These need you and the device, so I'll write the scripts and you run them.
 - play the loop through the browser sounds or over MIDI
 - undo per lane
 - reload without losing anything
+- start new songs, open, duplicate, rename and delete them, and save and load song files
 
-Unit tests (77) and the S1 scenario test pass. Not tested yet: MIDI out to the real OP-XY, and how
+Unit tests (90) and the S1 and S13 scenario tests pass. Not tested yet: MIDI out to the real OP-XY, and how
 the preview sounds feel.
 
 **Known rough edges:**

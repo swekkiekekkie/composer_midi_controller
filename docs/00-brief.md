@@ -91,6 +91,7 @@ isn't your area of knowledge.
 | D31 | A lane stays in the octave range intended for its function, and copying notes between lanes with different ranges must not cause problems. |
 | D32 | **Notes play when you place them.** |
 | D33 | **Making a pattern longer can clone what's in it into the new bars.** Presented as a ×2 button next to the length switch (D28), which you chose to keep over asking on every lengthen. |
+| D34 | **New, save and load:** every song lives in a library in the browser and saves itself. New starts a blank song and keeps the old one; Open switches songs. "Save" means a file, for backup and moving songs; loading a file adds it as a new song and never overwrites one. You approved this design. |
 
 ## Requirements
 

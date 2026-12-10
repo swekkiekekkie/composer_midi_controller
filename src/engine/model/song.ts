@@ -6,9 +6,10 @@ import { newId } from './ids';
 import { TICKS_PER_BAR, TICKS_PER_STEP, STEPS_PER_BAR, type LoopBars } from './time';
 import { songCycleTicks, type Lane, type LaneFunction, type Note, type Song } from './types';
 
-export function createSong(): Song {
+export function createSong(name = 'Untitled'): Song {
   return {
-    version: 2,
+    version: 3,
+    name,
     tempo: 120,
     swing: { amount: 0, grid: 16 },
     key: null,

@@ -169,9 +169,9 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-H1 | Undo per lane | F17 | Proto |
 | FR-H2 | Automatic saving in the browser | F22 | Proto |
 | FR-H3 | A to-do list, where each item takes you to the spot | D24, F22 | Core |
-| FR-H4 | Export and import a song file | F22 | Core |
+| FR-H4 | Save a song to a file and load one from a file. Loading adds a new song and never overwrites one; a file that isn't a song is refused with a message | F22, D34 | Proto |
 | FR-H5 | Recently rejected ghosts stay available for a while | F17 | Later |
-| FR-H6 | New, save and load songs, so you can start fresh without losing the current song. Architecture proposed, waiting for your OK | Input log turn 10 | Proto |
+| FR-H6 | A song library: new song (the current one stays), open from a list (most recently edited first, with lens and lane count), duplicate, delete, rename. Every song saves itself; a reload reopens the last song; undo doesn't carry across songs | D34 | Proto |
 
 ---
 

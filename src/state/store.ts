@@ -3,7 +3,10 @@
  *
  * Built on Zustand's vanilla store so the audio transport can read the song without React.
  * Every change to a lane goes through `changeLane`, which records it for undo. Song-wide
- * settings (tempo, swing, loop, key, lens) aren't part of any lane's history.
+ * settings (name, tempo, swing, key, lens) and mute aren't part of any lane's history.
+ *
+ * `songId` is the open song's place in the library (library.ts). Loading another song resets
+ * the focus, selection and undo history: undo doesn't carry across songs.
  */
 
 import { createStore } from 'zustand/vanilla';
@@ -18,12 +21,15 @@ export type Selection =
   | { kind: 'span'; laneId: Id; start: Tick; end: Tick };
 
 export interface AppState {
+  /** The open song's id in the library. */
+  songId: string;
   song: Song;
   focusedLaneId: Id | null;
   selection: Selection | null;
   history: History;
 
-  loadSong: (song: Song) => void;
+  loadSong: (song: Song, songId: string) => void;
+  renameSong: (name: string) => void;
   setTempo: (tempo: number) => void;
   setSwing: (swing: Swing) => void;
   setKey: (key: SongKey | null) => void;
@@ -46,14 +52,19 @@ function replaceLane(song: Song, lane: Lane): Song {
   return { ...song, lanes: song.lanes.map((l) => (l.id === lane.id ? lane : l)) };
 }
 
-export function createAppStore(initial: Song = createSong()) {
+export function createAppStore(initial: Song = createSong(), initialId = 'unsaved') {
   return createStore<AppState>()((set, get) => ({
+    songId: initialId,
     song: initial,
     focusedLaneId: initial.lanes[0]?.id ?? null,
     selection: null,
     history: {},
 
-    loadSong: (song) => set({ song, focusedLaneId: song.lanes[0]?.id ?? null, selection: null, history: {} }),
+    loadSong: (song, songId) => set({ songId, song, focusedLaneId: song.lanes[0]?.id ?? null, selection: null, history: {} }),
+    renameSong: (name) => {
+      const trimmed = name.trim();
+      if (trimmed) set((s) => ({ song: { ...s.song, name: trimmed } }));
+    },
     setTempo: (tempo) => set((s) => ({ song: { ...s.song, tempo: Math.min(300, Math.max(30, tempo)) } })),
     setSwing: (swing) => set((s) => ({ song: { ...s.song, swing } })),
     setKey: (key) => set((s) => ({ song: { ...s.song, key } })),
@@ -113,8 +124,8 @@ export type AppStore = ReturnType<typeof createAppStore>;
 /** The one store the app uses. Created in main.tsx after loading the saved song. */
 let appStore: AppStore | null = null;
 
-export function initAppStore(song: Song): AppStore {
-  appStore = createAppStore(song);
+export function initAppStore(song: Song, songId: string): AppStore {
+  appStore = createAppStore(song, songId);
   return appStore;
 }
 

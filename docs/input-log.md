@@ -328,6 +328,8 @@ share one turn, so new M1 notes are added here.
 - `dbacd9e` ×2 doubles a pattern, repeating its contents
 - `4f7c101` ×2 choice recorded
 - `01d678f` this log squashed into one turn
+- `b96092a` new/save/load request recorded
+- (pending) song library: new, open, duplicate, save to and load from files
 
 I'll try it first
 
@@ -381,3 +383,7 @@ also, lets squash turn 10 and onwards. Turn 9 was M0, but 10 and onwards was M1,
 ----------
 
 Also, lets think a little about some global stuff which has just popped into my head now, because I want to reset the current state. there should be new/save/load, so please figure out an architecture for that, present it to me, and on my OK, implement it afterwards
+
+----------
+
+Yes, build it

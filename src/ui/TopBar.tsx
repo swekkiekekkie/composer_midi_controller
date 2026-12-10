@@ -13,6 +13,7 @@ import { LENSES } from '../engine/lenses/lenses';
 import { parseNoteName } from '../engine/theory/pitch';
 import type { Mode } from '../engine/theory/key';
 import { getAppStore, useApp } from '../state/store';
+import { SongMenu } from './SongMenu';
 import type { ReactNode } from 'react';
 
 const TONICS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
@@ -74,6 +75,7 @@ export function TopBar() {
         >
           {playing ? '■' : '▶'}
         </button>
+        <SongMenu />
         <div className="segmented" role="tablist" aria-label="View">
           <button role="tab" aria-selected="true" className="active">
             Lanes

@@ -6,6 +6,8 @@
  * Ctrl+Z / Ctrl+Shift+Z (or Ctrl+Y): undo and redo in the focused lane.
  * Ctrl+C / Ctrl+X / Ctrl+V: copy, cut and paste notes (see state/clipboard.ts).
  * Ctrl+A: select every note in the focused lane.
+ * Ctrl+S: save the song to a file. Ctrl+O: open a song from the library. (Ctrl+N can't be
+ * used: the browser keeps it for a new window.)
  */
 
 import { useEffect } from 'react';
@@ -14,7 +16,9 @@ import { clearSpan } from '../engine/model/chords';
 import { deleteNotes } from '../engine/model/notes';
 import { currentPattern } from '../engine/model/types';
 import { copySelection, cutSelection, paste } from '../state/clipboard';
+import { saveToFile } from '../state/songs';
 import { getAppStore } from '../state/store';
+import { showSongList } from './songList';
 
 function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -26,6 +30,18 @@ export function useKeyboard(): void {
     function onKeyDown(e: KeyboardEvent) {
       const state = getAppStore().getState();
       const mod = e.ctrlKey || e.metaKey;
+
+      // Song shortcuts work while typing too, so the browser's own save and open never appear.
+      if (mod && !e.shiftKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveToFile();
+        return;
+      }
+      if (mod && !e.shiftKey && e.key.toLowerCase() === 'o') {
+        e.preventDefault();
+        showSongList(true);
+        return;
+      }
 
       if (e.key === 'Escape') {
         state.select(null);

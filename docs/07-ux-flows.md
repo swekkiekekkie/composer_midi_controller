@@ -30,8 +30,8 @@ Collected from the earlier docs. Each screen below should be checked against the
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ TOP BAR   transport · [Lanes|Scenes] · tempo · swing · key · lens · device ·      │
-│           to-do · print                                                           │
+│ TOP BAR   transport · song name ▾ · [Lanes|Scenes] · tempo · swing · key · lens · │
+│           device · to-do · print                                                  │
 ├───────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                   │
 │ MAIN AREA    the Lanes view or the Scenes view                                    │
@@ -45,7 +45,8 @@ Collected from the earlier docs. Each screen below should be checked against the
 
 The view switch lives in the top bar, next to play: it's only two choices, so it doesn't need its
 own row. The song settings in the top bar are labelled fields with clear separation between them.
-There's no loop length in the top bar: length belongs to each lane's pattern (D28).
+There's no loop length in the top bar: length belongs to each lane's pattern (D28). The song's
+name sits next to play; click it to rename, and ▾ opens the song menu (Flow 11).
 
 The panel sits at the bottom so the music stays visible above it while a ghost plays. It closes
 when you keep or discard, or when you press its close button.
@@ -244,6 +245,21 @@ In the focused lane's piano roll:
    straight after the copied notes if the mouse isn't over the roll. Paste works across lanes: into
    a lane with another function, the notes move by whole octaves into that lane's range (D31).
 6. **Undo:** Ctrl+Z, or the lane's own Undo button. Undo is per lane (FR-H1).
+
+---
+### Flow 11. Start over, open, keep a file (FR-H4, FR-H6, D34, S13)
+
+1. **Rename:** click the song's name at the top left.
+2. **New song** (song menu ▾): a blank song opens, named "Untitled" (or "Untitled 2", …). The song
+   you were in stays in the library, saved. Ctrl+N can't be used; the browser keeps it.
+3. **Open…** (Ctrl+O): a list of your songs, most recently edited first, with lens, lane count and
+   when each was last edited. Click one to open it; × deletes one after a confirm. Switching songs
+   stops playback, and undo starts fresh.
+4. **Duplicate:** a copy named "… copy" opens, to try something risky.
+5. **Save to file…** (Ctrl+S) downloads `name.composer.json`. **Load from file…** adds a file's
+   song to the library as a new song and opens it.
+6. **If the browser won't store songs** (private window, storage full), a red "Not saved" shows next
+   to the name. Save to a file to keep the song.
 
 ---
 
