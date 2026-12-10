@@ -1,0 +1,148 @@
+# Input log
+
+Your words, verbatim and append-only, one file for all turns. The other documents
+distil and interpret this. If they ever disagree with it, this one is right.
+
+---
+
+## Turn 1: initial brief
+
+We're starting a new project that I've been meaning to make for a while:
+A web-based midi controller that allows one to compose chord progressions incrementally, but in a very guided fashion. I know some of the basics of music theory, with tension and release and I know roman chord symbol notation, and how to build the chords, inversions, etc. But really other than that I do not know much theory about how to actually create interesting sounding progressions, nor do I know a lot about more spicy chords and their functions.
+
+So the first part I'm intending is to have this application allow one to build progressions incrementally, explaining the functions of the chords along the way. It should also be possible to start with a basic chord progression, and then vary it. So edits are not only additions at the end, but also things like, "instead of resolving to this and that here, lets instead take another harmonic detour of 1/2/4/... more bars, going to this and that place, employing strategies x/y/z/...
+I want to both 1. have control over where we are going, and how it is going to sound, and 2. be guided / taught how all of this stuff works, since I'm actually not knowledgeable on the topic. These two are in tension with each other. The educational part of the UI should be easily accessible, but I think it should still be at the users' request that it is shown, because there might come a point where I AM knowledgeable on all of this stuff, and I would still like to be able to use the application to compose chord progressions with ease, without being smothered in explanations.
+
+Main risks here are:
+
+* not being able to create a wide range of chord progressions
+* progressions sounding formulaic and boring
+* suggestions/guidance not being appropriate for the present song;
+* suggestions/guidance not being comprehensive enough (I want to have the whole arsenal of arrangement tricks at my disposal, not just the top 5 that the application currently seems most applicable or anything like that)
+* UI being cluttered/visually overwhelming, as this is quite a lot of functionality, we will need to be real smart about designing what goes where. Since I have a lot of wants, there likely will be design tradeoffs which we must recognise and then balance, or choose one side over the other.
+
+
+That is the first part.
+
+I also want it to do rhythm and melody. It does not need to do everything in parallel, I likely want to have it be able to it one instrument at the time, because the main idea is to use the application to record midi data to my groovebox, the Teenage Engineering OP-XY.
+
+* for melody, I want to have similar building experience to the chord progressions: I want to be able to create one incrementally, but also be able to create a simple one (likely one following chord tones for an already created progression) and then refine it.
+* Workflow should not be too fixed either. Melody -> Harmonize it should also be possible.
+* melody risks are roughly the same as for harmony
+* rhythm: I do not really care for concrete rhythms. They likely won't sound good anyway, and I do not want this project to get too deeply into sound generation (not for the synths, nor the drums). Though we do need to have some basic sound selection or shaping because it will be impossible to hear if a progression sounds good if the sounds that play it are complete incongruent with it. What I mostly care about is the groove (i.e. repeating tension curve throughout 1/2/4 bars, which for me is given mostly by note density of the rhythm and level of, and repetitiveness of syncopation)
+
+
+It is important that these three components are somewhat in tune with eachother. Of course they musnt be 100% in sync, they should be able to diverge from one another or be contrasting, or else the music would surely sound boring.
+
+For this first session, we will work only on ideation and design, and not worry at all about any implementation (maybe we will progress enough today to be able to start on a prototype, but I doubt we will). This is quite a complex project, with many many many potential features. So we need to design this carefully. For this first turn, I want you to document what I have said, and do bluesky ideation, and identify design tradeoffs and risks, and possible solutions. Do not work too autonomously, I want to give my input too and will be reading what you write, while you work.
+
+---
+
+## Turn 2: review of the first three documents
+
+I'm reading the docs you wrote first.
+00-brief.md:
+It's good, I dont think you missed anything I said.
+
+01-ideation.md:
+
+1. Everything is a move. I agree, I like this concept. I agree that it could apply to all three layers, however:
+
+* I'm not really sure how uniform it will be across the three layers. I guess in the way you have written it ("Applies to; Does, Parameters; Length; Intents; Style lenses; Explanation.") it applies uniformly across all three layers, but
+* the number of parameters for a move could become quite large, and vary quite a bit across different moves..... As a result, it may not make sense to present it as a uniform concept in the UI. This is a design tradeoff I think because uniformity is desirable, but it could also cause problems if we try to fit concepts that are too different into the same mold. Or maybe it won't, if we split functionality up well across the three layers. I was thinking:
+
+"if the harmonic rhythm / syncopation of the chords being played is part of a (for example) tritone substitution move, the parameter space becomes quite large. But if we can arrange it such that that is part of the rhythm layer, and that getting some additional syncopation into the chord rhythm is a move in the rhythm domain instead of slapping it onto the chord domain, that could work well. Adding chord rhythm syncopation along with something like a tritone sub might be nice, because those are congruent moves: tritone sub has some tension, so it might be nice to pair it with some extra syncopation/surprise in the chords' rhythm. So it would make sense for the application to suggest this as a well-pairing move. One thing this made me think of: I wouldn't want it to be the case that if we add this surprise/syncopation to the rhythm to pair with the chords, I dont want this to automatically add this also to the melody. (this might pair well, too, but I want it to be an option that these remain seperate. Having a rhythm lane for every instrument could also be cluttering, and we want them to remain somewhat congruent too. So I'm not sure here.
+
+Harmony arsenal: This sounds good, but I am not familiar with most of these suggestions. I say you add all of them at your descretion.
+
+2. Harmony ideas: I like all of these. I cannot imagine how these should all be fit into the UI/UX without turning it into completely cluttered slop, so we will need to be real careful. I can also imagine that this is not enough for the final application. The following list of ideas I would like to demote to lower potential/priority for now: Unused tricks, Harmonic map, Your own toolbox and Learn from real songs. I like the variation tree but it will be hard UI/UX wise, especially if we want to make it into a tree. We could draw some inspiration from the OP-XY itself, the way it works with scenes, composed of swappable patterns across different tracks, with a "clone" (a la "Make unique") feature to test variations. It is likely a smart idea to take into account more of its constraints, as it is the main target device. (mostly: loop length/note density limitations). Harmonic map I demoted because it is nice as an optional view, and I like it for later. Especially the Tonnetz, which I had to google, but seeing it its an immediate yes, I love lattice based representations of notes, and the property that chords become shapes without the unintuitiveness of black/white keys on a piano (though a piano roll is likely a must too, for this application). About the spice dial: I like that. But chord progressions usually have a (somewhat) consistent number of notes per chord across the progression (especially if that number is low). We should take this into account, and not have the tool turn a section of triads, into a section of 4 note chords, if the spice dial adds 7ths. This could be jarring.
+
+
+3. Melody ideas: I like the arsenal, and the other ideas too. I have a hard time seeing how the harmonisation matrix would work, and also how this would be nice (and not overwhelming UI/UX wise.
+
+
+4. Good. I like all of these
+
+
+5. I like this too. I think one control per pair of layers though is too constraining. I think this should be another case of: it should be able to go both ways: Either we analyse the coupledness between a pair of layers, or it gets used as a control for generation. And there should be more than three settings to choose from, or it will lead to a very limited output range (or the range should ensured large enough through other means). Contrast moves also cover this. But again this raises the question, how uniform are moves, and how uniformly should they be presented to the user through UI/UX?
+
+
+6. This could be good. However a single numerical level control might also be too little. We could also need differing explanation depth controls per feature. i.e. some might be unfoldable components, others might be popup on click. I also like the idea of the application keeping track of how many times you have used a technique (i.e. estimating similarity) and adjusting level of teaching on that. But that also has downsides. not sure yet i want that.
+
+
+7. I guess this sounds good? Not sure about keyboard-first. Should also be very usable with mouse + keyboard, or only mouse. also quite hard to imagine everything right now
+
+
+8. I like this, including the [wild] live chord pads idea. I do want a little bit of an in-browser sound engine though as I want the app to be usable without OP-XY. But sure yes, OP-XY as the main target sound source.
+
+
+9. Other wild ideas:
+
+* NL requests: nope. no LLM integration in here
+* Morph, mood axes: I like these. Not sure where to integrate them and how
+* anti cliche flags. Sounds like a good idea. Though making cliche music should also be allowed of course
+* Guided lessons. mmmmm not sure. But I do want the app to encode a whole lot of domain knowledge regarding music genres and music theory. (the latter is obvious at this point, but genres were not discussed yet
+
+
+02-tradeoffs-and-risks.md:
+
+* T1: yep. Probably need more than those 4 ways though. I dont want this to be final.
+* T2 indeed. This needs more thought later. Will remain ever relevant when we design the UI/UX
+* T3. yep. I like the familiar <-> adventurous axis. We also shouldnt have endless lists though, thats also bad UI/UX. Needs more thought.
+* T4, good indentifying it, sure sure about your leaning answer, modes could be good too. Will become clearer later when we actually design the UI/UX in detail. good to keep in mind.
+* T5. Tough. I definitely agree with "Don't let the data model reduce a chord to its numeral.", not sure sure what else to say about it right now.
+* T6 also a tough one. I think a live stack will be really problematic, so leaning towards baked.
+* T7. decided right now: no LLMs. I guess in the way you state it it could become an optional feature waaaay down the line.
+* T8. noted. cant decide anything now, needs concrete and details designs. But definitely keep this tension in mind.
+* T9. idem, noted.
+* T10. idk. I like house, breakbeat, techno, etc. but also jazz (both old and modern). I would like lenses for both flavors, or lenses targetting very niche subgenres. Being able to mash genres would also be cool, i.e. use multiple lenses.
+* T11. Not sure about this. Really this concerns how rhythm and chord domains will interact. no decision now.
+* T12. Also a tough one. I'd like flexibility/freedom in workflow, but getting assistance no matter what path you take. Also relates to UI/UX simplicity/clutteredness.
+
+
+Your additional risks:
+A1. yes, big problem if true.
+A2. i agree, should work hard to mitigate
+A3. we could try with tension. Interesting is not always the goal though. For electronic genres, sound design is more important, and many things like rhythm or chords are fairly boring or repetitive. This should be fine too.
+A4. Agreed. However it is not only a control, see my comments on ideation - section 5. "Keeping the three parts related but not locked".
+A5. yes scope explosion, as you can tell the scope is already exploded. That is why i want to approach this so carefully and spend so much time designing before we jump into any sort of implementation. Iterating and doing away with our darlings is to be expected, as we are very unlikely to get this right on the first try.
+A6. agreed, we should make sure rhythm also plays a part in the chords. (and sound selection should also play a little part, because it is also very important in the perception of a chord progression)
+A7. Agreed. and another problem: I am not really knowledgeable on this, so it will mostly fall on you.
+A8. yep i also noted this already. will answer stuff about the OP-XY when needed.
+A9. noted. Firefox is the main target.
+A10. Sounds like a problem. 
+
+You got the fact OP-XY facts right. Some notes:
+"Print targets are mostly the 8 instrument tracks." -> instrument track PLUS PATTERN is the target.
+"24 voices device-wide" correct
+"Patterns of up to 4 bars / 64 steps. Track scale stretches steps." true but important note: this is mostly about density. you can still have notes in the steps you "lose", so it is not like you lose a level of syncopation every time you stretch 2x.
+
+* Does incoming USB MIDI get recorded into the sequencer, and how?
+
+As long as recording is armed/on, incoming midi gets recorded (validated using e piano, but also web midi)
+
+* What timing resolution do recorded notes keep? Does it quantise, and does that lose groove nuance?
+
+Optional quantisation (not binary, 0-100). Also master groove param on the OP-XY.
+
+* Can the OP-XY be clock master, so the app starts in sync with recording?
+
+Yep
+
+* Are there usable MIDI messages for choosing patterns or tracks remotely, or is every step manual on the device?
+
+Not sure.
+
+----------
+
+That took a long while, reviewing everything you wrote, thinking about it, and responding to it all. But this was great.
+
+---------
+
+To re-respond to your final questions: Moves are a great concept. Though I am uncertain if they are universally applicable, and if we can make the whole UI uniform based on them. I suspect we will not be able to. No LLMs for now. OP-XY main sound source: sure. But yeah a few browser sounds are needed. As for rhythm, i guess it produces both, but really i am not sure about this. How much does playing live matter: not a lot, but I want it to be a fun interactive jamming experience to use the application. What kind of music: love for it to be universally applicable, but mainly the genres stated before. I love to experiment and jam. OP-XY questions already answered.
+
+----
+
+Record everything I said. I guess it is a fine idea to make a git repository, and commit every turn where files get edited. I want to keep the original state, but I do not want a seperate document for every time I speak.
+
+Afterwards give suggestions on how to proceed. We are not ready yet for any implementation I think. You have lots to think about based on my feedback. I will be thinking about it too while you work.

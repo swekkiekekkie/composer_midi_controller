@@ -1,8 +1,10 @@
 # Bluesky ideation
 
 Nothing here is decided. Ideas are deliberately broad, and many should get cut.
-The tags show my current opinion: **[core]** the design probably depends on it,
-**[strong]** I'd want it, **[wild]** worth discussing but maybe never built.
+The tags show the current standing after your review: **[core]** the design
+probably depends on it, **[strong]** wanted, **[wild]** worth discussing but maybe
+never built, **[later]** you demoted it for now, **[unproven]** you can't yet see
+how it would work, **[cut]** rejected.
 
 ---
 
@@ -43,10 +45,14 @@ app analyses it afterwards ("that's ♭VI, borrowed from the parallel minor"). I
 the analysis only understood the app's own moves, you'd be limited to them,
 which is RU1. **[core]**
 
+**Status:** you like the concept but doubt it's universal, or that the UI can be
+uniform around it. See [the design problems doc](03-design-problems.md), P1.
+
 ### What the harmony arsenal could contain
 
-This is to show the breadth, and it isn't complete. The point is that the groups
-come from different theory traditions, not just functional harmony.
+You've asked for all of these to go in, at my discretion. The list isn't complete.
+The point is that the groups come from different theory traditions, not just
+functional harmony.
 
 - **Functional:** cadence types, deceptive resolution, predominant insertion,
   backdoor ii–V, cadence evasion
@@ -67,6 +73,9 @@ come from different theory traditions, not just functional harmony.
   lengths, elision, repeats that change the second time
 - **Sequences:** descending fifths, Pachelbel-type, ascending stepwise, Andalusian, omnibus
 - **Stasis:** vamps, one-chord modal writing, withholding the tonic altogether
+- **Club idioms (added for your genres):** minor-seventh and minor-ninth stabs,
+  single voicing moved in parallel, dub chords with delay-style repeats, two-chord
+  vamps, filter-led change where the harmony barely moves
 
 ---
 
@@ -89,35 +98,40 @@ so of lead-in and lead-out. Press A/B to compare, then commit or discard. Every
 ranking will sometimes be wrong, so the fast answer to RU3 is hearing the option
 in place within a second.
 
-**Variation tree. [core]**
-History branches instead of being a linear undo. Try three endings, keep them
-all, and compare them. Exploring is only cheap if nothing gets lost.
+**Variations through scenes, patterns and clones. [core, replaces the variation tree]**
+Keeping alternatives remains essential, because exploring is only cheap if nothing
+gets lost. A branching tree looks hard to make usable, so you suggested the OP-XY's
+model: scenes made of swappable per-track patterns, with clone / "make unique". See
+[the design problems doc](03-design-problems.md), P4.
 
 **Spice dial. [strong]**
 One control on a selection, running from plain triads through sevenths and
 extensions to altered and substituted chords, along a *curated* path. It's a
-quick way to find how far a passage can go.
+quick way to find how far a passage can go. It must keep the note count per chord
+consistent (your H8): adding a seventh to a three-note passage means dropping
+another note, not adding a fourth one.
 
 **Voice-leading and top-line control. [strong]**
 The same numerals can sound dull or beautiful depending on voicing. Treat voicing
 as first class: show the voices moving, drag the top note, and choose smooth or
 wide. This fights RU2 directly, and it links to melody.
 
-**Harmonic map. [wild, but tempting]**
+**Harmonic map, including Tonnetz. [later]**
 An optional view, based on a circle of fifths or a Tonnetz, showing the
 progression as a journey. It suits teaching, makes distance from home visible,
-and could offer direct manipulation for detours.
+and could offer direct manipulation for detours. You liked the Tonnetz and lattice
+views in general, but as an optional view for later.
 
-**Unused tricks. [strong]**
+**Unused tricks. [later]**
 The app tracks what you've used in this song and overall, and can show "you've
 never used this one". It's a direct countermeasure to falling into habits, which
 a suggestion engine would otherwise make worse.
 
-**Your own toolbox. [strong]**
+**Your own toolbox. [later]**
 Star moves you like, so the app adapts as you learn without needing a separate
 expert mode.
 
-**Learn from real songs. [strong]**
+**Learn from real songs. [later]**
 Each move has examples from known music ("this is the trick in X"). Chord
 analyses only, no audio or melodies. Those references help a concept stick.
 
@@ -167,11 +181,16 @@ a parameter. It's a very direct way to control a melody without theory.
 Play a line on the OP-XY keyboard and the app captures it. Useful for M2,
 and also the most direct route to something that sounds like you.
 
-**Harmonisation matrix. [core for M2]**
+**Harmonisation matrix. [unproven]**
 For each important melody note, show which chords could sit under it and what
 role the note would play (root, 3rd, 9th, #11, and so on). A route through the
 matrix is a harmonisation. Internally this is the detour planner with the melody
 as a constraint, so melody-first and harmony-first could share one engine.
+
+You can't see how this would work or be pleasant, and showing it as a literal matrix
+may well be overwhelming. M2 still needs a solution, but this form of it isn't
+settled. The route idea may work with no visible matrix at all: select a melody
+span and audition a few harmonisations as you would detours.
 
 ---
 
@@ -217,9 +236,11 @@ A single vocabulary across layers:
 Plot these as thin stacked curves. It's then visible when parts rise together or
 pull apart, and neither is treated as wrong.
 
-**Coupling as an explicit setting. [strong]**
-Per pair of layers, one control: *locked ↔ loose ↔ contrasting*. It affects what
-gets generated and how options rank, and it never restricts what you enter by hand.
+**Coupling, both analysed and controlled. [strong, form unresolved]**
+You rejected my single *locked ↔ loose ↔ contrasting* control per pair as too
+constraining. Coupling must work both ways: read from what exists, or set as a
+target for generation. It never restricts what you enter by hand. See
+[the design problems doc](03-design-problems.md), P3.
 
 Examples of the contrasting end:
 
@@ -234,12 +255,14 @@ Divergence belongs in the arsenal too, as moves you can pick deliberately.
 
 ## 6. Teaching without smothering
 
-**No expert mode, just nothing shown until you ask. [core]**
-A mode implies a switch you have to manage, and it bakes in a judgment about what
-you know. Instead the default is silent everywhere, with one consistent way of
-asking: a `?` key or click on whatever is selected.
+**Nothing shown until you ask. [core]**
+The default is silent, with a consistent way of asking on whatever is selected.
+Whether modes also have a place is open (your E3).
 
-**Layered depth. [core]**
+**Layered depth. [strong, form unresolved]**
+You pointed out that one numeric scale may be too little. The form could differ per
+feature, such as unfoldable components in one place and popups in another. The table
+below is one illustration, not the design.
 
 | Level | What you see | When |
 |---|---|---|
@@ -258,6 +281,10 @@ Each explanation has a button to hear the passage with and without the move, in
 **"Why does this work?" on anything. [strong]**
 Explanations work on any chord in the song, including ones you typed yourself,
 not only on suggestions.
+
+**Teaching that adapts to your usage. [unproven]**
+Estimate how often you've used a technique and adjust how much is offered. You like
+the idea but see downsides.
 
 ---
 
@@ -295,8 +322,13 @@ selection.
 - **Command palette for the whole arsenal.** Press `/` and search everything, the
   way code editors expose thousands of commands with no toolbar. Comprehensive
   (RU4) and uncluttered (RU5) stop competing once the catalogue isn't on screen.
-- **Keyboard-first.** Audition, compare and commit with single keys, which keeps
-  the app fast once you know it.
+- **Mouse first-class, keyboard as acceleration.** Everything must work well by
+  mouse alone or mouse + keyboard (your D7). Single-key shortcuts for audition, compare
+  and commit are an extra. This also means the search box can't be the only route
+  to the arsenal.
+
+The sketch above is illustrative only. You found it hard to picture the whole thing
+at this stage, which is a good reason to test with concrete scenarios and mockups.
 
 ---
 
@@ -305,32 +337,35 @@ selection.
 **Use the OP-XY as the sound source. [core candidate]**
 Play everything through the OP-XY over USB while composing. You then judge a
 progression on the actual sounds it'll end up on, which solves most of S2 with
-almost no sound engine. A small set of built-in browser sounds would cover times
-when the device isn't connected: something like soft keys, pad, pluck and bass,
-with a brightness control.
+almost no sound engine. A small in-browser sound engine is a requirement so the app
+works without the device: something like soft keys, pad, stab, pluck and bass, a
+simple drum kit, and a brightness control. Sound selection affects how a progression
+is perceived, so it does play a small part in the app.
 
 **Print flow. [core]**
-One lane at a time: choose a target track, arm it, count in, and send. The app
+One lane at a time: choose a target track and pattern, arm it, count in, and send. The app
 keeps track of which lanes have changed since they were last printed.
 
 **Chord capture. [strong]**
 Play a chord on the OP-XY and the app identifies it and places it in the
 progression, so the device acts as an input as well.
 
-**Live chord pads. [wild]**
-A performance surface for triggering the progression's chords live. You did call
-this a "MIDI controller", so I'd like to know how much that matters to you.
+**Live chord pads. [strong]**
+A surface for triggering the progression's chords live. Live performance itself
+matters little to you, but jamming should be fun, and this helps that.
 
 ---
 
 ## 9. Other wild ideas
 
-- **Natural-language requests:** "make this bit more melancholic, then resolve
-  somewhere unexpected", translated into moves. Depends on the LLM decision (see
-  the tradeoffs doc).
-- **Morph:** interpolate between two versions of a passage.
-- **Mood axes:** a bright↔dark and stable↔unstable space for filtering moves.
-- **Anti-cliché flags:** an optional note that "this is the four-chord loop", as
-  information and not criticism, with ways out of it if you want them.
-- **Guided lessons:** short exercises built on your own progression. Probably out
-  of scope, since you asked for tool first and teaching on request.
+- **Natural-language requests. [cut]** No LLM integration.
+- **Morph. [strong, placement unknown]** Interpolate between two versions of a passage.
+- **Mood axes. [strong, placement unknown]** A bright↔dark and stable↔unstable space
+  for filtering moves.
+- **Anti-cliché flags. [strong]** An optional note that "this is the four-chord loop",
+  as information and not criticism. Making clichéd music stays fully allowed.
+- **Guided lessons. [unproven]** Short exercises built on your own progression. You're
+  unsure.
+- **Genre lenses. [core, new from you]** A lot of encoded genre knowledge, from broad
+  flavours to niche subgenres, with multiple lenses active at once. See
+  [the design problems doc](03-design-problems.md), P6.

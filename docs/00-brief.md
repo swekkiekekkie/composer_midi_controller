@@ -1,79 +1,175 @@
-# Project brief (as stated by you)
+# Project brief
 
-This records what you asked for, with no ideas of mine added. IDs are there so
-later documents can refer back. Correct anything I got wrong.
+The current state of what you've asked for and decided, kept up to date in place.
+This holds your positions only. My proposals live in the other documents, and your
+exact words are in [the input log](input-log.md).
+
+## Working agreements
+
+- Design carefully before implementing. Not ready for implementation yet.
+- Expect to iterate and to throw away ideas. We won't get it right the first try.
+- Collaborative: you read along and give input, so I shouldn't run too far alone.
+- Commit every turn in which files are edited. Update documents in place, with no
+  new document for each turn. Git holds the earlier states.
 
 ## What it is
 
-A web-based MIDI controller for composing chord progressions, melodies and
-grooves incrementally, in a guided way. The output is recorded as MIDI into a
-groovebox, the Teenage Engineering OP-XY.
+A web-based MIDI controller for composing chord progressions, melodies and grooves
+incrementally, in a guided way, and recording the result as MIDI into a groovebox,
+the Teenage Engineering OP-XY.
+
+Using it should be a **fun, interactive jamming experience**. Live performance as
+such doesn't matter much, but you love to experiment and jam.
 
 ## Who it is for
 
-You. Today you know:
+You. Today you know the basics of tension and release, Roman numeral notation, and
+how to build chords and inversions. You don't yet know much about creating
+interesting progressions or about spicier chords and their functions. This should
+change over time, and the app must still be good to use once it has.
 
-- the basics of tension and release
-- Roman numeral notation
-- how to build chords and inversions
+The catalogue and theory content will mostly have to be authored by me, since this
+isn't your area of knowledge.
 
-You do not yet know much about how to create interesting progressions, or about
-"spicier" chords and their functions. This is expected to change, and the app
-must still be good to use once you do know this material.
+## Musical scope
 
-## Harmony (the first part)
+- Ideally universally applicable, but mainly **house, breakbeat, techno** and
+  **jazz, both old and modern**.
+- The app should encode a lot of domain knowledge about **genres** as well as theory.
+- Lenses for broad flavours and for very niche subgenres.
+- Multiple lenses at once, to mash genres together.
+- "Interesting" isn't always the goal. In electronic genres, sound design matters
+  more and rhythm or chords may be fairly boring or repetitive. **That must be fine.**
+- Clichés must be allowed. Flagging them is fine, preventing them isn't.
+
+## Decisions
+
+| # | Decision |
+|---|---|
+| D1 | **No LLM integration.** At most an optional feature way down the line. |
+| D2 | Moves are a good concept. Whether they're universal, and whether the UI can be uniform around them, is doubtful. You suspect not. |
+| D3 | **Baked over live stack** is your leaning, since a live stack looks really problematic. |
+| D4 | OP-XY is the main sound source, plus a small in-browser sound engine so the app works without the device. |
+| D5 | Firefox is the main browser target. |
+| D6 | A chord is never reduced to its numeral in the data model. |
+| D7 | Must be very usable by mouse + keyboard and by mouse alone. Not keyboard-first. |
+| D8 | All harmony arsenal families go in, at my discretion. |
+
+## Requirements
+
+### Harmony
 
 - **H1** Build progressions incrementally, with chord functions explained along the way.
 - **H2** Start from a basic progression and vary it.
-- **H3** Edits are not only additions at the end. Example: "instead of resolving
-  here, take another harmonic detour of 1/2/4/... more bars, going to this and
-  that place, using strategies x/y/z".
-- **H4** You have control over where the music goes and how it sounds.
-- **H5** You are guided and taught how all of this works.
-- **H6** You recognise that H4 and H5 are in tension.
-- **H7** Education is easily accessible but shown only on request, so the app
-  stays fast to use without "being smothered in explanations".
+- **H3** Edits aren't only additions at the end, e.g. "instead of resolving here, take
+  a harmonic detour of 1/2/4/... more bars, going to this and that place, using
+  strategies x/y/z".
+- **H4** You control where the music goes and how it sounds.
+- **H5** You're guided and taught how it all works.
+- **H6** H4 and H5 are in tension.
+- **H7** Education is easily accessible but only on request, never smothering.
+- **H8** Progressions usually keep a fairly consistent number of notes per chord,
+  especially when that number is low. Tools like the spice dial must respect this
+  and not turn a section of triads into four-note chords just to add sevenths.
 
-### Risks you named
+### Melody
+
+- **M1** Same building experience as harmony: incremental, or start simple (probably
+  following chord tones) and refine.
+- **M2** No fixed workflow. Melody first and then harmonising must also work.
+- **M3** Risks are roughly the same as harmony. Bland generated melody is a real risk
+  and should be worked hard to mitigate.
+
+### Rhythm
+
+- **R1** You don't care much about concrete rhythms.
+- **R2** You care about the groove: a repeating tension curve over 1/2/4 bars, given
+  mostly by note density, level of syncopation and how repetitive the syncopation is.
+- **R3** What rhythm outputs: probably both drums and the rhythm of other parts,
+  though you're unsure.
+- **R4** Rhythm must play a part in how chords are heard. Stiff block chords would
+  mislead judgment.
+- **R5** Syncopating chord rhythm could be a rhythm-layer move, not part of a harmony
+  move. It can be suggested as a good pairing, e.g. with a tritone sub.
+- **R6** Adding rhythm to one part must not automatically add it to others. The parts
+  need to be able to stay separate.
+- **R7** A rhythm lane per instrument could be cluttering, and the parts should stay
+  somewhat congruent. Unresolved.
+
+### Sound
+
+- **S1** Don't go deep into sound generation, for synths or drums.
+- **S2** Some sound selection or shaping is needed, because sound strongly affects how
+  a progression is perceived.
+
+### Relationship between parts
+
+- **X1** One instrument at a time is fine.
+- **X2** Harmony, melody and rhythm should be somewhat in tune with each other.
+- **X3** They must not be 100% in sync. They should be able to diverge or contrast.
+- **X4** Coupling must work both ways: **analysed** from what exists, or **used as a
+  control** for generation.
+- **X5** One three-setting control per pair of layers is too constraining. Output range
+  must stay large, through more settings or by other means.
+- **X6** Tension is likewise both an analysis and a control.
+
+### Workflow
+
+- **W1** Flexible order of working, with assistance no matter which path you take.
+- **W2** More than the four entry points proposed so far (T1). That list isn't final.
+
+### Teaching
+
+- **E1** A single numeric depth level may be too little. Explanation form may differ
+  per feature, e.g. unfoldable components or popups on click.
+- **E2** Tracking how often you've used a technique and adjusting teaching to match is
+  appealing but has downsides. Undecided.
+- **E3** Modes might be good after all. Undecided until detailed UI design.
+- **E4** Guided lessons: unsure.
+
+### Variations
+
+- **V1** A variation tree is hard in UI terms. Take inspiration from the OP-XY: scenes
+  made of swappable patterns across tracks, with a clone / "make unique" feature.
+
+### Views
+
+- **U1** A piano roll is likely a must.
+- **U2** You like lattice representations, where chords become shapes without the
+  black and white key problem. The Tonnetz is an immediate yes, but for later.
+
+### Lower priority for now
+
+Unused tricks, harmonic map / Tonnetz, your own toolbox, learn from real songs.
+
+### Liked, but placement unknown
+
+Morph and mood axes.
+
+## Risks you named
 
 - **RU1** Not being able to create a wide range of progressions.
-- **RU2** Progressions sounding formulaic and boring.
-- **RU3** Suggestions or guidance not being appropriate for the present song.
-- **RU4** Suggestions or guidance not being comprehensive. You want "the whole
-  arsenal of arrangement tricks", not the top 5 the app currently finds most applicable.
-- **RU5** A cluttered, visually overwhelming UI. There is a lot of functionality,
-  so tradeoffs must be recognised and then balanced, or one side chosen.
+- **RU2** Progressions sounding formulaic and boring, where that isn't the intent.
+- **RU3** Suggestions not appropriate for the present song.
+- **RU4** Suggestions not comprehensive. You want the whole arsenal, not a top 5.
+- **RU5** A cluttered, overwhelming UI. You can't yet picture how it all fits without
+  becoming "cluttered slop".
+- **RU6** Endless lists. Showing everything can't mean scrolling through everything.
+- **RU7** Forcing different concepts into one uniform mould.
 
-## Melody
+## OP-XY facts from you
 
-- **M1** Same building experience as harmony: incremental, or start simple
-  (probably following the chord tones of an existing progression) and refine.
-- **M2** Workflow is not fixed. Melody first and then harmonising it must also work.
-- **M3** Risks are roughly the same as for harmony.
+Confirmed by you, and taking priority over anything I found online.
 
-## Rhythm
-
-- **R1** You do not care much about concrete rhythms. You expect they won't sound
-  good anyway.
-- **R2** You care about the **groove**: a repeating tension curve over 1/2/4 bars,
-  given mostly by note density, by the level of syncopation and by how repetitive
-  that syncopation is.
-
-## Sound
-
-- **S1** The project should not go deep into sound generation, for synths or drums.
-- **S2** Some basic sound selection or shaping is needed, because you can't judge a
-  progression played by sounds that are completely incongruent with it.
-
-## How the parts relate
-
-- **X1** One instrument at a time is fine. Parallel work is not required, since
-  the main purpose is recording MIDI to the OP-XY.
-- **X2** Harmony, melody and rhythm should be somewhat in tune with each other.
-- **X3** They must not be 100% in sync. They should be able to diverge or contrast,
-  or the music will be boring.
-
-## This session
-
-- Ideation and design only, no implementation. A prototype is possible but unlikely today.
-- Work collaboratively: you read along and give input, so I shouldn't run too far on my own.
+- A print target is **an instrument track plus a pattern**.
+- 24 voices device-wide.
+- 4 bars / 64 steps, with track scale stretching steps. **The limit is mostly about
+  density:** notes can still sit in the steps you "lose", so stretching doesn't cost a
+  level of syncopation.
+- Incoming MIDI is recorded while recording is armed. Validated with an e-piano and
+  with Web MIDI.
+- Quantisation on recording is optional and continuous, 0–100. There's also a master
+  groove parameter.
+- The OP-XY can be clock master.
+- Unknown: whether MIDI messages can select patterns or tracks remotely.
+- Loop length and note density are the constraints to design around most.
