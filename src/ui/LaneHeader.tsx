@@ -10,7 +10,8 @@
 
 import { useState } from 'react';
 import { functionName } from '../engine/model/song';
-import { SOUNDS, type Lane, type SoundId } from '../engine/model/types';
+import { SOUNDS_FOR } from '../engine/model/registers';
+import type { Lane, SoundId } from '../engine/model/types';
 import { canRedo, canUndo } from '../state/history';
 import { getAppStore, useApp } from '../state/store';
 
@@ -99,7 +100,8 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
               value={lane.sound}
               onChange={(e) => actions.changeLane(lane.id, (l) => ({ ...l, sound: e.target.value as SoundId }))}
             >
-              {SOUNDS.map((s) => (
+              {/* Sounds that suit this lane's function, plus its current one if it was set earlier. */}
+              {[...new Set([...SOUNDS_FOR[lane.function], lane.sound])].map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>

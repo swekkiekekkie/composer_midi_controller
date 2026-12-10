@@ -9,6 +9,9 @@
  *   without dragging adds a one-step note.
  * - Right-click a note to delete it. Keep the right button down and sweep to delete several.
  *
+ * The roll covers the whole piano range, so no note is ever out of reach. It opens on the
+ * notes, or on the lane function's home register when there are none (engine/model/registers).
+ *
  * While dragging, the change is only previewed locally; one store change is made on release,
  * so a drag is a single undo step. Other lanes' onsets show faintly above the roll (P2).
  * The mouse position is reported to the clipboard, so Ctrl+V pastes where you point.
@@ -17,7 +20,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { addNote, deleteNotes, moveNotes, resizeNotes, stabGroup } from '../engine/model/notes';
 import { TICKS_PER_BEAT, TICKS_PER_BAR, TICKS_PER_STEP, loopTicks, type Tick } from '../engine/model/time';
-import { currentPattern, type Id, type Lane, type LaneFunction, type Note } from '../engine/model/types';
+import { FULL_RANGE, registerCentre } from '../engine/model/registers';
+import { currentPattern, type Id, type Lane, type Note } from '../engine/model/types';
 import { setPasteTarget } from '../state/clipboard';
 import { getAppStore, useApp } from '../state/store';
 import { tickToX, usePlayhead, useWidth, xToStep } from './grid';
@@ -29,12 +33,6 @@ const RESIZE_GRIP = 6;
 /** How far the mouse must move before a press on empty space counts as a drag. */
 const DRAG_THRESHOLD = 4;
 const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
-
-const RANGES: Record<Exclude<LaneFunction, 'drums'>, [number, number]> = {
-  chords: [48, 84],
-  bass: [28, 60],
-  lead: [55, 91],
-};
 
 type Drag =
   /** Pressed on empty space; becomes a marquee if the mouse moves, a new note if not. */
@@ -54,7 +52,7 @@ export function PianoRoll({ lane }: { lane: Lane }) {
   const dragRef = useRef<Drag | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
 
-  const [low, high] = RANGES[lane.function === 'drums' ? 'lead' : lane.function];
+  const { low, high } = FULL_RANGE;
   const height = (high - low + 1) * ROW_HEIGHT;
   const loopLength = loopTicks(song.loopBars);
   const steps = loopLength / TICKS_PER_STEP;
@@ -66,16 +64,16 @@ export function PianoRoll({ lane }: { lane: Lane }) {
   const xOf = (tick: Tick) => tickToX(tick, width, loopLength);
   const pitchAt = (y: number) => Math.min(high, Math.max(low, high - Math.floor(y / ROW_HEIGHT)));
 
-  // Start scrolled to the notes, or to the middle of the range.
+  // Start scrolled to the notes, or to the function's home register.
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     const pitches = currentPattern(lane).notes.map((n) => n.pitch);
-    const centre = pitches.length ? pitches.reduce((a, b) => a + b, 0) / pitches.length : (low + high) / 2;
+    const centre = pitches.length ? pitches.reduce((a, b) => a + b, 0) / pitches.length : registerCentre(lane.function);
     el.scrollTop = Math.max(0, yOf(centre) - VIEW_HEIGHT / 2);
-    // Only on mount, and when the lane's range changes.
+    // Only when a different lane is shown.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lane.id, low, high]);
+  }, [lane.id]);
 
   // When notes appear outside the visible part (say, a chord was just entered), bring them into
   // view. Only reacts to the lowest and highest pitch changing, so it doesn't fight scrolling.

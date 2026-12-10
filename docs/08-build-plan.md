@@ -86,12 +86,13 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 |---|---|
 | `types.ts` | The song model: `Song`, `Lane` (with its function, D15), `Pattern`, `Note`, `ChordSpan` and `ChordRef`. All plain JSON-safe data. Notes are the only truth; chord spans are markers over them (P2). |
 | `time.ts` | Musical time in ticks (96 per quarter, 24 per 16th step), loop lengths of 1, 2 or 4 bars (D19), snapping and "bar.beat" formatting. |
+| `registers.ts` | Each lane function's home register (chords around C3–C6, bass around E1–G3, and so on) and the preview sounds that suit it. A register is a home, not a limit: it decides where the piano roll opens, and how many octaves pasted notes move when they go into a lane with a different function. |
 | `ids.ts` | Short random ids for model objects. |
 | `song.ts` | Creates songs and lanes. A new lane gets a name from its function, a free MIDI channel, the lens's preview sound, and for drums the lens's starting pattern (Flow 1). |
-| `notes.ts` | Editing notes: add, delete, move, resize, find a whole stab from one note (D22), toggle drum hits and accents, and copy and paste (positions relative to the block, notes past the loop left out). Each function returns a new lane, so the old one can be kept for undo. |
+| `notes.ts` | Editing notes: add, delete, move, resize, find a whole stab from one note (D22), toggle drum hits and accents, and copy and paste (positions relative to the block, notes past the loop left out, and moved by octaves into the target's register when the lane functions differ). Each function returns a new lane, so the old one can be kept for undo. |
 | `chords.ts` | Entering a chord over a span (P2). It re-voices the notes that were there and keeps their timing, or adds one held chord to an empty span. Overlapping spans are trimmed or split, and notes ringing in from before are cut. Also clears spans and converts between `Chord` and the stored `ChordRef`. |
 | `serialize.ts` | Saving songs as JSON and loading them, with a structure check that refuses damaged data. |
-| `model.test.ts` | Lane creation, chord entry (keeping rhythm, splitting spans), stabs, drum hits, copy and paste, saving. |
+| `model.test.ts` | Lane creation, chord entry (keeping rhythm, splitting spans), stabs, drum hits, copy and paste (including chords into bass), saving. |
 
 **Engine: lenses** (`src/engine/lenses/`)
 
@@ -134,10 +135,10 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `App.tsx` | The page: top bar, Lanes view, action bar, keyboard shortcuts. |
 | `TopBar.tsx` | One row: play and the Lanes/Scenes switch on the left, the song's settings as labelled fields in the middle (tempo, swing and its grid, loop length, key, lens), and the sound output on the right. |
 | `LanesView.tsx` | The analysed chords row (a placeholder until M2), one row per lane, and "+ Add lane". The focused lane shows its editor; the others show a thin strip. |
-| `LaneHeader.tsx` | A lane's name, renamed by double-clicking. The function is shown only when the name doesn't already say it. Remove is a small, separate button in the top right, red on hover, because it's destructive. When focused, also the sound, MIDI channel, and undo and redo for this lane. |
+| `LaneHeader.tsx` | A lane's name, renamed by double-clicking. The function is shown only when the name doesn't already say it. Remove is a small, separate button in the top right, red on hover, because it's destructive. When focused, also the sound (only those that suit the function), MIDI channel, and undo and redo for this lane. |
 | `AddLane.tsx` | "+ Add lane", which opens the four function choices when clicked. |
 | `ChordStrip.tsx` | The row of beat cells above a chords lane, with chord spans as labelled blocks. Drag across beats, or click a chord, to select a span for the action bar. |
-| `PianoRoll.tsx` | The note editor for chords, bass and lead lanes, with a range set by the function. Click a note to select it (Shift adds), double-click to select its whole stab (D22), drag to move, drag the right edge to resize. Drag on empty space draws a selection rectangle, and a plain click there adds a note. Right-click deletes; sweeping with the right button held deletes several. Each gesture is one undo step. Shows the other lanes' note starts faintly (P2), scrolls to notes that appear out of view, and tells the clipboard where the mouse is. |
+| `PianoRoll.tsx` | The note editor for chords, bass and lead lanes. It covers the whole piano range, so no note is ever out of sight, and opens on the notes or on the function's home register. Click a note to select it (Shift adds), double-click to select its whole stab (D22), drag to move, drag the right edge to resize. Drag on empty space draws a selection rectangle, and a plain click there adds a note. Right-click deletes; sweeping with the right button held deletes several. Each gesture is one undo step. Shows the other lanes' note starts faintly (P2), scrolls to notes that appear out of view, and tells the clipboard where the mouse is. |
 | `DrumGrid.tsx` | The step grid for drums lanes, with row labels in the shared gutter. Click toggles a hit, Shift-click toggles its accent. Cells are labelled buttons, so tests can click them. |
 | `LaneStrip.tsx` | The thin view of an unfocused lane: its notes in miniature, with bar lines and the playhead. Click to focus. |
 | `ActionBar.tsx` | Appears at the bottom when something is selected. For a span: the chord input (Flow 2) and Clear. For notes: Delete. |
@@ -195,7 +196,7 @@ These need you and the device, so I'll write the scripts and you run them.
 - undo per lane
 - reload without losing anything
 
-Unit tests (66) and the S1 scenario test pass. Not tested yet: MIDI out to the real OP-XY, and how
+Unit tests (68) and the S1 scenario test pass. Not tested yet: MIDI out to the real OP-XY, and how
 the preview sounds feel.
 
 **Known rough edges:**

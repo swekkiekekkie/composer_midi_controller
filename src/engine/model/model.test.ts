@@ -118,6 +118,21 @@ describe('copy and paste', () => {
     expect(atBar).toEqual([60, 64, 67, 71]);
   });
 
+  it('moves chords pasted into a bass lane down by octaves, keeping the shape', () => {
+    const chords = enterChord(chordsLane(), 0, BAR, chord('Am9'), texture); // C4 E4 G4 B4
+    const copied = copyNotes(chords, currentPattern(chords).notes.map((n) => n.id))!;
+    const bass = createLane(createSong(), 'bass');
+    const pitches = currentPattern(pasteNotes(bass, copied, 0, 4 * BAR).lane).notes.map((n) => n.pitch).sort((a, b) => a - b);
+    expect(pitches).toEqual([36, 40, 43, 47]); // the same notes, two octaves down
+  });
+
+  it('keeps pitches when pasting into a lane with the same function', () => {
+    const chords = enterChord(chordsLane(), 0, BAR, chord('Am9'), texture);
+    const copied = copyNotes(chords, currentPattern(chords).notes.map((n) => n.id))!;
+    const pitches = currentPattern(pasteNotes(chordsLane(), copied, 0, 4 * BAR).lane).notes.map((n) => n.pitch).sort();
+    expect(pitches).toEqual([60, 64, 67, 71]);
+  });
+
   it('leaves out notes that would start past the loop', () => {
     const { lane, id } = addNote(chordsLane(), { pitch: 60, start: 0, duration: 24, velocity: 90 });
     const copied = copyNotes(lane, [id])!;

@@ -5,8 +5,9 @@
 
 import { ACCENT_VELOCITY, NORMAL_VELOCITY } from '../lenses/drums';
 import { newId } from './ids';
+import { octaveShiftInto } from './registers';
 import type { Tick } from './time';
-import { currentPattern, type Id, type Lane, type Note, type Pattern } from './types';
+import { currentPattern, type Id, type Lane, type LaneFunction, type Note, type Pattern } from './types';
 
 export function withPattern(lane: Lane, change: (pattern: Pattern) => Pattern): Lane {
   const current = currentPattern(lane);
@@ -70,6 +71,8 @@ export interface CopiedNotes {
   length: Tick;
   /** Where the block started when it was copied. */
   originalStart: Tick;
+  /** The function of the lane it came from, to decide whether pasting needs a register change. */
+  sourceFunction: LaneFunction;
 }
 
 export function copyNotes(lane: Lane, ids: Iterable<Id>): CopiedNotes | null {
@@ -82,11 +85,22 @@ export function copyNotes(lane: Lane, ids: Iterable<Id>): CopiedNotes | null {
     notes: notes.map(({ pitch, start: s, duration, velocity }) => ({ pitch, start: s - start, duration, velocity })),
     length: end - start,
     originalStart: start,
+    sourceFunction: lane.function,
   };
 }
 
-/** Paste copied notes starting at `at`. Notes that would start past the loop are left out. */
+/**
+ * Paste copied notes starting at `at`. Notes that would start past the loop are left out.
+ *
+ * Pasting into a lane with a different function moves the notes by whole octaves into that
+ * lane's register (chords copied into a bass lane go down), keeping their shape. Within the
+ * same function, pitches stay exactly as copied.
+ */
 export function pasteNotes(lane: Lane, copied: CopiedNotes, at: Tick, loopLength: Tick): { lane: Lane; ids: Id[] } {
+  const shift =
+    copied.sourceFunction === lane.function || lane.function === 'drums'
+      ? 0
+      : octaveShiftInto(copied.notes.map((n) => n.pitch), lane.function);
   const ids: Id[] = [];
   const added: Note[] = [];
   for (const n of copied.notes) {
@@ -94,7 +108,7 @@ export function pasteNotes(lane: Lane, copied: CopiedNotes, at: Tick, loopLength
     if (start < 0 || start >= loopLength) continue;
     const id = newId('n');
     ids.push(id);
-    added.push({ ...n, id, start });
+    added.push({ ...n, id, start, pitch: n.pitch + shift });
   }
   return { lane: withPattern(lane, (p) => ({ ...p, notes: [...p.notes, ...added] })), ids };
 }
