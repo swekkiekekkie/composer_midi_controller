@@ -365,6 +365,6 @@ also, I have been encountering some problems where the notes on the first step o
 
 ## Turn 14: clone contents when making a pattern longer
 
-**Commit:** (pending)
+**Commit:** dbacd9e
 
 Also, I like that loop length is now a per-lane construct, but there is not yet the option when making a lane longer (i.e. 1 -> 2 or 4 bars), to clone the current contents to the new sections. Not sure how to present that visually
