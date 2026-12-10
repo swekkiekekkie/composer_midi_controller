@@ -52,6 +52,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-L12 | Rename a lane. The function is only shown separately when the name doesn't already say it | D15 | Proto |
 | FR-L13 | Removing a lane asks for confirmation, and its control is kept apart from everyday ones like undo and redo | D30 | Proto |
 | FR-L14 | Each function has a home octave range. The editor opens there, and the sound choices offered suit the function | D31 | Proto |
+| FR-L15 | Lengthen a pattern by repeating its contents: ×2 doubles it (1 to 2 bars, 2 to 4) and copies its notes and chord spans into the new half, as one undo step. Picking a longer length on the switch leaves the new bars empty | D33 | Proto |
 
 ## Entering and editing notes
 

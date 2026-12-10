@@ -89,10 +89,10 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `registers.ts` | Each lane function's home register (chords around C3–C6, bass around E1–G3, and so on) and the preview sounds that suit it. A register is a home, not a limit: it decides where the piano roll opens, and how many octaves pasted notes move when they go into a lane with a different function. |
 | `ids.ts` | Short random ids for model objects. |
 | `song.ts` | Creates songs and lanes. A new lane gets a name from its function, a free MIDI channel, the lens's preview sound, a pattern as long as the song's longest (4 bars in an empty song), and for drums the lens's starting pattern (Flow 1). |
-| `notes.ts` | Editing notes: add, delete, move, resize, find a whole stab from one note (D22), toggle drum hits and accents, set a pattern's length (notes past it are kept, silent and hidden, and come back when it grows), and copy and paste (positions relative to the block, notes past the pattern's end left out, and moved by octaves into the target's register when the lane functions differ). Each function returns a new lane, so the old one can be kept for undo. |
+| `notes.ts` | Editing notes: add, delete, move, resize, find a whole stab from one note (D22), toggle drum hits and accents, set a pattern's length (notes past it are kept, silent and hidden, and come back when it grows), double a pattern by repeating its notes and chord spans into the new half (D33), and copy and paste (positions relative to the block, notes past the pattern's end left out, and moved by octaves into the target's register when the lane functions differ). Each function returns a new lane, so the old one can be kept for undo. |
 | `chords.ts` | Entering a chord over a span (P2). It re-voices the notes that were there and keeps their timing, or adds one held chord to an empty span. Overlapping spans are trimmed or split, and notes ringing in from before are cut. Also clears spans and converts between `Chord` and the stored `ChordRef`. |
 | `serialize.ts` | Saving songs as JSON and loading them, with a structure check that refuses damaged data. Older saves are upgraded: version 1's song-wide loop length becomes each pattern's length, and lanes saved before mute existed load unmuted. |
-| `model.test.ts` | Lane creation (a new lane as long as the longest pattern), the version 1 upgrade, chord entry (keeping rhythm, splitting spans), stabs, drum hits, copy and paste (including chords into bass), saving. |
+| `model.test.ts` | Lane creation (a new lane as long as the longest pattern), doubling a pattern, the version 1 upgrade, chord entry (keeping rhythm, splitting spans), stabs, drum hits, copy and paste (including chords into bass), saving. |
 
 **Engine: lenses** (`src/engine/lenses/`)
 
@@ -136,7 +136,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `App.tsx` | The page: top bar, Lanes view, action bar, keyboard shortcuts. |
 | `TopBar.tsx` | One row: play and the Lanes/Scenes switch on the left, the song's settings as labelled fields in the middle (tempo, swing and its grid, key, lens; no loop length, which is per pattern, D28), and the sound output on the right. |
 | `LanesView.tsx` | The analysed chords row (a placeholder until M2), one row per lane, and "+ Add lane". The focused lane shows its editor; the others show a thin strip. |
-| `LaneHeader.tsx` | A lane's name, renamed by double-clicking. The function is shown only when the name doesn't already say it, and can't be changed (D26). A mute button is always visible (D27). Remove is a small, separate button in the top right, red on hover, because it's destructive. When focused, also the pattern length (1, 2 or 4 bars, undoable), the sound (only those that suit the function), MIDI channel, and undo and redo for this lane. |
+| `LaneHeader.tsx` | A lane's name, renamed by double-clicking. The function is shown only when the name doesn't already say it, and can't be changed (D26). A mute button is always visible (D27). Remove is a small, separate button in the top right, red on hover, because it's destructive. When focused, also the pattern length (1, 2 or 4 bars, undoable) with ×2 beside it to double the pattern and repeat its contents (D33), the sound (only those that suit the function), MIDI channel, and undo and redo for this lane. |
 | `AddLane.tsx` | "+ Add lane", which opens the four function choices when clicked. |
 | `ChordStrip.tsx` | The row of beat cells above a chords lane, with chord spans as labelled blocks. Drag across beats, or click a chord, to select a span for the action bar. Past a shorter pattern's end the chords repeat faintly and can't be selected. |
 | `PianoRoll.tsx` | The note editor for chords, bass and lead lanes. It covers the whole piano range, so no note is ever out of sight, and opens on the notes or on the function's home register. Click a note to select it (Shift adds), double-click to select its whole stab (D22), drag to move, drag the right edge to resize. Drag on empty space draws a selection rectangle, and a plain click there adds a note. Adding or clicking a note plays it, and dragging notes to another pitch plays them there (D32). Right-click deletes; sweeping with the right button held deletes several. Each gesture is one undo step. Shows the other lanes' note starts faintly (P2), scrolls to notes that appear out of view, and tells the clipboard where the mouse is. When the pattern is shorter than the song's longest, the bars after it are shaded behind an accent line and show the notes repeating faintly; editing happens in the first pass only. |
@@ -154,7 +154,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | File | What it does |
 |---|---|
 | `e2e/steps.ts` | Saves a numbered screenshot per scenario step to `e2e/screenshots/<scenario>/` (D25). |
-| `e2e/s1-deep-house.spec.ts` | S1 as far as M1 goes: lens, a drums lane with the lens pattern set to 2 bars in its header, a chords lane, Am9 entered as four notes. Placing a drum hit and entering the chord each start a sound (counted by wrapping the audio context). Then note editing: select one note, right-click delete, drag-select, copy and paste. Then undo and redo in that lane, muting the drums, the song surviving a reload, and the chords shortened to 1 bar repeating faintly. |
+| `e2e/s1-deep-house.spec.ts` | S1 as far as M1 goes: lens, a drums lane with the lens pattern set to 2 bars in its header, a chords lane, Am9 entered as four notes. Placing a drum hit and entering the chord each start a sound (counted by wrapping the audio context). Then note editing: select one note, right-click delete, drag-select, copy and paste. Then undo and redo in that lane, muting the drums, the song surviving a reload, the chords shortened to 1 bar repeating faintly, and ×2 doubling them back to 2 bars with Am9 twice. |
 | `vite.config.ts` | Vite and Vitest settings. The dev server is on port 5310. |
 | `playwright.config.ts` | Runs the scenario tests in Firefox against the dev server. |
 
@@ -198,7 +198,7 @@ These need you and the device, so I'll write the scripts and you run them.
 - undo per lane
 - reload without losing anything
 
-Unit tests (76) and the S1 scenario test pass. Not tested yet: MIDI out to the real OP-XY, and how
+Unit tests (77) and the S1 scenario test pass. Not tested yet: MIDI out to the real OP-XY, and how
 the preview sounds feel.
 
 **Known rough edges:**

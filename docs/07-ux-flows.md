@@ -89,7 +89,8 @@ when you keep or discard, or when you press its close button.
     touch it (D27).
   - **Remove [×]:** small, at the top right of the header, red on hover, and it asks first. It's
     kept away from undo and redo because it's far heavier (D30).
-  - **Focused lane only:** pattern length (1, 2 or 4 bars, undoable, D28), sound (only sounds that
+  - **Focused lane only:** pattern length (1, 2 or 4 bars, undoable, D28; picking a longer one leaves the new bars empty,
+    while ×2 next to it doubles the pattern and repeats what's in it, D33), sound (only sounds that
     suit the function, D31), MIDI channel, and that lane's undo and redo.
 - **Lengths:** lanes loop independently. Every editor spans the longest pattern that's playing, so
   bars line up across lanes, and a shorter pattern repeats faintly in the rest. You edit only the

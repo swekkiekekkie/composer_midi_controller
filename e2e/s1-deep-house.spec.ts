@@ -124,4 +124,12 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await page.getByLabel('Chords pattern length').getByRole('radio', { name: '1' }).click();
   await expect(page.locator('.piano-roll .roll-note.repeat')).toHaveCount(4);
   await step('chords-one-bar');
+
+  // ×2 doubles the pattern and repeats its contents into the new bar: Am9 now plays twice.
+  await page.getByRole('button', { name: 'Double Chords pattern' }).click();
+  await expect(page.getByLabel('Chords pattern length').getByRole('radio', { name: '2' })).toHaveAttribute('aria-checked', 'true');
+  await expect(notes).toHaveCount(8);
+  await expect(page.locator('.piano-roll .roll-note.repeat')).toHaveCount(0);
+  await expect(strip).toContainText('Am9Am9');
+  await step('chords-doubled');
 });

@@ -6,14 +6,15 @@
  * The mute button is always visible, so any lane can be silenced without focusing it.
  *
  * When focused, it also shows the pattern length (1, 2 or 4 bars, per pattern rather than
- * song-wide, and undoable), the preview sound, MIDI channel, and undo and redo for this lane
+ * song-wide, and undoable; picking a longer length leaves the new bars empty, while ×2 doubles
+ * the pattern and repeats what's there), the preview sound, MIDI channel, and undo and redo for this lane
  * only (F17). Removing the lane is a separate, quieter button in the top right, away from the
  * everyday controls, because it's destructive and can't be undone.
  */
 
 import { useState } from 'react';
 import { functionName } from '../engine/model/song';
-import { setPatternLength } from '../engine/model/notes';
+import { doublePattern, setPatternLength } from '../engine/model/notes';
 import { SOUNDS_FOR } from '../engine/model/registers';
 import { LOOP_BAR_OPTIONS } from '../engine/model/time';
 import { currentPattern, type Lane, type SoundId } from '../engine/model/types';
@@ -126,6 +127,15 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
                 );
               })}
             </div>
+            <button
+              className="lane-double"
+              aria-label={`Double ${lane.name} pattern`}
+              title="Make the pattern twice as long, repeating what's in it"
+              disabled={currentPattern(lane).lengthBars === 4}
+              onClick={() => actions.changeLane(lane.id, doublePattern)}
+            >
+              ×2
+            </button>
           </div>
           <label className="mini-field">
             <span>Sound</span>

@@ -6,7 +6,7 @@
 import { ACCENT_VELOCITY, NORMAL_VELOCITY } from '../lenses/drums';
 import { newId } from './ids';
 import { octaveShiftInto } from './registers';
-import type { LoopBars, Tick } from './time';
+import { loopTicks, type LoopBars, type Tick } from './time';
 import { currentPattern, type Id, type Lane, type LaneFunction, type Note, type Pattern } from './types';
 
 export function withPattern(lane: Lane, change: (pattern: Pattern) => Pattern): Lane {
@@ -71,6 +71,29 @@ export function stabGroup(lane: Lane, noteId: Id): Id[] {
  */
 export function setPatternLength(lane: Lane, lengthBars: LoopBars): Lane {
   return withPattern(lane, (p) => (p.lengthBars === lengthBars ? p : { ...p, lengthBars }));
+}
+
+/**
+ * Double the current pattern (1 to 2 bars, 2 to 4), filling the new half with a copy of what's
+ * there: notes and chord spans. Whatever was hidden past the old length is replaced, so the
+ * result is an exact repeat. A 4-bar pattern is left alone (D19).
+ */
+export function doublePattern(lane: Lane): Lane {
+  const pattern = currentPattern(lane);
+  if (pattern.lengthBars === 4) return lane;
+  const length = loopTicks(pattern.lengthBars);
+  const notes = pattern.notes
+    .filter((n) => n.start < length)
+    .map((n) => ({ ...n, duration: Math.min(n.duration, length - n.start) }));
+  const spans = pattern.chordSpans
+    .filter((s) => s.start < length)
+    .map((s) => ({ ...s, end: Math.min(s.end, length) }));
+  return withPattern(lane, (p) => ({
+    ...p,
+    lengthBars: (p.lengthBars * 2) as LoopBars,
+    notes: [...notes, ...notes.map((n) => ({ ...n, id: newId('n'), start: n.start + length }))],
+    chordSpans: [...spans, ...spans.map((s) => ({ ...s, id: newId('s'), start: s.start + length, end: s.end + length }))],
+  }));
 }
 
 /** Notes as copied: positions relative to the earliest one, plus the length of the block. */

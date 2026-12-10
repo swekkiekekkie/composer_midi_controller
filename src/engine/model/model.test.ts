@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getLens } from '../lenses/lenses';
 import { parseChordSymbol } from '../theory/chord';
 import { clearSpan, enterChord } from './chords';
-import { addNote, copyNotes, moveNotes, pasteNotes, stabGroup, toggleHit } from './notes';
+import { addNote, copyNotes, doublePattern, moveNotes, pasteNotes, stabGroup, toggleHit } from './notes';
 import { parseSong, serializeSong } from './serialize';
 import { createLane, createSong } from './song';
 import { TICKS_PER_BAR, TICKS_PER_STEP } from './time';
@@ -152,6 +152,23 @@ describe('saving', () => {
     const two = createLane(song, 'chords', 2);
     expect(createLane({ ...song, lanes: [two] }, 'bass').patterns[0]!.lengthBars).toBe(2);
     expect(createLane(song, 'bass').patterns[0]!.lengthBars).toBe(4);
+  });
+
+  it('doubles a pattern, repeating its notes and chords in the new bars', () => {
+    let lane = createLane(createSong(), 'chords', 1);
+    lane = enterChord(lane, 0, TICKS_PER_BAR, parseChordSymbol('Am9')!, getLens('deep-house').texture);
+    // A note hidden past the 1-bar end is replaced by the repeat.
+    lane = addNote(lane, { pitch: 30, start: TICKS_PER_BAR + 24, duration: 24, velocity: 90 }).lane;
+    const doubled = currentPattern(doublePattern(lane));
+    expect(doubled.lengthBars).toBe(2);
+    const first = currentPattern(lane).notes.filter((n) => n.start < TICKS_PER_BAR);
+    expect(doubled.notes).toHaveLength(first.length * 2);
+    expect(doubled.notes.filter((n) => n.start >= TICKS_PER_BAR).map((n) => [n.pitch, n.start - TICKS_PER_BAR]).sort())
+      .toEqual(first.map((n) => [n.pitch, n.start]).sort());
+    expect(doubled.chordSpans.map((s) => [s.start, s.end])).toEqual([[0, TICKS_PER_BAR], [TICKS_PER_BAR, 2 * TICKS_PER_BAR]]);
+    expect(new Set(doubled.notes.map((n) => n.id)).size).toBe(doubled.notes.length);
+    const four = createLane(createSong(), 'bass', 4);
+    expect(doublePattern(four)).toBe(four);
   });
 
   it('upgrades a version 1 save: the song-wide loop becomes each pattern length', () => {

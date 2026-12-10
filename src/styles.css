@@ -204,3 +204,6 @@ input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; bord
 .chord-input input { width: 120px; }
 .action-error { color: var(--danger); }
 .action-bar .close { margin-left: auto; }
+
+/* ×2 next to the Bars switch: double the pattern, repeating its contents. */
+.lane-double { padding: 1px 6px; font-size: 12px; }

@@ -362,3 +362,9 @@ notes should play when you place them
 ### Sent while that turn was running
 
 also, I have been encountering some problems where the notes on the first step of the loop are not being played, however this does not always happen. I have been trying to figure out the conditions under which it happens, but I have not been able to
+
+## Turn 14: clone contents when making a pattern longer
+
+**Commit:** (pending)
+
+Also, I like that loop length is now a per-lane construct, but there is not yet the option when making a lane longer (i.e. 1 -> 2 or 4 bars), to clone the current contents to the new sections. Not sure how to present that visually
