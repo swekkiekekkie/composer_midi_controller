@@ -29,11 +29,16 @@ function isSong(v: unknown): v is Song {
   );
 }
 
+/** Fill in fields added after a song was saved, so older saves keep loading. */
+function upgrade(song: Song): Song {
+  return { ...song, lanes: song.lanes.map((lane) => ({ ...lane, muted: lane.muted ?? false })) };
+}
+
 /** The song in `text`, or null if it isn't a valid saved song. */
 export function parseSong(text: string): Song | null {
   try {
     const value: unknown = JSON.parse(text);
-    return isSong(value) ? value : null;
+    return isSong(value) ? upgrade(value) : null;
   } catch {
     return null;
   }

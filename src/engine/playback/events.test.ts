@@ -29,6 +29,12 @@ describe('playback events', () => {
     expect(eventsInWindow(song, 0, 4 * TICKS_PER_BAR)).toEqual([]);
   });
 
+  it('skips muted lanes', () => {
+    const song = songWithNotes([0, 96]);
+    song.lanes[0] = { ...song.lanes[0]!, muted: true };
+    expect(eventsInWindow(song, 0, 400)).toEqual([]);
+  });
+
   it('cuts notes at the loop end', () => {
     const song = songWithNotes([]);
     song.lanes[0] = addNote(song.lanes[0]!, { pitch: 60, start: TICKS_PER_BAR - 24, duration: 500, velocity: 90 }).lane;

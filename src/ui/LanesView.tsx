@@ -41,7 +41,11 @@ export function LanesView() {
       {lanes.map((lane) => {
         const focused = lane.id === focusedLaneId;
         return (
-          <div key={lane.id} className={`lane-row${focused ? ' focused' : ''}`} data-lane={lane.name}>
+          <div
+            key={lane.id}
+            className={`lane-row${focused ? ' focused' : ''}${lane.muted ? ' muted' : ''}`}
+            data-lane={lane.name}
+          >
             <LaneHeader lane={lane} focused={focused} />
             <div className="lane-body">
               {focused ? (

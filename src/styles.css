@@ -138,9 +138,23 @@ input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; bord
 .lane-header.focused { box-shadow: inset 3px 0 0 var(--accent); cursor: default; }
 .lane-title { display: flex; align-items: center; gap: 8px; min-height: 22px; }
 .lane-name-input { width: 120px; padding: 1px 4px; font-weight: 600; }
+/* Mute: always visible, lit when on. */
+.lane-mute {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--muted);
+}
+.lane-mute.on { background: var(--accent); border-color: var(--accent); color: #111; }
+.lane-header.muted .lane-name { color: var(--muted); }
+.lane-row.muted .lane-body { opacity: 0.4; }
+
 /* Remove sits apart from the everyday controls: small, quiet, red only on hover. */
 .lane-remove {
-  margin-left: auto;
   width: 22px;
   height: 22px;
   padding: 0;

@@ -62,6 +62,8 @@ export interface Lane {
   sound: SoundId;
   /** MIDI channel, 1–16. */
   channel: number;
+  /** Silent in playback. A listening switch, not an edit, so it isn't part of undo. */
+  muted: boolean;
   /** Patterns arrive in M5. Until then each lane has exactly one. */
   patterns: Pattern[];
   currentPatternId: Id;

@@ -36,6 +36,7 @@ export function eventsInWindow(song: Song, from: number, to: number): NoteEvent[
   const lastPass = Math.floor((to - 1) / length);
 
   for (const lane of song.lanes) {
+    if (lane.muted) continue;
     const notes = currentPattern(lane).notes;
     for (let pass = firstPass; pass <= lastPass; pass++) {
       for (const note of notes) {

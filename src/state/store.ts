@@ -31,6 +31,8 @@ export interface AppState {
   setLens: (lensId: string | null) => void;
 
   addLane: (fn: LaneFunction) => void;
+  /** Mute or unmute a lane. Not recorded for undo: it changes what you hear, not the music. */
+  setLaneMuted: (laneId: Id, muted: boolean) => void;
   removeLane: (laneId: Id) => void;
   focusLane: (laneId: Id) => void;
   /** Apply an edit to one lane, recorded for undo. */
@@ -64,6 +66,9 @@ export function createAppStore(initial: Song = createSong()) {
         const lane = createLane(s.song, fn);
         return { song: { ...s.song, lanes: [...s.song.lanes, lane] }, focusedLaneId: lane.id, selection: null };
       }),
+
+    setLaneMuted: (laneId, muted) =>
+      set((s) => ({ song: { ...s.song, lanes: s.song.lanes.map((l) => (l.id === laneId ? { ...l, muted } : l)) } })),
 
     removeLane: (laneId) =>
       set((s) => {

@@ -147,6 +147,13 @@ describe('saving', () => {
     expect(parseSong(serializeSong(withLane))).toEqual(withLane);
   });
 
+  it('loads a song saved before lanes could be muted', () => {
+    const song = { ...createSong(), lanes: [createLane(createSong(), 'bass')] };
+    const old = JSON.parse(serializeSong(song));
+    delete old.lanes[0].muted;
+    expect(parseSong(JSON.stringify(old))!.lanes[0]!.muted).toBe(false);
+  });
+
   it('refuses damaged data', () => {
     expect(parseSong('{"version":1}')).toBeNull();
     expect(parseSong('not json')).toBeNull();

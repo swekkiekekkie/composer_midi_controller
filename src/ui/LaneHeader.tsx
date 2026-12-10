@@ -3,6 +3,8 @@
  * say it (a new lane is named after its function, so "Chords · chords" would be noise).
  * Double-click the name to rename the lane.
  *
+ * The mute button is always visible, so any lane can be silenced without focusing it.
+ *
  * When focused, it also shows the preview sound, MIDI channel, and undo and redo for this lane
  * only (F17). Removing the lane is a separate, quieter button in the top right, away from the
  * everyday controls, because it's destructive and can't be undone.
@@ -73,12 +75,22 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
 
   return (
     <div
-      className={`lane-header${focused ? ' focused' : ''}`}
+      className={`lane-header${focused ? ' focused' : ''}${lane.muted ? ' muted' : ''}`}
       onMouseDown={() => !focused && actions.focusLane(lane.id)}
     >
       <div className="lane-title">
         <LaneName lane={lane} />
         {!nameSaysFunction(lane) && <span className="lane-function">{functionName(lane.function).toLowerCase()}</span>}
+        <button
+          className={`lane-mute${lane.muted ? ' on' : ''}`}
+          aria-label={`Mute ${lane.name}`}
+          aria-pressed={lane.muted}
+          title={lane.muted ? 'Unmute' : 'Mute'}
+          onMouseDown={(e) => e.stopPropagation()} // muting shouldn't move the focus
+          onClick={() => actions.setLaneMuted(lane.id, !lane.muted)}
+        >
+          M
+        </button>
         <button
           className="lane-remove"
           aria-label={`Remove ${lane.name}`}

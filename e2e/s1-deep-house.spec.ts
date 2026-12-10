@@ -76,6 +76,12 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await expect(notes).toHaveCount(0);
   await step('undone');
 
+  // Muting a lane is a switch, not an edit: it doesn't touch the notes or the undo history.
+  const mute = page.getByRole('button', { name: 'Mute Drums' });
+  await mute.click();
+  await expect(mute).toHaveAttribute('aria-pressed', 'true');
+  await step('drums-muted');
+
   // Autosave: the song survives a reload.
   await page.getByRole('button', { name: 'Redo in Chords' }).click();
   await expect(notes).toHaveCount(4);
@@ -83,5 +89,6 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await page.reload();
   await expect(page.locator('[data-lane="Chords"]')).toBeVisible();
   await expect(page.locator('[data-lane="Drums"]')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mute Drums' })).toHaveAttribute('aria-pressed', 'true');
   await step('after-reload');
 });

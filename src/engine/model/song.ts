@@ -76,6 +76,7 @@ export function createLane(song: Song, fn: LaneFunction): Lane {
     function: fn,
     sound: lens.sounds[fn],
     channel: freeChannel(song),
+    muted: false,
     patterns: [
       {
         id: patternId,

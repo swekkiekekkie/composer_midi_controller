@@ -35,6 +35,17 @@ describe('undo per lane (F17, S8)', () => {
   });
 });
 
+describe('muting', () => {
+  it('mutes a lane without adding an undo step', () => {
+    const store = createAppStore();
+    store.getState().addLane('bass');
+    const id = store.getState().song.lanes[0]!.id;
+    store.getState().setLaneMuted(id, true);
+    expect(store.getState().song.lanes[0]!.muted).toBe(true);
+    expect(store.getState().history[id]).toBeUndefined();
+  });
+});
+
 describe('song settings', () => {
   it('clamps the tempo', () => {
     const store = createAppStore();
