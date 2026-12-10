@@ -38,8 +38,11 @@ export function eventsInWindow(song: Song, from: number, to: number): NoteEvent[
     const pattern = currentPattern(lane);
     const length = patternTicks(pattern);
     const notes = pattern.notes;
+    // Window edges are fractional ticks, so take every pass the window touches and let the
+    // range check below decide. (Rounding `to - 1` here once skipped the first step of a pass
+    // whenever a window ended less than a tick after the loop end.)
     const firstPass = Math.floor(from / length);
-    const lastPass = Math.floor((to - 1) / length);
+    const lastPass = Math.floor(to / length);
     for (let pass = firstPass; pass <= lastPass; pass++) {
       for (const note of notes) {
         if (note.start >= length) continue; // beyond a shortened pattern: kept, but silent

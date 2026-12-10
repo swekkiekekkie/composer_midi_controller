@@ -352,3 +352,13 @@ Lets make lanes muteable.
 ----------
 
 are you making sure all of what I'm saying is reflected in every doc that is relevant for it? including the input log
+
+## Turn 13: notes play when placed; missing first step
+
+**Commit:** (pending)
+
+notes should play when you place them
+
+### Sent while that turn was running
+
+also, I have been encountering some problems where the notes on the first step of the loop are not being played, however this does not always happen. I have been trying to figure out the conditions under which it happens, but I have not been able to

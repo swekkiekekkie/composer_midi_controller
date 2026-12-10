@@ -7,7 +7,8 @@
  */
 
 import { useMemo } from 'react';
-import { ACCENT_VELOCITY, DRUM_ROWS } from '../engine/lenses/drums';
+import { audition } from '../audio/audition';
+import { ACCENT_VELOCITY, DRUM_ROWS, NORMAL_VELOCITY } from '../engine/lenses/drums';
 import { toggleHit } from '../engine/model/notes';
 import { TICKS_PER_STEP } from '../engine/model/time';
 import { currentPattern, patternTicks, type Lane } from '../engine/model/types';
@@ -38,6 +39,9 @@ export function DrumGrid({ lane }: { lane: Lane }) {
   function toggle(pitch: number, step: number, accent: boolean) {
     const store = getAppStore().getState();
     store.focusLane(lane.id);
+    // Placing a hit plays it; removing one stays quiet.
+    const on = hits.get(`${pitch}:${step}`);
+    if (on === undefined || (accent && on < ACCENT_VELOCITY)) audition(lane, [pitch], accent ? ACCENT_VELOCITY : NORMAL_VELOCITY);
     store.changeLane(lane.id, (l) => toggleHit(l, pitch, step * TICKS_PER_STEP, TICKS_PER_STEP, accent));
   }
 

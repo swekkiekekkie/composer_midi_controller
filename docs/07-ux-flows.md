@@ -231,7 +231,9 @@ become the end-to-end tests later (04, last section).
 
 In the focused lane's piano roll:
 
-1. **Add:** click empty space. A one-step note appears.
+1. **Add:** click empty space. A one-step note appears and plays (D32). Clicking a note plays it
+   too, and dragging notes to another pitch plays them at the new pitch. Drum hits and entered
+   chords play the same way.
 2. **Select:** click a note to select just that note, not its chord. Double-click selects the whole
    stab. Drag over empty space to select every note inside the rectangle. Ctrl+A selects all.
 3. **Move and resize:** drag selected notes to move them, or drag a note's right edge to resize.

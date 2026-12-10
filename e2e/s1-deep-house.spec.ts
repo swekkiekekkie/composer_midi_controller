@@ -1,3 +1,4 @@
+/// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
 import { stepRecorder } from './steps.ts';
 
@@ -8,6 +9,18 @@ import { stepRecorder } from './steps.ts';
 test('S1: deep house stab loop', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's1-deep-house');
   const notes = page.locator('.piano-roll .roll-note:not(.preview):not(.repeat)');
+
+  // Count sounds started, to check that placing notes plays them (every preview starts a gain).
+  await page.addInitScript(() => {
+    const w = window as unknown as { soundsStarted: number };
+    w.soundsStarted = 0;
+    const original = AudioContext.prototype.createGain;
+    AudioContext.prototype.createGain = function (this: AudioContext) {
+      w.soundsStarted++;
+      return original.call(this);
+    };
+  });
+  const soundsStarted = () => page.evaluate(() => (window as unknown as { soundsStarted: number }).soundsStarted);
 
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
@@ -24,6 +37,11 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await page.getByLabel('Drums pattern length').getByRole('radio', { name: '2' }).click();
   await expect(page.getByRole('gridcell', { name: 'Kick step 32', exact: true })).toBeVisible();
   await expect(page.getByRole('gridcell', { name: 'Kick step 33', exact: true })).toHaveCount(0);
+  // Placing a hit plays it.
+  const before = await soundsStarted();
+  await page.getByRole('gridcell', { name: 'Kick step 3', exact: true }).click();
+  expect(await soundsStarted()).toBeGreaterThan(before);
+  await page.getByRole('gridcell', { name: 'Kick step 3', exact: true }).click();
   await step('lens-and-drums');
 
   await page.getByRole('button', { name: '+ Add lane' }).click();
@@ -43,11 +61,14 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   const chordInput = page.getByLabel('Chord', { exact: true });
   await expect(chordInput).toBeFocused();
   await chordInput.fill('Am9');
+  const beforeChord = await soundsStarted();
   await chordInput.press('Enter');
 
   // The rootless deep house voicing: four notes, C E G B.
   await expect(strip).toContainText('Am9');
   await expect(notes).toHaveCount(4);
+  // Entering a chord plays its voicing.
+  expect(await soundsStarted()).toBeGreaterThan(beforeChord);
   await step('am9-entered');
 
   // Note editing: click one note selects only that note; right-click deletes it.

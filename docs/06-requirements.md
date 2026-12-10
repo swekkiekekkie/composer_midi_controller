@@ -72,6 +72,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-E13 | Right-click deletes a note. Holding the right button and sweeping deletes every note passed over | D29 | Proto |
 | FR-E14 | Copy, cut and paste notes (Ctrl+C, Ctrl+X, Ctrl+V), also between lanes. Paste lands at the mouse position, or straight after the copied notes | D29 | Proto |
 | FR-E15 | Pasting into a lane with another function moves the notes by whole octaves into that lane's range | D31 | Proto |
+| FR-E16 | Placing a note plays it on the lane's sound, whether or not the loop is playing: adding a note, clicking one, dragging notes to another pitch, adding a drum hit, entering a chord (its new voicing). Removing stays quiet | D32 | Proto |
 
 ## Analysis
 
@@ -136,7 +137,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
-| FR-S1 | Loop playback with play and stop. Nothing requires stopping | J1 | Proto |
+| FR-S1 | Loop playback with play and stop. Nothing requires stopping. Every note plays on every pass, including the first step | J1 | Proto |
 | FR-S2 | MIDI out to the OP-XY, one channel per lane, scheduled ahead with timestamps | D4, A9 | Proto |
 | FR-S3 | A small browser sound set: keys, stab, pad, bass, pluck and a drum kit, matched to the lens | D4, D23 | Proto |
 | FR-S4 | Without the device, everything plays through browser sounds, with one notice | S12 | Core |

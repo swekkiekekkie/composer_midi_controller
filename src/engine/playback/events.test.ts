@@ -24,6 +24,24 @@ describe('playback events', () => {
     expect(ticks).toEqual([TICKS_PER_BAR]);
   });
 
+  it('plays the first step when a window ends just past the loop end (fractional ticks)', () => {
+    const song = songWithNotes([0], 1);
+    // The transport's windows have fractional edges: this one ends 0.5 ticks into the next pass.
+    expect(eventsInWindow(song, 383.7, 384.5).map((e) => e.tick)).toEqual([384]);
+  });
+
+  it('plays every note exactly once over consecutive fractional windows', () => {
+    const song = songWithNotes([0, 24, 96, 360], 1);
+    let ticks: number[] = [];
+    let from = 0;
+    for (let to = 4.80625; from < 4 * TICKS_PER_BAR; to += 4.80625) { // one window ends at 384.5
+      ticks = ticks.concat(eventsInWindow(song, from, to).map((e) => e.tick));
+      from = to;
+    }
+    const expected = [0, 1, 2, 3].flatMap((pass) => [0, 24, 96, 360].map((t) => pass * TICKS_PER_BAR + t));
+    expect(ticks.filter((t) => t < 4 * TICKS_PER_BAR)).toEqual(expected);
+  });
+
   it('loops each lane at its own pattern length', () => {
     const song = createSong();
     let oneBar = createLane(song, 'drums', 1);

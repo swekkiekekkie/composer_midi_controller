@@ -88,6 +88,7 @@ isn't your area of knowledge.
 | D29 | Piano roll editing: a click selects a single note, not the whole chord. Drag to select several notes. Right-click deletes a note. Ctrl+C and Ctrl+V copy and paste. |
 | D30 | **Removing a lane is a heavy, destructive action.** It doesn't sit on the same row as undo and redo or look like them. It goes at the top right of the lane header. |
 | D31 | A lane stays in the octave range intended for its function, and copying notes between lanes with different ranges must not cause problems. |
+| D32 | **Notes play when you place them.** |
 
 ## Requirements
 

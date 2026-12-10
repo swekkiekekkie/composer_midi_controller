@@ -18,6 +18,7 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { audition } from '../audio/audition';
 import { addNote, deleteNotes, moveNotes, resizeNotes, stabGroup } from '../engine/model/notes';
 import { TICKS_PER_BEAT, TICKS_PER_BAR, TICKS_PER_STEP, type Tick } from '../engine/model/time';
 import { FULL_RANGE, registerCentre } from '../engine/model/registers';
@@ -134,11 +135,13 @@ export function PianoRoll({ lane }: { lane: Lane }) {
       } else if (current.kind === 'marquee') {
         update({ ...current, x1: x, y1: y });
       } else if (current.kind === 'move') {
-        update({
-          ...current,
-          dTicks: Math.round((x - current.originX) / stepWidth) * TICKS_PER_STEP,
-          dPitch: -Math.round((y - current.originY) / ROW_HEIGHT),
-        });
+        const dPitch = -Math.round((y - current.originY) / ROW_HEIGHT);
+        // Dragging notes to another pitch plays them at the new pitch.
+        if (dPitch !== current.dPitch) {
+          const moved = currentPattern(lane).notes.filter((n) => current.ids.includes(n.id));
+          audition(lane, moved.map((n) => n.pitch + dPitch));
+        }
+        update({ ...current, dTicks: Math.round((x - current.originX) / stepWidth) * TICKS_PER_STEP, dPitch });
       } else if (current.kind === 'resize') {
         update({ ...current, dTicks: Math.round((x - current.originX) / stepWidth) * TICKS_PER_STEP });
       }
@@ -161,7 +164,8 @@ export function PianoRoll({ lane }: { lane: Lane }) {
   function commit(d: Drag) {
     const store = getAppStore().getState();
     if (d.kind === 'pending') {
-      // A click on empty space: add a one-step note there.
+      // A click on empty space: add a one-step note there, and play it.
+      audition(lane, [pitchAt(d.y)]);
       let created: Id | null = null;
       store.changeLane(lane.id, (l) => {
         const result = addNote(l, {
@@ -219,6 +223,7 @@ export function PianoRoll({ lane }: { lane: Lane }) {
       return;
     }
     if (e.button !== 0) return;
+    audition(lane, [note.pitch], note.velocity); // clicking a note plays it
     const { x, y } = pointer(e);
 
     const current = store.selection;
