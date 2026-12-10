@@ -45,6 +45,32 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await expect(notes).toHaveCount(4);
   await step('am9-entered');
 
+  // Note editing: click one note selects only that note; right-click deletes it.
+  const first = notes.first();
+  await first.click();
+  await expect(page.locator('.piano-roll .roll-note.selected')).toHaveCount(1);
+  await first.click({ button: 'right' });
+  await expect(notes).toHaveCount(3);
+  // Drag-select the rest, copy, and paste them into bar 2.
+  const roll = page.locator('.roll-svg');
+  const rollBox = (await roll.boundingBox())!;
+  const scroll = (await page.locator('.roll-scroll').boundingBox())!;
+  await page.mouse.move(rollBox.x + 4, scroll.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(rollBox.x + rollBox.width / 4, scroll.y + scroll.height - 4, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.locator('.piano-roll .roll-note.selected')).toHaveCount(3);
+  await page.keyboard.press('Control+c');
+  await page.mouse.move(rollBox.x + rollBox.width / 2 + 2, scroll.y + scroll.height / 2);
+  await page.keyboard.press('Control+v');
+  await expect(notes).toHaveCount(6);
+  await step('edited-and-pasted');
+
+  // Undo the paste and the delete, in this lane only (F17).
+  await page.getByRole('button', { name: 'Undo in Chords' }).click();
+  await page.getByRole('button', { name: 'Undo in Chords' }).click();
+  await expect(notes).toHaveCount(4);
+
   // Undo in the chords lane removes the chord but leaves the drums alone (F17).
   await page.getByRole('button', { name: 'Undo in Chords' }).click();
   await expect(notes).toHaveCount(0);

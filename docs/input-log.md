@@ -309,3 +309,21 @@ Engine check is good. Other than that it looks fine-ish. all of the text in the 
 ### Sent while that turn was running
 
 you can paralellize wherever possible
+
+---
+
+## Turn 10: first try-out notes on M1
+
+**Commit:** (pending)
+
+I'll try it first
+
+----------
+
+Ok I'll test it and continously drop requests/notes here:
+
+I just opened the prototype, created a chords lane and started playing with the piano roll: I cannot rmb-delete a note. I can only select the whole chord. I would like drag selecting notes. Also please add ctrl c ctrl v functionality
+
+### Sent while that turn was running
+
+After that: still in chords: deleting the lane should not be on the same row, similarly styled to undo/redo, it is a way heavier, more destructive operation. Maybe put it in the top right of the lane header (i.e. next to "chords".) Also explain why I see "Chords" twice? I guess once as the name and once as the type?

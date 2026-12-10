@@ -1,18 +1,24 @@
 /**
  * The piano roll for chords, bass and lead lanes (FR-E3, FR-E4).
  *
- * Click empty space to add a note and drag right to lengthen it. Drag a note to move the
- * selection in time and pitch, or grab its right edge to resize. In a chords lane a drag moves
- * the whole stab (every note starting at the same moment), unless Alt is held (D22).
+ * Mouse:
+ * - Click a note to select it; Shift-click adds or removes it. Double-click selects the whole
+ *   stab, every note starting at the same moment (D22).
+ * - Drag a selected note to move the selection in time and pitch, or its right edge to resize.
+ * - Drag on empty space to draw a selection rectangle (Shift adds to the selection). A click
+ *   without dragging adds a one-step note.
+ * - Right-click a note to delete it. Keep the right button down and sweep to delete several.
  *
  * While dragging, the change is only previewed locally; one store change is made on release,
  * so a drag is a single undo step. Other lanes' onsets show faintly above the roll (P2).
+ * The mouse position is reported to the clipboard, so Ctrl+V pastes where you point.
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
-import { addNote, moveNotes, resizeNotes, stabGroup } from '../engine/model/notes';
+import { addNote, deleteNotes, moveNotes, resizeNotes, stabGroup } from '../engine/model/notes';
 import { TICKS_PER_BEAT, TICKS_PER_BAR, TICKS_PER_STEP, loopTicks, type Tick } from '../engine/model/time';
 import { currentPattern, type Id, type Lane, type LaneFunction, type Note } from '../engine/model/types';
+import { setPasteTarget } from '../state/clipboard';
 import { getAppStore, useApp } from '../state/store';
 import { tickToX, usePlayhead, useWidth, xToStep } from './grid';
 import './editors.css';
@@ -20,6 +26,8 @@ import './editors.css';
 const ROW_HEIGHT = 10;
 const VIEW_HEIGHT = 240;
 const RESIZE_GRIP = 6;
+/** How far the mouse must move before a press on empty space counts as a drag. */
+const DRAG_THRESHOLD = 4;
 const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
 
 const RANGES: Record<Exclude<LaneFunction, 'drums'>, [number, number]> = {
@@ -29,9 +37,12 @@ const RANGES: Record<Exclude<LaneFunction, 'drums'>, [number, number]> = {
 };
 
 type Drag =
-  | { kind: 'create'; pitch: number; startStep: number; endStep: number }
+  /** Pressed on empty space; becomes a marquee if the mouse moves, a new note if not. */
+  | { kind: 'pending'; x: number; y: number; additive: boolean }
+  | { kind: 'marquee'; x0: number; y0: number; x1: number; y1: number; additive: boolean }
   | { kind: 'move'; ids: Id[]; originX: number; originY: number; dTicks: Tick; dPitch: number }
-  | { kind: 'resize'; ids: Id[]; originX: number; dTicks: Tick };
+  | { kind: 'resize'; ids: Id[]; originX: number; dTicks: Tick }
+  | { kind: 'erase'; ids: Id[] };
 
 export function PianoRoll({ lane }: { lane: Lane }) {
   const song = useApp((s) => s.song);
@@ -53,6 +64,7 @@ export function PianoRoll({ lane }: { lane: Lane }) {
 
   const yOf = (pitch: number) => (high - pitch) * ROW_HEIGHT;
   const xOf = (tick: Tick) => tickToX(tick, width, loopLength);
+  const pitchAt = (y: number) => Math.min(high, Math.max(low, high - Math.floor(y / ROW_HEIGHT)));
 
   // Start scrolled to the notes, or to the middle of the range.
   useLayoutEffect(() => {
@@ -90,6 +102,21 @@ export function PianoRoll({ lane }: { lane: Lane }) {
     setDrag(next);
   }
 
+  /** Notes whose rectangles overlap the marquee. */
+  function notesInBox(d: Extract<Drag, { kind: 'marquee' }>): Id[] {
+    const left = Math.min(d.x0, d.x1);
+    const right = Math.max(d.x0, d.x1);
+    const top = Math.min(d.y0, d.y1);
+    const bottom = Math.max(d.y0, d.y1);
+    return currentPattern(lane)
+      .notes.filter((n) => {
+        const nx = xOf(n.start);
+        const ny = yOf(n.pitch);
+        return nx < right && nx + xOf(n.duration) > left && ny < bottom && ny + ROW_HEIGHT > top;
+      })
+      .map((n) => n.id);
+  }
+
   // Window listeners while dragging, so the drag continues outside the roll.
   useEffect(() => {
     if (!drag) return;
@@ -97,15 +124,19 @@ export function PianoRoll({ lane }: { lane: Lane }) {
       const current = dragRef.current;
       if (!current) return;
       const { x, y } = pointer(e);
-      if (current.kind === 'create') {
-        update({ ...current, endStep: Math.max(current.startStep, xToStep(x, width, loopLength)) });
+      if (current.kind === 'pending') {
+        if (Math.hypot(x - current.x, y - current.y) >= DRAG_THRESHOLD) {
+          update({ kind: 'marquee', x0: current.x, y0: current.y, x1: x, y1: y, additive: current.additive });
+        }
+      } else if (current.kind === 'marquee') {
+        update({ ...current, x1: x, y1: y });
       } else if (current.kind === 'move') {
         update({
           ...current,
           dTicks: Math.round((x - current.originX) / stepWidth) * TICKS_PER_STEP,
           dPitch: -Math.round((y - current.originY) / ROW_HEIGHT),
         });
-      } else {
+      } else if (current.kind === 'resize') {
         update({ ...current, dTicks: Math.round((x - current.originX) / stepWidth) * TICKS_PER_STEP });
       }
     };
@@ -126,85 +157,112 @@ export function PianoRoll({ lane }: { lane: Lane }) {
 
   function commit(d: Drag) {
     const store = getAppStore().getState();
-    if (d.kind === 'create') {
+    if (d.kind === 'pending') {
+      // A click on empty space: add a one-step note there.
       let created: Id | null = null;
       store.changeLane(lane.id, (l) => {
         const result = addNote(l, {
-          pitch: d.pitch,
-          start: d.startStep * TICKS_PER_STEP,
-          duration: (d.endStep - d.startStep + 1) * TICKS_PER_STEP,
+          pitch: pitchAt(d.y),
+          start: xToStep(d.x, width, loopLength) * TICKS_PER_STEP,
+          duration: TICKS_PER_STEP,
           velocity: 96,
         });
         created = result.id;
         return result.lane;
       });
       if (created) store.select({ kind: 'notes', laneId: lane.id, noteIds: [created] });
+    } else if (d.kind === 'marquee') {
+      const inside = notesInBox(d);
+      const current = store.selection;
+      const base = d.additive && current?.kind === 'notes' && current.laneId === lane.id ? current.noteIds : [];
+      const ids = [...new Set([...base, ...inside])];
+      store.select(ids.length ? { kind: 'notes', laneId: lane.id, noteIds: ids } : null);
     } else if (d.kind === 'move') {
       if (d.dTicks !== 0 || d.dPitch !== 0) {
         store.changeLane(lane.id, (l) => moveNotes(l, d.ids, d.dTicks, d.dPitch, loopLength));
       }
-    } else if (d.dTicks !== 0) {
-      store.changeLane(lane.id, (l) => resizeNotes(l, d.ids, d.dTicks, TICKS_PER_STEP));
+    } else if (d.kind === 'resize') {
+      if (d.dTicks !== 0) store.changeLane(lane.id, (l) => resizeNotes(l, d.ids, d.dTicks, TICKS_PER_STEP));
+    } else if (d.ids.length) {
+      store.changeLane(lane.id, (l) => deleteNotes(l, d.ids));
+      const current = store.selection;
+      if (current?.kind === 'notes') {
+        const left = current.noteIds.filter((id) => !d.ids.includes(id));
+        store.select(left.length ? { ...current, noteIds: left } : null);
+      }
     }
   }
 
   function onBackgroundDown(e: ReactMouseEvent) {
-    if (e.button !== 0) return;
     const store = getAppStore().getState();
     store.focusLane(lane.id);
-    store.select(null);
+    if (e.button === 2) {
+      update({ kind: 'erase', ids: [] });
+      return;
+    }
+    if (e.button !== 0) return;
+    if (!e.shiftKey) store.select(null);
     const { x, y } = pointer(e);
-    const pitch = Math.min(high, Math.max(low, high - Math.floor(y / ROW_HEIGHT)));
-    const step = xToStep(x, width, loopLength);
-    update({ kind: 'create', pitch, startStep: step, endStep: step });
+    update({ kind: 'pending', x, y, additive: e.shiftKey });
   }
 
   function onNoteDown(e: ReactMouseEvent, note: Note) {
-    if (e.button !== 0) return;
     e.stopPropagation();
     const store = getAppStore().getState();
     store.focusLane(lane.id);
+
+    if (e.button === 2) {
+      update({ kind: 'erase', ids: [note.id] });
+      return;
+    }
+    if (e.button !== 0) return;
     const { x, y } = pointer(e);
 
-    // Which notes this click selects.
-    let ids: Id[];
-    const current = getAppStore().getState().selection;
+    const current = store.selection;
     const already = current?.kind === 'notes' && current.laneId === lane.id ? current.noteIds : [];
+    let ids: Id[];
     if (e.shiftKey) {
       ids = already.includes(note.id) ? already.filter((id) => id !== note.id) : [...already, note.id];
     } else if (already.includes(note.id)) {
-      ids = already;
+      ids = already; // keep a multi-selection, so it can be dragged as a whole
     } else {
       ids = [note.id];
     }
-    // In a chords lane, a note stands for its whole stab unless Alt is held.
-    if (lane.function === 'chords' && !e.altKey) {
-      const expanded = new Set(ids);
-      for (const id of ids) for (const member of stabGroup(lane, id)) expanded.add(member);
-      ids = [...expanded];
-    }
-    store.select({ kind: 'notes', laneId: lane.id, noteIds: ids });
-    if (ids.length === 0) return;
+    store.select(ids.length ? { kind: 'notes', laneId: lane.id, noteIds: ids } : null);
+    if (!ids.includes(note.id)) return;
 
     const right = xOf(note.start + note.duration);
     if (right - x <= RESIZE_GRIP) update({ kind: 'resize', ids, originX: x, dTicks: 0 });
     else update({ kind: 'move', ids, originX: x, originY: y, dTicks: 0, dPitch: 0 });
   }
 
+  function onNoteDoubleClick(note: Note) {
+    getAppStore().getState().select({ kind: 'notes', laneId: lane.id, noteIds: stabGroup(lane, note.id) });
+  }
+
+  function onNoteEnter(note: Note) {
+    const current = dragRef.current;
+    if (current?.kind === 'erase' && !current.ids.includes(note.id)) update({ ...current, ids: [...current.ids, note.id] });
+  }
+
   // The notes as they'd look with the current drag applied.
-  const dragIds = new Set(drag && drag.kind !== 'create' ? drag.ids : []);
-  const shown = pattern.notes.map((n) => {
-    if (!drag || !dragIds.has(n.id)) return n;
-    if (drag.kind === 'move') {
-      return {
-        ...n,
-        start: Math.min(loopLength - 1, Math.max(0, n.start + drag.dTicks)),
-        pitch: Math.min(127, Math.max(0, n.pitch + drag.dPitch)),
-      };
-    }
-    if (drag.kind === 'resize') return { ...n, duration: Math.max(TICKS_PER_STEP, n.duration + drag.dTicks) };
-    return n;
-  });
+  const dragIds = new Set(drag && (drag.kind === 'move' || drag.kind === 'resize') ? drag.ids : []);
+  const erasing = new Set(drag?.kind === 'erase' ? drag.ids : []);
+  const shown = pattern.notes
+    .filter((n) => !erasing.has(n.id))
+    .map((n) => {
+      if (!drag || !dragIds.has(n.id)) return n;
+      if (drag.kind === 'move') {
+        return {
+          ...n,
+          start: Math.min(loopLength - 1, Math.max(0, n.start + drag.dTicks)),
+          pitch: Math.min(127, Math.max(0, n.pitch + drag.dPitch)),
+        };
+      }
+      if (drag.kind === 'resize') return { ...n, duration: Math.max(TICKS_PER_STEP, n.duration + drag.dTicks) };
+      return n;
+    });
+  const marqueeIds = new Set(drag?.kind === 'marquee' ? notesInBox(drag) : []);
 
   // Onsets of the other lanes, for context.
   const otherOnsets = new Set<Tick>();
@@ -252,6 +310,12 @@ export function PianoRoll({ lane }: { lane: Lane }) {
             width={width}
             height={height}
             onMouseDown={onBackgroundDown}
+            onMouseMove={(e) => {
+              const { x } = pointer(e);
+              setPasteTarget({ laneId: lane.id, tick: xToStep(x, width, loopLength) * TICKS_PER_STEP });
+            }}
+            onMouseLeave={() => setPasteTarget(null)}
+            onContextMenu={(e) => e.preventDefault()}
             role="grid"
             aria-label={`${lane.name} piano roll`}
           >
@@ -265,10 +329,11 @@ export function PianoRoll({ lane }: { lane: Lane }) {
             ))}
             {shown.map((n) => {
               const w = Math.max(3, xOf(n.duration) - 1);
+              const selected = selectedIds.has(n.id) || marqueeIds.has(n.id);
               return (
                 <rect
                   key={n.id}
-                  className={selectedIds.has(n.id) ? 'roll-note selected' : 'roll-note'}
+                  className={selected ? 'roll-note selected' : 'roll-note'}
                   data-note-id={n.id}
                   x={xOf(n.start) + 0.5}
                   y={yOf(n.pitch) + 0.5}
@@ -277,17 +342,18 @@ export function PianoRoll({ lane }: { lane: Lane }) {
                   rx={2}
                   style={{ cursor: 'grab' }}
                   onMouseDown={(e) => onNoteDown(e, n)}
+                  onMouseEnter={() => onNoteEnter(n)}
+                  onDoubleClick={() => onNoteDoubleClick(n)}
                 />
               );
             })}
-            {drag?.kind === 'create' && (
+            {drag?.kind === 'marquee' && (
               <rect
-                className="roll-note preview"
-                x={xOf(drag.startStep * TICKS_PER_STEP) + 0.5}
-                y={yOf(drag.pitch) + 0.5}
-                width={(drag.endStep - drag.startStep + 1) * stepWidth - 1}
-                height={ROW_HEIGHT - 1}
-                rx={2}
+                className="roll-marquee"
+                x={Math.min(drag.x0, drag.x1)}
+                y={Math.min(drag.y0, drag.y1)}
+                width={Math.abs(drag.x1 - drag.x0)}
+                height={Math.abs(drag.y1 - drag.y0)}
               />
             )}
             {playhead !== null && <line className="roll-playhead" x1={xOf(playhead)} x2={xOf(playhead)} y1={0} y2={height} />}

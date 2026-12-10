@@ -4,12 +4,16 @@
  *
  * Space: play or stop. Delete/Backspace: delete the selection. Escape: clear the selection.
  * Ctrl+Z / Ctrl+Shift+Z (or Ctrl+Y): undo and redo in the focused lane.
+ * Ctrl+C / Ctrl+X / Ctrl+V: copy, cut and paste notes (see state/clipboard.ts).
+ * Ctrl+A: select every note in the focused lane.
  */
 
 import { useEffect } from 'react';
 import { togglePlay } from '../audio/transport';
 import { clearSpan } from '../engine/model/chords';
 import { deleteNotes } from '../engine/model/notes';
+import { currentPattern } from '../engine/model/types';
+import { copySelection, cutSelection, paste } from '../state/clipboard';
 import { getAppStore } from '../state/store';
 
 function isTyping(target: EventTarget | null): boolean {
@@ -47,6 +51,18 @@ export function useKeyboard(): void {
       } else if (mod && e.key.toLowerCase() === 'y' && state.focusedLaneId) {
         e.preventDefault();
         state.redoLane(state.focusedLaneId);
+      } else if (mod && e.key.toLowerCase() === 'c') {
+        if (copySelection()) e.preventDefault();
+      } else if (mod && e.key.toLowerCase() === 'x') {
+        if (cutSelection()) e.preventDefault();
+      } else if (mod && e.key.toLowerCase() === 'v') {
+        if (paste()) e.preventDefault();
+      } else if (mod && e.key.toLowerCase() === 'a' && state.focusedLaneId) {
+        const lane = state.song.lanes.find((l) => l.id === state.focusedLaneId);
+        if (!lane || lane.function === 'drums') return;
+        e.preventDefault();
+        const noteIds = currentPattern(lane).notes.map((n) => n.id);
+        state.select(noteIds.length ? { kind: 'notes', laneId: lane.id, noteIds } : null);
       }
     }
     window.addEventListener('keydown', onKeyDown);

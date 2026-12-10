@@ -63,6 +63,42 @@ export function stabGroup(lane: Lane, noteId: Id): Id[] {
   return notes.filter((n) => n.start === note.start).map((n) => n.id);
 }
 
+/** Notes as copied: positions relative to the earliest one, plus the length of the block. */
+export interface CopiedNotes {
+  notes: Omit<Note, 'id'>[];
+  /** From the earliest start to the latest end, so pasting right after doesn't overlap. */
+  length: Tick;
+  /** Where the block started when it was copied. */
+  originalStart: Tick;
+}
+
+export function copyNotes(lane: Lane, ids: Iterable<Id>): CopiedNotes | null {
+  const wanted = new Set(ids);
+  const notes = currentPattern(lane).notes.filter((n) => wanted.has(n.id));
+  if (notes.length === 0) return null;
+  const start = Math.min(...notes.map((n) => n.start));
+  const end = Math.max(...notes.map((n) => n.start + n.duration));
+  return {
+    notes: notes.map(({ pitch, start: s, duration, velocity }) => ({ pitch, start: s - start, duration, velocity })),
+    length: end - start,
+    originalStart: start,
+  };
+}
+
+/** Paste copied notes starting at `at`. Notes that would start past the loop are left out. */
+export function pasteNotes(lane: Lane, copied: CopiedNotes, at: Tick, loopLength: Tick): { lane: Lane; ids: Id[] } {
+  const ids: Id[] = [];
+  const added: Note[] = [];
+  for (const n of copied.notes) {
+    const start = at + n.start;
+    if (start < 0 || start >= loopLength) continue;
+    const id = newId('n');
+    ids.push(id);
+    added.push({ ...n, id, start });
+  }
+  return { lane: withPattern(lane, (p) => ({ ...p, notes: [...p.notes, ...added] })), ids };
+}
+
 /**
  * A click on a drum step. Without `accent`, it adds a normal hit or removes the hit. With
  * `accent`, it adds an accented hit or switches an existing hit between normal and accented.

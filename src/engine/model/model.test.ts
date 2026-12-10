@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getLens } from '../lenses/lenses';
 import { parseChordSymbol } from '../theory/chord';
 import { clearSpan, enterChord } from './chords';
-import { addNote, moveNotes, stabGroup, toggleHit } from './notes';
+import { addNote, copyNotes, moveNotes, pasteNotes, stabGroup, toggleHit } from './notes';
 import { parseSong, serializeSong } from './serialize';
 import { createLane, createSong } from './song';
 import { TICKS_PER_BAR, TICKS_PER_STEP } from './time';
@@ -103,6 +103,25 @@ describe('editing notes', () => {
     expect(currentPattern(lane).notes[0]!.velocity).toBeGreaterThan(100);
     lane = toggleHit(lane, 36, 0, 24, false);
     expect(currentPattern(lane).notes).toHaveLength(0);
+  });
+});
+
+describe('copy and paste', () => {
+  it('pastes a copied stab at a new position, keeping its shape', () => {
+    const lane = enterChord(chordsLane(), 0, TICKS_PER_STEP * 2, chord('Am9'), texture);
+    const ids = currentPattern(lane).notes.map((n) => n.id);
+    const copied = copyNotes(lane, ids)!;
+    expect(copied.length).toBe(TICKS_PER_STEP * 2);
+    const { lane: pasted, ids: newIds } = pasteNotes(lane, copied, BAR, 4 * BAR);
+    expect(newIds).toHaveLength(4);
+    const atBar = currentPattern(pasted).notes.filter((n) => n.start === BAR).map((n) => n.pitch).sort();
+    expect(atBar).toEqual([60, 64, 67, 71]);
+  });
+
+  it('leaves out notes that would start past the loop', () => {
+    const { lane, id } = addNote(chordsLane(), { pitch: 60, start: 0, duration: 24, velocity: 90 });
+    const copied = copyNotes(lane, [id])!;
+    expect(pasteNotes(lane, copied, 4 * BAR, 4 * BAR).ids).toHaveLength(0);
   });
 });
 

@@ -1,12 +1,70 @@
 /**
- * A lane's header (07): name, function, preview sound, MIDI channel, undo and redo for this
- * lane only (F17), and removing the lane. Clicking it focuses the lane.
+ * A lane's header (07). Shows the name, and the function only when the name doesn't already
+ * say it (a new lane is named after its function, so "Chords · chords" would be noise).
+ * Double-click the name to rename the lane.
+ *
+ * When focused, it also shows the preview sound, MIDI channel, and undo and redo for this lane
+ * only (F17). Removing the lane is a separate, quieter button in the top right, away from the
+ * everyday controls, because it's destructive and can't be undone.
  */
 
+import { useState } from 'react';
 import { functionName } from '../engine/model/song';
 import { SOUNDS, type Lane, type SoundId } from '../engine/model/types';
 import { canRedo, canUndo } from '../state/history';
 import { getAppStore, useApp } from '../state/store';
+
+/** True when the name is just the function's default name, like "Chords" or "Chords 2". */
+function nameSaysFunction(lane: Lane): boolean {
+  const base = functionName(lane.function).toLowerCase();
+  return new RegExp(`^${base}( \\d+)?$`).test(lane.name.trim().toLowerCase());
+}
+
+function LaneName({ lane }: { lane: Lane }) {
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(lane.name);
+
+  if (!editing) {
+    return (
+      <span
+        className="lane-name"
+        title="Double-click to rename"
+        onDoubleClick={() => {
+          setText(lane.name);
+          setEditing(true);
+        }}
+      >
+        {lane.name}
+      </span>
+    );
+  }
+
+  const finish = (save: boolean) => {
+    const name = text.trim();
+    if (save && name && name !== lane.name) {
+      getAppStore()
+        .getState()
+        .changeLane(lane.id, (l) => ({ ...l, name }));
+    }
+    setEditing(false);
+  };
+
+  return (
+    <input
+      className="lane-name-input"
+      aria-label="Lane name"
+      autoFocus
+      value={text}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => finish(true)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') finish(true);
+        if (e.key === 'Escape') finish(false);
+        e.stopPropagation(); // keep Space and Delete away from the global shortcuts
+      }}
+    />
+  );
+}
 
 export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) {
   const history = useApp((s) => s.history);
@@ -18,8 +76,19 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
       onMouseDown={() => !focused && actions.focusLane(lane.id)}
     >
       <div className="lane-title">
-        <span className="lane-name">{lane.name}</span>
-        <span className="lane-function">{functionName(lane.function).toLowerCase()}</span>
+        <LaneName lane={lane} />
+        {!nameSaysFunction(lane) && <span className="lane-function">{functionName(lane.function).toLowerCase()}</span>}
+        <button
+          className="lane-remove"
+          aria-label={`Remove ${lane.name}`}
+          title="Remove lane"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (window.confirm(`Remove ${lane.name}? This can't be undone.`)) actions.removeLane(lane.id);
+          }}
+        >
+          ×
+        </button>
       </div>
       {focused && (
         <div className="lane-controls">
@@ -58,7 +127,7 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
               disabled={!canUndo(history, lane.id)}
               onClick={() => actions.undoLane(lane.id)}
             >
-              ↶
+              ↶ Undo
             </button>
             <button
               aria-label={`Redo in ${lane.name}`}
@@ -66,16 +135,7 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
               disabled={!canRedo(history, lane.id)}
               onClick={() => actions.redoLane(lane.id)}
             >
-              ↷
-            </button>
-            <button
-              aria-label={`Remove ${lane.name}`}
-              title="Remove lane"
-              onClick={() => {
-                if (window.confirm(`Remove ${lane.name}? This can't be undone.`)) actions.removeLane(lane.id);
-              }}
-            >
-              ×
+              ↷ Redo
             </button>
           </div>
         </div>

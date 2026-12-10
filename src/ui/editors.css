@@ -28,3 +28,12 @@
 .strip-span rect { fill: var(--panel); stroke: var(--accent); stroke-opacity: 0.6; stroke-width: 1; }
 .strip-span text { fill: var(--text); font-size: 12px; pointer-events: none; }
 .strip-span:hover rect { stroke-opacity: 1; }
+
+/* The selection rectangle drawn by dragging on empty space. */
+.roll-marquee {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+  pointer-events: none;
+}
