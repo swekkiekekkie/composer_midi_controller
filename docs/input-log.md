@@ -174,6 +174,6 @@ I like the log. Please add the commit hash to every Turn section so I can easily
 
 ## Turn 3: start the scenarios and the move sample
 
-**Commit:** `PENDING`
+**Commit:** `bafb9e6`
 
 Yes, start both
