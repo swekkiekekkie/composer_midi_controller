@@ -31,6 +31,10 @@ only path given mouse-only use (D7). Browsing by intent has to carry a lot of th
 
 **You:** needs more thought, and will stay relevant throughout UI design.
 
+**After M3:** this was never settled, and the app got cluttered. The redesign proposes a rule:
+nothing helpful is on screen permanently; help comes from one Ideas panel, for what's selected
+(R2, R4 in [the redesign](03-design-problems.md#redesign-after-m3-proposal-d39)).
+
 ### T3. Relevant vs. comprehensive (RU3 vs. RU4 vs. RU6)
 
 Filtering for relevance produces your "top 5" complaint, while showing everything
@@ -44,6 +48,9 @@ whose conditions aren't met appear greyed with the reason.
 **New idea for this:** browse hierarchically. Show a small number of *families* with
 one audible example each, and open a family to see its members. Nothing's hidden, and
 no single level is long.
+
+**After M3:** the rhythm tools used random rolls instead, and the results felt unpredictable.
+The redesign makes families of named options the way all help is offered (R3).
 
 ### T4. Teaching vs. fluency (H5 vs. H7)
 
@@ -95,6 +102,9 @@ cascade (D9). Details still need concrete designs. See P2 and P3.
 so I don't have your view on breadth vs. depth yet. Those genres do help, since they
 give the breadth a direction.
 
+**After M3, leaning deep:** six lenses' worth of guessed rhythms came out mediocre everywhere.
+The redesign proposes one genre built and checked by ear first.
+
 ### T11. Fixed grid vs. rhythmic freedom for chords
 
 **Mostly settled by P2, which you liked:** harmony stays on a coarse grid and rhythm
@@ -135,6 +145,9 @@ pairings be switched on during the preview. See P1.
 Realisations limit visible controls, but you found them "meh". Open until I know what put
 you off. See P1.
 
+**After M3:** the build-against modes were exactly such parameters, and they didn't work for you
+either. The redesign turns parameters into named options you hear (R3).
+
 ---
 
 ## Part 2: Risks
@@ -166,6 +179,8 @@ theory" from "my interpretation". Your ear gets the final say through A/B.
 *Mitigations:* use generation for the skeleton, and let interest come from your
 choices, contour and playing. Motif-based development over note-by-note generation.
 Test early by ear, because this is the part most likely to disappoint.
+*After M3:* generated rhythms disappointed too, and nothing checked them by ear. The redesign adds
+a listening list to every milestone's definition of done.
 
 **A3. "Interesting" can't be measured.**
 *You:* could try using tension, and interesting isn't always the goal (T14).
@@ -229,6 +244,9 @@ Deciding which melody and bass notes change the harmonic meaning is hard and oft
 ambiguous, and suggestions across the app would depend on it. A wrong reading misleads both
 suggestions and teaching (A1).
 *Mitigations:* test on real examples early, show multiple readings, let you override.
+*After M3: happening.* Readings felt clunky and syncopated changes broke them (fixed in D37). The
+redesign adds a reading test set of real examples, makes the override part of the first version,
+and shows the analysis only where it differs from what you typed.
 
 ---
 

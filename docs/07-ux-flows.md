@@ -6,6 +6,11 @@ scenarios in [04](04-scenarios.md). Wireframes are text. We skipped the clickabl
 throwaway prototype and are building the real app in slices ([the build plan](08-build-plan.md)),
 so this doc is updated whenever your feedback on the app changes a flow.
 
+**Redesign pending (D39).** After M3, [the redesign](03-design-problems.md#redesign-after-m3-proposal-d39)
+proposes one Ideas panel for all help, previews for everything the app proposes, and markers in the
+chord strip instead of the analysed chords lane. Flows 3, 4 and 5 and the Lanes view sketch below
+will be rewritten once you've reviewed it. Until then they describe what's built.
+
 ---
 
 ## Principles

@@ -437,6 +437,7 @@ The M2 try-out ends here: the analysis still feels clunky (logged as a rough edg
 - `63a48c8` M3: lanes that play: lens rhythms, re-roll with locks and a roll history, building against another lane, skeleton, span redo; M3 scenario tests
 - `3a213ab` helpers hidden until asked for (Rhythm button, Analysis switch); analysis follows chord changes to the 16th (D37)
 - `bdb4c28` a typed chord is a held block again (D38)
+- (pending) redesign after M3 written into 03, design only (D39)
 
 Everything works great! except for the chord analysis, which is still really clunky.
 However I have thought about how to proceed, and for now I think it'd be best if you just continue on to the next milestone. While you do so, I will continue reading your code, and testing the application, as I have for the past 25 minutes
@@ -461,3 +462,8 @@ I guess the main thing I dislike now is that it is.... just there. Even when you
 ----------
 
 I am still not really that happy with it. I want you to briefly reflect on @docs/03-design-problems.md @docs/02-tradeoffs-and-risks.md w.r.t. the current design, and try to identify any problems that may not be solved by future-planned milestones/features
+
+----------
+
+Yes, redesign first
+no impleentation, only design

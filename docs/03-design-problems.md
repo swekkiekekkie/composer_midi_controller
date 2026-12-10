@@ -21,6 +21,127 @@ it changes how the song plays, not anyone's notes.
 
 ---
 
+## Redesign after M3 (proposal, D39)
+
+After trying M3 you weren't happy with where the app was going. It felt cluttered, the rhythm
+tools were unintuitive and unpredictable, and the analysis didn't add much. Comparing this doc and
+[02](02-tradeoffs-and-risks.md) with what was built turned up seven problems that the planned
+milestones wouldn't fix on their own. This section is the redesign. Nothing is built yet: you
+asked for design only. Once you've reviewed it, the requirements (06), flows (07) and build plan
+(08) follow.
+
+### The seven problems
+
+| # | Problem | What the docs said | What was built |
+|---|---|---|---|
+| 1 | The app replaces instead of proposing | T1: the app proposes, you decide | Re-roll overwrites any lane, even notes you entered yourself |
+| 2 | Rhythm results are dice | T3: browse families, each with one audible example | Random picks from small guessed vocabularies, plus a mode picker of parameters (T17 "meh") |
+| 3 | The analysis repeats you | P3: show it quietly, mark only where it differs | A full lane that mostly echoes your chords in jargon |
+| 4 | Nothing limits clutter | T2: "needs more thought", never settled | Every feature added permanent controls |
+| 5 | Rolls break "notes are the only truth" | P2: a rhythm change keeps the pitches | A roll saves the whole notes, so an old roll brings back an old chord |
+| 6 | Your real workflow comes last | P4: clone and elaborate is the main loop | Clones are in M5, so tools are judged without the context they're for |
+| 7 | Done means tests pass, not that it sounds good | A2: test early by ear. T10: leaned wide and shallow | Six genres, four modes, a skeleton and spreads, all mediocre |
+
+They share one cause: engines and controls were built before deciding how the app should help.
+The redesign starts there.
+
+### Four rules
+
+**R1. Your notes are yours.** The app never changes notes without you hearing the change first and
+keeping it. Everything it proposes arrives as a **preview**: it plays in place of what's there,
+drawn as ghost notes over your own, until you keep it or let it go. Only direct edits and undo
+change notes straight away. This replaces P1's "immediate" column: re-rolls, generators and moves
+all preview. Keeping is one click or Enter, so a preview costs no more than a roll did.
+
+**R2. Ask, don't show.** Help appears when you ask for it, for what you've selected, in one place.
+Nothing helpful sits on screen permanently. There's one entry point: select something (notes, a
+chord, a few bars, a drum row, a whole lane, or empty bars) and press **Ideas** (or I). The
+**Ideas panel** opens in the action bar's place, and only one panel is open at a time.
+
+**R3. Offers you can browse, not dice.** Ideas come as a short list of **named** options grouped
+into families (T3), for example *Stab rhythms*: Offbeat · Pushed · Charleston · Answer the snare ·
+Fill the drum gaps. The list is the same for the same situation. Arrow keys or hovering preview
+each option while the loop plays. **More like this** on an option adds a few close variations
+below it, which stay in the list. So "the one from two rolls ago" is simply still there (S8), with
+no roll history needed. Parameters like "sparser" stop being a mode picker and become options or
+variations you hear.
+
+**R4. Quiet by default.** The screen shows your lanes, your notes and the chords you typed. The
+analysis speaks only where it adds something (see below). Settings that are rarely changed (sound,
+channel, remove) go into a lane's **⋯** menu.
+
+### What this does to each part
+
+**Rhythm tools.** These go: the Rhythm panel in the header, the rhythm source picker,
+the build-against modes, Re-roll, the roll chips and locks. Their engine stays (generate.ts,
+rhythm.ts) and feeds the Ideas panel instead:
+
+| You select | Families offered (examples) |
+|---|---|
+| Chord notes, a span or a whole chords lane | Stab rhythms, Comping, Push into the next chord (R1), Simplify |
+| Some bars of a drums lane, or some rows | Grooves for those rows, Fill at the end (R4), Variation every N bars (R11) |
+| A bass lane, or bars of it | On the roots, Fill the gaps of (other lane), Lock with the kick, Spread N over M |
+| A lead lane, or bars of it | Skeleton (guide tones), Passing tones, Enclosure (when moves exist) |
+| Empty bars of any lane | Starting points for its function, from the lens |
+
+- **Locks become selection.** What you didn't select doesn't change. S4's "lock the snare, re-roll
+  kick and hats" becomes: select the kick and hat rows, then Ideas. A lock icon isn't needed.
+- **Building against another lane** is a family of options that name the lane ("Fill the gaps of
+  Stabs"), not a mode. The other lane's hits show faintly only while such an option is previewing.
+- **Rhythm options keep the pitches** of what's selected (P2). They're computed from the current
+  notes each time the panel opens, so nothing stale comes back (problem 5).
+
+**Analysis.** The analysed chords lane goes as a permanent row. In its place:
+
+- **Markers in the chord strip.** Where the effective harmony differs from the chord you typed, a
+  small mark appears on that chord: "sounds like C7". Where nothing is typed but other lanes imply a
+  chord (a melody or bass alone), the implied chord shows faintly in the strip, in italics.
+  Clicking a marker gives the short "why" (V5), plus **That's not it** to override the reading
+  (FR-A9, moved up from Later, since A13 is happening).
+- **Clashes still get marked** after you change a chord. The "nearest chord tone / keep / redo"
+  offer stays, as a preview like everything else.
+- **Note colours** become an option in the ⋯ menu of the view, off by default.
+- **A reading test set first.** About 30 short real examples in your genres, each with the reading
+  a musician would give, kept as unit tests. Moves and suggestions build on the analysis only once
+  it passes them (A3, A13). It's quiet, but it has to be right.
+- **Editing through the analysed lane** (Flow 4) becomes editing the chord in the strip; the
+  "which lanes does it reach" choice becomes an offer after the change: "Lead has 1 clash with Fm7".
+
+**Moves (M4) become families in the same panel.** P1's "discrete moves catalogue with one UI"
+*is* the Ideas panel. Tools with their own editor (the detour planner, a contour) open from an
+option in it. That keeps one place to look, however many moves there are (RU4, RU5, RU6).
+
+**Lenses only order and name things** (P6 as written). A lens never generates without being asked.
+It decides which options come first and what they're called in that genre.
+
+**Clones before moves.** Ideas work best on a copy: clone a pattern, then elaborate the clone (P4).
+So patterns and clones move ahead of moves, and an option can say "on a clone" so the original
+stays as it was.
+
+### One genre deep before wide
+
+Rhythm vocabularies and moves get built and checked by ear for **one genre first**, until it sounds
+right to you, before the others grow. The other lenses stay as they are (texture and sound) but
+get no new content until then (A11, T10 now leaning deep).
+
+### Listening as part of done
+
+Each milestone ends with a **listening list**: three or four short loops made with the new
+features, which you play and judge. Scenario tests and screenshots stay, but a milestone is done
+when the listening list sounds right to you, not when the tests pass.
+
+### Open, for you
+
+- **The button's name.** "Ideas" (or I) is my pick. Others: "Suggest", "Try", "✦".
+- **The first genre** to go deep on: deep house, techno, or old jazz?
+- **Previews while stopped:** should an option play a short audition when the loop isn't playing,
+  or only preview in the loop?
+- **Note colours:** keep them as an option, or drop them?
+- **The skeleton and the bass on the roots:** these gave fixed results that seemed to work. Should
+  they stay one click (as previews), or sit in the panel like the rest?
+
+---
+
 ## P1. How uniform are moves?
 
 **You:** agreed that not everything fits one mould.
@@ -47,6 +168,10 @@ kind of action applies its result:
 
 The practical point: re-rolling shouldn't make you confirm every roll. Whether a tool suits
 live playing is your call, and the app doesn't police it.
+
+**Overtaken by the redesign (R1, R3):** in practice, immediate re-rolls replaced notes you'd made
+yourself. Now everything the app proposes previews, and keeping it is one click, so there are no
+confirmations to wade through. Browsing named options replaces rolling.
 
 **A practical split** from the move sample: a catalogue of discrete moves with one consistent
 UI (35 of 44 sampled), plus a small, fixed set of tools with custom UI.
@@ -131,7 +256,9 @@ every suggestion.
 
 - Whether C feels like enough connection, or still too separate. It needs testing in a session.
 - Whether a reference groove adds anything over reading the actual drum lane.
-- Whether beat-level harmonic rhythm is fine enough.
+- ~~Whether beat-level harmonic rhythm is fine enough.~~ It wasn't: a change pushed off the beat
+  broke the reading. Since D37 the analysis follows the notes to the 16th. Typed chords stay on
+  beats, and pushes live in the notes (as above).
 
 ---
 
@@ -185,7 +312,8 @@ nothing cascades.
   sometimes be wrong, so you'll need a way to override it.
 - **Stability.** The reading mustn't flicker with every note. It should summarise by span.
 - **Showing it quietly.** Perhaps base chords as written, plus a small marker only where effective harmony
-  differs. Details belong to UI design.
+  differs. Details belong to UI design. *Built instead as a full lane, which you found added little;
+  the redesign goes back to markers.*
 - **A1 applies strongly here.** Multiple readings are common, and this is the engine's most ambitious job.
 
 ### How relationships get requested

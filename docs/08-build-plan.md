@@ -205,6 +205,7 @@ the riskiest, so it comes right after the basics.
 | M1 | Lanes and notes | Add lanes, type chords, edit notes, loop it, hear it in the browser and on the OP-XY, nothing lost on reload | FR-L1–L3, L5–L7, E1–E6, S1–S3, H1–H2 | – |
 | M2 | Analysis | See the analysed chords lane react to a bass note, edit it, resolve clashes | FR-A1–A6 | V3 |
 | M3 | Lanes that play | A stab lane and a drum lane sound like the lens. Re-roll, locks, building against another lane, skeleton | FR-T1–T5 | V1 |
+| *Paused* | *M4 and later wait for the redesign (D39); a proposed new order is below* | | | |
 | M4 | Moves | Select a chord, browse moves, hear the ghost, keep or discard, ask why | FR-M1–M6, M11, X1–X3 | V2, V5 |
 | M5 | Patterns and scenes | Clone and elaborate, build scenes, switch while playing | FR-P1–P3 | V4 |
 | M6 | Core | Printing, capture, planner extensions and the rest of Core | Core rows | – |
@@ -217,6 +218,18 @@ the riskiest, so it comes right after the basics.
 These need you and the device, so I'll write the scripts and you run them.
 
 ---
+
+### Proposed order after the redesign (not approved yet)
+
+From [the redesign](03-design-problems.md#redesign-after-m3-proposal-d39). Clones come before moves,
+and every milestone ends with a listening list you judge by ear.
+
+| # | Milestone | What you can do at the end |
+|---|---|---|
+| M3b | Rework | Select something and press Ideas: named rhythm options, previewed in the loop, kept with one click. The rhythm tools and the analysed chords lane go; the chord strip shows markers where the music sounds different from what you typed, with "why" and an override. The reading test set passes. Rarely used lane settings move into a ⋯ menu. One genre's rhythms are checked by ear |
+| M4 | Patterns and clones | Clone a pattern and elaborate the clone with Ideas; switch patterns; scenes |
+| M5 | Moves | Moves as families in the Ideas panel, previewed; ask why |
+| M6 | Core | Printing, capture, planner extensions and the rest of Core |
 
 ## Scenario tests
 
@@ -250,6 +263,10 @@ committed.
 ---
 
 ## Status
+
+**Paused for a redesign (D39), design only.** After M3 you weren't happy with the direction. The
+proposal is in [03](03-design-problems.md#redesign-after-m3-proposal-d39), waiting for your review.
+Nothing below changes until then.
 
 **M0 is done,** apart from the two OP-XY measurements.
 
