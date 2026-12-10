@@ -377,3 +377,7 @@ Keep ×2
 ----------
 
 also, lets squash turn 10 and onwards. Turn 9 was M0, but 10 and onwards was M1, which could all go into a single turn as it is a little bloated when I repeatedly give feedback
+
+----------
+
+Also, lets think a little about some global stuff which has just popped into my head now, because I want to reset the current state. there should be new/save/load, so please figure out an architecture for that, present it to me, and on my OK, implement it afterwards

@@ -171,6 +171,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-H3 | A to-do list, where each item takes you to the spot | D24, F22 | Core |
 | FR-H4 | Export and import a song file | F22 | Core |
 | FR-H5 | Recently rejected ghosts stay available for a while | F17 | Later |
+| FR-H6 | New, save and load songs, so you can start fresh without losing the current song. Architecture proposed, waiting for your OK | Input log turn 10 | Proto |
 
 ---
 
