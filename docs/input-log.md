@@ -355,7 +355,7 @@ are you making sure all of what I'm saying is reflected in every doc that is rel
 
 ## Turn 13: notes play when placed; missing first step
 
-**Commit:** (pending)
+**Commit:** 18202e5
 
 notes should play when you place them
 
