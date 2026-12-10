@@ -438,3 +438,11 @@ The M2 try-out ends here: the analysis still feels clunky (logged as a rough edg
 
 Everything works great! except for the chord analysis, which is still really clunky.
 However I have thought about how to proceed, and for now I think it'd be best if you just continue on to the next milestone. While you do so, I will continue reading your code, and testing the application, as I have for the past 25 minutes
+
+----------
+
+clicking between different rolls does not work well
+
+----------
+
+(Asked what goes wrong, since a scripted check found each chip bringing back the right roll.) It seems to work fine now....
