@@ -457,3 +457,7 @@ I guess the main thing I dislike now is that it is.... just there. Even when you
 ----------
 
 (Asked whether a chord typed into an empty span should go back to one held block.) Yes, held block
+
+----------
+
+I am still not really that happy with it. I want you to briefly reflect on @docs/03-design-problems.md @docs/02-tradeoffs-and-risks.md w.r.t. the current design, and try to identify any problems that may not be solved by future-planned milestones/features
