@@ -4,9 +4,10 @@
 .roll-context { display: block; }
 .roll-context rect { fill: var(--muted); opacity: 0.45; }
 .roll-scroll { overflow-y: auto; overflow-x: hidden; border-top: 1px solid var(--line); }
-.roll-svg { display: block; cursor: crosshair; background: var(--bg); }
+/* White-key rows are the lighter background; black-key rows are darker, like a keyboard. */
+.roll-svg { display: block; cursor: crosshair; background: var(--panel); }
 
-.roll-black-row { fill: var(--panel); }
+.roll-black-row { fill: #121317; }
 .roll-octave-line { stroke: var(--line); stroke-width: 1; }
 .roll-label { fill: var(--muted); font-size: 8px; pointer-events: none; }
 .roll-step-line { stroke: var(--line); stroke-width: 0.5; opacity: 0.35; }

@@ -330,6 +330,7 @@ share one turn, so new M1 notes are added here.
 - `01d678f` this log squashed into one turn
 - `b96092a` new/save/load request recorded
 - `f835143` song library: new, open, duplicate, save to and load from files
+- (pending) piano roll: black-key rows darker, not lighter
 
 I'll try it first
 
@@ -387,3 +388,7 @@ Also, lets think a little about some global stuff which has just popped into my 
 ----------
 
 Yes, build it
+
+----------
+
+it took me a while to get what was going on here but you swapped the dark and light colors in the piano roll, making it look like the black keys are entirely misplaced
