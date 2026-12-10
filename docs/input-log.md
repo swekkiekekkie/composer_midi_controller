@@ -371,6 +371,6 @@ Also, I like that loop length is now a per-lane construct, but there is not yet 
 
 ## Turn 15: keep ×2
 
-**Commit:** (pending)
+**Commit:** 4f7c101
 
 Keep ×2
