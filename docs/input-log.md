@@ -253,7 +253,7 @@ I'm going to continue reading from S6 and onwards right now. I wanted to give yo
 
 ## Turn 6: review of S6, S7 and the combined findings
 
-**Commit:** (pending)
+**Commit:** `4269175`
 
 S6 and S7, I do not have much to say about them. They sound good on paper. Good findings.
 F1. yes.
