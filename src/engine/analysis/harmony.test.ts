@@ -116,11 +116,49 @@ describe('effective harmony', () => {
     expect(analyseHarmony(song)).toEqual([{ start: 0, end: songCycleTicks(song), readings: [], counted: [], bass: null, base: null }]);
   });
 
-  it('covers the cycle without gaps when chords and silence alternate', () => {
+  it('lets a chord ring on through silence, without gaps', () => {
     const song = songWith((s) => lane(s, 'chords', 4, [...held([60, 64, 67], 0, 96), ...held([62, 65, 69], 2 * TICKS_PER_BAR, TICKS_PER_BAR)]));
     const spans = analyseHarmony(song);
     expectContiguous(song, spans);
-    expect(tops(spans)).toEqual(['C', null, 'Dm', null]);
+    expect(tops(spans)).toEqual(['C', 'Dm']);
+    expect(spans.map((s) => s.start)).toEqual([0, 2 * TICKS_PER_BAR]);
+  });
+
+  describe('harmonic rhythm', () => {
+    const S = TICKS_PER_STEP;
+    it('reads two chords a bar', () => {
+      const song = songWith((s) => lane(s, 'chords', 1, [...held([60, 64, 67], 0, 8 * S), ...held([60, 65, 69], 8 * S, 8 * S)]));
+      expect(tops(analyseHarmony(song))).toEqual(['C', 'F']);
+    });
+    it('reads a chord a beat', () => {
+      const chords = [[60, 64, 67], [60, 64, 69], [60, 65, 69], [59, 62, 67]];
+      const song = songWith((s) => lane(s, 'chords', 1, chords.flatMap((c, i) => held(c, i * 4 * S, 4 * S))));
+      expect(tops(analyseHarmony(song))).toEqual(['C', 'Am', 'F', 'G']);
+    });
+    it('reads a change pushed an 8th early, where it happens', () => {
+      const song = songWith((s) => lane(s, 'chords', 1, [...held([60, 64, 67], 0, 6 * S), ...held([60, 65, 69], 6 * S, 10 * S)]));
+      const spans = analyseHarmony(song);
+      expect(tops(spans)).toEqual(['C', 'F']);
+      expect(spans[1]!.start).toBe(6 * S);
+    });
+    it('reads syncopated stabs with gaps between them', () => {
+      const stabs = [
+        ...held([60, 64, 67], 0, 2 * S),
+        ...held([60, 64, 67], 3 * S, 2 * S),
+        ...held([60, 65, 69], 6 * S, 2 * S),
+        ...held([59, 62, 67], 10 * S, 3 * S),
+      ];
+      const spans = analyseHarmony(songWith((s) => lane(s, 'chords', 1, stabs)));
+      expect(tops(spans)).toEqual(['C', 'F', 'G']);
+      expect(spans.map((s) => s.start / S)).toEqual([0, 6, 10]);
+    });
+    it('keeps one chord under a walking melody', () => {
+      const song = songWith(
+        (s) => lane(s, 'chords', 1, held([60, 64, 67], 0, TICKS_PER_BAR)),
+        (s) => lane(s, 'lead', 1, [72, 74, 76, 77].map((p, i): N => [p, i * 4 * S, 4 * S])),
+      );
+      expect(tops(analyseHarmony(song))).toEqual(['C']);
+    });
   });
 
   describe('chords typed in a chords lane (base chords)', () => {

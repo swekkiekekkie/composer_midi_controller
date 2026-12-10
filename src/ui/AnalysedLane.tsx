@@ -1,5 +1,5 @@
 /**
- * The analysed chords lane (D17, FR-A1–A3, 07): always on top, showing what all sounding lanes
+ * The analysed chords lane (D17, FR-A1–A3, 07): on top when Analysis is switched on (D37), showing what all sounding lanes
  * add up to, one block per span. The most likely reading is the big name; up to two
  * alternatives follow in small text, since ambiguity is normal (A1).
  *

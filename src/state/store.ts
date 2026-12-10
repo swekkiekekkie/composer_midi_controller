@@ -48,6 +48,13 @@ export interface AppState {
   pendingClashes: PendingClashes | null;
   /** Colour notes by how they fit the harmony (FR-A6). A view setting: not saved, not undone. */
   showFit: boolean;
+  /**
+   * Whether the analysed chords lane (and note colours) are shown. Off by default: the analysis
+   * is a tool you open, not something always in view. Remembered in this browser.
+   */
+  showAnalysis: boolean;
+  /** Lanes whose rhythm tools are open (M3). Closed by default, so a lane is just its notes. */
+  toolsOpen: Record<Id, boolean>;
   /** Where each pitched lane's re-rolls take their rhythm from (M3). Not saved. */
   rhythmSources: Record<Id, RhythmSource>;
   /** Each lane's recent rolls (FR-T3). */
@@ -74,6 +81,8 @@ export interface AppState {
   setPendingClashes: (pending: PendingClashes | null) => void;
   setShowFit: (show: boolean) => void;
 
+  setShowAnalysis: (show: boolean) => void;
+  setToolsOpen: (laneId: Id, open: boolean) => void;
   setRhythmSource: (laneId: Id, source: RhythmSource) => void;
   /** Re-roll a lane (R9): new notes straight away, undoable, and added to its rolls. */
   reroll: (laneId: Id) => void;
@@ -95,6 +104,16 @@ function freshRoll(song: Song, laneId: Id, source: RhythmSource, recent: Note[][
   return rolled;
 }
 
+const ANALYSIS_KEY = 'composer.view.analysis';
+
+function savedShowAnalysis(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(ANALYSIS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 /** The lane a selection belongs to, or null for a span of the analysed chords lane. */
 export function selectionLane(selection: Selection | null): Id | null {
   return selection && selection.kind !== 'analysis' ? selection.laneId : null;
@@ -113,6 +132,8 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     history: {},
     pendingClashes: null,
     showFit: true,
+    showAnalysis: savedShowAnalysis(),
+    toolsOpen: {},
     rhythmSources: {},
     rolls: {},
 
@@ -124,6 +145,7 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
         selection: null,
         history: {},
         pendingClashes: null,
+        toolsOpen: {},
         rhythmSources: {},
         rolls: {},
       }),
@@ -187,6 +209,16 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     select: (selection) => set({ selection }),
     setPendingClashes: (pendingClashes) => set({ pendingClashes }),
     setShowFit: (showFit) => set({ showFit }),
+
+    setShowAnalysis: (showAnalysis) => {
+      try {
+        globalThis.localStorage?.setItem(ANALYSIS_KEY, showAnalysis ? '1' : '0');
+      } catch {
+        // Not remembered; it still switches for this session.
+      }
+      set({ showAnalysis, selection: !showAnalysis && get().selection?.kind === 'analysis' ? null : get().selection });
+    },
+    setToolsOpen: (laneId, open) => set((s) => ({ toolsOpen: { ...s.toolsOpen, [laneId]: open } })),
 
     setRhythmSource: (laneId, source) => set((s) => ({ rhythmSources: { ...s.rhythmSources, [laneId]: source } })),
 

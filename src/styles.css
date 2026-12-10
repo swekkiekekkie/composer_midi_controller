@@ -174,7 +174,11 @@ input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; bord
 .lane-buttons { display: flex; gap: 4px; }
 .lane-buttons button { flex: 1; padding: 2px 0; font-size: 12px; }
 
-/* What the lane plays (M3). */
+/* What the lane plays (M3), behind the Rhythm button. */
+.tools-toggle { align-self: flex-start; padding: 1px 8px; font-size: 12px; color: var(--muted); background: none; }
+.tools-toggle.open, .tools-toggle:hover { color: var(--text); }
+.analysis-toggle { font-size: 12px; padding: 4px 10px; color: var(--muted); background: none; }
+.analysis-toggle.on { color: var(--text); border-color: var(--accent); }
 .play-controls { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
 .play-controls .mini-field select { width: 118px; }
 .play-modes { display: flex; flex-wrap: wrap; }

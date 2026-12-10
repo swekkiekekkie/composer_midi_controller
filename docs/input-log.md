@@ -435,6 +435,7 @@ The M2 try-out ends here: the analysis still feels clunky (logged as a rough edg
 **Commits:**
 
 - `63a48c8` M3: lanes that play: lens rhythms, re-roll with locks and a roll history, building against another lane, skeleton, span redo; M3 scenario tests
+- (pending) helpers hidden until asked for (Rhythm button, Analysis switch); analysis follows chord changes to the 16th (D37)
 
 Everything works great! except for the chord analysis, which is still really clunky.
 However I have thought about how to proceed, and for now I think it'd be best if you just continue on to the next milestone. While you do so, I will continue reading your code, and testing the application, as I have for the past 25 minutes
@@ -446,3 +447,8 @@ clicking between different rolls does not work well
 ----------
 
 (Asked what goes wrong, since a scripted check found each chip bringing back the right roll.) It seems to work fine now....
+
+----------
+
+I dont know what specifically is causing it, but I am starting to dislike the direction our application is going in. Its starting to feel cluttered, the new rhythm section is unintuitive and the results it gives are neither good nor predictable...
+I guess the main thing I dislike now is that it is.... just there. Even when you punch in a melody or whatever all by yourself, which automatically also gives a rhythm, it kind of just sits there, waiting for you to undo everything by clicking its roll buttons or whatever. It should be at the very least hidden behind some button that allows one to access "rhythmic tools" (this name is too long for a button). Same goes for the chords analysis. It does not feel like it currently adds or helps much... Also, the detection seems to only look at the first step op every bar. So having fast harmonic rhythm than one chord per bar causes everything to break (and or a syncopated one)

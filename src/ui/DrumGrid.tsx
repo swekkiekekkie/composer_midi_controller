@@ -40,6 +40,8 @@ export function DrumGrid({ lane }: { lane: Lane }) {
     return map;
   }, [lane, loopLength]);
   const lockedRows = new Set(currentPattern(lane).lockedRows ?? []);
+  // Locks and the other lanes' hits belong to the rhythm tools, and show only while they're open.
+  const tools = useApp((s) => s.toolsOpen[lane.id] ?? false);
 
   function toggle(pitch: number, step: number, accent: boolean) {
     const store = getAppStore().getState();
@@ -56,39 +58,43 @@ export function DrumGrid({ lane }: { lane: Lane }) {
   }
 
   return (
-    <div className="drum-grid" role="grid" aria-label={`${lane.name} steps`}>
+    <div className={`drum-grid${tools ? ' with-tools' : ''}`} role="grid" aria-label={`${lane.name} steps`}>
       <div className="drum-labels">
-        <div className="drum-label context-label" title="The other lanes' hits">
-          others
-        </div>
+        {tools && (
+          <div className="drum-label context-label" title="The other lanes' hits">
+            others
+          </div>
+        )}
         {DRUM_ROWS.map((row) => {
           const locked = lockedRows.has(row.pitch);
           return (
             <div key={row.id} className={`drum-label${locked ? ' locked' : ''}`}>
               <span>{row.label}</span>
-              <button
-                className={`row-lock${locked ? ' on' : ''}`}
-                aria-label={`Lock ${row.label} row`}
-                aria-pressed={locked}
-                title={locked ? 'Unlock: re-rolls may change this row' : 'Lock: re-rolls keep this row as it is'}
-                onClick={() => getAppStore().getState().changeLane(lane.id, (l) => toggleRowLock(l, row.pitch))}
-              >
-                {locked ? '🔒' : '🔓'}
-              </button>
+              {tools && (
+                <button
+                  className={`row-lock${locked ? ' on' : ''}`}
+                  aria-label={`Lock ${row.label} row`}
+                  aria-pressed={locked}
+                  title={locked ? 'Unlock: re-rolls may change this row' : 'Lock: re-rolls keep this row as it is'}
+                  onClick={() => getAppStore().getState().changeLane(lane.id, (l) => toggleRowLock(l, row.pitch))}
+                >
+                  {locked ? '🔒' : '🔓'}
+                </button>
+              )}
             </div>
           );
         })}
       </div>
       <div className="drum-cells" ref={cellsRef} style={{ gridTemplateColumns: `repeat(${cycleSteps}, 1fr)` }}>
-        <OtherHits lane={lane} cycleSteps={cycleSteps} />
+        {tools && <OtherHits lane={lane} cycleSteps={cycleSteps} />}
         {DRUM_ROWS.map((row) =>
           Array.from({ length: cycleSteps }, (_, step) => {
             const repeat = step >= steps;
             const hit = hits.get(`${row.pitch}:${step % steps}`);
             const velocity = hit?.velocity;
             const classes = ['drum-cell'];
-            if (hit?.locked) classes.push('locked');
-            if (lockedRows.has(row.pitch)) classes.push('row-locked');
+            if (tools && hit?.locked) classes.push('locked');
+            if (tools && lockedRows.has(row.pitch)) classes.push('row-locked');
             if (repeat) classes.push('repeat');
             if (step % 4 === 0) classes.push('beat');
             if (step % 16 === 0) classes.push('bar');
@@ -103,7 +109,7 @@ export function DrumGrid({ lane }: { lane: Lane }) {
                 aria-label={repeat ? `${row.label} step ${step + 1} (repeat)` : `${row.label} step ${step + 1}${hit?.locked ? ' (locked)' : ''}`}
                 aria-pressed={velocity !== undefined}
                 disabled={repeat}
-                onClick={(e) => (e.altKey ? lockHit(row.pitch, step) : toggle(row.pitch, step, e.shiftKey))}
+                onClick={(e) => (e.altKey && tools ? lockHit(row.pitch, step) : toggle(row.pitch, step, e.shiftKey))}
               >
                 <span className="drum-mark" />
               </button>

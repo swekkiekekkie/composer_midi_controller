@@ -121,6 +121,8 @@ export function against(reference: number[], total: number, mode: AgainstMode, r
         const reply = options.find((r) => !taken.has(r) && !replies.has(r));
         if (reply !== undefined) replies.add(reply);
       }
+      // The other lane leaves no room (16th hats, say): answer on top of it rather than not at all.
+      if (replies.size === 0) for (const st of ref) if (strength(st) >= 2) replies.add((st + 2) % total);
       const list = [...replies].sort((a, b) => a - b);
       const drop = list.length > 2 ? Math.floor(rand() * Math.ceil(list.length / 3)) : 0;
       return sample(rand, list, list.length - drop);

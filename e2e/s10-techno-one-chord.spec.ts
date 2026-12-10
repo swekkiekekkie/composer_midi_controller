@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addLane, analysedNames, enterChord, focusLane, freshStart, rollOnsets, rollPitches, steps } from './helpers.ts';
+import { addLane, analysedNames, enterChord, focusLane, freshStart, openTools, rollOnsets, rollPitches, showAnalysis, steps } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 /**
@@ -10,6 +10,7 @@ import { stepRecorder } from './steps.ts';
 test('S10: techno, one chord (steps 1–3)', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's10-techno-one-chord');
   await freshStart(page);
+  await showAnalysis(page);
   await page.getByLabel('Lens').selectOption({ label: 'Techno' });
 
   // Step 1: drums, bass and stab lanes. The drums start with four on the floor and offbeat hats.
@@ -33,6 +34,7 @@ test('S10: techno, one chord (steps 1–3)', async ({ page }, testInfo) => {
   // Step 3: the bass plays 3 hits spread over 8 steps, all on F. It lines up with the kick on
   // every bar's 1 and 3.
   await focusLane(page, 'Bass');
+  await openTools(page, 'Bass');
   await page.getByLabel('Bass rhythm').selectOption({ label: 'spread' });
   await expect(page.getByLabel('Hits')).toHaveValue('3');
   await expect(page.getByLabel('Steps')).toHaveValue('8');

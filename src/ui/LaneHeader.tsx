@@ -8,7 +8,7 @@
  * When focused, it also shows the pattern length (1, 2 or 4 bars, per pattern rather than
  * song-wide, and undoable; picking a longer length leaves the new bars empty, while ×2 doubles
  * the pattern and repeats what's there), the preview sound, MIDI channel, and undo and redo for this lane
- * only (F17), and what the lane plays: re-roll, rhythm source, skeleton (PlayControls, M3). Removing the lane is a separate, quieter button in the top right, away from the
+ * only (F17), and, behind a Rhythm button that starts closed, what the lane plays: re-roll, rhythm source, skeleton (PlayControls, M3). Removing the lane is a separate, quieter button in the top right, away from the
  * everyday controls, because it's destructive and can't be undone.
  */
 
@@ -76,6 +76,7 @@ function LaneName({ lane }: { lane: Lane }) {
 
 export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) {
   const history = useApp((s) => s.history);
+  const toolsOpen = useApp((s) => s.toolsOpen[lane.id] ?? false);
   const actions = getAppStore().getState();
 
   return (
@@ -185,7 +186,16 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
               ↷ Redo
             </button>
           </div>
-          <PlayControls lane={lane} />
+          <button
+            className={`tools-toggle${toolsOpen ? ' open' : ''}`}
+            aria-expanded={toolsOpen}
+            aria-label={`Rhythm tools for ${lane.name}`}
+            title="Re-roll, locks, build against another lane, skeleton"
+            onClick={() => actions.setToolsOpen(lane.id, !toolsOpen)}
+          >
+            {toolsOpen ? '▾' : '▸'} Rhythm
+          </button>
+          {toolsOpen && <PlayControls lane={lane} />}
         </div>
       )}
     </div>

@@ -82,10 +82,10 @@ throwaway timing test first (02, part 3) and joins at Core.
 |---|---|---|---|
 | FR-A1 | Read the effective harmony from all sounding lanes, summarised per span | P3 | Proto |
 | FR-A2 | Show multiple readings where the harmony is ambiguous, most likely first | S1, A1 | Proto |
-| FR-A3 | An analysed chords lane shows the reading | D17, F15 | Proto |
+| FR-A3 | An analysed chords lane shows the reading. It's hidden until you switch Analysis on | D17, F15, D37 | Proto |
 | FR-A4 | You can edit the analysed chords lane and pick which lanes the change reaches | D17 | Proto |
 | FR-A5 | After such an edit, clashes in the affected lanes are marked, with options: nearest chord tone, keep, redo that span | D17, S9 | Proto |
-| FR-A6 | Notes are coloured by how they fit the effective harmony (measured against the chord you typed in a chords lane where there is one, so a held melody note can still show as tense), and colouring can be switched off | 01, F13 | Proto |
+| FR-A6 | Notes are coloured by how they fit the effective harmony (measured against the chord you typed in a chords lane where there is one, so a held melody note can still show as tense), and colouring can be switched off. Colours show only while Analysis is on | 01, F13, D37 | Proto |
 | FR-A7 | Read a key from a melody alone, with weaker alternatives listed | S3 | Core |
 | FR-A8 | The reading follows the scene you're hearing | F12 | Core |
 | FR-A9 | Mark which notes are structural, to correct the reading | P3, S3 | Later |
@@ -110,7 +110,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
-| FR-T1 | A lane plays fitting material from its function and lens: stab rhythms, drum patterns, comping. Built in M3: chords enter in the lens's rhythm, and re-rolls draw on the lens's grooves and rhythms | D22, D36 | Proto |
+| FR-T1 | A lane plays fitting material from its function and lens, from tools behind a Rhythm button in its header, closed by default (D37): stab rhythms, drum patterns, comping. Built in M3: chords enter in the lens's rhythm, and re-rolls draw on the lens's grooves and rhythms | D22, D36 | Proto |
 | FR-T2 | Re-roll, with locks on parts you want to keep: notes, drum hits and drum rows. Anchors from the lens stay too | R9, S4, F6, D36 | Proto |
 | FR-T3 | Re-rolls have their own short history: the last 8, one click each | F17 | Proto |
 | FR-T4 | Build against another lane (double, sparser, fill gaps, answer), with other lanes' hits shown faintly | R10, P2 | Proto |

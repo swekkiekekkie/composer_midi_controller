@@ -66,8 +66,10 @@ export function PianoRoll({ lane }: { lane: Lane }) {
   const selectedIds = new Set(selection?.kind === 'notes' && selection.laneId === lane.id ? selection.noteIds : []);
   // Note colours by fit with the harmony (FR-A6), and notes marked as clashes after an edit
   // through the analysed chords lane (FR-A5).
-  const showFit = useApp((s) => s.showFit);
+  const showFit = useApp((s) => s.showFit && s.showAnalysis);
   const rhythmSource = useApp((s) => s.rhythmSources[lane.id]);
+  // The other lanes' hits and locks belong to the rhythm tools: shown only while they're open.
+  const tools = useApp((s) => s.toolsOpen[lane.id] ?? false);
   const harmony = useHarmony();
   const fits = showFit ? laneFits(lane, harmony, cycle) : new Map();
   const pending = useApp((s) => s.pendingClashes);
@@ -326,18 +328,20 @@ export function PianoRoll({ lane }: { lane: Lane }) {
 
   return (
     <div className="piano-roll" ref={boxRef}>
-      <svg className="roll-context" width={width} height={8} aria-hidden="true">
-        {[...otherOnsets].map((tick) => (
-          <rect
-            key={tick}
-            className={referenceOnsets.has(tick) ? 'ref' : ''}
-            x={xOf(tick)}
-            y={0}
-            width={Math.max(2, stepWidth * 0.4)}
-            height={8}
-          />
-        ))}
-      </svg>
+      {tools && (
+        <svg className="roll-context" width={width} height={8} aria-hidden="true">
+          {[...otherOnsets].map((tick) => (
+            <rect
+              key={tick}
+              className={referenceOnsets.has(tick) ? 'ref' : ''}
+              x={xOf(tick)}
+              y={0}
+              width={Math.max(2, stepWidth * 0.4)}
+              height={8}
+            />
+          ))}
+        </svg>
+      )}
       <div className="roll-scroll" ref={scrollRef} style={{ height: VIEW_HEIGHT }}>
         {width > 0 && (
           <svg
@@ -397,7 +401,7 @@ export function PianoRoll({ lane }: { lane: Lane }) {
                     'roll-note',
                     fits.has(n.id) ? `fit-${fits.get(n.id)}` : '',
                     markedIds.has(n.id) ? 'marked' : '',
-                    n.locked ? 'locked' : '',
+                    tools && n.locked ? 'locked' : '',
                     selected ? 'selected' : '',
                   ].join(' ')}
                   data-note-id={n.id}

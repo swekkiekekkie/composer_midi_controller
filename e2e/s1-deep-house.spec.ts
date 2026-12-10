@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { addLane, analysedNames, enterChord, focusLane, rollNotes, rollOnsets, rollPitches, steps } from './helpers.ts';
+import { addLane, analysedNames, enterChord, focusLane, openTools, rollNotes, rollOnsets, rollPitches, showAnalysis, steps } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 /**
@@ -28,6 +28,7 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await step('empty');
+  await showAnalysis(page);
 
   // Step 1: pick a lens and add lanes.
   await page.getByLabel('Lens').selectOption({ label: 'Deep house' });
@@ -83,6 +84,7 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   // Step 3: audition a few stab rhythms. Each re-roll keeps the pitches (P2) and adds a chip to
   // the lane's recent rolls (FR-T3).
   await page.keyboard.press('Escape');
+  await openTools(page, 'Chords');
   const reroll = page.getByRole('button', { name: 'Re-roll Chords' });
   for (let i = 0; i < 3; i++) await reroll.click();
   const chips = page.getByRole('group', { name: 'Chords recent rolls' }).getByRole('button');
@@ -177,6 +179,7 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   // built against them: fill the gaps, on the roots (R10).
   await page.getByRole('button', { name: 'Mute Drums' }).click();
   await addLane(page, 'Bass');
+  await openTools(page, 'Bass');
   await expect(page.locator('.roll-context rect')).not.toHaveCount(0);
   await page.getByLabel('Bass rhythm').selectOption({ label: 'against Chords' });
   await page.getByLabel('Bass build against mode').getByRole('radio', { name: 'fill gaps' }).click();

@@ -1,5 +1,5 @@
 /**
- * The Lanes view (07): the analysed chords lane on top, then every lane. The focused lane
+ * The Lanes view (07): the analysed chords lane on top (when Analysis is switched on), then every lane. The focused lane
  * shows its full editor; the others shrink to thin strips that still show their notes.
  */
 
@@ -27,17 +27,20 @@ export function LanesView() {
   const lanes = useApp((s) => s.song.lanes);
   const focusedLaneId = useApp((s) => s.focusedLaneId);
   const lensId = useApp((s) => s.song.lensId);
+  const showAnalysis = useApp((s) => s.showAnalysis);
 
   return (
     <div className="lanes-view">
-      <div className="lane-row analysed">
-        <AnalysedHeader />
-        <div className="lane-body">
-          <div className="editor-offset">
-            <AnalysedStrip />
+      {showAnalysis && (
+        <div className="lane-row analysed">
+          <AnalysedHeader />
+          <div className="lane-body">
+            <div className="editor-offset">
+              <AnalysedStrip />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {lanes.map((lane) => {
         const focused = lane.id === focusedLaneId;

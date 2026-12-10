@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addLane, addNote, analysedNames, freshStart, rollNotes } from './helpers.ts';
+import { addLane, addNote, analysedNames, freshStart, rollNotes, showAnalysis } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 /**
@@ -10,6 +10,7 @@ import { stepRecorder } from './steps.ts';
 test('S3: melody first', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's3-melody-first');
   await freshStart(page);
+  await showAnalysis(page);
   await addLane(page, 'Lead');
 
   // Step 1, entered by hand: | D F A | G E | F E D | C♯ ... |

@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { addLane, addNote, analysedNames, enterChord, focusLane, freshStart, rollNotes, rollOnsets, steps } from './helpers.ts';
+import { addLane, addNote, analysedNames, enterChord, focusLane, freshStart, openTools, rollNotes, rollOnsets, showAnalysis, steps } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 /**
@@ -14,6 +14,7 @@ import { stepRecorder } from './steps.ts';
 test('S9: old jazz, editing through the analysed chords lane', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's9-old-jazz');
   await freshStart(page);
+  await showAnalysis(page);
 
   // Step 1: jazz lens, a 4-bar chords lane with C6 | A7 | Dm7 | G7.
   await page.getByLabel('Lens').selectOption({ label: 'Jazz, old' });
@@ -32,6 +33,7 @@ test('S9: old jazz, editing through the analysed chords lane', async ({ page }, 
   // Step 2: a skeleton for the lead. One long note per bar, the note that best defines each
   // chord: E | C♯ | F | B. Everything fits.
   await addLane(page, 'Lead');
+  await openTools(page, 'Lead');
   await page.getByRole('button', { name: 'Skeleton for Lead' }).click();
   const leadNotes = rollNotes(page);
   await expect(leadNotes).toHaveCount(4);

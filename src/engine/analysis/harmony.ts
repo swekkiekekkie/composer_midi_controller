@@ -6,11 +6,15 @@
  * 1. Every lane that isn't muted or drums plays its current pattern on repeat over the song
  *    cycle (the longest pattern), exactly as playback does: notes past a shortened pattern are
  *    silent, and notes are cut at the pattern end.
- * 2. Beat by beat, each pitch class gets a weight: how much of the beat it sounds, times a
+ * 2. The cycle is cut wherever the pitch classes sounding in the chords and bass lanes change,
+ *    to the 16th, so two chords a bar, or a chord pushed an 8th early, each get their own
+ *    stretch. Silence between stabs isn't a change: the chord rings on. Typed chord edges and bar
+ *    lines are cuts too. A melody doesn't cut: it moves faster than the harmony.
+ * 3. In each stretch, each pitch class gets a weight: how much of the stretch it sounds, times a
  *    factor. Lead lanes count a little less than chords and bass, and a short note off the beat
- *    counts much less, so a passing note doesn't turn C into C7 (P3, "which notes count?").
- * 3. A pitch class counts (is structural) in a beat when its weight reaches a threshold. The
- *    bass is the lowest counted note, taken from bass and chords lanes before lead lanes.
+ *    counts much less, so a passing note doesn't turn C into C7 (P3, "which notes count?"). A
+ *    pitch class counts (is structural) when its weight reaches a threshold. The bass is the
+ *    lowest counted note, taken from bass and chords lanes before lead lanes.
  * 4. The counted notes are read as chords (readings.ts). If no chord holds them all, the
  *    weakest note is set aside as a non-chord tone and the rest are read again.
  * 5. Chords you typed in a chords lane are base chords (P3): you said what the music is based
@@ -21,12 +25,13 @@
  *    harmony outside the typed chord, the plain reading wins.
  * 6. Without a bass lane playing, no reading gets a slash bass: the lowest note of a voicing or
  *    a melody isn't a bass line. With one, the bass lane's note decides.
- * 7. A melody alone has one note at a time, so a beat can't be read. Where a whole bar has at
- *    most one counted note per beat, the bar's notes are read together instead: D F A outlines
- *    D minor (S3, P3 "melody first needs no special case").
- * 8. Neighbouring beats with the same top reading (or silence with the same notes) merge into
- *    one span, so the reading doesn't flicker. The span's alternatives are read again from the
- *    whole span, but the shared top reading stays first.
+ * 7. A melody alone (no chords or bass sounding) is read a bar at a time, each note counting by
+ *    how many beats it lasts: D F A outlines D minor (S3, P3 "melody first needs no special
+ *    case").
+ * 8. Neighbouring stretches with the same top reading merge into one span, so the reading
+ *    doesn't flicker. A stretch with no reading whose notes fit the chord beside it (a lone bass
+ *    note between stabs) joins that chord. The span's alternatives are read again from the whole
+ *    span, but the shared top reading stays first.
  */
 
 import { TICKS_PER_BAR, TICKS_PER_BEAT, TICKS_PER_STEP, type Tick } from '../model/time';
@@ -81,58 +86,106 @@ function emptySounding(): Sounding {
   return { weights: new Map(), lowMain: new Map(), lowLead: new Map(), lowBass: new Map(), hints: new Map() };
 }
 
-function addTo(target: Sounding, source: Sounding): void {
-  for (const [pc, w] of source.weights) target.weights.set(pc, (target.weights.get(pc) ?? 0) + w);
-  for (const [pc, p] of source.lowMain) target.lowMain.set(pc, Math.min(p, target.lowMain.get(pc) ?? Infinity));
-  for (const [pc, p] of source.lowLead) target.lowLead.set(pc, Math.min(p, target.lowLead.get(pc) ?? Infinity));
-  for (const [pc, p] of source.lowBass) target.lowBass.set(pc, Math.min(p, target.lowBass.get(pc) ?? Infinity));
-  for (const [key, chord] of source.hints) target.hints.set(key, chord);
+
+/** One note sounding once in the cycle (a pattern repeat), with its weight factor. */
+interface Occurrence {
+  start: Tick;
+  end: Tick;
+  pitch: number;
+  factor: number;
+  /** From a chords or bass lane: these decide where the harmony changes. */
+  harmonic: boolean;
+  lead: boolean;
+  bass: boolean;
 }
 
-/** Per-beat sounding over the cycle. */
-function beatSoundings(song: Song, cycle: Tick): Sounding[] {
-  const beats = Array.from({ length: Math.ceil(cycle / TICKS_PER_BEAT) }, emptySounding);
+interface TypedSpan {
+  start: Tick;
+  end: Tick;
+  chord: Chord;
+}
+
+/** Every sounding note and typed chord over the cycle, each pattern on repeat (step 1). */
+function collect(song: Song, cycle: Tick): { notes: Occurrence[]; typed: TypedSpan[] } {
+  const notes: Occurrence[] = [];
+  const typed: TypedSpan[] = [];
   for (const lane of song.lanes) {
     if (lane.muted || lane.function === 'drums') continue;
     const pattern = currentPattern(lane);
     const length = patternTicks(pattern);
-    const isLead = lane.function === 'lead';
-    if (lane.function === 'chords') {
-      for (const span of pattern.chordSpans) {
-        if (span.start >= length) continue;
-        const chord = fromChordRef(span.chord);
-        const key = formatChord(chord);
-        for (let offset = 0; offset < cycle; offset += length) {
-          const end = Math.min(offset + Math.min(span.end, length), cycle);
-          for (let b = Math.floor((offset + span.start) / TICKS_PER_BEAT); b * TICKS_PER_BEAT < end && b < beats.length; b++) {
-            beats[b]!.hints.set(key, chord);
-          }
+    const lead = lane.function === 'lead';
+    for (let offset = 0; offset < cycle; offset += length) {
+      if (lane.function === 'chords') {
+        for (const span of pattern.chordSpans) {
+          if (span.start >= length) continue;
+          typed.push({ start: offset + span.start, end: Math.min(offset + Math.min(span.end, length), cycle), chord: fromChordRef(span.chord) });
         }
       }
-    }
-    for (const note of pattern.notes) {
-      if (note.start >= length) continue; // beyond a shortened pattern: silent
-      const noteEnd = Math.min(note.start + note.duration, length);
-      let factor = isLead ? WEIGHT.lead : WEIGHT.chordsOrBass;
-      // A short offbeat note in a chords lane is a stab, not a passing note.
-      if (lane.function !== 'chords' && note.start % TICKS_PER_BEAT !== 0 && noteEnd - note.start <= TICKS_PER_STEP) factor *= WEIGHT.passing;
-      const pc = mod12(note.pitch);
-      for (let offset = 0; offset < cycle; offset += length) {
-        const start = offset + note.start;
-        const end = Math.min(offset + noteEnd, cycle);
-        for (let b = Math.floor(start / TICKS_PER_BEAT); b * TICKS_PER_BEAT < end && b < beats.length; b++) {
-          const overlap = Math.min(end, (b + 1) * TICKS_PER_BEAT) - Math.max(start, b * TICKS_PER_BEAT);
-          if (overlap <= 0) continue;
-          const beat = beats[b]!;
-          beat.weights.set(pc, (beat.weights.get(pc) ?? 0) + (overlap / TICKS_PER_BEAT) * factor);
-          const lows = isLead ? beat.lowLead : beat.lowMain;
-          lows.set(pc, Math.min(note.pitch, lows.get(pc) ?? Infinity));
-          if (lane.function === 'bass') beat.lowBass.set(pc, Math.min(note.pitch, beat.lowBass.get(pc) ?? Infinity));
-        }
+      for (const note of pattern.notes) {
+        if (note.start >= length) continue; // beyond a shortened pattern: silent
+        const noteEnd = Math.min(note.start + note.duration, length);
+        let factor = lead ? WEIGHT.lead : WEIGHT.chordsOrBass;
+        // A short offbeat note is a passing note, except in a chords lane, where it's a stab.
+        if (lane.function !== 'chords' && note.start % TICKS_PER_BEAT !== 0 && noteEnd - note.start <= TICKS_PER_STEP) factor *= WEIGHT.passing;
+        notes.push({
+          start: offset + note.start,
+          end: Math.min(offset + noteEnd, cycle),
+          pitch: note.pitch,
+          factor,
+          harmonic: !lead,
+          lead,
+          bass: lane.function === 'bass',
+        });
       }
     }
   }
-  return beats;
+  return { notes, typed };
+}
+
+/**
+ * Where the harmony may change (step 2): wherever the pitch classes sounding in the chords and
+ * bass lanes change, in 16ths. Silence between stabs doesn't count as a change: the chord rings
+ * on. Typed chord edges and bar lines are boundaries too.
+ */
+function boundaries(notes: Occurrence[], typed: TypedSpan[], cycle: Tick): Tick[] {
+  const steps = Math.ceil(cycle / TICKS_PER_STEP);
+  const content: string[] = [];
+  for (let s = 0; s < steps; s++) {
+    const from = s * TICKS_PER_STEP;
+    const to = from + TICKS_PER_STEP;
+    const pcs = new Set(notes.filter((n) => n.harmonic && n.start < to && n.end > from).map((n) => mod12(n.pitch)));
+    content.push([...pcs].sort((x, y) => x - y).join(','));
+  }
+  // Carry the last chord over silence, wrapping round from the end of the loop.
+  let carried = [...content].reverse().find((c) => c !== '') ?? '';
+  const filled = content.map((c) => (carried = c || carried));
+  const cuts = new Set<Tick>([0]);
+  for (let s = 1; s < steps; s++) if (filled[s] !== filled[s - 1]) cuts.add(s * TICKS_PER_STEP);
+  for (const t of typed) cuts.add(t.start).add(t.end);
+  for (let bar = 0; bar < cycle; bar += TICKS_PER_BAR) cuts.add(bar);
+  return [...cuts].filter((t) => t >= 0 && t < cycle).sort((x, y) => x - y);
+}
+
+/**
+ * What sounds in [start, end) (step 3). Weights are in beats of sound times the factor. A
+ * stretch with no chords or bass (a melody alone) is weighed per beat rather than per stretch,
+ * so a melody's notes can count (step 7).
+ */
+function soundingIn(notes: Occurrence[], typed: TypedSpan[], start: Tick, end: Tick): { sounding: Sounding; beats: number } {
+  const sounding = emptySounding();
+  let harmonic = false;
+  for (const n of notes) {
+    const overlap = Math.min(end, n.end) - Math.max(start, n.start);
+    if (overlap <= 0) continue;
+    if (n.harmonic) harmonic = true;
+    const pc = mod12(n.pitch);
+    sounding.weights.set(pc, (sounding.weights.get(pc) ?? 0) + (overlap / TICKS_PER_BEAT) * n.factor);
+    const lows = n.lead ? sounding.lowLead : sounding.lowMain;
+    lows.set(pc, Math.min(n.pitch, lows.get(pc) ?? Infinity));
+    if (n.bass) sounding.lowBass.set(pc, Math.min(n.pitch, sounding.lowBass.get(pc) ?? Infinity));
+  }
+  for (const t of typed) if (t.start < end && t.end > start) sounding.hints.set(formatChord(t.chord), t.chord);
+  return { sounding, beats: harmonic ? (end - start) / TICKS_PER_BEAT : 1 };
 }
 
 interface Read {
@@ -235,52 +288,92 @@ function sameHarmony(a: Read, b: Read): boolean {
   return chordKey(a.readings[0]!) === chordKey(b.readings[0]!);
 }
 
+interface Stretch {
+  start: Tick;
+  end: Tick;
+  read: Read;
+}
+
 /** Spans covering [0, songCycleTicks(song)) without gaps or overlaps, in order. */
 export function analyseHarmony(song: Song): HarmonySpan[] {
   const cycle = songCycleTicks(song);
-  const beats = beatSoundings(song, cycle);
-  const reads = beats.map((b) => read(b, 1));
+  const { notes, typed } = collect(song, cycle);
+  const cuts = boundaries(notes, typed, cycle);
+  const readRange = (start: Tick, end: Tick) => {
+    const { sounding, beats } = soundingIn(notes, typed, start, end);
+    return read(sounding, beats);
+  };
 
-  // Step 7: read a melody-only bar as a whole.
-  const beatsPerBar = TICKS_PER_BAR / TICKS_PER_BEAT;
-  for (let bar = 0; bar * beatsPerBar < beats.length; bar++) {
-    const range = Array.from({ length: beatsPerBar }, (_, i) => bar * beatsPerBar + i).filter((b) => b < beats.length);
-    if (range.some((b) => reads[b]!.counted.length > 1) || range.every((b) => reads[b]!.counted.length === 0)) continue;
-    const sum = emptySounding();
-    for (const b of range) addTo(sum, beats[b]!);
-    const whole = read(sum, 1);
-    if (whole.readings.length) for (const b of range) reads[b] = whole;
-  }
+  let stretches: Stretch[] = cuts.map((start, i) => {
+    const end = cuts[i + 1] ?? cycle;
+    return { start, end, read: readRange(start, end) };
+  });
 
-  const spans: HarmonySpan[] = [];
-  let first = 0;
-  for (let i = 1; i <= beats.length; i++) {
-    if (i < beats.length && sameHarmony(reads[first]!, reads[i]!)) continue;
-
-    const count = i - first;
-    const shared = reads[first]!;
-    let whole = shared;
-    if (count > 1) {
-      const sum = emptySounding();
-      for (let b = first; b < i; b++) addTo(sum, beats[b]!);
-      whole = read(sum, count);
-      const top = shared.readings[0];
-      if (top && (!whole.readings[0] || chordKey(whole.readings[0]) !== chordKey(top))) {
-        // Keep the beats' shared reading first, for stability.
-        const rest = whole.readings.filter((r) => chordKey(r) !== chordKey(top));
-        whole = { ...whole, readings: [top, ...rest].slice(0, READINGS_LIMIT) };
+  /** Join neighbours with the same top reading (step 8), keeping the shared reading first. */
+  const join = (list: Stretch[]) => {
+    const out: Stretch[] = [];
+    for (const st of list) {
+      const last = out.at(-1);
+      if (last && sameHarmony(last.read, st.read)) {
+        const top = last.read.readings[0];
+        let whole = readRange(last.start, st.end);
+        if (top) {
+          const rest = whole.readings.filter((r) => chordKey(r) !== chordKey(top));
+          whole = { ...whole, readings: [top, ...rest].slice(0, READINGS_LIMIT) };
+        } else {
+          whole = last.read;
+        }
+        out[out.length - 1] = { start: last.start, end: st.end, read: whole };
+      } else {
+        out.push({ ...st });
       }
-      if (!top) whole = shared;
     }
-    spans.push({
-      start: first * TICKS_PER_BEAT,
-      end: Math.min(i * TICKS_PER_BEAT, cycle),
-      readings: whole.readings,
-      counted: whole.counted,
-      bass: whole.bass,
-      base: beats[first]!.hints.values().next().value ?? null,
-    });
-    first = i;
-  }
-  return spans;
+    return out;
+  };
+
+  /** The chord typed where a stretch starts, as a key. */
+  const baseAt = (tick: Tick) => {
+    const t = typed.find((t) => t.start <= tick && tick < t.end);
+    return t ? formatChord(t.chord) : '';
+  };
+  /**
+   * A stretch with no reading whose notes fit the chord next to it belongs to that chord, as
+   * long as both sit under the same typed chord (a gap never crosses into another typed chord).
+   */
+  const fits = (inner: Stretch, outer: Stretch | undefined) => {
+    const top = outer?.read.readings[0];
+    if (!outer || !top || baseAt(inner.start) !== baseAt(outer.start)) return false;
+    const tones = chordPitchClasses(top.chord);
+    return inner.read.counted.every((pc) => tones.has(pc));
+  };
+  const absorb = (list: Stretch[]) => {
+    const out: Stretch[] = [];
+    for (let i = 0; i < list.length; i++) {
+      const st = list[i]!;
+      const last = out.at(-1);
+      const next = list[i + 1];
+      if (st.read.readings.length === 0 && last && fits(st, last)) {
+        last.end = st.end;
+      } else if (st.read.readings.length === 0 && next && fits(st, next)) {
+        list[i + 1] = { ...next, start: st.start };
+      } else {
+        out.push({ ...st });
+      }
+    }
+    return out;
+  };
+
+  stretches = join(absorb(join(stretches)));
+
+  return stretches.map((st) => {
+    const base = typed.find((t) => t.start <= st.start && st.start < t.end)?.chord ?? null;
+    return {
+      start: st.start,
+      end: st.end,
+      readings: st.read.readings,
+      counted: st.read.counted,
+      bass: st.read.bass,
+      base,
+    };
+  });
 }

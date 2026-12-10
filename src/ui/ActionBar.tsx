@@ -72,6 +72,7 @@ function NoteActions({ selection }: { selection: Extract<Selection, { kind: 'not
   if (!lane) return null;
   const actions = getAppStore().getState();
   const count = selection.noteIds.length;
+  const tools = getAppStore().getState().toolsOpen[lane.id] ?? false;
   const chosen = new Set(selection.noteIds);
   const allLocked = currentPattern(lane).notes.filter((n) => chosen.has(n.id)).every((n) => n.locked);
   return (
@@ -87,12 +88,14 @@ function NoteActions({ selection }: { selection: Extract<Selection, { kind: 'not
       >
         Delete
       </button>
-      <button
-        title="Locked notes stay when the lane re-rolls (L)"
-        onClick={() => actions.changeLane(lane.id, (l) => toggleLock(l, selection.noteIds))}
-      >
-        {allLocked ? 'Unlock' : 'Lock'}
-      </button>
+      {tools && (
+        <button
+          title="Locked notes stay when the lane re-rolls (L)"
+          onClick={() => actions.changeLane(lane.id, (l) => toggleLock(l, selection.noteIds))}
+        >
+          {allLocked ? 'Unlock' : 'Lock'}
+        </button>
+      )}
     </div>
   );
 }

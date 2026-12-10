@@ -720,6 +720,10 @@ and colours), S4 (steps 1, 3, 4 and 7), S7 (steps 1, 2, 6 and 7, one pattern per
 3 and 4, with step 2's D♭7 typed), S9 (steps 1, 2, 4 and 5, with step 3's notes entered by hand)
 and S10 (steps 1–3); a full one for S13.
 
+**After the M3 try-out (D37):** tests switch Analysis on and open a lane's rhythm tools before
+using them, since both are hidden by default. S4 now rolls on until the hats leave room for the
+stabs' answers; with 16th hats, answers land on top of the drums rather than not at all.
+
 **What the M3 tests found, and what changed:**
 
 - S4's stabs answering the drums are short offbeat notes, which the analysis counted as passing
@@ -729,8 +733,8 @@ and S10 (steps 1–3); a full one for S13.
   now stop before the other lane's next hit.
 - A re-roll sometimes came back with the rhythm you just had. It now avoids the current notes and
   the recent rolls.
-- S4 still shows "Cm7, –, Cm7": a beat with nothing sounding breaks the analysed chord. Logged as
-  a rough edge in 08.
+- S4 showed "Cm7, –, Cm7": a beat with nothing sounding broke the analysed chord. Since D37 the
+  chord rings on through silence.
 - S4 step 3 doesn't happen as written: rolls never put the kick where the snare belongs, because
   the lens marks the backbeat as an anchor (F6). Locks are still there for everything else.
 

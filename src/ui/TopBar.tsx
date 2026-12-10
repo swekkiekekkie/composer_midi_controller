@@ -62,6 +62,7 @@ function OutputField() {
 export function TopBar() {
   const playing = useTransport((s) => s.playing);
   const song = useApp((s) => s.song);
+  const showAnalysis = useApp((s) => s.showAnalysis);
   const actions = getAppStore().getState();
 
   return (
@@ -84,6 +85,15 @@ export function TopBar() {
             Scenes
           </button>
         </div>
+        <button
+          className={`analysis-toggle${showAnalysis ? ' on' : ''}`}
+          aria-pressed={showAnalysis}
+          aria-label="Show chord analysis"
+          title="Show what all lanes add up to as chords, and colour notes by how they fit"
+          onClick={() => getAppStore().getState().setShowAnalysis(!showAnalysis)}
+        >
+          Analysis
+        </button>
       </div>
 
       <div className="settings">

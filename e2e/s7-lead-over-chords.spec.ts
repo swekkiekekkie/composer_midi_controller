@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addLane, addNote, analysedNames, enterChord, focusLane, freshStart, rollNotes } from './helpers.ts';
+import { addLane, addNote, analysedNames, enterChord, focusLane, freshStart, rollNotes, showAnalysis } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 /**
@@ -10,6 +10,7 @@ import { stepRecorder } from './steps.ts';
 test('S7: a lead over simple chords (steps 1, 2, 6, 7)', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's7-lead-over-chords');
   await freshStart(page);
+  await showAnalysis(page);
   await page.getByLabel('Lens').selectOption({ label: 'Techno' });
 
   // Step 1: chords | Am | Am | F | G |, long triads.

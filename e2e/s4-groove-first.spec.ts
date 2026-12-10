@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addLane, drumHits, drumRow, freshStart, rollOnsets, steps } from './helpers.ts';
+import { addLane, drumHits, drumRow, freshStart, openTools, rollOnsets, steps } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 /**
@@ -20,6 +20,7 @@ test('S4: groove-first breakbeat', async ({ page }, testInfo) => {
 
   // Step 3: re-roll a few times. Each roll changes the groove, and the snare stays on 2 and 4:
   // the lens marks the backbeat as an anchor (F6).
+  await openTools(page, 'Drums');
   const reroll = page.getByRole('button', { name: 'Re-roll Drums' });
   const seen = new Set<string>();
   seen.add((await drumHits(page)).join('|'));
@@ -31,6 +32,8 @@ test('S4: groove-first breakbeat', async ({ page }, testInfo) => {
   }
   expect(seen.size).toBeGreaterThan(2);
   await expect(page.getByRole('group', { name: 'Drums recent rolls' }).getByRole('button')).toHaveCount(4);
+  // Keep rolling until the hats leave room between them (8ths, not 16ths), for step 7's answers.
+  for (let i = 0; i < 20 && (await drumRow(page, 'Closed hat')).length > 16; i++) await reroll.click();
   await step('rerolled');
 
   // Step 4: lock the snare row and the closed hats, and one kick you like (Alt-click). Re-roll
@@ -55,6 +58,7 @@ test('S4: groove-first breakbeat', async ({ page }, testInfo) => {
   // built against them: it answers. There are no chords yet, so it plays a placeholder chord,
   // and says so.
   await addLane(page, 'Chords');
+  await openTools(page, 'Chords');
   await expect(page.locator('.roll-context rect')).not.toHaveCount(0);
   await page.getByLabel('Chords rhythm').selectOption({ label: 'against Drums' });
   await expect(page.getByLabel('Chords build against mode').getByRole('radio', { name: 'answer' })).toHaveAttribute('aria-checked', 'true');

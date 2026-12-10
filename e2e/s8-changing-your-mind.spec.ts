@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addLane, analysedNames, drumHits, enterChord, focusLane, freshStart } from './helpers.ts';
+import { addLane, analysedNames, drumHits, enterChord, focusLane, freshStart, openTools, showAnalysis } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 /**
@@ -11,6 +11,7 @@ import { stepRecorder } from './steps.ts';
 test('S8: changing your mind all evening (steps 1, 3, 4)', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's8-changing-your-mind');
   await freshStart(page);
+  await showAnalysis(page);
 
   // Step 1: house lens, drums and chords, | C | Am | Dm | G |.
   await page.getByLabel('Lens').selectOption({ label: 'House' });
@@ -25,6 +26,7 @@ test('S8: changing your mind all evening (steps 1, 3, 4)', async ({ page }, test
 
   // Step 3: re-roll the drums six times. The second roll was the best.
   await focusLane(page, 'Drums');
+  await openTools(page, 'Drums');
   const reroll = page.getByRole('button', { name: 'Re-roll Drums' });
   const rolls: string[] = [];
   for (let i = 0; i < 6; i++) {

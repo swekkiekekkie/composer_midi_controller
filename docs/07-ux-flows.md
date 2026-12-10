@@ -95,11 +95,12 @@ when you keep or discard, or when you press its close button.
   - **Focused lane only:** pattern length (1, 2 or 4 bars, undoable, D28; picking a longer one leaves the new bars empty,
     while ×2 next to it doubles the pattern and repeats what's in it, D33), sound (only sounds that
     suit the function, D31), MIDI channel, that lane's undo and redo, and what the lane plays
-    (Flow 5): the rhythm source, Skeleton, Re-roll and the recent rolls.
+    (Flow 5) behind a **▸ Rhythm** button, closed by default (D37): the rhythm source, Skeleton,
+    Re-roll and the recent rolls.
 - **Lengths:** lanes loop independently. Every editor spans the longest pattern that's playing, so
   bars line up across lanes, and a shorter pattern repeats faintly in the rest. You edit only the
   real bars, not the faint repeats.
-- **Analysed chords lane:** always at the top, one row, with alternative readings in small text.
+- **Analysed chords lane:** at the top while **Analysis** in the top bar is on (off by default, remembered in the browser, D37), one row, with alternative readings in small text.
   Click a chord to edit it (Flow 4). A switch in its header colours notes by how they fit the
   harmony: chord tones in the accent colour, colour tones (tensions that sit well) teal, clashes
   red (FR-A6). Notes are measured against the chord you typed where there is one.
@@ -208,8 +209,10 @@ for the span.
 
 As built in M3:
 
-- **Where it lives:** in the focused lane's header, under undo and redo, not in the action bar, so
-  it's there without selecting anything.
+- **Where it lives:** in the focused lane's header, behind a **▸ Rhythm** button under undo and
+  redo. It starts closed (D37): a lane is just its notes until you ask for help. While it's
+  closed, the padlocks, the faint hits of other lanes, Lock in the action bar, and the L and R
+  shortcuts are hidden too.
 - **Entering a chord** in an empty span already plays it in the lens's first stab or comping
   rhythm (offbeat stabs in deep house, the Charleston in old jazz). Without a lens it's a held
   block, as before.

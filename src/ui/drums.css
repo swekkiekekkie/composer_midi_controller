@@ -81,8 +81,8 @@
 
 /* The other lanes' hits, above the cells (FR-T4). */
 .context-label { font-size: 10px; line-height: 10px; opacity: 0.7; }
-.drum-labels { grid-template-rows: 10px; }
-.drum-cells { grid-template-rows: 10px; }
+.with-tools .drum-labels { grid-template-rows: 10px; }
+.with-tools .drum-cells { grid-template-rows: 10px; }
 .drum-context { position: relative; }
 .drum-context.on::after, .drum-context.ref::after {
   content: '';

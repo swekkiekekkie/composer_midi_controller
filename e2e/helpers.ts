@@ -110,3 +110,13 @@ export async function drumHits(page: Page): Promise<string[]> {
     .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''));
   return labels.filter((l) => !l.includes('(repeat)')).map((l) => l.replace(' (locked)', ''));
 }
+
+/** Switch on the analysed chords lane and note colours (off by default). */
+export async function showAnalysis(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Show chord analysis' }).click();
+}
+
+/** Open a focused lane's rhythm tools (closed by default). */
+export async function openTools(page: Page, lane: string): Promise<void> {
+  await page.getByRole('button', { name: `Rhythm tools for ${lane}` }).click();
+}

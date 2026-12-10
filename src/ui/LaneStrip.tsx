@@ -23,7 +23,7 @@ export function LaneStrip({ lane }: { lane: Lane }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const playhead = usePlayhead();
   const notes = pattern.notes;
-  const showFit = useApp((s) => s.showFit);
+  const showFit = useApp((s) => s.showFit && s.showAnalysis);
   const harmony = useHarmony();
   const fits = showFit ? laneFits(lane, harmony, cycle) : new Map();
 
