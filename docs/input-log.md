@@ -215,7 +215,7 @@ No its fine, you can edit it now. I don't really care that you edit it before I 
 
 ## Turn 5: review of scenarios S1–S5
 
-**Commit:** (pending)
+**Commit:** `af4e6d4`
 
 Below are my comments from a first read of 04-scenarios (I have read documents 01 through 03, and am yet to read 05 after this):
 
