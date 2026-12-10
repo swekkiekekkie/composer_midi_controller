@@ -332,6 +332,6 @@ After that: still in chords: deleting the lane should not be on the same row, si
 
 ## Turn 11: octave ranges
 
-**Commit:** (pending)
+**Commit:** `e5a7a51`
 
 if i start a lane as chords but then switch to bass, i can get a different octave range than is intended for bass. Also, the differing octave ranges cause problems when copying notes from chords to bass.
