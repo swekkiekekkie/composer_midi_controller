@@ -212,6 +212,7 @@ the preview sounds feel.
 **Known rough edges:**
 
 - Readings list chords that add tones nobody plays, such as D♭9 for D♭ F A♭ C♭. They should rank lower or drop out. For M2.
+- Entering a chord over existing notes turns every stab into the full chord. It should keep each stab's note count and the top-note contour (D35, FR-E17). Planned right after M2.
 - A chords lane plays entered chords as held blocks. Stab rhythms from the lane's function come in M3 (FR-T1).
 - Shortening a pattern hides notes beyond it without deleting them. They come back when the pattern gets longer again.
 - Song-wide settings (tempo, swing, key, lens) and mute aren't undoable. Only lane edits are.

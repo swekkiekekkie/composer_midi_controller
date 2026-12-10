@@ -74,6 +74,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-E14 | Copy, cut and paste notes (Ctrl+C, Ctrl+X, Ctrl+V), also between lanes. Paste lands at the mouse position, or straight after the copied notes | D29 | Proto |
 | FR-E15 | Pasting into a lane with another function moves the notes by whole octaves into that lane's range | D31 | Proto |
 | FR-E16 | Placing a note plays it on the lane's sound, whether or not the loop is playing: adding a note, clicking one, dragging notes to another pitch, adding a drum hit, entering a chord (its new voicing). Removing stays quiet | D32 | Proto |
+| FR-E17 | Entering a chord over existing notes keeps the number of notes in each stab and the contour of the top notes, only changing pitches to fit the new chord. With no notes there, it adds the lens voicing as now | D35 | Proto, after M2 |
 
 ## Analysis
 

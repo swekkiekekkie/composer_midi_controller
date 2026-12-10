@@ -392,3 +392,9 @@ Yes, build it
 ----------
 
 it took me a while to get what was going on here but you swapped the dark and light colors in the piano roll, making it look like the black keys are entirely misplaced
+
+----------
+
+I don't like the current semantics of setting a span to a chord in a Chords lane, when it already has some notes in there. It should keep intact the number of notes, and also their top note contour. Currently it just changes every occurrence of one or more notes to the chord exactly.
+
+But maybe this should come later. I think it is a good time to start working on M2, while I continue testing the application
