@@ -1,0 +1,185 @@
+# Functional requirements
+
+A first draft, distilled from docs 00–05. Every requirement names its source, so you can trace
+it back to where we decided it. It describes *what* the app does. *How* it looks is in
+[the UX flows doc](07-ux-flows.md).
+
+**Priority:**
+
+- **Proto** is needed for the first prototype, which exists to validate the main ideas below.
+- **Core** is needed for the app to be useful day to day, after the prototype.
+- **Later** is wanted, but not soon.
+
+**Sources** use the IDs from the other docs: D and the requirement IDs from [the brief](00-brief.md),
+P from [design problems](03-design-problems.md), S and F from [scenarios](04-scenarios.md), and
+H, M and R move IDs from [the move sample](05-move-sample.md). "01" means [ideation](01-ideation.md).
+
+---
+
+## What the prototype must validate
+
+These are the ideas everything else rests on. If one fails, the design changes, so the prototype
+tests them before anything else is built.
+
+| # | Idea | Why it's risky | Validated when |
+|---|---|---|---|
+| V1 | Lanes with a function produce fitting material by themselves (D15, D22) | Generated material may sound generic or wrong for the genre | A stab lane and a drum lane sound like house without touching a dial |
+| V2 | Moves on a selection, auditioned as a looping ghost (P1) | The browse-audition-keep loop may feel slow or confusing | You can try three options on a chord in under a minute, by ear |
+| V3 | Effective harmony read across lanes, shown in the analysed chords lane (P3, D17) | The most ambitious engine job (A13) | A bass note changes the reading, and the reading makes sense to your ear |
+| V4 | Clone and elaborate, then compose scenes (D10) | May feel heavier in an app than on the device | You build the S7 arrangement without friction |
+| V5 | Built-in explanations teach without getting in the way (H5, H7) | Too much text, or too little to be useful | The one-line answers are enough most of the time (S9) |
+
+Printing to the OP-XY is the app's purpose, but it isn't a design risk in the same way. It gets a
+throwaway timing test first (02, part 3) and joins at Core.
+
+---
+
+## Song and lanes
+
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| FR-L1 | A song has a key (read from the music or set), a tempo and a song-wide swing amount | P3, D18 | Proto |
+| FR-L2 | Loops are 1, 2 or 4 bars at full precision. Nothing longer for now | D19 | Proto |
+| FR-L3 | You add lanes with a function: chords, bass, lead, drums | D15 | Proto |
+| FR-L4 | More functions, such as pad or arpeggio | F1 | Later |
+| FR-L5 | You select a lane, and anything you enter goes into it | D15 | Proto |
+| FR-L6 | A lane's notes change only when you change that lane, or through an analysed chords edit you sent there | D9, D17 | Proto |
+| FR-L7 | One lens for the whole song | P6 | Proto |
+| FR-L8 | Lenses per lane, several at once, combined by role for rhythm | D13, P6 | Core |
+| FR-L9 | Each lane is played by the app or by the device, with an obvious toggle | F11 | Core |
+
+## Entering and editing notes
+
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| FR-E1 | Enter a chord by name into a chords lane over a span | S1 | Proto |
+| FR-E2 | The entered chord gets a voicing that fits the lens and the section's note count | P5, H8 | Proto |
+| FR-E3 | A piano roll per lane: add, move, resize and delete notes | U1 | Proto |
+| FR-E4 | Move or delete a whole chord stab as one unit | D22 | Proto |
+| FR-E5 | A step grid for drum lanes, with accents | S4 | Proto |
+| FR-E6 | Notes are the only truth. Chord spans are markers over them | P2 | Proto |
+| FR-E7 | Play notes or chords in from the OP-XY or another keyboard, into the selected lane, with partial quantise | S3, 01 | Core |
+| FR-E8 | Always-on capture: keep the last few bars you played, even if nothing was armed | S5 | Core |
+| FR-E9 | Chord capture into a "last played" slot that you place yourself | S11 | Core |
+| FR-E10 | A chord you played or placed by hand keeps its exact voicing. Moves keep it or ask first | F21 | Core |
+| FR-E11 | Set harmonic rhythm (how often chords change) by hand | S3 | Core |
+
+## Analysis
+
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| FR-A1 | Read the effective harmony from all sounding lanes, summarised per span | P3 | Proto |
+| FR-A2 | Show multiple readings where the harmony is ambiguous, most likely first | S1, A1 | Proto |
+| FR-A3 | An analysed chords lane shows the reading | D17, F15 | Proto |
+| FR-A4 | You can edit the analysed chords lane and pick which lanes the change reaches | D17 | Proto |
+| FR-A5 | After such an edit, clashes in the affected lanes are marked, with options: nearest chord tone, keep, redo that span | D17, S9 | Proto |
+| FR-A6 | Notes are coloured by how they fit the effective harmony, and colouring can be switched off | 01, F13 | Proto |
+| FR-A7 | Read a key from a melody alone, with weaker alternatives listed | S3 | Core |
+| FR-A8 | The reading follows the scene you're hearing | F12 | Core |
+| FR-A9 | Mark which notes are structural, to correct the reading | P3, S3 | Later |
+
+## Moves and previews
+
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| FR-M1 | Moves are data, written to the template in 05 | 05, A7 | Proto |
+| FR-M2 | Asking for moves on a selection lists the ones that apply, grouped by family | P1, T3 | Proto |
+| FR-M3 | A move plays as a ghost, looping in context. You compare it with the original, then keep or discard it | 01, P1 | Proto |
+| FR-M4 | Kept moves become ordinary notes straight away | D3, S2 | Proto |
+| FR-M5 | Decoration moves act on the whole selection in one action | F18 | Proto |
+| FR-M6 | A first catalogue of about 12 moves: H1, H2, H4, H5, H20, R1, R2, R5, M1, M4, M9, R11 | 05 | Proto |
+| FR-M7 | Pairings can be switched on during a preview | P1 | Core |
+| FR-M8 | Ordering from familiar to adventurous. Moves that don't apply are greyed out with the reason | T3 | Core |
+| FR-M9 | Search the whole catalogue by name | 01 §7 | Core |
+| FR-M10 | Lenses contribute their own moves | D22, R11 | Core |
+| FR-M11 | Plain-word labels on every move and route | S11 | Proto |
+
+## Generators and tools
+
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| FR-T1 | A lane plays fitting material from its function and lens: stab rhythms, drum patterns, comping | D22 | Proto |
+| FR-T2 | Re-roll, with locks on parts you want to keep | R9, S4 | Proto |
+| FR-T3 | Re-rolls have their own short history | F17 | Proto |
+| FR-T4 | Build against another lane, with other lanes' hits shown faintly | R10, P2 | Proto |
+| FR-T5 | Skeleton from chords for a lead or bass lane | M9 | Proto |
+| FR-T6 | Detour planner with a fixed start and end, routes grouped by strategy, within one loop | H24, S11 | Proto |
+| FR-T7 | Density and syncopation as tweaks on a lane's rhythm | R6 | Core |
+| FR-T8 | Harmonise a selected melody, reusing the planner's routes | S3 | Core |
+| FR-T9 | Spice dial that respects note count | H23, H8 | Core |
+| FR-T10 | Variation with a period longer than the loop is offered as a clone | F19 | Core |
+| FR-T11 | When something is outside what notes can do, the app says so | F20 | Core |
+| FR-T12 | Chord pads, opened when you ask | S5, D21 | Later |
+| FR-T13 | Walking bass | S2 | Later |
+| FR-T14 | Tension curve | R8 | Later |
+
+## Patterns and scenes
+
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| FR-P1 | Each lane holds patterns. Clone the current one in a single action | D10 | Proto |
+| FR-P2 | A scene grid: one pattern per lane per scene | F14 | Proto |
+| FR-P3 | Switching patterns or scenes while playing takes effect at the next loop boundary | P7 | Proto |
+| FR-P4 | More than 9 patterns per lane in the app. Only those you print need to fit the device | P4 | Core |
+| FR-P5 | When a lane no longer fits another (after a length change), offer to regenerate now or add a to-do | D24 | Core |
+
+## Playback and sound
+
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| FR-S1 | Loop playback with play and stop. Nothing requires stopping | J1 | Proto |
+| FR-S2 | MIDI out to the OP-XY, one channel per lane, scheduled ahead with timestamps | D4, A9 | Proto |
+| FR-S3 | A small browser sound set: keys, stab, pad, bass, pluck and a drum kit, matched to the lens | D4, D23 | Proto |
+| FR-S4 | Without the device, everything plays through browser sounds, with one notice | S12 | Core |
+| FR-S5 | Follow the OP-XY's clock | S6 | Core |
+
+## Printing to the OP-XY
+
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| FR-R1 | Print a pattern to a track and pattern: show the device checklist, follow the device clock, send exactly one pass, end notes cleanly | S6 | Core |
+| FR-R2 | Decide how notes crossing the loop point are handled | S6 | Core |
+| FR-R3 | Print state per pattern, with "changed since print" markers | F22 | Core |
+| FR-R4 | Fit longer passages using the device's scale, with a density check while you edit | S6, F7 | Later |
+
+## Explanations
+
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| FR-X1 | Ask "why?" on any chord, note or move, including ones you entered yourself | 01 §6 | Proto |
+| FR-X2 | A one-line answer first, with a longer one only on request | E1, S9 | Proto |
+| FR-X3 | Nothing explains itself unless you ask | D21, H7 | Proto |
+| FR-X4 | Hear your bars with and without a change | 01 §6 | Core |
+
+## History and saving
+
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| FR-H1 | Undo per lane | F17 | Proto |
+| FR-H2 | Automatic saving in the browser | F22 | Proto |
+| FR-H3 | A to-do list, where each item takes you to the spot | D24, F22 | Core |
+| FR-H4 | Export and import a song file | F22 | Core |
+| FR-H5 | Recently rejected ghosts stay available for a while | F17 | Later |
+
+---
+
+## Constraints
+
+Not features, but every feature has to respect them.
+
+- **Firefox** is the main browser (D5).
+- **Usable by mouse alone**, with the keyboard as acceleration (D7).
+- **No LLM.** The engine is deterministic, with a curated catalogue (D1).
+- **No cascades** apart from analysed chords edits you send yourself (D9, D17).
+- **No meters.** Limits appear only when you run into them (D11).
+- **Nothing appears unasked** (D21).
+- **Timing** must be tight enough that the OP-XY records what you heard (A9).
+
+## Open questions
+
+- **The name for a lane's "function".** Role, function or intent?
+- **Undo per lane** is my reading of S8. Does it match how you'd expect undo to work?
+- **How the detour planner fits in 4 bars.** Within one loop it only fills gaps, which is enough
+  for S11 but not for H3's "2 extra bars". That waits for long passages (D19).
+- **The prototype catalogue** in FR-M6 is my pick. It favours moves that test the mechanisms over
+  moves that sound most interesting.

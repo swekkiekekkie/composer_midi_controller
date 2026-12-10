@@ -6,7 +6,11 @@ exact words are in [the input log](input-log.md).
 
 ## Working agreements
 
-- Design carefully before implementing. Not ready for implementation yet.
+- Design carefully before implementing. Not ready for implementation yet, but the next
+  phase is aimed at a prototype: more scenarios, functional requirements, and UX flows
+  and UI designs.
+- You aren't knowledgeable on music theory, so theory-heavy material (like the move
+  sample) is hard for you to review. Your ear is the check there.
 - Expect to iterate and to throw away ideas. We won't get it right the first try.
 - Collaborative: you read along and give input, so I shouldn't run too far alone.
 - Commit every turn in which files are edited. Update documents in place, with no
@@ -64,6 +68,17 @@ isn't your area of knowledge.
 | D12 | **Mood axes are cut.** They overlap with lenses. |
 | D13 | Multiple lenses per layer are wanted, as well as different lenses across layers. |
 | D14 | Chord rhythm splits into spans (harmony) and articulation and anticipation (rhythm). |
+| D15 | **Lanes are instruments with a function** (chords, bass, lead, drums…; the name "function" isn't final). The function decides what a lane generates and offers. You select a lane, then enter notes into it. |
+| D16 | Harmony and melody don't split cleanly. A bass line is a melody, and a melody can hold a little harmony. |
+| D17 | **An analysed chords lane** shows the harmony read from all lanes. You can edit it, and you choose per edit which lanes the change reaches. This is the one deliberate exception to D9. When such an edit badly affects a melody, the app shows it and offers ways to resolve it. |
+| D18 | **Swing is a song-wide setting.** |
+| D19 | **Long passages are deferred.** Design for loops of at most 4 bars at full precision for now. |
+| D20 | **No jam mode.** If something doesn't suit live playing, you just don't use it then. Pausing and jumping in the music aren't priorities. |
+| D21 | **Nothing appears unless you ask for it.** Picking a lens doesn't open tools on its own. A clear UI matters more than a clever one. |
+| D22 | Rhythm is never only dials. A lane's function and lens produce an idiomatic rhythm, you can edit directly (single notes or a whole chord stab), and lenses contribute their own moves. |
+| D23 | Browser sounds: a small set with enough variety to fit the genres. The OP-XY's sounds are chosen on the device. |
+| D24 | When a lane breaks because another changed length, the app offers to regenerate it now or put it on a to-do list. You choose. |
+| D25 | Scenarios only use mechanisms described in other docs, or mark a gap. Write many more of them. Later, turn them into end-to-end tests with a screenshot per step. |
 
 ## Requirements
 
@@ -203,7 +218,8 @@ Confirmed by you, and taking priority over anything I found online.
 - 24 voices device-wide.
 - 4 bars / 64 steps, with track scale stretching steps. **The limit is mostly about
   density:** notes can still sit in the steps you "lose", so stretching doesn't cost a
-  level of syncopation.
+  level of syncopation. Example: 48 steps at x4 give 12 bars, with at most one note event
+  per step (a chord counts as one event).
 - Incoming MIDI is recorded while recording is armed. Validated with an e-piano and
   with Web MIDI.
 - Quantisation on recording is optional and continuous, 0–100. There's also a master

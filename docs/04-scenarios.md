@@ -1,6 +1,6 @@
 # Scenario walkthroughs
 
-Seven imagined sessions, written to find where the concepts break before any UI gets
+Twelve imagined sessions, written to find where the concepts break before any UI gets
 drawn. They assume the current proposals in [the design problems doc](03-design-problems.md),
 so they test those proposals and don't confirm them. More will follow, because they've been the
 best tool so far for making design decisions.
@@ -336,6 +336,184 @@ to a 4-bar loop.
 
 ---
 
+## S8. Changing your mind all evening
+
+*Tests: history, undo across lanes, clones as save points, re-roll history.*
+
+**Goal:** a 4-bar house loop, while you keep second-guessing yourself.
+
+1. **Start.** Lens: house (P6). Two lanes, drums and chords (F1). In the chords lane you enter:
+
+   ```
+   | C | Am | Dm | G |
+   ```
+
+2. **Try an ending.** You select the G in bar 4 and audition two ghosts (P1). One is D♭7 (H1), a
+   chord that slides into the C at the top of the loop by a half step. The other replaces bars 3–4
+   with Fm7 B♭7 (H4), a softer, darker way back to C. You keep D♭7.
+3. **Re-roll the drums.** You re-roll the drums six times (R9). The second roll was the best, and
+   you want it back.
+4. **Undo.** You press undo. Which change does it take back: the last drum roll, or the D♭7 from
+   before that? You expected the drum roll, because that's the lane you're in.
+5. **Regret.** Ten minutes later you want the Fm7 B♭7 version after all, but D♭7 has been under a
+   lot of other edits since.
+6. **Save points.** From now on you clone before anything risky (P4). Chords 1 keeps D♭7, and
+   Chords 2 gets the H4 ending. You swap between them in the scene while it loops, to compare.
+
+**Findings:**
+
+- **Undo per lane feels more natural than one global history.** With no cascades, each lane's
+  changes are independent, so the lane you're in is the obvious scope. See F17.
+- **Re-rolls need their own short history.** "The one from two rolls ago" was the actual question
+  in step 3, and undo answers it badly. P1 already hints at this.
+- **A clone is the save point,** and swapping patterns in a scene is the comparison. It's the same
+  action as previewing, at a larger scale. That makes P4 carry more weight than expected.
+- **A ghost you didn't keep is gone.** In step 5 you wanted a rejected option back. Keeping recent
+  rejected ghosts for a while might be cheap and useful. See F17.
+
+---
+
+## S9. Old jazz: a melody built on the chords
+
+*Tests: building a melody from chords (M1), decoration across a selection, keep pitch, F15.*
+
+**Goal:** a 4-bar swing tune with a simple lead line, by someone who doesn't know the theory.
+
+1. **Lanes and chords.** Lens: jazz, old (P6). Song swing on (R7). Two lanes, chords and lead. In
+   the chords lane you enter:
+
+   ```
+   | C6 | A7 | Dm7 | G7 |
+   ```
+
+   The chords lane comps in a swing rhythm from the lens (gap, same as S2).
+2. **Skeleton.** You select the lead lane and ask for a skeleton (M9). You get one long note per
+   bar, each the note that best defines its chord: **E | C♯ | F | B**. It sounds plain but already
+   fits.
+3. **Decorate.** You select all four bars and add passing tones (M1) in one action, so the gaps
+   between skeleton notes fill with stepwise notes. Into bar 3's F you add an enclosure (M4):
+   G, E, then F, circling in from above and below.
+4. **Change a chord.** In the chords lane, you swap A7 for E♭7 (H1). The lead doesn't change (01,
+   keep the pitch). The C♯ is now the same pitch as D♭, which belongs to E♭7, so its colour stays
+   "fits". You hear a new chord under an unchanged line, and it works.
+5. **Edit through the analysed chords lane.** In the analysed chords lane you set bar 3 to Fm7,
+   and you choose to apply it to the chords and the lead (F15). The chords lane takes Fm7. In the
+   lead, the E from the enclosure now clashes with the E♭ in Fm7. The app marks it and offers:
+   move it to E♭, keep it, or redo the decoration in bar 3. You move it to E♭.
+6. **Ask.** You ask on the A7 why it's there. The short answer: "it borrows the pull of a dominant
+   to lead into Dm7". You don't open the longer explanation.
+
+**Findings:**
+
+- **Skeleton then decorate is the easiest melody path for you,** because each step is one choice
+  and the theory stays hidden. It needs M1 and M4 to act on a whole selection. See F18.
+- **Keeping the pitch made the chord swap a discovery,** as hoped in 01.
+- **The analysed chords lane worked as an editing surface** for a change that should reach two
+  lanes. The resolution offer was short and concrete.
+- **The resolution options need defining:** nearest chord tone, keep, regenerate this span. Are
+  there more? See F15.
+- **Explanations at level 1 were enough here.** One sentence, no panel.
+
+---
+
+## S10. Techno: one chord and a lot of patience
+
+*Tests: stasis, lens moves (R11, R12), variation longer than the loop.*
+
+**Goal:** a hypnotic techno loop on a single chord, with variation over time.
+
+1. **Lanes.** Lens: techno (P6) on everything. Three lanes: drums, bass and stab. The drums lane
+   starts with four on the floor and offbeat hats (R2).
+2. **One chord.** In the stab lane you enter Fm7 and keep it for all 4 bars. The analysed chords
+   lane shows one chord. Nothing suggests adding more (T14).
+3. **Bass.** In the bass lane you ask for 3 hits spread over 8 steps (R3), all on F (H16, a held
+   bass note). It locks against the kick.
+4. **Variation.** You ask for periodic variation on the drums (R11): small extra kicks every 2nd
+   bar, a bigger change every 4th. Then you ask for an even bigger change every 8th bar. That
+   doesn't fit in a 4-bar pattern. The app says so and offers to make it a clone instead: Drums 2,
+   with the big change, to alternate with Drums 1 in scenes.
+5. **Movement.** The interest should come from the stab slowly opening up. That's a filter on the
+   OP-XY, outside the app, and the app doesn't treat the loop as unfinished.
+6. **Backspin.** You ask for a backspin (R12) at the end of Drums 2. The app says it can't do that
+   with notes, and that it would need an effect on the device.
+
+**Findings:**
+
+- **Stasis held again.** One chord, and the app had nothing to push.
+- **Variation longer than the loop turns into the ladder.** An 8-bar period became a clone plus
+  scenes (P4), which fits how you work and stays inside the 4-bar limit. See F19.
+- **The app should say plainly when something is outside notes,** like a backspin or a filter
+  sweep, instead of offering a poor imitation. See F20.
+- **Lens moves showed up where they belong:** R11 in the drum lane's moves, offered by the techno
+  lens.
+
+---
+
+## S11. A chord found on the device, then building backward
+
+*Tests: chord capture (01), building backward (01), the planner over short lengths, voicing first.*
+
+**Goal:** you stumble on a chord you love while playing the OP-XY, and want a loop that arrives at
+it.
+
+1. **Capture.** Noodling on the OP-XY with the app open, you play E♭ G B♭ D. The app names it,
+   E♭maj7, and keeps it in a "last played" slot. It doesn't place it anywhere until you choose
+   where (F16).
+2. **Place it.** In the chords lane you put it in bar 4, exactly as you played it. You enter Cm in
+   bar 1 and leave bars 2–3 empty.
+3. **Plan the way there.** You select bars 1–4 and open the detour planner (H24) with a fixed start
+   and a fixed destination. It offers routes for the two empty bars:
+
+   | Route | Bars 2–3 | In plain words |
+   |---|---|---|
+   | The standard way in | Fm7 → B♭7 | The most common two-chord lead-in |
+   | Borrowed brightness | A♭maj7 → B♭ | Warmer, more open |
+   | Chromatic slide | Fm7 → E7 | The last chord slides down a half step into E♭maj7 (H1) |
+
+4. **Pick by ear.** You don't know what any of this means, so you audition all three and keep the
+   chromatic slide. The route names stick a little.
+5. **Voicing.** The new chords are voiced to lead smoothly into your captured voicing, which stays
+   untouched (P5).
+
+**Findings:**
+
+- **Chord capture needs a target,** and asking for one fits F16. A "last played" slot is a simple
+  answer.
+- **Captured voicing is precious.** Moves acting on it should keep it, or ask before changing it.
+  See F21.
+- **Build backward is just the planner with a fixed end,** as 01 predicted. It worked inside a
+  single 4-bar loop.
+- **Plain-word route labels teach by repetition.** You learnt a name by picking it, without
+  reading anything.
+
+---
+
+## S12. The next evening, without the device
+
+*Tests: saving, working without the OP-XY, print state, the to-do list (D24).*
+
+**Goal:** continue the S7 song on a laptop, with the OP-XY at home.
+
+1. **Open.** The app opens the song where you left it, with nothing to load or save by hand.
+2. **No device.** The app notices the OP-XY is missing. Lanes that the device played (F11) now play
+   through the browser's preview sounds. A small notice says so, once.
+3. **To-do list.** Yesterday's to-do list has one item: "Lead 1 clashes with Chords 3b in scene 4"
+   (S7). You open it, it takes you to bar 4 of the lead, and you pick the nearest chord tone (F15).
+4. **New pattern.** You clone Drums 3 into Drums 4 and add a bigger variation (R11).
+5. **Print state.** The scene grid marks Lead 1 and Drums 4 as changed since the last print.
+6. **Back home.** You connect the OP-XY, and the app lists those two patterns to print. You print
+   them one at a time (S6).
+
+**Findings:**
+
+- **Saving was never discussed.** It should be automatic, with no save button to forget. See F22.
+- **Working without the device must be graceful:** fall back to browser sounds, say so once, and
+  carry on.
+- **Print state belongs to patterns, not lanes,** because patterns are what get printed. See F22.
+- **The to-do list needs a place in the UI,** and each item should take you to the spot. See F22.
+
+---
+
 ## Combined findings
 
 ### New problems
@@ -441,6 +619,31 @@ current scene's reading.
 Choosing a lens and a groove doesn't mean you want chord pads. You might be about to do something else
 (S5). Tools open when you open them. A clear UI matters more than a clever one.
 
+**F17. Undo follows the lane, and rejected options linger a while.**
+With no cascades, the natural undo scope is the lane you're working in (S8). Re-rolls get their own
+short history. Recently rejected ghosts could stay available for a while, so changing your mind
+back is cheap. Clones remain the real save points (P4).
+
+**F18. Melody decoration acts on a selection.**
+Applying a passing tone note by note is too small a move (H10). Decoration moves apply across
+whatever is selected in one action (S9).
+
+**F19. Variation longer than the loop becomes the ladder.**
+With 4-bar loops (D19), anything with a longer period becomes a clone plus scenes (S10). That
+reuses P4, so no new concept is needed.
+
+**F20. Say so when something is outside notes.**
+Filter sweeps, backspins and sound changes happen on the device. The app should say that plainly
+instead of imitating them badly (S10).
+
+**F21. Captured voicings are kept.**
+A chord you played keeps its exact notes. Moves that touch it should keep the voicing or ask
+first (S11).
+
+**F22. The song outlives the session.**
+Automatic saving, a graceful fallback without the device, print state per pattern, and a to-do list
+with a place in the UI (S12).
+
 ### Concepts that held up
 
 - **F8. Routes replace the matrix.** Detours and harmonisation shared one idea without a big visual grid.
@@ -460,12 +663,17 @@ Choosing a lens and a groove doesn't mean you want chord pads. You might be abou
 | Harmonise a melody | S3 | A goal-seeking tool reusing H24's routes |
 | Chord pads | S5 | A tool of its own (P7) |
 | Analysed chords lane | S1, S7 | F15, to be written up in 03 |
+| Undo scope and re-roll history | S8 | F17 |
+| Resolution options after an analysed chords edit | S9 | F15 |
+| Last-played slot for chord capture | S11 | 01 has chord capture, but not where it lands |
+| Saving, device fallback, print state, to-do list | S12 | F22 |
 
 ### Not tested yet
 
-- A session where you change your mind often, which would stress history.
 - Whether suggestions built against other lanes (P2, option C) feel connected enough.
-- Old jazz or techno. S1 and S2 aren't representative of those lenses.
+- Two lenses that disagree, like two lenses wanting different kicks (P6).
+- Setting harmonic rhythm by hand (S3).
+- Building a bass line as a melody, beyond walking bass.
 - Learning over time, with repeated sessions.
 - Any actual sound. None of this has been heard, so every "it works" here is on paper.
 

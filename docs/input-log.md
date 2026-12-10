@@ -273,3 +273,13 @@ F15: open question: I think if the user uses the analysed chords lane to edit th
 ----
 
 I'm reading P2, option C next and after that 05. I really liked this document. We should do a lot more of these scenarios as I think they are really good for helping us make design decisions. We should make sure the scenarios in this document always uses moves/mechanisms that are outlined in other documents such as 05 (which I have not read yet). Also, I was thinking, later on, when we actually get to prototyping, we could turn all of these scenarios into e2e testing procedures, to make sure our prototype supports all of them, and we could have it take a screenshot after every scenario step, so that they can easily be visually inspected. Just an idea for later but I want you to write that down somewhere.
+
+---
+
+## Turn 7: more scenarios, requirements, UX flows
+
+**Commit:** (pending)
+
+Ok I have read everything and am now happy with how documents 00-05 look. However I must say on 05, even though I read all of it, i understood not nearly all of it, as I am not knowledgeable on music theory.
+
+That being said. I want to move on. I think we should 1. draft more scenarios for 04, 2. start drafting a list of functional requirements based on our bluesky ideation and design ideas so far, and 3. we should start thinking about UX flows and UI designs, so we get started on making a prototype soon, and validating the main ideas.
