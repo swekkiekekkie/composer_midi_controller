@@ -67,6 +67,7 @@ export function PianoRoll({ lane }: { lane: Lane }) {
   // Note colours by fit with the harmony (FR-A6), and notes marked as clashes after an edit
   // through the analysed chords lane (FR-A5).
   const showFit = useApp((s) => s.showFit);
+  const rhythmSource = useApp((s) => s.rhythmSources[lane.id]);
   const harmony = useHarmony();
   const fits = showFit ? laneFits(lane, harmony, cycle) : new Map();
   const pending = useApp((s) => s.pendingClashes);
@@ -282,14 +283,21 @@ export function PianoRoll({ lane }: { lane: Lane }) {
     });
   const marqueeIds = new Set(drag?.kind === 'marquee' ? notesInBox(drag) : []);
 
-  // Onsets of the other lanes, for context.
+  // Onsets of the other lanes, faintly, for context (FR-T4). The lane this one builds against
+  // shows stronger.
   const otherOnsets = new Set<Tick>();
+  const referenceOnsets = new Set<Tick>();
   for (const other of song.lanes) {
-    if (other.id === lane.id) continue;
+    if (other.id === lane.id || other.muted) continue;
     const otherPattern = currentPattern(other);
     const otherLength = patternTicks(otherPattern);
+    const isReference = rhythmSource?.kind === 'against' && rhythmSource.laneId === other.id;
     for (const at of repeatOffsets(otherLength, cycle))
-      for (const n of otherPattern.notes) if (n.start < otherLength) otherOnsets.add(at + n.start);
+      for (const n of otherPattern.notes) {
+        if (n.start >= otherLength) continue;
+        otherOnsets.add(at + n.start);
+        if (isReference) referenceOnsets.add(at + n.start);
+      }
   }
 
   const rows = [];
@@ -318,9 +326,16 @@ export function PianoRoll({ lane }: { lane: Lane }) {
 
   return (
     <div className="piano-roll" ref={boxRef}>
-      <svg className="roll-context" width={width} height={6} aria-hidden="true">
+      <svg className="roll-context" width={width} height={8} aria-hidden="true">
         {[...otherOnsets].map((tick) => (
-          <rect key={tick} x={xOf(tick)} y={0} width={Math.max(1, stepWidth * 0.3)} height={6} />
+          <rect
+            key={tick}
+            className={referenceOnsets.has(tick) ? 'ref' : ''}
+            x={xOf(tick)}
+            y={0}
+            width={Math.max(2, stepWidth * 0.4)}
+            height={8}
+          />
         ))}
       </svg>
       <div className="roll-scroll" ref={scrollRef} style={{ height: VIEW_HEIGHT }}>
@@ -382,9 +397,12 @@ export function PianoRoll({ lane }: { lane: Lane }) {
                     'roll-note',
                     fits.has(n.id) ? `fit-${fits.get(n.id)}` : '',
                     markedIds.has(n.id) ? 'marked' : '',
+                    n.locked ? 'locked' : '',
                     selected ? 'selected' : '',
                   ].join(' ')}
                   data-note-id={n.id}
+                  data-start={n.start}
+                  data-pitch={n.pitch}
                   x={xOf(n.start) + 0.5}
                   y={yOf(n.pitch) + 0.5}
                   width={w}

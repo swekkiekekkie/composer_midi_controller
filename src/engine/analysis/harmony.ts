@@ -56,7 +56,7 @@ export const WEIGHT = {
   lead: 0.6,
   /** Chords and bass lanes count fully. */
   chordsOrBass: 1,
-  /** Extra factor for a note starting off the beat and lasting at most one 16th: a passing note. */
+  /** Extra factor for a note starting off the beat and lasting at most one 16th: a passing note. Not for chords lanes, where that's a stab. */
   passing: 0.3,
   /** A pitch class counts when its weight per beat reaches this. */
   threshold: 0.25,
@@ -114,7 +114,8 @@ function beatSoundings(song: Song, cycle: Tick): Sounding[] {
       if (note.start >= length) continue; // beyond a shortened pattern: silent
       const noteEnd = Math.min(note.start + note.duration, length);
       let factor = isLead ? WEIGHT.lead : WEIGHT.chordsOrBass;
-      if (note.start % TICKS_PER_BEAT !== 0 && noteEnd - note.start <= TICKS_PER_STEP) factor *= WEIGHT.passing;
+      // A short offbeat note in a chords lane is a stab, not a passing note.
+      if (lane.function !== 'chords' && note.start % TICKS_PER_BEAT !== 0 && noteEnd - note.start <= TICKS_PER_STEP) factor *= WEIGHT.passing;
       const pc = mod12(note.pitch);
       for (let offset = 0; offset < cycle; offset += length) {
         const start = offset + note.start;

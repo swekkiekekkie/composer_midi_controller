@@ -110,11 +110,11 @@ throwaway timing test first (02, part 3) and joins at Core.
 
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
-| FR-T1 | A lane plays fitting material from its function and lens: stab rhythms, drum patterns, comping | D22 | Proto |
-| FR-T2 | Re-roll, with locks on parts you want to keep | R9, S4 | Proto |
-| FR-T3 | Re-rolls have their own short history | F17 | Proto |
-| FR-T4 | Build against another lane, with other lanes' hits shown faintly | R10, P2 | Proto |
-| FR-T5 | Skeleton from chords for a lead or bass lane | M9 | Proto |
+| FR-T1 | A lane plays fitting material from its function and lens: stab rhythms, drum patterns, comping. Built in M3: chords enter in the lens's rhythm, and re-rolls draw on the lens's grooves and rhythms | D22, D36 | Proto |
+| FR-T2 | Re-roll, with locks on parts you want to keep: notes, drum hits and drum rows. Anchors from the lens stay too | R9, S4, F6, D36 | Proto |
+| FR-T3 | Re-rolls have their own short history: the last 8, one click each | F17 | Proto |
+| FR-T4 | Build against another lane (double, sparser, fill gaps, answer), with other lanes' hits shown faintly | R10, P2 | Proto |
+| FR-T5 | Skeleton from chords for a lead or bass lane: guide tones for a lead, roots for a bass | M9 | Proto |
 | FR-T6 | Detour planner with a fixed start and end, routes grouped by strategy, within one loop | H24, S11 | Proto |
 | FR-T7 | Density and syncopation as tweaks on a lane's rhythm | R6 | Core |
 | FR-T8 | Harmonise a selected melody, reusing the planner's routes | S3 | Core |

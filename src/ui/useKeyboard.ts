@@ -5,7 +5,8 @@
  * Space: play or stop. Delete/Backspace: delete the selection. Escape: clear the selection.
  * Ctrl+Z / Ctrl+Shift+Z (or Ctrl+Y): undo and redo in the focused lane.
  * Ctrl+C / Ctrl+X / Ctrl+V: copy, cut and paste notes (see state/clipboard.ts).
- * Ctrl+A: select every note in the focused lane.
+ * Ctrl+A: select every note in the focused lane. L: lock or unlock the selected notes.
+ * R: re-roll the focused lane.
  * Ctrl+S: save the song to a file. Ctrl+O: open a song from the library. (Ctrl+N can't be
  * used: the browser keeps it for a new window.)
  */
@@ -13,7 +14,7 @@
 import { useEffect } from 'react';
 import { togglePlay } from '../audio/transport';
 import { clearSpan } from '../engine/model/chords';
-import { deleteNotes } from '../engine/model/notes';
+import { toggleLock, deleteNotes } from '../engine/model/notes';
 import { currentPattern } from '../engine/model/types';
 import { copySelection, cutSelection, paste } from '../state/clipboard';
 import { saveToFile } from '../state/songs';
@@ -61,6 +62,11 @@ export function useKeyboard(): void {
         else if (sel.kind === 'span') state.changeLane(sel.laneId, (l) => clearSpan(l, sel.start, sel.end));
         else return; // the analysed chords lane has nothing to delete
         state.select(null);
+      } else if (!mod && e.key.toLowerCase() === 'l' && state.selection?.kind === 'notes') {
+        const sel = state.selection;
+        state.changeLane(sel.laneId, (l) => toggleLock(l, sel.noteIds));
+      } else if (!mod && e.key.toLowerCase() === 'r' && state.focusedLaneId) {
+        state.reroll(state.focusedLaneId);
       } else if (mod && e.key.toLowerCase() === 'z' && state.focusedLaneId) {
         e.preventDefault();
         if (e.shiftKey) state.redoLane(state.focusedLaneId);

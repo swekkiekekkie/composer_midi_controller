@@ -76,3 +76,37 @@ export function analysedNames(page: Page) {
 export function rollNotes(page: Page) {
   return page.locator('.piano-roll .roll-note:not(.repeat)');
 }
+
+/** The onset ticks of the focused piano roll's notes, sorted, without duplicates. */
+export async function rollOnsets(page: Page): Promise<number[]> {
+  const starts = await rollNotes(page).evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-start'))));
+  return [...new Set(starts)].sort((a, b) => a - b);
+}
+
+/** The pitches in the focused piano roll, sorted, without duplicates. */
+export async function rollPitches(page: Page): Promise<number[]> {
+  const pitches = await rollNotes(page).evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-pitch'))));
+  return [...new Set(pitches)].sort((a, b) => a - b);
+}
+
+/** Steps (16ths) to ticks. */
+export const steps = (...s: number[]) => s.map((n) => n * 24);
+
+/** The steps (1-based, as labelled) where a drum row has a hit. */
+export async function drumRow(page: Page, row: string): Promise<number[]> {
+  const labels = await page
+    .locator(`[role="gridcell"][aria-pressed="true"]`)
+    .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''));
+  return labels
+    .filter((l) => l.startsWith(`${row} step `) && !l.includes('(repeat)'))
+    .map((l) => Number(/step (\d+)/.exec(l)![1]))
+    .sort((a, b) => a - b);
+}
+
+/** Every hit in the drum grid, as "Row step N" labels: a fingerprint of the groove. */
+export async function drumHits(page: Page): Promise<string[]> {
+  const labels = await page
+    .locator(`[role="gridcell"][aria-pressed="true"]`)
+    .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''));
+  return labels.filter((l) => !l.includes('(repeat)')).map((l) => l.replace(' (locked)', ''));
+}

@@ -158,3 +158,32 @@ export function toggleHit(lane: Lane, pitch: number, start: Tick, duration: Tick
   const velocity = existing.velocity >= ACCENT_VELOCITY ? NORMAL_VELOCITY : ACCENT_VELOCITY;
   return updateNotes(lane, (n) => ({ ...n, velocity }), [existing.id]);
 }
+
+/**
+ * Lock or unlock notes for re-rolls (FR-T2). If any of them is unlocked, all get locked;
+ * otherwise all get unlocked.
+ */
+export function toggleLock(lane: Lane, ids: Iterable<Id>): Lane {
+  const target = new Set(ids);
+  const lock = currentPattern(lane).notes.some((n) => target.has(n.id) && !n.locked);
+  return updateNotes(
+    lane,
+    (n) => {
+      if (lock) return { ...n, locked: true };
+      const unlocked = { ...n };
+      delete unlocked.locked;
+      return unlocked;
+    },
+    target,
+  );
+}
+
+/** Lock or unlock a drum row: a re-roll then keeps its hits and rests (S4, step 4). */
+export function toggleRowLock(lane: Lane, pitch: number): Lane {
+  return withPattern(lane, (p) => {
+    const rows = new Set(p.lockedRows ?? []);
+    if (rows.has(pitch)) rows.delete(pitch);
+    else rows.add(pitch);
+    return { ...p, lockedRows: [...rows].sort((a, b) => a - b) };
+  });
+}

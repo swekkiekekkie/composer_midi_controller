@@ -49,7 +49,7 @@ function freeChannel(song: Song): number {
 export function lensDrumNotes(lens: Lens, loopBars: LoopBars): Note[] {
   const notes: Note[] = [];
   for (const row of DRUM_ROWS) {
-    const steps = lens.drums[row.id];
+    const steps = lens.groove[row.id]?.[0];
     if (!steps) continue;
     for (let bar = 0; bar < loopBars; bar++) {
       [...steps].forEach((ch, step) => {

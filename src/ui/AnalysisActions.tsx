@@ -7,14 +7,15 @@
  * aren't, since the bass usually decides the chord rather than following it.
  *
  * `ClashActions`: after such an edit, the marked notes wait for a choice: move them to the
- * nearest chord tone, keep them, or redo the span (redo needs the generators of M3).
+ * nearest chord tone, keep them, or redo the span (a new skeleton note, or the new root for a bass).
  */
 
 import { useState } from 'react';
 import { audition } from '../audio/audition';
 import { applyAnalysedChord, moveToChordTones, notesInSpan } from '../engine/analysis/apply';
+import { redoSpan } from '../engine/generators/generate';
 import { currentPattern } from '../engine/model/types';
-import { getLens } from '../engine/lenses/lenses';
+import { entryRhythm, getLens } from '../engine/lenses/lenses';
 import { fromChordRef, toChordRef } from '../engine/model/chords';
 import { TICKS_PER_BAR, TICKS_PER_BEAT, formatPosition, type Tick } from '../engine/model/time';
 import { formatChord, parseChordSymbol } from '../engine/theory/chord';
@@ -47,7 +48,7 @@ export function AnalysisActions({ selection }: { selection: Extract<Selection, {
         if (chosen.size === 0) return setError('Pick at least one lane');
         setError(null);
         const store = getAppStore().getState();
-        const result = applyAnalysedChord(store.song.lanes, chosen, selection.start, selection.end, chord, getLens(lensId).texture);
+        const result = applyAnalysedChord(store.song.lanes, chosen, selection.start, selection.end, chord, getLens(lensId).texture, entryRhythm(getLens(lensId)));
         for (const lane of result.changed) store.changeLane(lane.id, () => lane);
         const firstChords = result.changed[0];
         if (firstChords) {
@@ -116,7 +117,13 @@ export function ClashActions({ pending }: { pending: PendingClashes }) {
         Nearest chord tone
       </button>
       <button onClick={() => store.setPendingClashes(null)}>Keep</button>
-      <button disabled title="Redoing a span needs the generators that come with M3">
+      <button
+        title="Replace what's in this span: a bass moves to the new root, a lead gets one guide tone of the new chord"
+        onClick={() => {
+          for (const clash of pending.clashes) store.changeLane(clash.laneId, (l) => redoSpan(l, pending.start, pending.end, chord));
+          store.setPendingClashes(null);
+        }}
+      >
         Redo {barsLabel(pending.start, pending.end)}
       </button>
     </div>

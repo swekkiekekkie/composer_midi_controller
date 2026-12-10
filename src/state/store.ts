@@ -14,8 +14,12 @@ import { useStore } from 'zustand';
 import { createLane, createSong } from '../engine/model/song';
 import type { Tick } from '../engine/model/time';
 import type { Clash } from '../engine/analysis/apply';
-import type { ChordRef, Id, Lane, LaneFunction, Song, SongKey, Swing } from '../engine/model/types';
+import { currentPattern, type ChordRef, type Id, type Lane, type Note, type LaneFunction, type Song, type SongKey, type Swing } from '../engine/model/types';
+import { LENS_SOURCE, rollLane, sameNotes, skeleton, type RhythmSource } from '../engine/generators/generate';
+import { newSeed, seeded } from '../engine/generators/random';
+import { withPattern } from '../engine/model/notes';
 import { record, redo, undo, type History } from './history';
+import { addRoll, type Rolls } from './rolls';
 
 export type Selection =
   | { kind: 'notes'; laneId: Id; noteIds: Id[] }
@@ -44,6 +48,10 @@ export interface AppState {
   pendingClashes: PendingClashes | null;
   /** Colour notes by how they fit the harmony (FR-A6). A view setting: not saved, not undone. */
   showFit: boolean;
+  /** Where each pitched lane's re-rolls take their rhythm from (M3). Not saved. */
+  rhythmSources: Record<Id, RhythmSource>;
+  /** Each lane's recent rolls (FR-T3). */
+  rolls: Rolls;
 
   loadSong: (song: Song, songId: string) => void;
   renameSong: (name: string) => void;
@@ -65,6 +73,26 @@ export interface AppState {
   select: (selection: Selection | null) => void;
   setPendingClashes: (pending: PendingClashes | null) => void;
   setShowFit: (show: boolean) => void;
+
+  setRhythmSource: (laneId: Id, source: RhythmSource) => void;
+  /** Re-roll a lane (R9): new notes straight away, undoable, and added to its rolls. */
+  reroll: (laneId: Id) => void;
+  /** Go back to one of the lane's recent rolls. Undoable like any edit. */
+  pickRoll: (laneId: Id, index: number) => void;
+  /** A skeleton from the chords for a lead or bass lane (FR-T5). */
+  makeSkeleton: (laneId: Id) => void;
+}
+
+/**
+ * A roll that sounds different from what's there and from the lane's recent rolls, if one
+ * turns up within a few tries.
+ */
+function freshRoll(song: Song, laneId: Id, source: RhythmSource, recent: Note[][]): Lane {
+  const avoid = [currentPattern(song.lanes.find((l) => l.id === laneId)!).notes, ...recent];
+  const seen = (lane: Lane) => avoid.some((notes) => sameNotes(currentPattern(lane).notes, notes));
+  let rolled = rollLane(song, laneId, source, seeded(newSeed()));
+  for (let i = 0; i < 16 && seen(rolled); i++) rolled = rollLane(song, laneId, source, seeded(newSeed()));
+  return rolled;
 }
 
 /** The lane a selection belongs to, or null for a span of the analysed chords lane. */
@@ -85,9 +113,20 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     history: {},
     pendingClashes: null,
     showFit: true,
+    rhythmSources: {},
+    rolls: {},
 
     loadSong: (song, songId) =>
-      set({ songId, song, focusedLaneId: song.lanes[0]?.id ?? null, selection: null, history: {}, pendingClashes: null }),
+      set({
+        songId,
+        song,
+        focusedLaneId: song.lanes[0]?.id ?? null,
+        selection: null,
+        history: {},
+        pendingClashes: null,
+        rhythmSources: {},
+        rolls: {},
+      }),
     renameSong: (name) => {
       const trimmed = name.trim();
       if (trimmed) set((s) => ({ song: { ...s.song, name: trimmed } }));
@@ -111,9 +150,12 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
         const lanes = s.song.lanes.filter((l) => l.id !== laneId);
         const history = { ...s.history };
         delete history[laneId];
+        const rolls = { ...s.rolls };
+        delete rolls[laneId];
         return {
           song: { ...s.song, lanes },
           history,
+          rolls,
           focusedLaneId: s.focusedLaneId === laneId ? (lanes[0]?.id ?? null) : s.focusedLaneId,
           selection: selectionLane(s.selection) === laneId ? null : s.selection,
         };
@@ -145,6 +187,29 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     select: (selection) => set({ selection }),
     setPendingClashes: (pendingClashes) => set({ pendingClashes }),
     setShowFit: (showFit) => set({ showFit }),
+
+    setRhythmSource: (laneId, source) => set((s) => ({ rhythmSources: { ...s.rhythmSources, [laneId]: source } })),
+
+    reroll: (laneId) => {
+      const { song, rhythmSources, rolls } = get();
+      if (!song.lanes.some((l) => l.id === laneId)) return;
+      const rolled = freshRoll(song, laneId, rhythmSources[laneId] ?? LENS_SOURCE, rolls[laneId] ?? []);
+      get().changeLane(laneId, () => rolled);
+      set((s) => ({ rolls: addRoll(s.rolls, laneId, currentPattern(rolled).notes) }));
+    },
+
+    pickRoll: (laneId, index) => {
+      const notes = get().rolls[laneId]?.[index];
+      if (notes) get().changeLane(laneId, (l) => withPattern(l, (p) => ({ ...p, notes })));
+    },
+
+    makeSkeleton: (laneId) => {
+      const { song } = get();
+      if (!song.lanes.some((l) => l.id === laneId)) return;
+      const built = skeleton(song, laneId, null);
+      get().changeLane(laneId, () => built);
+      set((s) => ({ rolls: addRoll(s.rolls, laneId, currentPattern(built).notes) }));
+    },
   }));
 }
 

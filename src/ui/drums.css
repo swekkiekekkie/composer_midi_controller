@@ -78,3 +78,30 @@
 
 /* Steps past a shorter pattern's end: its repeat, shown faintly and not clickable. */
 .drum-cell.repeat { opacity: 0.35; cursor: default; }
+
+/* The other lanes' hits, above the cells (FR-T4). */
+.context-label { font-size: 10px; line-height: 10px; opacity: 0.7; }
+.drum-labels { grid-template-rows: 10px; }
+.drum-cells { grid-template-rows: 10px; }
+.drum-context { position: relative; }
+.drum-context.on::after, .drum-context.ref::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 1px;
+  background: var(--muted);
+  opacity: 0.45;
+}
+.drum-context.ref::after { background: var(--accent); opacity: 0.7; }
+
+/* Locks (FR-T2). */
+.drum-label { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.drum-label span { overflow: hidden; text-overflow: ellipsis; }
+.row-lock { border: none; background: none; padding: 0 2px; font-size: 11px; line-height: 1; opacity: 0.35; cursor: pointer; }
+.row-lock:hover, .row-lock.on { opacity: 1; }
+.drum-label.locked span { color: var(--text); }
+.drum-cell.row-locked { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.drum-cell.locked .drum-mark { outline: 1px solid var(--text); outline-offset: 1px; }

@@ -427,3 +427,14 @@ I'll test first
 ----------
 
 Can you give me a to-test list?
+
+## Turn 12: M3, lanes that play
+
+The M2 try-out ends here: the analysis still feels clunky (logged as a rough edge in 08), and M3 starts while you keep testing. Feedback on M3 is added here.
+
+**Commits:**
+
+- (pending) M3: lanes that play: lens rhythms, re-roll with locks and a roll history, building against another lane, skeleton, span redo; M3 scenario tests
+
+Everything works great! except for the chord analysis, which is still really clunky.
+However I have thought about how to proceed, and for now I think it'd be best if you just continue on to the next milestone. While you do so, I will continue reading your code, and testing the application, as I have for the past 25 minutes

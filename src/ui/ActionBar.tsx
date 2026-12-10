@@ -1,15 +1,15 @@
 /**
  * The action bar (07): appears when something is selected, and offers what can be done with
  * it: entering a chord over a span (Flow 2), deleting notes, editing through the analysed
- * chords lane (Flow 4), and the clashes such an edit leaves (they take priority). Moves,
- * rhythm and "why?" join in later milestones.
+ * chords lane (Flow 4), the clashes such an edit leaves (they take priority), and locking notes
+ * for re-rolls (FR-T2). Moves and "why?" join in later milestones.
  */
 
 import { useState } from 'react';
 import { audition } from '../audio/audition';
-import { getLens } from '../engine/lenses/lenses';
+import { entryRhythm, getLens } from '../engine/lenses/lenses';
 import { clearSpan, enterChord, fromChordRef } from '../engine/model/chords';
-import { deleteNotes } from '../engine/model/notes';
+import { deleteNotes, toggleLock } from '../engine/model/notes';
 import { TICKS_PER_BEAT, formatPosition } from '../engine/model/time';
 import { currentPattern } from '../engine/model/types';
 import { formatChord, parseChordSymbol } from '../engine/theory/chord';
@@ -38,7 +38,7 @@ function SpanActions({ selection }: { selection: Extract<Selection, { kind: 'spa
           return;
         }
         setError(null);
-        actions.changeLane(lane.id, (l) => enterChord(l, selection.start, selection.end, chord, getLens(lensId).texture));
+        actions.changeLane(lane.id, (l) => enterChord(l, selection.start, selection.end, chord, getLens(lensId).texture, entryRhythm(getLens(lensId))));
         // Play the new voicing: the notes on the first onset in the span.
         const entered = getAppStore().getState().song.lanes.find((l) => l.id === lane.id);
         const inSpan = entered ? currentPattern(entered).notes.filter((n) => n.start >= selection.start && n.start < selection.end) : [];
@@ -72,6 +72,8 @@ function NoteActions({ selection }: { selection: Extract<Selection, { kind: 'not
   if (!lane) return null;
   const actions = getAppStore().getState();
   const count = selection.noteIds.length;
+  const chosen = new Set(selection.noteIds);
+  const allLocked = currentPattern(lane).notes.filter((n) => chosen.has(n.id)).every((n) => n.locked);
   return (
     <div className="action-bar-content">
       <span className="action-where">
@@ -84,6 +86,12 @@ function NoteActions({ selection }: { selection: Extract<Selection, { kind: 'not
         }}
       >
         Delete
+      </button>
+      <button
+        title="Locked notes stay when the lane re-rolls (L)"
+        onClick={() => actions.changeLane(lane.id, (l) => toggleLock(l, selection.noteIds))}
+      >
+        {allLocked ? 'Unlock' : 'Lock'}
       </button>
     </div>
   );

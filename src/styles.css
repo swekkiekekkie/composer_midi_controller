@@ -174,6 +174,19 @@ input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; bord
 .lane-buttons { display: flex; gap: 4px; }
 .lane-buttons button { flex: 1; padding: 2px 0; font-size: 12px; }
 
+/* What the lane plays (M3). */
+.play-controls { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+.play-controls .mini-field select { width: 118px; }
+.play-modes { display: flex; flex-wrap: wrap; }
+.play-modes button { flex: 1 0 auto; font-size: 11px; padding: 1px 4px; }
+.spread-field { justify-content: flex-start; gap: 4px; }
+.spread-field input { width: 38px; padding: 1px 2px; color: var(--text); }
+.roll-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); }
+.roll-chips span { margin-right: 4px; }
+.roll-chips button { min-width: 20px; padding: 0 4px; font-size: 11px; line-height: 18px; }
+.roll-chips button.active { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.play-note { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.35; }
+
 .lane-body { min-width: 0; }
 .editor-offset { margin-left: var(--gutter); border-left: 1px solid var(--line); }
 .lane-body.placeholder { padding: 10px 12px; color: var(--muted); }

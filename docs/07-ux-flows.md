@@ -72,7 +72,9 @@ when you keep or discard, or when you press its close button.
 │   Length [1|2|4]   │                                                              │
 │   Sound ▾  Ch 1    │                                                              │
 │   [↶ Undo][↷ Redo] │                                                              │
-│                    │  C ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
+│   Rhythm lens ▾    │                                                              │
+│   [⟳ Re-roll]      │                                                              │
+│   Rolls 1 2 [3]    │  C ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
 │                    │      faint drum hits shown under the roll                    │
 ├────────────────────┼──────────────────────────────────────────────────────────────┤
 │ Bass [M]    pat 1  │ ─   ─     ─   ─       ─   ─     ─   ─                        │
@@ -92,7 +94,8 @@ when you keep or discard, or when you press its close button.
     kept away from undo and redo because it's far heavier (D30).
   - **Focused lane only:** pattern length (1, 2 or 4 bars, undoable, D28; picking a longer one leaves the new bars empty,
     while ×2 next to it doubles the pattern and repeats what's in it, D33), sound (only sounds that
-    suit the function, D31), MIDI channel, and that lane's undo and redo.
+    suit the function, D31), MIDI channel, that lane's undo and redo, and what the lane plays
+    (Flow 5): the rhythm source, Skeleton, Re-roll and the recent rolls.
 - **Lengths:** lanes loop independently. Every editor spans the longest pattern that's playing, so
   bars line up across lanes, and a shorter pattern repeats faintly in the rest. You edit only the
   real bars, not the faint repeats.
@@ -190,8 +193,9 @@ become the end-to-end tests later (04, last section).
    `1 clash with Fm7 in Lead, bar 3   [Nearest chord tone] [Keep] [Redo bar 3]`.
 
 As built in M2: chords and lead lanes are ticked by default and bass lanes aren't, since the bass
-usually decides the chord rather than following it. Preview comes with ghosts in M4, and Redo with
-the generators in M3; until then Redo is shown but disabled.
+usually decides the chord rather than following it. Preview comes with ghosts in M4. Redo came in
+M3: a bass keeps its rhythm and moves to the new root, a lead gets one guide tone of the new chord
+for the span.
 
 ### Flow 5. Shape a rhythm (FR-T1–T4, FR-E4)
 
@@ -201,6 +205,29 @@ the generators in M3; until then Redo is shown but disabled.
 3. **Lock** hits or chord stabs by clicking their lock icon. Re-roll keeps them.
 4. **Edit directly** at any time (Flow 10): click a note to move it alone, or double-click it to
    select its whole stab and drag that.
+
+As built in M3:
+
+- **Where it lives:** in the focused lane's header, under undo and redo, not in the action bar, so
+  it's there without selecting anything.
+- **Entering a chord** in an empty span already plays it in the lens's first stab or comping
+  rhythm (offbeat stabs in deep house, the Charleston in old jazz). Without a lens it's a held
+  block, as before.
+- **Rhythm ▾** (chords and bass): `lens`, `against <lane>` with
+  `[double|sparser|fill gaps|answer]`, or `spread` with `3 hits over 8 steps` (R3).
+- **[⟳ Re-roll]** (or R) changes the notes straight away (F9). It keeps the chords: each new stab
+  takes the pitches of the stab before it in the same chord span. Drums keep their anchors, such as
+  the backbeat.
+- **Rolls 1 2 3…:** the last 8 rolls, the current one lit. Click one to go back to it; undo also
+  steps back through rolls, one at a time.
+- **Locks:** a padlock on each drum row; Alt-click a drum hit; select notes and press Lock in the
+  action bar (or L). Locked notes are outlined.
+- **Faint hits:** the other lanes' hits show as small marks just above the editor (piano roll and
+  drum grid). The lane you build against is picked out in the accent colour.
+- **Skeleton** (lead and bass): one long note per chord. For a lead, a re-roll gives a skeleton
+  variation.
+- **No chords yet:** a chords lane plays a placeholder chord and says so in its header, until you
+  type a chord over the notes.
 
 ### Flow 6. Clone and elaborate (FR-P1)
 

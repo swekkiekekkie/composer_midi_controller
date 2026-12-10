@@ -8,7 +8,7 @@
  * When focused, it also shows the pattern length (1, 2 or 4 bars, per pattern rather than
  * song-wide, and undoable; picking a longer length leaves the new bars empty, while ×2 doubles
  * the pattern and repeats what's there), the preview sound, MIDI channel, and undo and redo for this lane
- * only (F17). Removing the lane is a separate, quieter button in the top right, away from the
+ * only (F17), and what the lane plays: re-roll, rhythm source, skeleton (PlayControls, M3). Removing the lane is a separate, quieter button in the top right, away from the
  * everyday controls, because it's destructive and can't be undone.
  */
 
@@ -20,6 +20,7 @@ import { LOOP_BAR_OPTIONS } from '../engine/model/time';
 import { currentPattern, type Lane, type SoundId } from '../engine/model/types';
 import { canRedo, canUndo } from '../state/history';
 import { getAppStore, useApp } from '../state/store';
+import { PlayControls } from './PlayControls';
 
 /** True when the name is just the function's default name, like "Chords" or "Chords 2". */
 function nameSaysFunction(lane: Lane): boolean {
@@ -184,6 +185,7 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
               ↷ Redo
             </button>
           </div>
+          <PlayControls lane={lane} />
         </div>
       )}
     </div>

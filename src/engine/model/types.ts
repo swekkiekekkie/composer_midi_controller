@@ -31,6 +31,8 @@ export interface Note {
   duration: Tick;
   /** 1–127. */
   velocity: number;
+  /** Kept when the lane re-rolls (R9, FR-T2). Absent means unlocked. */
+  locked?: boolean;
 }
 
 /** A chord as stored: JSON-safe, with the quality referenced by id. */
@@ -55,6 +57,8 @@ export interface Pattern {
   notes: Note[];
   /** Only used by chords lanes for now. */
   chordSpans: ChordSpan[];
+  /** Drum rows (by pitch) a re-roll keeps as they are, hits and rests alike (S4). */
+  lockedRows?: Midi[];
 }
 
 export interface Lane {
