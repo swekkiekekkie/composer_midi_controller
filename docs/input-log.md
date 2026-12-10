@@ -169,3 +169,11 @@ Afterwards give suggestions on how to proceed. We are not ready yet for any impl
 ### Sent while that turn was running
 
 I like the log. Please add the commit hash to every Turn section so I can easily revert to that state and check out the history
+
+---
+
+## Turn 3: start the scenarios and the move sample
+
+**Commit:** `PENDING`
+
+Yes, start both
