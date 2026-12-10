@@ -314,7 +314,7 @@ you can paralellize wherever possible
 
 ## Turn 10: first try-out notes on M1
 
-**Commit:** (pending)
+**Commit:** `a7bf52b`
 
 I'll try it first
 
