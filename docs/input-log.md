@@ -480,7 +480,7 @@ On the branch `m3b-ideas`. Your words while I was working are in the same turn.
 - `7c4a910` corrections from the genre check; early stabs play the next chord; tests for the new flow
 - `becca90` even columns in the Ideas panel; a typed chord counts from where its notes come in early
 - `0f318d5` the house research kept in full under docs/09
-- `HASH` all other docs brought up to date, with the teaching outline (P9)
+- `b811090` all other docs brought up to date, with the teaching outline (P9)
 
 Currently we are developing the application, and after M3 we had to take a step back and reflect because things were not in a great state. This produced the new section at the top of docs/03-design-problems.md, which I now want you to act upon. While you do so, I will be testing the app in its current state to see if there are any yet unnamed problems that should be fixed before we proceed to M4. When you are done, present me with a list of items to check on the current application state before we proceed.
 
