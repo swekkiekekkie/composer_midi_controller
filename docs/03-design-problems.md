@@ -15,8 +15,8 @@ changes that lane's notes and nothing else. It can change what the app *suggests
 *reads* the music anywhere.
 
 An explicit, whole-song action you ask for, like transposing everything, isn't a cascade.
-Editing the analysed chords lane and choosing which lanes the change reaches is the same kind of action
-([scenarios, F15](04-scenarios.md)). Song-wide swing is the one global setting you've asked for:
+After you change a chord, the app says which lanes clash with it, and changes nothing in them (D40).
+Song-wide swing is the one global setting you've asked for:
 it changes how the song plays, not anyone's notes.
 
 ---
