@@ -5,7 +5,7 @@ import { DRUM_ROWS } from './drums';
 import { getLens, LENSES } from './lenses';
 
 const ALL = [...LENSES, getLens(null)];
-const CHARS = { drums: /^[xXg.]*$/, chords: /^[x.-]*$/, bass: /^[RO3567.-]*$/ };
+const CHARS = { drums: /^[xXg.]*$/, chords: /^[xn.-]*$/, bass: /^[RO3567ro.-]*$/ };
 const rowIds = new Set(DRUM_ROWS.map((r) => r.id));
 const FOUR = [0, 4, 8, 12];
 const hits = (bar: string) => [...bar].flatMap((ch, i) => (ch === '.' || ch === '-' ? [] : [i]));
@@ -75,6 +75,12 @@ describe('composing a subgenre (D41)', () => {
     expect(doubleTime('x-----x---------')).toBe('x--x----x--x----');
     expect(jazzy.chords.find((c) => c.id === 'charleston')!.bars).toEqual(['x--x----x--x----']);
     expect(() => doubleTime('x..x............')).toThrow();
+  });
+
+  it('never claims more than the original, and describes what it sounds like at the new speed', () => {
+    expect(jazzy.rows.ride!.find((r) => r.id === 'swing')!.evidence).toBe('mine');
+    expect(jazzy.chords.find((c) => c.id === 'charleston')!.evidence).toBe('derived');
+    expect(jazzy.chords.find((c) => c.id === 'charleston')!.hint).toMatch(/On beats 1 and 3/);
   });
 
   it('can leave parts of the base out, and refuses a part that isn’t there', () => {

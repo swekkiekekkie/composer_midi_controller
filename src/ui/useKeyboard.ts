@@ -15,12 +15,12 @@
 
 import { useEffect } from 'react';
 import { togglePlay } from '../audio/transport';
-import { deleteNotes } from '../engine/model/notes';
+import { clearSpan } from '../engine/model/chords';
+import { clearRows, deleteNotes } from '../engine/model/notes';
 import { currentPattern } from '../engine/model/types';
 import { copySelection, cutSelection, paste } from '../state/clipboard';
 import { saveToFile } from '../state/songs';
 import { getAppStore } from '../state/store';
-import { clearSelected } from './ActionBar';
 import { showSongList } from './songList';
 import { isTyping } from './typing';
 
@@ -58,7 +58,7 @@ export function useKeyboard(): void {
         if (!sel) return;
         e.preventDefault();
         if (sel.kind === 'notes') state.changeLane(sel.laneId, (l) => deleteNotes(l, sel.noteIds));
-        else state.changeLane(sel.laneId, (l) => clearSelected(l, sel));
+        else state.changeLane(sel.laneId, (l) => (sel.rows ? clearRows(l, sel.start, sel.end, sel.rows) : clearSpan(l, sel.start, sel.end)));
         state.select(null);
       } else if (!mod && e.key.toLowerCase() === 'i') {
         if (state.ideas) state.closeIdeas();

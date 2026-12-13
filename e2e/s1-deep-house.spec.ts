@@ -1,13 +1,13 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { addLane, analysedNames, enterChord, focusLane, openTools, rollNotes, rollOnsets, rollPitches, showAnalysis } from './helpers.ts';
+import { addLane, enterChord, focusLane, ideasPanel, keepIdea, openIdeas, pickIdea, rollNotes, rollOnsets, rollPitches, soundsLike } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 /**
  * S1, deep house stab loop (04). Covers steps 1–3 (lens, lanes, Am9 as a rootless voicing and
- * its two readings, then stab rhythms asked for in the lane's rhythm tools, and a stab dragged
- * late) and step 6 (a bass built against the stabs, filling the gaps on the roots). Steps 4–5
- * join with M4.
+ * its strip staying quiet, then stab rhythms previewed and kept in the Ideas panel, and a stab
+ * dragged late) and step 6 (a bass that fills the gaps of the stabs, on the roots). Steps 4–5 join
+ * with M4.
  */
 test('S1: deep house stab loop', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's1-deep-house');
@@ -29,7 +29,6 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await step('empty');
-  await showAnalysis(page);
 
   // Step 1: pick a lens and add lanes.
   await page.getByLabel('Lens').selectOption({ label: 'Deep house' });
@@ -74,10 +73,8 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await expect(notes).toHaveCount(4);
   // Entering a chord plays its voicing.
   expect(await soundsStarted()).toBeGreaterThan(beforeChord);
-  // The analysed chords lane reads it as typed, with the stab's other reading (S1: C E G B is
-  // Cmaj7 on its own).
-  await expect(page.locator('.analysed-span:not(.empty) .analysed-name')).toHaveText(['Am9']);
-  await expect(page.locator('.analysed-span:not(.empty) .analysed-alt')).toContainText('Cmaj7');
+  // It sounds like what was typed, so the strip has nothing to add.
+  await expect(soundsLike(page)).toHaveCount(0);
   await step('am9-entered');
 
   // Note editing: click one note selects only that note; right-click deletes it.
@@ -142,19 +139,28 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await expect(strip).toContainText('Am9Am9');
   await step('chords-doubled');
 
-  // Step 3: ask the lane for stab rhythms in its rhythm tools. Each re-roll keeps the pitches
-  // (P2) and adds a chip to the lane's recent rolls (FR-T3).
-  await openTools(page, 'Chords');
-  const reroll = page.getByRole('button', { name: 'Re-roll Chords' });
-  for (let i = 0; i < 3; i++) await reroll.click();
-  const chips = page.getByRole('group', { name: 'Chords recent rolls' }).getByRole('button');
-  await expect(chips).toHaveCount(3);
-  await expect(chips.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  // Step 3: stab rhythms, by name. Choosing one only shows ghost notes (R1): your own notes stay,
+  // and nothing sounds, because the song isn't playing.
+  await openIdeas(page, 'Chords');
+  const quiet = await soundsStarted();
+  await pickIdea(page, 'Stabs', 'Threes, half a beat late');
+  await expect(page.locator('.roll-ghost')).not.toHaveCount(0);
+  expect(await rollOnsets(page)).toEqual([0, 16 * 24]);
+  await step('stabs-previewed');
+  // "More like this" adds close variations below it, and they stay in the list.
+  await ideasPanel(page).getByRole('button', { name: 'More like this' }).click();
+  await expect(ideasPanel(page).locator('.idea.variation')).toHaveCount(3);
+  await step('more-like-this');
+  // Walk back up with the arrow key, and keep the first one with Enter. Each chord keeps its
+  // pitches (P2).
+  await page.keyboard.press('ArrowUp');
+  await expect(ideasPanel(page).getByRole('status')).toContainText('every three 16ths');
+  expect(await soundsStarted()).toBe(quiet);
+  await page.keyboard.press('Enter');
+  await expect(ideasPanel(page)).toHaveCount(0);
   expect(await rollPitches(page)).toEqual([60, 64, 67, 71]);
-  expect((await rollOnsets(page)).length).toBeGreaterThan(2);
-  await step('three-rolls');
-  await chips.nth(0).click();
-  await expect(chips.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  expect(await rollOnsets(page)).toEqual([2, 5, 8, 11, 14, 18, 21, 24, 27, 30].map((n) => n * 24));
+  await step('stabs-kept');
 
   // Drag the first stab of bar 2 a 16th later: a double-click selects the whole stab (D29).
   const firstInBar2 = (await rollOnsets(page)).find((t) => t >= 16 * 24)!;
@@ -173,22 +179,20 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await page.keyboard.press('Escape');
   await step('stab-dragged-late');
 
-  // Step 6: a bass lane. In its rhythm tools, the stab hits show faintly above its roll (FR-T4),
-  // and its rhythm is built against them: fill the gaps, on the roots (R10).
+  // Step 6: a bass lane that fills the gaps of the stabs, on the roots (R10). The stabs' hits show
+  // as faint columns while it previews.
   const stabOnsets = await rollOnsets(page);
   await addLane(page, 'Bass');
-  await openTools(page, 'Bass');
-  await expect(page.locator('.roll-context rect')).not.toHaveCount(0);
-  await page.getByLabel('Bass rhythm').selectOption({ label: 'against Chords' });
-  await page.getByLabel('Bass build against mode').getByRole('radio', { name: 'fill gaps' }).click();
-  await page.getByRole('button', { name: 'Re-roll Bass' }).click();
+  await openIdeas(page, 'Bass');
+  await pickIdea(page, 'With the other lanes', 'Fill the gaps of Chords');
+  await expect(page.locator('.roll-against')).toHaveCount(stabOnsets.length);
+  await step('bass-previewed');
+  await keepIdea(page);
   expect(await rollPitches(page)).toEqual([45]);
   const bassOnsets = await rollOnsets(page);
   expect(bassOnsets.length).toBeGreaterThan(0);
   for (const at of bassOnsets) expect(stabOnsets).not.toContain(at);
-  // Now the stab reads firmly as Am9: Cmaj7 drops out, though no stab note changed.
-  await expect(analysedNames(page)).toHaveText(['Am9']);
-  await expect(page.locator('.analysed-span:not(.empty) .analysed-alt')).not.toContainText('Cmaj7');
+  await expect(soundsLike(page)).toHaveCount(0);
   await step('bass-fills-the-gaps');
 
   // Changing the chord over stabs that are already there keeps each stab's note count and the

@@ -13,7 +13,7 @@ import type { Lane } from '../model/types';
 import type { Chord } from '../theory/chord';
 import { againstIdeas, idea, lensFamilies, otherLanes, rhythmIdeas, type Context } from './build';
 import { bassClass, bassNear, bassPitch, bassTonePitch, chordOf, chordRuns, harmonyWithout, placeholderChord } from './pitches';
-import { hitsInScope, notesInScope, replaceInScope, type NewNote } from './scope';
+import { comingSpan, hitsInScope, notesInScope, replaceInScope, type NewNote } from './scope';
 import type { Idea, IdeaFamily } from './types';
 
 const MAX_LENGTH = 4;
@@ -21,6 +21,11 @@ const MAX_LENGTH = 4;
 export function bassIdeas(ctx: Context): IdeaFamily[] {
   const spans = harmonyWithout(ctx.song, ctx.lane.id);
   const chordAt = (tick: Tick): Chord => chordOf(spanAt(spans, tick)) ?? placeholderChord(ctx.song);
+  // An early hit plays the chord that's coming (`r` and `o` in a step string).
+  const chordFor = (hit: Hit): Chord => {
+    const tick = hit.step * TICKS_PER_STEP;
+    return (hit.early && chordOf(comingSpan(spans, tick, ctx.total * TICKS_PER_STEP))) || chordAt(tick);
+  };
   const own = notesInScope(ctx.lane, ctx.scope);
 
   const line = (all: Hit[]): Lane =>
@@ -29,7 +34,7 @@ export function bassIdeas(ctx: Context): IdeaFamily[] {
       ctx.scope,
       hitsInScope(all, ctx.scope).map((hit): NewNote => {
         const start = hit.step * TICKS_PER_STEP;
-        return { start, pitch: bassTonePitch(chordAt(start), hit.tone ?? 'root'), duration: hit.length * TICKS_PER_STEP, velocity: velocityOf(hit, NORMAL_VELOCITY) };
+        return { start, pitch: bassTonePitch(chordFor(hit), hit.tone ?? 'root'), duration: hit.length * TICKS_PER_STEP, velocity: velocityOf(hit, NORMAL_VELOCITY) };
       }),
     );
   const rhythmOnly = (all: Hit[]): Lane =>

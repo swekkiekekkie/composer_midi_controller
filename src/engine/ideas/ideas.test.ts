@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { against, euclid, parseSteps, spread, variations } from '../generators/rhythm';
 import { DRUM_ROWS } from '../lenses/drums';
 import { getLens } from '../lenses/lenses';
+import { analyseHarmony } from '../analysis/harmony';
+import { stripMarks } from '../analysis/marks';
 import { enterChord } from '../model/chords';
 import { addNote } from '../model/notes';
 import { createLane, createSong } from '../model/song';
@@ -54,6 +56,8 @@ describe('rhythm', () => {
       { step: 6, length: 1, level: 'ghost' },
     ]);
     expect(parseSteps('R-O5').map((h) => h.tone)).toEqual(['root', 'octave', 'fifth']);
+    expect(parseSteps('..n-')).toEqual([{ step: 2, length: 2, level: 'normal', early: true }]);
+    expect(parseSteps('ro').map((h) => [h.tone, h.early])).toEqual([['root', true], ['octave', true]]);
     expect(parseSteps('')).toEqual([]);
   });
 
@@ -166,7 +170,12 @@ describe('chord ideas', () => {
     const pitchesIn = (l: Lane, bar: number) => new Set(notesOf(l).filter((n) => Math.floor(n.start / TICKS_PER_BAR) === bar).map((n) => n.pitch));
     for (const [id, i] of options(song, lane)) {
       if (!id.startsWith('stabs:')) continue;
-      for (const bar of [0, 1]) for (const p of pitchesIn(i.lane, bar)) expect(pitchesIn(lane, bar).has(p)).toBe(true);
+      for (const n of notesOf(i.lane)) {
+        const bar = Math.floor(n.start / TICKS_PER_BAR);
+        // Just before a change (or the loop), a stab may already be the next chord.
+        const early = n.start % TICKS_PER_BAR > TICKS_PER_BAR - 96 && pitchesIn(lane, 1 - bar).has(n.pitch);
+        expect(pitchesIn(lane, bar).has(n.pitch) || early).toBe(true);
+      }
       expect(currentPattern(i.lane).chordSpans).toEqual(currentPattern(lane).chordSpans);
     }
   });
@@ -180,6 +189,28 @@ describe('chord ideas', () => {
     // The next rhythm still gives the pushed stab's notes to the second chord.
     const again = option({ ...song, lanes: [pushed] }, pushed, 'stabs:held').lane;
     expect(notesOf(again).filter((n) => n.start === TICKS_PER_BAR).map((n) => mod12(n.pitch)).sort((a, b) => a - b)).toEqual([2, 5, 9]);
+  });
+
+  it('play the next chord early where the rhythm says so, and only there', () => {
+    const song = songWithChords('deep-house', ['Am7', 'Dm7']);
+    const lane = song.lanes[0]!;
+    const at = (l: Lane, step: number) => notesOf(l).filter((n) => n.start === step * TICKS_PER_STEP).map((n) => n.pitch).sort((a, b) => a - b);
+    const [am, dm] = [at(lane, 0), at(lane, 16)];
+    const piano = option(song, lane, 'stabs:electric-piano').lane;
+    expect(steps(piano)).toEqual([0, 8, 14]);
+    expect([at(piano, 0), at(piano, 8), at(piano, 14)]).toEqual([am, am, dm]);
+    const heard = { ...song, lanes: [piano] };
+    expect(stripMarks(heard, piano, analyseHarmony(heard))).toEqual([]); // early isn't a different chord
+
+    const threes = option({ ...song, lensId: 'house' }, lane, 'stabs:threes').lane;
+    expect(at(threes, 14)).toEqual(am);
+
+    // At the end of the pattern the next chord is the first one, and it's known as that afterwards.
+    const garage = { ...song, lensId: 'garage-house' };
+    const pushed = option(garage, lane, 'stabs:push-end').lane;
+    expect([at(pushed, 14), at(pushed, 30)]).toEqual([dm, am]);
+    const back = option({ ...garage, lanes: [pushed] }, pushed, 'stabs:threes').lane;
+    expect([at(back, 14), at(back, 30)]).toEqual([am, dm]);
   });
 
   it('play a placeholder chord when there are none, and say so (S4 step 7)', () => {

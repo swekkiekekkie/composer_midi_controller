@@ -137,7 +137,7 @@ const II_V_I: Vamp = { id: 'two-five-one', name: 'Two–five–one', hint: 'The 
 const MINOR_II_V_I: Vamp = { id: 'two-five-one-minor', name: 'Two–five–one in minor', hint: 'The same ending, darker.', evidence: 'mine', mode: 'minor', chords: [['2', 'm7b5', 4], ['5', '7b9', 4], ['1', 'm7', 8]] };
 
 const COMPING = {
-  charleston: { ...chords('charleston', 'Charleston', 'On beat 1 and just before beat 3, then silence.', 'x-----x---------'), evidence: 'sourced' as const },
+  charleston: { ...chords('charleston', 'Charleston', 'On beat 1, then one just before beat 3 that rings on.', 'x-----x---------'), evidence: 'sourced' as const },
   reverse: { ...chords('reverse-charleston', 'Reverse Charleston', 'Just after beat 1, then on beat 3.', '..x.....x-------'), evidence: 'sourced' as const },
 };
 
@@ -211,7 +211,7 @@ export const JAZZ_MODERN: Lens = {
     {
       id: 'sliding-two-fives',
       name: 'Sliding two–fives',
-      hint: 'A minor chord and its dominant, then the same pair a semitone lower, twice.',
+      hint: 'Three two–fives: the second a semitone lower, the third a whole tone below that. None goes to its major home.',
       evidence: 'derived',
       heard: 'Kerri Chandler, “Rain”',
       mode: 'minor',

@@ -17,7 +17,7 @@ import { stripMarks, type StripMark } from '../engine/analysis/marks';
 import { DRUM_ROW_BY_PITCH } from '../engine/lenses/drums';
 import { getLens } from '../engine/lenses/lenses';
 import { clearSpan, enterChord, fromChordRef, labelSpan, overrideReading } from '../engine/model/chords';
-import { deleteNotes } from '../engine/model/notes';
+import { clearRows, deleteNotes } from '../engine/model/notes';
 import { currentPattern, patternTicks, type Lane } from '../engine/model/types';
 import { formatChord, parseChordSymbol, type Chord } from '../engine/theory/chord';
 import { useHarmony } from '../state/harmony';
@@ -164,15 +164,9 @@ function RangeActions({ lane, selection }: { lane: Lane; selection: SpanSelectio
         {rows && ` · ${rows}`}
       </span>
       <IdeasButton lane={lane} />
-      <button onClick={() => actions.changeLane(lane.id, (l) => clearSelected(l, selection))}>Clear</button>
+      <button onClick={() => actions.changeLane(lane.id, (l) => (selection.rows ? clearRows(l, selection.start, selection.end, selection.rows) : clearSpan(l, selection.start, selection.end)))}>Clear</button>
     </div>
   );
-}
-
-/** Empty the selected beats, or only the selected drum rows in them. */
-export function clearSelected(lane: Lane, { start, end, rows }: SpanSelection): Lane {
-  if (!rows) return clearSpan(lane, start, end);
-  return deleteNotes(lane, currentPattern(lane).notes.filter((n) => n.start >= start && n.start < end && rows.includes(n.pitch)).map((n) => n.id));
 }
 
 const FIT_WORDS: Record<Fit, string> = { tone: 'in the chord', colour: 'not in the chord, but sits well on it', clash: 'rubs against the chord' };

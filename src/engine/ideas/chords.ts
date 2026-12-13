@@ -8,7 +8,7 @@ import { strength, type Hit } from '../generators/rhythm';
 import { velocityOf } from '../lenses/drums';
 import { enterChord, fromChordRef } from '../model/chords';
 import { TICKS_PER_BEAT, TICKS_PER_STEP, type Tick } from '../model/time';
-import { currentPattern, type ChordSpan, type Lane, type Note } from '../model/types';
+import { currentPattern, patternTicks, type ChordSpan, type Lane, type Note } from '../model/types';
 import { chordPitchClasses, formatChord, getQuality, type Chord } from '../theory/chord';
 import { formatNote, mod12, parseNoteName, pitchClassOf, transposeSpelled, type Midi } from '../theory/pitch';
 import type { Key } from '../theory/key';
@@ -16,7 +16,7 @@ import { voiceChord } from '../voicing/voicing';
 import type { Vamp } from '../lenses/types';
 import { againstIdeas, idea, lensFamilies, origin, otherLanes, type Context } from './build';
 import { chordRuns, placeholderChord } from './pitches';
-import { hitsInScope, notesInScope, replaceInScope, type NewNote } from './scope';
+import { comingSpan, hitsInScope, notesInScope, replaceInScope, type NewNote } from './scope';
 import type { Idea, IdeaFamily } from './types';
 
 const STAB_VELOCITY = 96;
@@ -36,9 +36,9 @@ function stabsIn(notes: Note[]): Stab[] {
  * The chord span a stab belongs to: the one it starts in, or the next one when it's a push: just
  * ahead of a change, and made of the next chord's notes rather than this one's (R1).
  */
-function spanOfStab(stab: Stab, spans: ChordSpan[]): ChordSpan | undefined {
+function spanOfStab(stab: Stab, spans: ChordSpan[], length: Tick): ChordSpan | undefined {
   const own = spans.find((s) => s.start <= stab.start && stab.start < s.end);
-  const next = spans.find((s) => s.start > stab.start && s.start - stab.start < TICKS_PER_BEAT);
+  const next = comingSpan(spans, stab.start, length);
   if (!next) return own;
   const inside = (s: ChordSpan | undefined) => {
     if (!s) return 0;
@@ -51,12 +51,13 @@ function spanOfStab(stab: Stab, spans: ChordSpan[]): ChordSpan | undefined {
 function applyRhythm(ctx: Context, all: Hit[]): Lane {
   const pattern = currentPattern(ctx.lane);
   const spans = pattern.chordSpans;
-  const source = stabsIn(ctx.scope.noteIds ? notesInScope(ctx.lane, ctx.scope) : pattern.notes).map((stab) => ({ ...stab, span: spanOfStab(stab, spans) }));
+  const length = patternTicks(pattern);
+  const source = stabsIn(ctx.scope.noteIds ? notesInScope(ctx.lane, ctx.scope) : pattern.notes).map((stab) => ({ ...stab, span: spanOfStab(stab, spans, length) }));
   let previous: Midi[] = [];
   const added: NewNote[] = [];
   for (const hit of hitsInScope(all, ctx.scope)) {
     const start = hit.step * TICKS_PER_STEP;
-    const span = spans.find((s) => s.start <= start && start < s.end);
+    const span = (hit.early && comingSpan(spans, start, length)) || spans.find((s) => s.start <= start && start < s.end);
     const same = source.filter((s) => s.span === span);
     const stab = same.filter((s) => s.start <= start).at(-1) ?? same[0];
     const chord = span ? fromChordRef(span.chord) : placeholderChord(ctx.song);
@@ -81,7 +82,7 @@ function ownRhythm(ctx: Context): IdeaFamily[] {
 
   const simpler: Idea[] = [];
   // One held block per chord: a new one wherever the notes or the typed chord change.
-  const shape = (s: Stab) => `${spanOfStab(s, spans)?.id ?? ''}:${s.notes.map((n) => mod12(n.pitch)).sort((a, b) => a - b).join()}`;
+  const shape = (s: Stab) => `${spanOfStab(s, spans, patternTicks(currentPattern(ctx.lane)))?.id ?? ''}:${s.notes.map((n) => mod12(n.pitch)).sort((a, b) => a - b).join()}`;
   const changes = stabs.filter((s, i) => i === 0 || shape(s) !== shape(stabs[i - 1]!));
   const held = replaceInScope(
     ctx.lane,

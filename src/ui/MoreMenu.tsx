@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-export function MoreMenu({ label, title, children, align = 'left' }: { label: string; title: string; children: (close: () => void) => ReactNode; align?: 'left' | 'right' }) {
+export function MoreMenu({ label, title, children }: { label: string; title: string; children: (close: () => void) => ReactNode }) {
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
 
@@ -33,7 +33,7 @@ export function MoreMenu({ label, title, children, align = 'left' }: { label: st
         ⋯
       </button>
       {open && (
-        <div className={`more-panel ${align}`} role="group" aria-label={label}>
+        <div className="more-panel" role="group" aria-label={label}>
           {children(() => setOpen(false))}
         </div>
       )}

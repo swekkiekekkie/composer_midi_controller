@@ -1,16 +1,15 @@
 import { expect, test } from '@playwright/test';
-import { addLane, addNote, analysedNames, freshStart, rollNotes, showAnalysis } from './helpers.ts';
+import { addLane, addNote, focusLane, freshStart, ideasPanel, impliedChords, openIdeas, rollNotes, toggleNoteColours } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 /**
  * S3, melody first (04). Covers what M2 supports: the melody entered by hand (capture is Core),
- * the analysed chords lane reading it with no chords at all (P3: "melody first needs no special
- * case"), and note colours. Key reading, harmonise routes and the per-note chord list come later.
+ * an empty chords lane showing what it adds up to (P3: "melody first needs no special case"), the
+ * idea of playing those chords, and note colours. Key reading, harmonise routes and the per-note chord list come later.
  */
 test('S3: melody first', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's3-melody-first');
   await freshStart(page);
-  await showAnalysis(page);
   await addLane(page, 'Lead');
 
   // Step 1, entered by hand: | D F A | G E | F E D | C♯ ... |
@@ -24,8 +23,22 @@ test('S3: melody first', async ({ page }, testInfo) => {
   await expect(rollNotes(page)).toHaveCount(9);
   await step('melody');
 
-  // Effective harmony comes from the melody alone: bar 1 outlines D minor.
-  await expect(analysedNames(page).first()).toHaveText('Dm');
+  // An empty chords lane shows what the melody implies, faintly: bar 1 outlines D minor. Nothing
+  // is put in it.
+  await addLane(page, 'Chords');
+  await expect(impliedChords(page).first()).toHaveText('Dm');
+  await expect(rollNotes(page)).toHaveCount(0);
+  await step('implied-chords');
+  // Playing those chords out loud is one of the ideas.
+  await openIdeas(page, 'Chords');
+  await ideasPanel(page).getByRole('group', { name: 'From what is playing' }).locator('.idea').click();
+  await expect(page.locator('.strip-span.ghost').first()).toHaveText('Dm');
+  await step('implied-chords-previewed');
+  await page.keyboard.press('Escape');
+  await expect(rollNotes(page)).toHaveCount(0);
+
+  await focusLane(page, 'Lead');
+  await toggleNoteColours(page);
   // Notes are coloured by how they fit, and no note moved. The last C♯ stands alone in its bar,
   // with no chord under it yet, so it has no colour (harmonise, step 4, comes later).
   await expect(page.locator('.piano-roll .roll-note[class*="fit-"]')).toHaveCount(8);

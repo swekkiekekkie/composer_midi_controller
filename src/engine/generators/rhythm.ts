@@ -17,6 +17,8 @@ export interface Hit {
   level: 'ghost' | 'normal' | 'accent';
   /** Bass lines only. */
   tone?: BassTone;
+  /** Just ahead of a chord change, and already on the chord that's coming. */
+  early?: true;
 }
 
 const TONES: Record<string, BassTone> = { R: 'root', O: 'octave', '3': 'third', '5': 'fifth', '6': 'sixth', '7': 'seventh' };
@@ -26,6 +28,7 @@ const TONES: Record<string, BassTone> = { R: 'root', O: 'octave', '3': 'third', 
  *
  * - `x` a hit, `X` an accented hit, `g` a ghost hit (quiet)
  * - `R` `O` `3` `5` `6` `7`: a bass hit on the chord's root, the octave above, 3rd, 5th, 6th, 7th
+ * - `n`, `r`, `o`: an early `x`, `R`, `O`, already on the next chord when a change is coming
  * - `-` holds the previous hit one more step, `.` a rest
  */
 export function parseSteps(text: string): Hit[] {
@@ -35,6 +38,8 @@ export function parseSteps(text: string): Hit[] {
     if (ch === 'x') hits.push({ step, length: 1, level: 'normal' });
     else if (ch === 'X') hits.push({ step, length: 1, level: 'accent' });
     else if (ch === 'g') hits.push({ step, length: 1, level: 'ghost' });
+    else if (ch === 'n') hits.push({ step, length: 1, level: 'normal', early: true });
+    else if (ch === 'r' || ch === 'o') hits.push({ step, length: 1, level: 'normal', tone: TONES[ch.toUpperCase()]!, early: true });
     else if (TONES[ch]) hits.push({ step, length: 1, level: 'normal', tone: TONES[ch]! });
     else if (ch === '-' && last && last.step + last.length === step) last.length++;
   });

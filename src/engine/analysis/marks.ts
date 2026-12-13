@@ -9,7 +9,7 @@
  */
 
 import { fromChordRef } from '../model/chords';
-import type { Tick } from '../model/time';
+import { TICKS_PER_BEAT, type Tick } from '../model/time';
 import { currentPattern, patternTicks, type Id, type Lane, type Song } from '../model/types';
 import { chordPitchClasses, chordTones, formatChord, type Chord } from '../theory/chord';
 import { defaultSpelling, formatNote, mod12, pitchClassOf } from '../theory/pitch';
@@ -69,7 +69,10 @@ export function stripMarks(song: Song, lane: Lane, harmony: HarmonySpan[]): Stri
         if (start > at) marks.push(implied(song, lane.id, at, start, top, alternatives));
         const end = Math.min(to, pass + s.end);
         const chord = fromChordRef(s.chord);
-        if (differs(chord, top)) marks.push({ kind: 'differs', start, end, chord: top, typed: chord, alternatives, why: whyDifferent(song, start, end, chord, top) });
+        // The next chord coming in early isn't a disagreement.
+        const next = end === pass + s.end && end - start < TICKS_PER_BEAT && pattern.chordSpans.find((n) => n.start === s.end % length);
+        const early = next && !differs(fromChordRef(next.chord), top);
+        if (differs(chord, top) && !early) marks.push({ kind: 'differs', start, end, chord: top, typed: chord, alternatives, why: whyDifferent(song, start, end, chord, top) });
         at = end;
       }
       if (at < to) marks.push(implied(song, lane.id, at, to, top, alternatives));

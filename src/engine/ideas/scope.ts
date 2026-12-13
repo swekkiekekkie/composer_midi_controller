@@ -2,7 +2,7 @@
 
 import { newId } from '../model/ids';
 import { withPattern } from '../model/notes';
-import { TICKS_PER_BEAT, TICKS_PER_STEP } from '../model/time';
+import { TICKS_PER_BEAT, TICKS_PER_STEP, type Tick } from '../model/time';
 import { currentPattern, patternTicks, type Lane, type Note } from '../model/types';
 import type { Hit } from '../generators/rhythm';
 import type { Scope } from './types';
@@ -37,6 +37,15 @@ export function hitsInScope(hits: Hit[], scope: Scope): Hit[] {
   const from = scope.start / TICKS_PER_STEP;
   const to = scope.end / TICKS_PER_STEP;
   return hits.filter((h) => h.step >= from && h.step < to).map((h) => ({ ...h, length: Math.min(h.length, to - h.step) }));
+}
+
+/**
+ * The span an early note belongs to: the one that starts within a beat after it. At the end of the
+ * pattern that's the first one, because it loops.
+ */
+export function comingSpan<T extends { start: Tick }>(spans: T[], tick: Tick, length: Tick): T | undefined {
+  const ahead = (s: T) => (s.start > tick ? s.start : s.start + length) - tick;
+  return spans.filter((s) => s.start < length && ahead(s) < TICKS_PER_BEAT).sort((a, b) => ahead(a) - ahead(b))[0];
 }
 
 export type NewNote = Omit<Note, 'id'>;

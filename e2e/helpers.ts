@@ -32,7 +32,7 @@ export async function focusLane(page: Page, name: string): Promise<void> {
  * chord. `beats` is how many beats the strip shows (the song's longest pattern).
  */
 export async function enterChord(page: Page, fromBeat: number, toBeat: number, beats: number, symbol: string): Promise<void> {
-  const box = (await page.locator('.chord-strip').boundingBox())!;
+  const box = (await page.locator('.lane-row.focused .chord-strip').boundingBox())!;
   const x = (beat: number) => box.x + ((beat + 0.5) / beats) * box.width;
   await page.mouse.move(x(fromBeat), box.y + box.height / 2);
   await page.mouse.down();
@@ -67,9 +67,14 @@ export async function addNote(page: Page, pitch: number, beat: number, beats: nu
   await page.keyboard.press('Escape');
 }
 
-/** The analysed chords lane's top readings, one per span with a reading. */
-export function analysedNames(page: Page) {
-  return page.locator('.analysed-span:not(.empty) .analysed-name');
+/** What the chord strips say sounds different from what's typed, like "sounds like G7". */
+export function soundsLike(page: Page) {
+  return page.locator('.strip-mark:not(.repeat)');
+}
+
+/** The faint chords in a strip where none is typed. */
+export function impliedChords(page: Page) {
+  return page.locator('.strip-implied:not(.repeat)');
 }
 
 /** Notes in the focused piano roll (not the faint repeats). */
@@ -108,15 +113,45 @@ export async function drumHits(page: Page): Promise<string[]> {
   const labels = await page
     .locator(`[role="gridcell"][aria-pressed="true"]`)
     .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? ''));
-  return labels.filter((l) => !l.includes('(repeat)')).map((l) => l.replace(' (locked)', ''));
+  return labels.filter((l) => !l.includes('(repeat)'));
 }
 
-/** Switch on the analysed chords lane and note colours (off by default). */
-export async function showAnalysis(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Show chord analysis' }).click();
+/** Switch note colours on or off in the view options. */
+export async function toggleNoteColours(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'View options' }).click();
+  await page.getByLabel('Note colours').click();
+  await page.keyboard.press('Escape');
 }
 
-/** Open a focused lane's rhythm tools (closed by default). */
-export async function openTools(page: Page, lane: string): Promise<void> {
-  await page.getByRole('button', { name: `Rhythm tools for ${lane}` }).click();
+/** The Ideas panel. */
+export function ideasPanel(page: Page) {
+  return page.getByRole('region', { name: 'Ideas' });
+}
+
+/** Open the Ideas panel for a focused lane. */
+export async function openIdeas(page: Page, lane: string): Promise<void> {
+  await page.getByRole('button', { name: `Ideas for ${lane}` }).click();
+  await expect(ideasPanel(page)).toBeVisible();
+}
+
+/** Preview one of its options. */
+export async function pickIdea(page: Page, family: string, name: string): Promise<void> {
+  const option = ideasPanel(page).getByRole('group', { name: family, exact: true }).locator('.idea').filter({ has: page.locator(`span:text-is("${name}")`) });
+  await option.click();
+  await expect(option).toHaveAttribute('aria-pressed', 'true');
+}
+
+export async function keepIdea(page: Page): Promise<void> {
+  await ideasPanel(page).getByRole('button', { name: 'Keep' }).click();
+  await expect(ideasPanel(page)).toHaveCount(0);
+}
+
+/** Drag across the ruler of a focused bass, lead or drums lane to select beats [from, to). */
+export async function selectBeats(page: Page, from: number, to: number, beats: number): Promise<void> {
+  const box = (await page.locator('.bar-ruler').boundingBox())!;
+  const x = (beat: number) => box.x + ((beat + 0.5) / beats) * box.width;
+  await page.mouse.move(x(from), box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(x(to - 1), box.y + box.height / 2, { steps: 3 });
+  await page.mouse.up();
 }

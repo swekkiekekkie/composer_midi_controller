@@ -120,6 +120,7 @@ input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; bord
 }
 .field-control { display: flex; align-items: center; gap: 6px; }
 .field-control select, .field-control input[type='number'] { background: var(--panel); }
+.lens-select { width: 130px; text-overflow: ellipsis; }
 .unit { color: var(--muted); font-size: 12px; }
 .unit.value { min-width: 32px; color: var(--text); }
 .bar-group .field { padding: 0; }
@@ -175,11 +176,9 @@ input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; bord
 .more-button { width: 22px; height: 22px; padding: 0; line-height: 1; background: none; border-color: transparent; color: var(--muted); }
 .more-button[aria-expanded='true'], .more-button:hover { color: var(--text); border-color: var(--line-strong); }
 .more-panel {
-  position: absolute; top: calc(100% + 6px); z-index: 20; min-width: 190px; display: flex; flex-direction: column; gap: 8px; padding: 10px;
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 190px; display: flex; flex-direction: column; gap: 8px; padding: 10px;
   background: var(--panel-raised); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); cursor: default;
 }
-.more-panel.left { left: 0; }
-.more-panel.right { right: 0; }
 .top-bar .more-button { width: 30px; height: 30px; font-size: 16px; }
 .lane-remove { color: var(--danger); background: none; border-color: transparent; text-align: left; padding: 4px 0; }
 .lane-remove:hover:not(:disabled) { text-decoration: underline; border-color: transparent; }
@@ -286,8 +285,10 @@ input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; bord
 .ideas-scope { color: var(--muted); }
 .ideas-space { flex: 1; }
 .ideas-head .keep:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; }
-/* Columns that fill up one after the other; a family never breaks across two. */
-.ideas-families { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 16px 8px; columns: 190px; column-gap: 16px; border-top: 1px solid var(--line); }
+/* Columns that fill up one after the other; a family never breaks across two. The box around them
+   scrolls: with a limited height of their own, the browser would break families to fit. */
+.ideas-scroll { flex: 1; min-height: 0; overflow-y: auto; border-top: 1px solid var(--line); }
+.ideas-families { padding: 2px 16px 8px; columns: 190px; column-gap: 16px; }
 .idea-family { break-inside: avoid; padding-top: 8px; }
 .idea-family h3 { margin: 0 0 4px 8px; font-size: 11px; font-weight: 600; color: var(--muted); }
 .idea { border-color: transparent; background: none; }

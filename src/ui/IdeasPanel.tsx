@@ -65,6 +65,8 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
   useLayoutEffect(() => {
     const box = boxRef.current;
     if (!box) return;
+    // The button that opened it would otherwise take Enter for itself.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     const room = () => document.documentElement.style.setProperty('--dock', `${box.offsetHeight}px`);
     room();
     const observer = new ResizeObserver(room);
@@ -93,7 +95,7 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
       else if (e.key === 'ArrowUp') go(at > 0 ? flat[at - 1] : null); // above the first one: as it is
       else if (e.key === 'ArrowRight') go(usable[Math.min(column + 1, usable.length - 1)]?.[0]);
       else if (e.key === 'ArrowLeft') go(column > 0 ? usable[column - 1]![0] : null);
-      else if (e.key === 'Enter' && store.preview && !(e.target instanceof HTMLButtonElement && !boxRef.current?.contains(e.target))) store.keepPreview();
+      else if (e.key === 'Enter' && store.preview && !boxRef.current?.contains(e.target as Node)) store.keepPreview(); // a button you tabbed to in the panel keeps its own Enter
       else return;
       e.preventDefault();
     }
@@ -125,26 +127,28 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
           ×
         </button>
       </header>
-      <div className="ideas-families">
-        {families.map((family) => (
-          <div key={family.id} className="idea-family" role="group" aria-label={family.name}>
-            <h3>{family.name}</h3>
-            {family.ideas.map((idea) => (
-              <button
-                key={idea.id}
-                data-idea={idea.id}
-                className={`idea${idea.id === active?.id ? ' active' : ''}${idea.variation ? ' variation' : ''}`}
-                aria-pressed={idea.id === active?.id}
-                disabled={!!idea.unavailable}
-                title={idea.unavailable ?? idea.hint}
-                onClick={() => actions.setPreview(idea)}
-              >
-                <span>{idea.name}</span>
-                {idea.current && <span className="idea-tag">now</span>}
-              </button>
-            ))}
-          </div>
-        ))}
+      <div className="ideas-scroll">
+        <div className="ideas-families">
+          {families.map((family) => (
+            <div key={family.id} className="idea-family" role="group" aria-label={family.name}>
+              <h3>{family.name}</h3>
+              {family.ideas.map((idea) => (
+                <button
+                  key={idea.id}
+                  data-idea={idea.id}
+                  className={`idea${idea.id === active?.id ? ' active' : ''}${idea.variation ? ' variation' : ''}`}
+                  aria-pressed={idea.id === active?.id}
+                  disabled={!!idea.unavailable}
+                  title={idea.unavailable ?? idea.hint}
+                  onClick={() => actions.setPreview(idea)}
+                >
+                  <span>{idea.name}</span>
+                  {idea.current && <span className="idea-tag">now</span>}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
       <footer className="ideas-foot" role="status">
         {active ? (

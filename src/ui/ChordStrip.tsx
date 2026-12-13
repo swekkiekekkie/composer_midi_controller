@@ -90,6 +90,7 @@ export function ChordStrip({ lane }: { lane: Lane }) {
   function onDown(e: ReactMouseEvent, span?: ChordSpan) {
     if (e.button !== 0) return;
     e.stopPropagation();
+    e.preventDefault(); // the browser would take the focus away from the chord field again
     const store = getAppStore().getState();
     store.focusLane(lane.id);
     const anchor = beatAt(e.clientX);

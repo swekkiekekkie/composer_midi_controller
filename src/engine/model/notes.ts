@@ -24,6 +24,11 @@ export function deleteNotes(lane: Lane, ids: Iterable<Id>): Lane {
   return withPattern(lane, (p) => ({ ...p, notes: p.notes.filter((n) => !remove.has(n.id)) }));
 }
 
+/** Remove the hits of some drum rows from [start, end). */
+export function clearRows(lane: Lane, start: Tick, end: Tick, rows: number[]): Lane {
+  return deleteNotes(lane, currentPattern(lane).notes.filter((n) => n.start >= start && n.start < end && rows.includes(n.pitch)).map((n) => n.id));
+}
+
 export function updateNotes(lane: Lane, change: (note: Note) => Note | null, ids: Iterable<Id>): Lane {
   const target = new Set(ids);
   return withPattern(lane, (p) => ({

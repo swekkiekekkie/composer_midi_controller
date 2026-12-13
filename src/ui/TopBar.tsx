@@ -1,6 +1,6 @@
 /**
- * The top bar (07): transport and view switch on the left, the song's settings in the middle,
- * the sound output and view options on the right. Each setting is a labelled field, separated from its
+ * The top bar (07): transport, view switch and view options on the left, the song's settings in the middle,
+ * the sound output on the right. Each setting is a labelled field, separated from its
  * neighbours, so they read as distinct controls.
  *
  * The view switch lives here rather than on its own row: there are only two views (F4, F14),
@@ -64,7 +64,7 @@ function OutputField() {
 function ViewMenu() {
   const on = useApp((s) => s.noteColours);
   return (
-    <MoreMenu label="View options" title="View options" align="right">
+    <MoreMenu label="View options" title="View options">
       {() => (
         <div className="view-menu">
           <label>
@@ -115,6 +115,7 @@ export function TopBar() {
             Scenes
           </button>
         </div>
+        <ViewMenu />
       </div>
 
       <div className="settings">
@@ -180,6 +181,7 @@ export function TopBar() {
         <Field label="Lens">
           <select
             aria-label="Lens"
+            className="lens-select"
             value={song.lensId ?? ''}
             onChange={(e) => actions.setLens(e.target.value || null)}
           >
@@ -199,7 +201,6 @@ export function TopBar() {
 
       <div className="bar-group">
         <OutputField />
-        <ViewMenu />
       </div>
     </header>
   );
