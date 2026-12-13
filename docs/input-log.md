@@ -561,7 +561,7 @@ its great. I have been testing it for a while, and will continue to do so for th
 
 - `9bd3c45` moves on chords, melody, bass and drums, and "Why?" (M5)
 - `8b6e9dc` docs (D48, D49), and the words the moves use
-- `HASH` the moves corrected after a check
+- `bf7afa0` the moves corrected after a check
 
 I want you to proceed to the next milestone. I have a list of complaints, but I think it is best discussed after the next milestone as most are about moves that are not yet available (complaints as in: "I do such and so, but now I want to do this, but the application does not support me to do so, or I do not know how to do so")
 
