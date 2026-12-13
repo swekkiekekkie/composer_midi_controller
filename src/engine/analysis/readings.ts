@@ -11,7 +11,7 @@
  */
 
 import { QUALITIES, type Chord, type ChordQuality } from '../theory/chord';
-import { defaultSpelling, mod12, type PitchClass } from '../theory/pitch';
+import { defaultSpelling, mod12, pitchClassOf, type PitchClass } from '../theory/pitch';
 
 export interface Reading {
   chord: Chord;
@@ -83,6 +83,18 @@ function scoreCandidate(root: PitchClass, quality: ChordQuality, sounding: Set<P
   return { chord, penalty, missing, rootless };
 }
 
+/**
+ * A chord on the same root that holds every sounding note and leaves out less: with D♭ F A♭ C♭
+ * sounding, D♭7 makes D♭9 pointless, since nobody plays the 9th.
+ */
+function explainsBetter(simple: Reading, other: Reading): boolean {
+  return (
+    pitchClassOf(simple.chord.root) === pitchClassOf(other.chord.root) &&
+    simple.missing.length < other.missing.length &&
+    simple.missing.every((label) => other.missing.includes(label))
+  );
+}
+
 /** All plausible readings, most likely first. */
 export function readChord(input: ReadingInput, limit = 5): Reading[] {
   const sounding = new Set([...input.pitchClasses].map(mod12));
@@ -96,6 +108,7 @@ export function readChord(input: ReadingInput, limit = 5): Reading[] {
       if (reading) readings.push(reading);
     }
   }
-  readings.sort((a, b) => a.penalty - b.penalty || a.chord.quality.degrees.length - b.chord.quality.degrees.length);
-  return readings.slice(0, limit);
+  const simplest = readings.filter((r) => !readings.some((other) => other !== r && explainsBetter(other, r)));
+  simplest.sort((a, b) => a.penalty - b.penalty || a.chord.quality.degrees.length - b.chord.quality.degrees.length);
+  return simplest.slice(0, limit);
 }

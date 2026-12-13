@@ -31,8 +31,6 @@ export interface Note {
   duration: Tick;
   /** 1–127. */
   velocity: number;
-  /** Kept when the lane re-rolls (R9, FR-T2). Absent means unlocked. */
-  locked?: boolean;
 }
 
 /** A chord as stored: JSON-safe, with the quality referenced by id. */
@@ -49,6 +47,17 @@ export interface ChordSpan {
   chord: ChordRef;
 }
 
+/**
+ * "That's not it" (FR-A9): you rejected the reading `instead` over these ticks of a chords
+ * pattern, in favour of `chord`. It applies only while the app would still read `instead`.
+ */
+export interface ReadingOverride {
+  start: Tick;
+  end: Tick;
+  instead: string;
+  chord: ChordRef;
+}
+
 export interface Pattern {
   id: Id;
   name: string;
@@ -57,8 +66,8 @@ export interface Pattern {
   notes: Note[];
   /** Only used by chords lanes for now. */
   chordSpans: ChordSpan[];
-  /** Drum rows (by pitch) a re-roll keeps as they are, hits and rests alike (S4). */
-  lockedRows?: Midi[];
+  /** Readings you corrected, in chords lanes (FR-A9). */
+  readingOverrides?: ReadingOverride[];
 }
 
 export interface Lane {

@@ -79,6 +79,8 @@ export const QUALITIES: ChordQuality[] = [
   quality('aug', ['aug', '+'], '1 3 #5', 'upper', '', '+'),
   quality('sus2', ['sus2'], '1 2 5', 'upper', 'sus2'),
   quality('sus4', ['sus4', 'sus'], '1 4 5', 'upper', 'sus4'),
+  // An open fifth: no third, so neither major nor minor. Common as a stab or a bass layer.
+  quality('5', ['5'], '1 5', 'upper', '5'),
   quality('6', ['6'], '1 3 5 6', 'upper', '6'),
   quality('m6', ['m6', 'min6', '-6'], '1 b3 5 6', 'lower', '6'),
   quality('69', ['6/9', '69'], '1 3 5 6 9', 'upper', '6/9'),
@@ -89,6 +91,9 @@ export const QUALITIES: ChordQuality[] = [
   quality('dim7', ['dim7', '°7', 'o7'], '1 b3 b5 bb7', 'lower', '7', '°'),
   quality('mMaj7', ['mMaj7', 'm(maj7)', 'mM7', '-Δ7'], '1 b3 5 7', 'lower', 'maj7'),
   quality('7sus4', ['7sus4', '7sus'], '1 4 5 b7', 'upper', '7sus4'),
+  // F over G, and B♭maj7 over C: the sus dominants of soul and gospel.
+  quality('9sus4', ['9sus4', '9sus'], '1 4 5 b7 9', 'upper', '9sus4'),
+  quality('13sus4', ['13sus4', '13sus'], '1 4 5 b7 9 13', 'upper', '13sus4'),
   quality('add9', ['add9'], '1 3 5 9', 'upper', 'add9'),
   quality('madd9', ['madd9', 'm(add9)'], '1 b3 5 9', 'lower', 'add9'),
   quality('maj9', ['maj9', 'M9', 'Δ9'], '1 3 5 7 9', 'upper', 'maj9'),
