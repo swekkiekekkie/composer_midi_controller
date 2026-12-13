@@ -395,6 +395,20 @@ I'd apply the same treatment to voices and pattern counts: silent until you actu
 precision (64 sixteenth steps) and come back to stretching and splitting later. What we know so far:
 at x4, 48 steps give 12 bars, with one note event per step ([scenarios, S6](04-scenarios.md)).
 
+### As built (M4, D47)
+
+- A lane has numbered patterns and a **Clone** button. A clone goes right after its original, and you go on with it.
+- **Undo belongs to the pattern you're in.** Otherwise an undo in scene 1 could change what scene 4 plays.
+- **A scene is a row in a grid:** per lane a pattern, or a rest. There's always one scene, and you don't notice it until you make
+  a second one.
+- **Switching waits for the end of the loop.** A pattern waits for its own, a scene for the longest. A new clone doesn't wait, or you'd
+  be editing something you don't hear yet.
+- **Keep on a clone** in the Ideas panel, so the original stays (R1's promise).
+- **What you read and what's suggested follows the scene you're in** (F12), because lanes that rest don't count.
+
+**Open:** playing scenes one after another as a song. And whether numbers are enough as names, or you'd like to see which pattern came from
+which.
+
 ### Open (deferred)
 
 - Whether long passages spanning several patterns need to behave as a single unit while you edit them.
@@ -550,8 +564,8 @@ This is the same principle as effective harmony (P3): suggestions read whatever 
 writing, and careful planning of how the app can be useful and educational to someone who doesn't know
 all the concepts involved, which includes you (D43, E5).
 
-This is a first outline to react to, not a plan. Nothing of it is built beyond the one-line
-descriptions in the Ideas panel.
+**You, later (D46):** you found the research enlightening and educational, have no good ideas yet for how to present it, and some of it can
+be built now. So there's a first version, described [below](#first-version-d46). The rest is still an outline.
 
 **The problem.** The app uses words like backbeat, ghost note, push, rootless and minor 9th. If you
 don't know them, a list of well-named options is still a list of unknown words. But explaining
@@ -582,10 +596,19 @@ request (FR-X2), and hearing it in your own song beats any abstract example (01 
 4. **A page per genre:** what makes it this genre, what to listen for, and records to start with.
 5. **You're the test reader.** If you have to look something up elsewhere, the text failed.
 
-**Open, for you, when we get to it:**
+### First version (D46)
 
-- Do you want to look things up while you work, or also sit down and read, like a short course per
-  genre (E4)?
-- Is knowing the *names* useful to you, or mostly hearing what something does?
-- When? It could grow with each milestone, or be a milestone of its own. My pick is both: the concept list
-  grows from M4 on, and the pages come with "why?" in M5.
+- **Words.** About 45 terms, each with one plain sentence, often a bit more, and where in the app you can hear it. In descriptions they have a
+  faint dotted line. Click one for a small card. Words inside the card work the same way.
+- **A page per genre,** behind **?** in the top bar. It opens on the genre you're in: what makes it what it is, how to build it up, which records to
+  hear and for what, what's often said but isn't true, and how sure all that is.
+- **It sits next to your music.** The lanes make room, the song keeps playing, and reading changes nothing.
+- **One text per word,** in `src/teach/`. Where you can hear something is looked up in the lenses, so it can't point to what's gone.
+
+**Not built:** "why?" on a chord or a note (M5), hearing with and without (FR-X4), following what you already know (E2), and lessons (E4).
+
+**Open, for you:**
+
+- Is clicking a word enough, or do you want to sit down and read, like a short course per genre?
+- Do the pages say enough? They're much shorter than the overviews in the research.
+- Which word did you still have to look up somewhere else? That's the test.

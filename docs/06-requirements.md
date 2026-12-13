@@ -134,9 +134,10 @@ throwaway timing test first (02, part 3) and joins at Core.
 
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
-| FR-P1 | Each lane holds patterns. Clone the current one in a single action | D10 | Proto |
-| FR-P2 | A scene grid: one pattern per lane per scene | F14 | Proto |
-| FR-P3 | Switching patterns or scenes while playing takes effect at the next loop boundary | P7 | Proto |
+| FR-P1 | Each lane holds patterns. Clone the current one in a single action, or keep an idea on a clone. An empty pattern, renaming and removing are in the lane's ⋯ | D10, D47 | Proto |
+| FR-P2 | A scene grid: one pattern per lane per scene, or a rest. Add a scene as a copy of the current one | F14, D47 | Proto |
+| FR-P3 | Switching patterns or scenes while playing takes effect at the next loop boundary: a pattern at the end of its own loop, a scene when the longest pattern ends. What's waiting shows. A pattern just made is heard at once | P7, D47 | Proto |
+| FR-P6 | Play scenes one after another, as a song | V2 | Core |
 | FR-P4 | More than 9 patterns per lane in the app. Only those you print need to fit the device | P4 | Core |
 | FR-P5 | When a lane no longer fits another (after a length change), offer to regenerate now or add a to-do | D24 | Core |
 
@@ -167,13 +168,14 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-X2 | A one-line answer first, with a longer one only on request | E1, S9 | Proto |
 | FR-X3 | Nothing explains itself unless you ask | D21, H7 | Proto |
 | FR-X4 | Hear your bars with and without a change | 01 §6 | Core |
-| FR-X5 | Every term the app shows can be looked up where you see it, in words for someone who doesn't know the concepts. Form still to be designed (P9) | D43, E5 | Core |
+| FR-X5 | Every term the app shows can be looked up where you see it, in words for someone who doesn't know the concepts: a faint dotted line, and a small card when you click | D43, D46, E5 | Proto |
+| FR-X6 | A page per genre next to your music: what makes it what it is, how to build it up, what to listen for, what's often said but isn't true, and how sure it is | D46, P9 | Proto |
 
 ## History and saving
 
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
-| FR-H1 | Undo per lane | F17 | Proto |
+| FR-H1 | Undo per pattern, so also per lane | F17, D47 | Proto |
 | FR-H2 | Automatic saving in the browser | F22 | Proto |
 | FR-H3 | A to-do list, where each item takes you to the spot | D24, F22 | Core |
 | FR-H4 | Save a song to a file and load one from a file. Loading adds a new song and never overwrites one; a file that isn't a song is refused with a message | F22, D34 | Proto |

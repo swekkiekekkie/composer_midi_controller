@@ -538,3 +538,14 @@ In the meanwhile I'll start reading the new genre research docs you produced
 - `1d8a7c6` corrections from the check of those lenses; short pad chords no longer drone
 
 (Asked which genre should get its own lens after house.) Breaks at house tempo
+
+## Turn 16: M3b approved, a first piece of teaching, and M4
+
+**Commits:**
+
+- `8cb76cb` several patterns per lane with Clone, undo per pattern, scenes (M4)
+- `658fef8` words you can look up, and a page per genre (D46)
+- `HASH` docs
+
+ok I love it! I have been reading the genre research, I do not have much to comment on it, but it was enlightening and quite educational. I do not have good ideas yet on how to present this educational part of the application in the UI/UX. Please remind if and where in the build plan we plan on designing/implementing this? I think we could do some implementation now already.
+This also concern the current milestone: all of the options from the Ideas tab are quite good, and can be used to create pretty good sounding music. I have been thinking of criticisms for a long time, but most of them are nitpicky, and others are I think fixed by future milestones, so I therefore think it best to proceed to the next milestone.

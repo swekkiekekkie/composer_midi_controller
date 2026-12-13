@@ -49,7 +49,8 @@ The view switch lives in the top bar, next to play: it's only two choices, so it
 own row. The song settings in the top bar are labelled fields with clear separation between them.
 There's no loop length in the top bar: length belongs to each lane's pattern (D28). The song's
 name sits next to play; click it to rename, and ▾ opens the song menu (Flow 11). The **⋯** next to
-Lanes/Scenes holds view options: for now note colours, with what each colour means.
+Lanes/Scenes holds view options: for now note colours, with what each colour means. The **?** next to it opens the pages about genres and words
+(Flow 12).
 
 The panel sits at the bottom so the music stays visible above it while a ghost plays. It closes
 when you keep something, or with Escape or its close button, which drop the preview. The focused lane stays in view above it.
@@ -77,18 +78,18 @@ when you keep something, or with Escape or its close button, which drop the prev
 └────────────────────┴──────────────────────────────────────────────────────────────┘
 ```
 
-- **Lane header:** name and mute. Click a header to focus that lane. The pattern picker and Clone
-  come in M4, and who plays it (app or device) later.
+- **Lane header:** name and mute. Click a header to focus that lane. With more than one pattern, it also says
+  which one plays, or that the lane rests in this scene. Who plays it (app or device) comes later.
   - **Name:** double-click to rename. The function is shown under the name only when the name
     doesn't already say it, so a new chords lane reads "Chords" once, not twice. The function is
     fixed once the lane exists (D26).
   - **Mute [M]:** always visible, lit when on. A listening switch, not an edit, so undo doesn't
     touch it (D27).
-  - **Focused lane only:** **Ideas** (for what's selected in the lane, or all of it), pattern length
+  - **Focused lane only:** **Ideas** (for what's selected in the lane, or all of it), its patterns with **Clone**, pattern length
     (1, 2 or 4 bars, undoable, D28; picking a longer one leaves the new bars empty, while ×2 doubles
-    the pattern and repeats what's in it, D33), and that lane's undo and redo.
+    the pattern and repeats what's in it, D33), and undo and redo for that pattern.
   - **⋯:** what you rarely change: the preview sound (only those that suit the function, D31), the
-    MIDI channel, and **Remove**, red and asking first, far from undo and redo (D30).
+    MIDI channel, the pattern's name, a new empty pattern, removing a pattern, and **Remove lane**, red and asking first, far from undo and redo (D30).
 - **Lengths:** lanes loop independently. Every editor spans the longest pattern that's playing, so
   bars line up across lanes, and a shorter pattern repeats faintly in the rest. You edit only the
   real bars, not the faint repeats.
@@ -110,20 +111,21 @@ when you keep something, or with Escape or its close button, which drop the prev
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ ▶ [Lanes|Scenes] │ Tempo 122 │ …                                 playing: Scene 3   │
+│ ■ Song ▾ [Lanes|Scenes] ⋯ ? │ Tempo 122 │ …                                         │
 ├───────────────────────────────────────────────────────────────────────────────────┤
-│              Chords     Bass      Lead      Drums                                 │
-│ ▶ Scene 1      1         –         –         1                                    │
-│   Scene 2      2         1         –         2                                    │
-│   Scene 3      3         2         1 •       3          • changed since print     │
-│   Scene 4      3b        2         1 •       3                                    │
-│   + Scene                                                                         │
-├───────────────────────────────────────────────────────────────────────────────────┤
-│ Click a cell to pick a pattern. Click a scene name to play it from the next loop. │
+│                        Chords      Drums       Lead                               │
+│   Scene 1  playing ⋯   [1] 2       [1] 2        1                                 │
+│   Scene 2          ⋯   [1] 2        1 [2]       1                                 │
+│ ▌ Scene 3  next    ⋯    1 [2]       1 [2]      [1]                                │
+│ + Scene                                                                           │
+│ Click a scene's name to play it. Click a pattern to use it there…                 │
 └───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Double-clicking a cell opens that pattern in the Lanes view.
+Every cell shows all patterns of that lane, with the one it plays lit. None lit: the lane rests. Double-click a pattern to open it in the Lanes
+view, in that scene. Marks for "changed since print" come with printing.
+
+In the Lanes view, a small row of scenes appears above the lanes as soon as there are two.
 
 ---
 
@@ -211,14 +213,18 @@ placeholder chord and says so. Moves join as families in M5.
 
 ### Flow 6. Clone and elaborate (FR-P1)
 
-1. **Clone** in the lane header, or in the action bar. Pattern 2 is created as a copy, selected, and
-   used in the current scene, so you keep hearing it.
-2. **Elaborate** pattern 2 with any of the flows above. Pattern 1 is untouched.
+1. **Clone** in the lane header. Pattern 2 is a copy, right after the first, and it's what the lane plays now in this scene.
+2. **Elaborate** pattern 2 with any of the flows above. Pattern 1 is untouched, and so is its undo.
+3. **Or from an idea:** **Keep on a clone** (Shift+Enter) in the Ideas panel does both at once.
+4. **Compare:** click 1 and 2. While it plays, the other comes in at the end of the loop, and its number blinks until then. An idea you're trying
+   goes along.
 
 ### Flow 7. Compose scenes (FR-P2, FR-P3)
 
-1. **Scenes** view. Click a cell and pick a pattern for that lane.
-2. **Play a scene** by clicking its name. It starts at the next loop boundary.
+1. **Scenes.** Click patterns to choose what each lane plays, or the lit one to let it rest.
+2. **+ Scene** copies the current scene. Change the copy.
+3. **Play a scene** by clicking its name. The old one says *playing* and the new one *next*, until the longest pattern ends. Then all lanes
+   change together, from the start of the scene.
 
 ### Flow 8. Ask why (FR-X1–X3)
 
@@ -277,6 +283,13 @@ In the focused lane's piano roll:
 6. **If the browser won't store songs** (private window, storage full), a red "Not saved" shows next
    to the name. Save to a file to keep the song.
 
+### Flow 12. Look something up (FR-X5, FR-X6, D46)
+
+1. **A word** with a faint dotted line: click it for a small card. What it means, where you can hear it in the app, and what belongs with it.
+   Escape or a click elsewhere closes it.
+2. **?** in the top bar opens a panel on the right, on the page of the genre you're in. The lanes make room, and it keeps playing.
+3. **Words** in that panel lists them all, with a search field.
+
 ---
 
 ## Open UX questions
@@ -284,8 +297,6 @@ In the focused lane's piano roll:
 - **Action bar or right-click menu?** A right-click menu is tidier but harder to discover. I'd start
   with the bar and see. Right-click in the piano roll now deletes notes (D29), so a menu couldn't
   live there anyway.
-- **Where do patterns get picked?** Both in the lane header and in the scene grid. Is that one too
-  many places?
 - **Harmonic rhythm** (FR-E11) has no control yet. Maybe spans you can drag in the chord strip.
 - **Where the to-do list lives.** A counter in the top bar that opens a list is my first guess.
 

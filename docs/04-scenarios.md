@@ -576,6 +576,21 @@ nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
 
 ---
 
+## S16. Looking something up while you work
+
+*Tests: teaching that's there when you ask and nowhere else (D46, FR-X3, FR-X5).*
+
+**Goal:** you're trying a drum idea and don't know a word in its description.
+
+1. **A word.** The description says "soft snares", with a faint dotted line. You click it. A small card explains ghost notes, and says where in the
+   app you can hear one.
+2. **Another word.** In the card you click *Swing*. Escape closes it. The idea you were trying is still selected.
+3. **The genre.** You press **?**. Next to your music opens the page about breaks: what makes them what they are, and which seconds of which record to
+   listen to.
+4. **All words.** You go to *Words*, look for "early" and find *Push*. You close the panel and go on.
+
+---
+
 ## Combined findings
 
 ### New problems
@@ -757,10 +772,17 @@ Each scenario becomes a Playwright test in `e2e/`, with one screenshot per step 
 `e2e/screenshots/<scenario>/` (D25), so you can look through a scenario step by step. A test starts
 as soon as some of its steps work, and grows as milestones land. The table says when.
 
-**Now (M3b):** partial tests for S1 (steps 1–3 and 6), S3 (the melody entered by hand, the chords it
-implies and the colours), S4 (steps 1, 3, 4 and 7), S7 (steps 1, 2, 6 and 7, one pattern per lane), S8
+**Now (M4):** S7 has grown to steps 1–3 and 5–8, with the second drum pattern from an idea kept on a clone, and S8 has step 6, with the other
+ending typed. The rest comes with the moves (M5). Besides those, partial tests for S1 (steps 1–3 and 6), S3 (the melody entered by hand, the chords it
+implies and the colours), S4 (steps 1, 3, 4 and 7), S8
 (steps 1, 3 and 4, with step 2's D♭7 typed), S9 (steps 1, 2, 4 and 5, with step 3's notes entered by
-hand) and S10 (steps 1–3); full ones for S13, S14 and S15. They were rewritten for the Ideas panel.
+hand) and S10 (steps 1–3); full ones for S13 to S16. They were rewritten for the Ideas panel.
+
+**What the M4 tests found, and what changed:**
+
+- You couldn't change half of a chord: dragging inside one always selected all of it. Now a drag selects beats, and clicking a selected chord again
+  selects the beat under the mouse.
+- "More like this" and undo had to learn about several patterns. Undo is per pattern now.
 
 **What the M3b tests and screenshots found, and what changed:**
 
@@ -815,6 +837,7 @@ Milestones are in the order since the redesign: M4 is clones and scenes, M5 is m
 | S13 Starting over | – | Done (song library, during M1 try-out) | – | None |
 | S14 One idea in several places | – | Done (M3b try-out) | – | None |
 | S15 A broken beat under house chords | – | Done (D45) | – | None |
+| S16 Looking something up while you work | – | Done (D46) | – | None |
 
 **The device in tests.** The tests run in Firefox with no OP-XY. Steps that send to the device use
 a mocked MIDI output: the test replaces `navigator.requestMIDIAccess` with a fake that records every
