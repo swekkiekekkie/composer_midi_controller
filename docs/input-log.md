@@ -534,6 +534,6 @@ In the meanwhile I'll start reading the new genre research docs you produced
 
 **Commits:**
 
-- `HASH` Breakbeat and House breaks (D45)
+- `0f5bd0c` Breakbeat and House breaks (D45)
 
 (Asked which genre should get its own lens after house.) Breaks at house tempo
