@@ -96,13 +96,13 @@ throwaway timing test first (02, part 3) and joins at Core.
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
 | FR-M1 | Moves are data, written to the template in 05 | 05, A7 | Proto |
-| FR-M2 | Moves that apply to a selection are listed in the Ideas panel, as families | P1, T3, D40 | Proto |
+| FR-M2 | Moves that apply to a selection are listed in the Ideas panel, as families. The panel has two halves per lane: chords and their rhythm, or something new and what you can do with what's there | P1, T3, D40, D49 | Proto |
 | FR-M3 | Everything the app proposes plays as a preview in the loop, drawn as ghost notes. "As it is" compares with the original; Keep puts it in the song. A preview never starts the sound by itself | 01, P1, D40, D42 | Proto |
 | FR-M4 | Kept moves become ordinary notes straight away | D3, S2 | Proto |
 | FR-M5 | Decoration moves act on the whole selection in one action | F18 | Proto |
-| FR-M6 | A first catalogue of about 12 moves: H1, H2, H4, H5, H20, R1, R2, R5, M1, M4, M9, R11 | 05 | Proto |
+| FR-M6 | A first catalogue of moves, broad enough that you rarely want something that isn't there. The twelve planned ones (H1, H2, H4, H5, H20, R1, R2, R5, M1, M4, M9, R11) are part of it. What's in: [05](05-move-sample.md#whats-in-the-app-m5) | 05, D48 | Proto |
 | FR-M7 | Pairings can be switched on during a preview | P1 | Core |
-| FR-M8 | Ordering from familiar to adventurous. Moves that don't apply are greyed out with the reason | T3 | Core |
+| FR-M8 | Ordering from familiar to adventurous. Moves that don't apply are hidden with what else changes nothing, and say what they need when you show them (built in M5) | T3, D44 | Core |
 | FR-M9 | Search the whole catalogue by name | 01 §7 | Core |
 | FR-M10 | Lenses contribute their own moves | D22, R11 | Core |
 | FR-M11 | Plain-word labels on every move and route | S11 | Proto |
@@ -120,7 +120,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-T17 | The selected idea stays selected when the selection changes, worked out for the new one. The list holds only ideas that change something there. If the selected one doesn't, it stays with a warning, and there's nothing to keep | D44 | Proto |
 | FR-T18 | A groove taken from a record can bring the swing measured there. It's offered while you try the groove, and your tempo stays | D45 | Proto |
 | FR-T16 | A genre's usual tempo and swing are offered in the drums' Ideas, with yours one click away. A lens never sets them by itself | D41, D21 | Proto |
-| FR-T6 | Detour planner with a fixed start and end, routes grouped by strategy, within one loop | H24, S11 | Proto |
+| FR-T6 | Detour planner within one loop: named ways through empty bars to the chord after them, or another way than the chords you selected (built in M5 as a family) | H24, S11 | Proto |
 | FR-T7 | Density and syncopation as tweaks on a lane's rhythm | R6 | Core |
 | FR-T8 | Harmonise a selected melody, reusing the planner's routes | S3 | Core |
 | FR-T9 | Spice dial that respects note count | H23, H8 | Core |
@@ -165,7 +165,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
 | FR-X1 | Ask "why?" on any chord, note or move, including ones you entered yourself | 01 §6 | Proto |
-| FR-X2 | A one-line answer first, with a longer one only on request | E1, S9 | Proto |
+| FR-X2 | A one-line answer first, with a longer one only on request. A move already says in one line what it does, so its "Why?" gives why it works, when to use it and what to watch out for | E1, S9 | Proto |
 | FR-X3 | Nothing explains itself unless you ask | D21, H7 | Proto |
 | FR-X4 | Hear your bars with and without a change | 01 §6 | Core |
 | FR-X5 | Every term the app shows can be looked up where you see it, in words for someone who doesn't know the concepts: a faint dotted line, and a small card when you click | D43, D46, E5 | Proto |
@@ -202,5 +202,4 @@ Not features, but every feature has to respect them.
 - **Undo per lane** is my reading of S8. Does it match how you'd expect undo to work?
 - **How the detour planner fits in 4 bars.** Within one loop it only fills gaps, which is enough
   for S11 but not for H3's "2 extra bars". That waits for long passages (D19).
-- **The prototype catalogue** in FR-M6 is my pick. It favours moves that test the mechanisms over
-  moves that sound most interesting.
+- **Which moves are still missing** is for your list of complaints (D48).

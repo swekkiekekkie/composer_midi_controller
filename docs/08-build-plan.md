@@ -52,8 +52,6 @@ e2e/               one Playwright test per scenario
 **The rule:** `engine` never imports from anywhere else. The UI and audio read the engine, never
 the other way round. That keeps the hard part testable without a browser.
 
-`moves/` doesn't exist yet. It arrives in M5.
-
 ### Files
 
 Kept up to date as files are added or changed. Tests sit next to the code they test, as
@@ -66,6 +64,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `pitch.ts` | Pitch classes, MIDI numbers and spelled notes (a letter plus an accidental), so D♭ and C♯ stay different. Parses note names in ASCII or with ♭/♯, formats them, transposes while keeping the letter right (a 7th above D♭ is C♭), and gives a default spelling for a bare pitch class. |
 | `chord.ts` | Chord identity (P5): root, quality and optional slash bass. Holds the table of 29 qualities, each with its degrees, accepted suffixes and how it looks after a Roman numeral. Parses symbols like `Am9`, `Em7♭5`, `C6/9` and `C/G`, formats them back, and lists a chord's spelled tones. |
 | `key.ts` | Keys (tonic plus major or minor) and Roman numerals as a reading of a chord in a key, like `i9`, `♭II7` or `iiø7`. A numeral is never stored as the chord (D6). |
+| `degrees.ts` | Notes counted from another note ("the ♭6 of C"), spelled so you can read them. |
 | `theory.test.ts` | Tests for all three, using chords from the docs (S1, S2, P3). |
 
 **Engine: analysis** (`src/engine/analysis/`)
@@ -83,6 +82,22 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `fit.ts` | How a note fits the chord around it (FR-A6): in the chord, a colour that sits well on it, or a clash. Measured against the chord typed over it where there is one, else the most likely reading. A pattern shorter than the song plays under several chords, and the worst fit counts. Also describes a note in words ("B, 9th"). |
 | `fit.test.ts` | Fit categories, S9's E clashing with Fm7, the typed chord taking precedence (S7's F over Em7), worst fit across repeats, notes in words. |
 
+| `roles.ts` | Which key a few chords are in, and what each chord does there: the answer to "Why?" for a chord (FR-X1). Also asks a chord what kind it is, for the moves (`roles.test.ts`). |
+
+**Engine: moves** (`src/engine/moves/`, M5): the catalogue. Each move has a plain name, what it needs, and why, when and what to watch out for. The numbers are those in [05](05-move-sample.md).
+
+| File | What it does |
+|---|---|
+| `chords.ts` | Moves that replace one chord or lead out of it, and ways through empty bars. They only say which chords come where. |
+| `colour.ts` | One step richer or plainer, old-fashioned, undecided. |
+| `spread.ts` | Fourteen ways to spread the same chord's notes. |
+| `place.ts` | The chords of a lane, typed or read, what's around each, and putting others there without losing your rhythm. |
+| `melody.ts` | Moves on a melody: between notes, one idea twice, timing, less. Also the scale that fits at a moment. |
+| `bass.ts` | Moves on a bass line: into the next chord, movement, length. |
+| `drums.ts` | Moves on a beat: played differently, something taken away, one row moved. |
+| `why.ts` | The shape of an explanation. |
+| `moves.test.ts` | The moves as the scenarios use them, and rules for all of them: nothing outside the selection changes, the rhythm stays, every move has its texts. |
+
 **Engine: generators** (`src/engine/generators/`)
 
 | File | What it does |
@@ -93,14 +108,16 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 
 | File | What it does |
 |---|---|
-| `ideas.ts` | The way in: `ideasFor(song, lane, selection)` gives the families for that lane. Also finds the same idea for another selection (D44). Puts fixes for clashes first for bass and lead. |
+| `ideas.ts` | The way in: `ideasFor(song, lane, selection)` gives the families for that lane. Also finds the same idea for another selection (D44). Puts fixes for clashes first for bass and lead. Says which half of the panel an idea is in, and which to open with. |
 | `types.ts` | What an idea, a family and a selection (scope) are. |
 | `scope.ts` | Only what you selected changes, in one or several stretches: the notes and hits inside it, and replacing them without touching the rest. A held chord stays for the beats you didn't select. Also which chord an early note belongs to. |
 | `build.ts` | Shared pieces: a named rhythm as an idea with its variations ("More like this"), rhythms built against another lane, and leaving out options that sound the same. |
 | `pitches.ts` | The chords under a lane without counting the lane itself, and which pitches a bass or lead plays on them. |
 | `chords.ts` | Chords to start from in empty bars, stab rhythms that keep your notes, pushes, and simpler versions of what's there. |
+| `chordMoves.ts` | The moves on chords as families, for the chords you selected, plus moving a shape and changing the whole loop. The order depends on the genre. |
+| `laneMoves.ts` | The moves on a melody, a bass line and a beat as families, for each stretch you selected. |
 | `bass.ts` | Roots, the lens's bass lines (each hit names a chord tone), rhythms against other lanes, even spreads. |
-| `lead.ts` | Skeletons: one long note per chord. |
+| `lead.ts` | Skeletons (one long note per chord), broken chords, and rhythms from other lanes. |
 | `drums.ts` | Grooves, single rows, changes at the end and every few bars. Variations leave the lens's anchor rows alone (F6). |
 | `ideas.test.ts` | Every idea, in every lens: the same list every time, inside the pattern, nothing outside the selection changed. Then each lane's own rules, such as early stabs playing the next chord and bass notes on tones of their chord. |
 
@@ -192,8 +209,8 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `PianoRoll.tsx` | The note editor for chords, bass and lead lanes. It covers the whole piano range, so no note is ever out of sight, with black-key rows darker than white-key rows, like a keyboard, and opens on the notes or on the function's home register. Click a note to select it (Shift adds), double-click to select its whole stab (D22), drag to move, drag the right edge to resize. Drag on empty space draws a selection rectangle, and a plain click there adds a note. Adding or clicking a note plays it, and dragging notes to another pitch plays them there (D32). Right-click deletes; sweeping with the right button held deletes several. Each gesture is one undo step. Colours notes by how they fit the harmony when that's on. A previewed idea shows as ghost notes, with your own notes it would replace faded, and the hits of the lane it's built against as faint columns. It scrolls to notes that appear out of view, and tells the clipboard where the mouse is. When the pattern is shorter than the song's longest, the bars after it are shaded behind an accent line and show the notes repeating faintly; editing happens in the first pass only. |
 | `DrumGrid.tsx` | The step grid for drums lanes, with row labels in the shared gutter. Click toggles a hit, Shift-click changes how loud it is. Click a row's name to select the row (Shift for more), for Ideas or Delete. A new hit plays. A previewed idea shows outlines where it adds a hit and fades what it removes. Cells are labelled buttons, so tests can click them. Steps past a shorter pattern's end show its repeat faintly and are disabled. |
 | `LaneStrip.tsx` | The thin view of an unfocused lane: its notes in miniature, with bar lines and the playhead, and a shorter pattern's repeats drawn faintly. Notes are coloured by fit when colours are on. Click to focus. |
-| `ActionBar.tsx` | Appears at the bottom when something is selected. For beats in a chords lane: the chord field (Flow 2), Clear and Ideas, why the chord sounds like something else with "Call it …" and "That's not it" (Flow 4), and which lanes clash after a change. For notes and drum rows: Delete and Ideas, and what one note is to its chord while colours are on. The Ideas panel takes its place while open. |
-| `IdeasPanel.tsx` | The Ideas panel (Flow 3): families in columns, previews by click or arrow keys, As it is, More like this, Keep, one line about the option, only what changes something in the selection (with the rest one click away), and for drums the genre's tempo and swing. |
+| `ActionBar.tsx` | Appears at the bottom when something is selected. For beats in a chords lane: the chord field (Flow 2), Clear and Ideas, why the chord sounds like something else with "Call it …" and "That's not it" (Flow 4), and which lanes clash after a change. For notes and drum rows: Delete and Ideas, "Why?" for one chord or one note. The Ideas panel takes its place while open. |
+| `IdeasPanel.tsx` | The Ideas panel (Flow 3): families in columns, two halves with a switch, previews by click or arrow keys, As it is, More like this, Keep, one line about the option, "Why?", only what changes something in the selection (with the rest one click away), and for drums the genre's tempo and swing. |
 | `columns.ts` | Spreads the families over the panel's columns as evenly as possible, without breaking one (`columns.test.ts`). |
 | `previewed.ts` | Which notes a preview adds and takes away in a lane, for drawing ghosts. |
 | `BarRuler.tsx` | The thin ruler above bass, lead and drums editors: drag to select beats, Shift for more. |
@@ -225,17 +242,19 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 |---|---|
 | `e2e/steps.ts` | Saves a numbered screenshot per scenario step to `e2e/screenshots/<scenario>/` (D25), emptying the folder when the test starts so only the latest run is there. |
 | `e2e/helpers.ts` | Shared scenario steps done with the mouse: a fresh start, adding and focusing lanes, entering a chord, clicking a note in, selecting beats, switching note colours, and opening, picking and keeping ideas. Also reading back notes, drum hits and what the chord strip says. |
-| `e2e/s4-groove-first.spec.ts` | S4 steps 1, 3, 4, 7: breakbeat drums over 2 bars, a groove previewed, a variation kept, only the kick row changed, and a chords lane answering the drums with a placeholder chord. |
-| `e2e/s8-changing-your-mind.spec.ts` | S8 steps 1, 3, 4, 6: a house loop with D♭7 typed in bar 4, four grooves walked through with nothing changed yet, the first one found again and kept, the genre's tempo and swing tried and put back, and Ctrl+Z in the drums leaving D♭7 alone. Then the chords cloned, the other ending typed in the clone, and swapping between them. |
+| `e2e/s2-reharmonise.spec.ts` | S2 in 4 bars: Cmaj7 Am7 Dm7 G7, D♭7 for G7 with the long answer to "Why?", A7 for Am7, and the chords opened up. |
+| `e2e/s11-way-there.spec.ts` | S11 steps 3–4: Cm and E♭maj7 typed, three ways through the two empty bars tried, and the slide kept. |
+| `e2e/s4-groove-first.spec.ts` | S4 steps 1 and 3–7: breakbeat drums over 2 bars, a groove previewed, a variation kept, only the kick row changed, softer hats added, a fill, and a chords lane answering the drums with a placeholder chord. |
+| `e2e/s8-changing-your-mind.spec.ts` | S8 in full: a house loop, "Why?" for its G, D♭7 kept in its place, four grooves walked through with nothing changed yet, the first one found again and kept, the genre's tempo and swing tried and put back, and Ctrl+Z in the drums leaving D♭7 alone. Then the chords cloned, Fm7 B♭7 in the clone from *Another way to C*, and swapping between them. |
 | `e2e/s3-melody-first.spec.ts` | S3 as far as it goes: the melody entered by hand, the chords it implies in an empty chords lane (Dm in bar 1), those chords previewed and kept as an idea, and note colours. |
 | `e2e/s7-lead-over-chords.spec.ts` | S7 steps 1–3 and 5–8: Am Am F G and techno drums; a held F making "sounds like G7" with its reason; the chords cloned, Em7 in the clone, the F clashing and fixed, the original untouched; a second drum pattern from an idea kept on a clone; three scenes, switched while it plays; a pattern opened from the grid; all still there after a reload. |
 | `e2e/s10-techno-one-chord.spec.ts` | S10 steps 1–3: drums, bass and a stab lane from the techno lens, one Fm7 for 4 bars with nothing to say about it, and the bass spread as 3 hits over 8 steps, all on F. |
-| `e2e/s9-old-jazz.spec.ts` | S9 steps 1, 2, 4, 5: C6, A7, Dm7, G7 typed; a skeleton for the lead (E C♯ F B); step 3's notes entered by hand; A7 swapped for E♭7; Fm7 in bar 3, the clash it leaves, fixed, and then only that bar redone. |
+| `e2e/s9-old-jazz.spec.ts` | S9 in full: C6, A7, Dm7, G7 typed; a skeleton for the lead (E C♯ F B); the F circled in and passing notes in bars 1 and 2; "Why?" for the A7, and E♭7 for it; Fm7 in bar 3, the clash it leaves, fixed, and then only that bar redone. |
 | `e2e/s13-start-over.spec.ts` | S13: rename the song, add a lane, New song, open the first one again from the list (Ctrl+O), save to a file and load it back as a new song, a non-song file refused, the open song surviving a reload, and deleting a song. |
 | `e2e/s14-idea-in-places.spec.ts` | S14 in full: two beats with Shift, one idea on both, the idea following to another bar, "No change here", only the added beat kept, what changes nothing shown on request, and one chord and one rhythm on two chords at once. |
 | `e2e/s15-house-breaks.spec.ts` | S15 in full: the House breaks lens, a famous break with its own swing and your own tempo kept, chords and a rhythm from house, and a long, low bass. |
 | `e2e/s16-look-it-up.spec.ts` | S16 in full: a word in a description, another from its card, the page of the genre, and finding a word, with the idea you were trying still selected. |
-| `e2e/s1-deep-house.spec.ts` | S1 steps 1–3 and 6: lens, drums, Am9 as four held notes (C E G B), each placed note heard (counted by wrapping the audio context), note editing, undo, mute, a reload, a 1-bar pattern repeating and doubled with ×2. Then stab rhythms previewed, "More like this", kept, and one stab dragged late; a bass that fills the gaps of the stabs; and Gm9 entered over the stabs, keeping their note counts. |
+| `e2e/s1-deep-house.spec.ts` | S1 steps 1–6: lens, drums, Am9 as four held notes (C E G B), each placed note heard (counted by wrapping the audio context), note editing, undo, mute, a reload, a 1-bar pattern repeating and doubled with ×2. Then stab rhythms previewed, "More like this", kept, and one stab dragged late; the shape moved down to Gm9 in bar 2, with "Why?", and the stab before it already on Gm9; a bass that fills the gaps of the stabs; and Dm9 entered over the stabs, keeping their note counts. |
 | `vite.config.ts` | Vite and Vitest settings. The dev server is on port 5310, or on `PORT` if that's set, so tests can run next to a server you're using. |
 | `playwright.config.ts` | Runs the scenario tests in Firefox against the dev server, on the same port. |
 
@@ -253,8 +272,8 @@ the riskiest, so it comes right after the basics.
 | M2 | Analysis | See the analysed chords lane react to a bass note, edit it, resolve clashes | FR-A1–A6 | V3 |
 | M3 | Lanes that play | A stab lane and a drum lane sound like the lens. Re-roll, locks, building against another lane, skeleton | FR-T1–T5 | V1 |
 | M3b (done) | Rework (D40) | Select something and press Ideas: named options, previewed in the loop, kept with one click. The chord strip says where the music sounds different from what you typed. House and four subgenres, researched | FR-A3–A6, A9, T1–T5, T15, T16, L16, M3 | V1, V3 again |
-| M4 (built) | Patterns and clones | Clone a pattern and elaborate the clone with Ideas, switch patterns, build scenes | FR-P1–P3 | V4 |
-| M5 | Moves | Moves as families in the Ideas panel, previewed, and ask why | FR-M1–M6, M11, X1–X3 | V2, V5 |
+| M4 (done) | Patterns and clones | Clone a pattern and elaborate the clone with Ideas, switch patterns, build scenes | FR-P1–P3 | V4 |
+| M5 (built) | Moves | Moves as families in the Ideas panel, previewed, and ask why | FR-M1–M6, M8, M11, T6, X1–X3 | V2, V5 |
 | M6 | Core | Printing, capture, planner extensions and the rest of Core | Core rows | – |
 
 Clones come before moves since [the redesign](03-design-problems.md#redesign-after-m3-d39-d40), because
@@ -263,7 +282,7 @@ ideas work best on a copy.
 **A milestone is done when its listening list sounds right to you,** not when the tests pass.
 
 **The educational part** (D43, D46, [P9](03-design-problems.md#p9-teaching-someone-who-doesnt-know-the-concepts)) grows along: a first version with
-words and genre pages is in since M4. "Why?" on a chord, note or move comes in M5. After that: hearing your bars with and without a change (M6, FR-X4),
+words and genre pages is in since M4. "Why?" on a chord, note or move is in since M5. After that: hearing your bars with and without a change (M6, FR-X4),
 and more, depending on what you find you miss.
 
 **Not placed yet:** turning the techno and jazz research into lenses. Breaks at house tempo are built (D45); a better jazz would be next, starting
@@ -292,12 +311,9 @@ reasons per step, is in [04, Automated tests](04-scenarios.md#automated-tests).
 | M3 (done) | S1 steps 3 and 6. S4 steps 1, 3, 4, 7. S8 steps 1, 3, 4 (D♭7 typed). S9 comping in step 1, and step 2 (skeleton), plus redoing a span in step 5. S10 step 3 |
 | M3b (done) | The same steps as M3, rewritten for the Ideas panel and the chord strip |
 | M4 (done) | S7 step 8, and steps 3 and 5 with changes by hand or from Ideas. S8 step 6. S16 |
-| M5 | S1 steps 4–5. S2 as a 4-bar version. S4 steps 5–6. S8 and S9 in full. S11 steps 3–4 with the chord typed |
+| M5 (done) | S1 steps 4–5. S2 as a 4-bar version. S4 steps 5–6. S8 and S9 in full. S11 steps 3–4 with the chord typed |
 | M6 | S1, S3, S7, S10, S11 and S12 in full. S4, S5 and S6 as far as they go |
 | Not within M0–M6 | S2 in full (long passages, walking bass), S4 step 2 (tension curve), S5 pads, S6 in full (long passages, the device's scale) |
-
-The detour planner (FR-T6) is Proto but isn't in a milestone yet. The table assumes it comes with
-the moves in M5.
 
 **The device in tests:** steps that send to the OP-XY use a mocked MIDI output that records every
 message; steps that play into the app (capture, clock) use a mocked MIDI input. Steps that need
@@ -312,7 +328,27 @@ committed.
 
 ## Status
 
-**M4, patterns and scenes, is built and needs your try-out.** Unit and scenario tests pass. You can:
+**M5, moves, is built and needs your try-out.** Unit and scenario tests pass. Your list of complaints comes after it (D48). You can:
+
+- press Ideas on a chord and play another one there, lead into the next, give it more or less colour, spread its notes, or move its shape
+- fill empty bars on the way to a chord, or find another way than the chords you selected
+- start the loop on another chord, stay on one, or change faster or slower
+- build a melody: a skeleton or broken chords, then walk between its notes, circle into one, say it twice
+- let a bass lead into the next chord, walk, or jump octaves
+- play the same beat differently, or take parts away (good on a clone, for scenes)
+- ask "Why?" about a move, a chord or a note
+
+**Try it like this.**
+
+| # | Do | Listen for |
+|---|---|---|
+| 1 | Deep house. Type Am9 for two bars, keep a stab rhythm, select bar 2, *Move the shape* | Which height makes it a loop? |
+| 2 | House. Type C, Am, Dm, G. Select the G: *Slide instead*. Then select bars 3 and 4: *Another way to C* | Does it come home better, or just differently? |
+| 3 | Cm in bar 1 and E♭maj7 in bar 4, nothing between. Ideas: *Fill the empty bars* | Can you hear the difference between the ways? |
+| 4 | Add a lead. *The 3rds*, then *Walk to the next note*, then *Question and answer* | Is it a melody you'd keep? |
+| 5 | Clone a beat, and take the kick away in the clone. Switch between them in Scenes | Do you miss it at the right moment? |
+
+**M4, patterns and scenes, is approved (D48): it's great.** You can:
 
 - clone a pattern, go on with the copy, and switch between them while it plays
 - keep an idea on a clone
@@ -370,6 +406,9 @@ Not tested yet: MIDI out to the real OP-XY, and how the preview sounds feel.
 **Known rough edges:**
 
 - **The house and breaks content is checked on paper only.** For House breaks the modern beats are single lessons, and nobody has transcribed a bass line at that tempo. Soulful and jazzy house rest on the thinnest sources.
+- **The moves are checked on paper only,** like everything else. I can't hear them.
+- **A move on one chord picks its own place** when you have several selected. Select one chord to decide yourself.
+- **Melody moves know one note at a time.** In a lead with chords in it they use the highest note.
 - **The techno and jazz lenses still have the old M3 patterns.** The [research](09-genre-research/README.md) is done, and has to be turned into lenses.
 - **The swing percentage isn't the one musicians use.** 100% in the app is 75% on their scale, so "70% swing" is 80 here.
 - The analysis still uses fixed weights. "That's not it" is the way out when it's wrong.

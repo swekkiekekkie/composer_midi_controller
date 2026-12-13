@@ -258,6 +258,28 @@ export const WORDS: Word[] = [
     hear: { lensId: 'jazzy-house', lane: 'chords', role: 'vamps', id: 'two-five-one', notice: 'With a minor key set you won’t see it: clear the key first.' },
     see: ['home'],
   },
+  {
+    id: 'pulling',
+    name: 'A chord that pulls',
+    group: 'Notes and chords',
+    forms: ['chord that pulls', 'chords that pull', 'secondary dominant', 'dominant'],
+    short: 'A major chord with a low 7th, like G7. It wants to go to the chord a fifth lower: G7 to C.',
+    more: 'Two notes in it make it restless, the 3rd and the 7th. Musicians call it a dominant. Put one in front of a chord that isn’t home, and it’s a secondary dominant.',
+    see: ['seventh', 'home', 'tritone-sub', 'two-five-one'],
+  },
+  {
+    id: 'tritone-sub',
+    name: 'Tritone substitution',
+    group: 'Notes and chords',
+    forms: ['tritone substitution'],
+    short: 'D♭7 in the place of G7, on the way to C. The bass slides down a semitone instead of dropping a fifth.',
+    more: 'It works because the two chords share the two notes that pull. A tritone is the distance between their roots: six semitones, half an octave. In Ideas it’s called “Slide instead”.',
+    see: ['pulling', 'semitone'],
+  },
+  { id: 'backdoor', name: 'Backdoor', group: 'Notes and chords', forms: ['the backdoor'], short: 'Coming home from a whole tone below: B♭7 to C, often with Fm7 before it. Softer than G7 to C.', more: 'In Ideas it’s called “Side door”.', see: ['pulling', 'home'] },
+  { id: 'scale', name: 'Scale', group: 'Notes and chords', forms: ['scale'], short: 'The seven notes a key uses, in a row. In C major those are the white keys of a piano.', see: ['key'] },
+  { id: 'fourths', name: 'Stacked in fourths', group: 'Notes and chords', forms: ['stacked in fourths', 'in fourths', 'fourths'], short: 'A chord with five semitones between its notes, like D G C. Most chords have three or four between them. It sounds open, and not clearly happy or sad.', see: ['voicing'] },
+  { id: 'pedal', name: 'Pedal', group: 'Notes and chords', forms: ['a pedal'], short: 'One low note that stays while the chords above it change. Named after the foot pedals of an organ.', see: ['root'] },
   { id: 'clash', name: 'Clash', group: 'Notes and chords', forms: ['clash', 'clashes', 'rubs against'], short: 'A note that rubs against the chord under it. Sometimes wrong, and sometimes exactly what you want, especially when it’s short.', see: ['semitone'] },
 
   // ——— Playing ———
@@ -302,6 +324,11 @@ export const WORDS: Word[] = [
     short: 'A new bass note on every beat, always on its way to the next chord. The usual bass in jazz from the 1930s to the 1950s.',
     see: ['ride', 'root'],
   },
+  { id: 'passing', name: 'Passing tone', group: 'Playing', forms: ['passing tones', 'passing tone'], short: 'A short note that fills the gap between two others. It’s on its way, so it doesn’t have to fit the chord.', see: ['scale', 'clash'] },
+  { id: 'enclosure', name: 'Enclosure', group: 'Playing', forms: ['enclosure'], short: 'Circling a note before you play it: the one above, the one below, and then the note itself.', more: 'It’s typical of bebop. In Ideas it’s called “Circle in”.', see: ['bebop', 'passing'] },
+  { id: 'suspension', name: 'Suspension', group: 'Playing', forms: ['suspension'], short: 'A note that stays when the chord changes, rubs for a moment, and then falls a step to a note that fits.', see: ['sus', 'clash'] },
+  { id: 'arpeggio', name: 'Broken chord (arpeggio)', group: 'Playing', forms: ['arpeggio', 'broken chords', 'broken chord'], short: 'The notes of a chord one after the other instead of together.', see: ['chord'] },
+  { id: 'turnaround', name: 'Turnaround', group: 'Playing', forms: ['turnaround'], short: 'A few quick chords at the end of a loop that lead back to its beginning.', see: ['loop', 'two-five-one'] },
   { id: 'skeleton', name: 'Skeleton', group: 'Playing', forms: ['skeleton'], short: 'A melody reduced to one long note per chord. A good start: it always fits, and you decorate it.', more: 'The notes are mostly the 3rd or the 7th of each chord. Jazz players call it a guide-tone line. Find it under Ideas in a lead lane.', see: ['third', 'seventh'] },
 
   // ——— Styles ———

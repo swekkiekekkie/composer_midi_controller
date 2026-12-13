@@ -26,6 +26,39 @@ A genre marked ° has no source yet.
 - **Bars** is the change in length.
 - **Adv** is my guess on the familiar (1) to adventurous (5) axis. It depends on context and lens.
 
+## What's in the app (M5)
+
+The app has its own, plainer names. The texts are in `src/engine/moves/`.
+
+| Here | In the app |
+|---|---|
+| H1 | *Slide instead* (plain, ♯11, or a soft major 7th), and *Slide in* before any chord |
+| H2 | *Make it pull*, and *Pull* for the end of a chord |
+| H3 | *Prepare it*, and *Two steps* |
+| H4, H5, H6 | *Side door* · *Dodge home* · *Light, then shade* |
+| H7 | *Climb up* |
+| H8, H11 | *Turn it major* / *Turn it minor* · *A close relative* |
+| H10 | *Another light* (♭VI and ♭III) |
+| H13, H14, H15 | *Turning in colours* · *Stepping stone* · *A line inside* (down only) |
+| H16 | *One low note under all*, and *Stay on one note* for a bass |
+| H17, H20 | *Move the shape*, and *One shape for all of them* |
+| H18 | *Stacked in fourths* and *Fourths with a third on top*, among 14 ways to spread the notes |
+| H22 | *Only Am*, *Only Am F* |
+| H23 | *More or less colour* |
+| H24 | *Fill the empty bars*, and *Another way to C* |
+| M1, M2, M3, M4 | *Walk* or *Slide to the next note* · *Up* or *Down and back* · *Hold on, then fall* · *Circle in* |
+| M5, M6, M7, M8 | *Again, a step higher* · *Upside down* · *Again, an 8th later* · *Question and answer* |
+| M9 | *A skeleton from the chords* (M3b) |
+| R1 | *Push into the next chord* and *First notes early* |
+| R2, R3, R4, R7, R9, R10, R11 | Already there since M3b, as patterns and families |
+| R5 | *Soft snares in between* |
+
+Without a row here, but in the app: an approach note from below or above, a note a half step off as a whole chord (*From just above*), a floating
+chord as lead-in, turnarounds, broken chords, starting the loop on another chord, changing faster or slower, a walking bass and other ways for
+a bass to reach the next chord, and taking parts of a beat away.
+
+**Not built:** H9 (another key), H12 (Coltrane changes), H19 and H21 (they need more bars), M10, R6, R8 and R12.
+
 ---
 
 ## Harmony: discrete moves (23)

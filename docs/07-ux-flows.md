@@ -100,7 +100,7 @@ when you keep something, or with Escape or its close button, which drop the prev
   that comes in a little early.
 - **Ruler:** bass, lead and drums lanes have a thin ruler instead. Drag across it to select beats. In both, Shift adds separate beats or chords.
 - **Note colours** (view ⋯, off by default, FR-A6): in the chord, not in it but sits well, or rubs
-  against it. While they're on, selecting one note says what it is to its chord.
+  against it. While they're on, selecting one note says what it is to its chord. With **Why?** it does so without them too.
 - **Focused lane:** a piano roll for chords, bass and lead lanes, and a step grid for drums. The
   piano roll covers the whole piano range and opens on the lane function's home register (D31).
 - **Thin strips:** the other lanes, so you can see how they line up.
@@ -153,14 +153,14 @@ become the end-to-end tests later (04, last section).
 4. **Over notes already there:** each stab keeps its number of notes, its timing, and the way the
    top notes move (up, down or staying); only the pitches change to fit the new chord (D35).
 
-### Flow 3. Try ideas (FR-T1–T5, FR-M3, later FR-M2)
+### Flow 3. Try ideas (FR-T1–T5, FR-M1–M6)
 
 1. **Select** beats, notes or drum rows (click a row's name), or nothing for the whole lane. Hold Shift to
    add more beats, anywhere in the pattern, or to take them out again. Ctrl works too.
 2. **Ideas,** in the lane header or the action bar, or press I:
 
    ```
-   ┌─ Ideas for Chords   whole pattern   [As it is]      [More like this] [Keep] [×] ┐
+   ┌─ Ideas for Chords  whole pattern  [Chords|Rhythm] [As it is] [More like this] [Keep] [×] ┐
    │ Stabs                 Long chords           Push into the next chord  Simplify  │
    │  Threes, an 8th late   Electric piano        A 16th early         Shorter stabs │
    │   Threes, an 8th late 2  Held, then two short  An 8th early                       │
@@ -174,6 +174,9 @@ become the end-to-end tests later (04, last section).
    your own, and your notes it would replace fade. If the song is playing, you hear it; if not, it
    stays quiet (D42). Hovering does nothing. The line below says what it does, where it's borrowed from
    and which record to hear it in.
+   **Two halves.** *Chords* and *Rhythm* for a chords lane, *New* and *Change what’s there* for the others. With a chord selected it opens on
+   Chords, and with a clash on Change what’s there.
+   **Why?** behind that line says why a move works, when to use it and what to watch out for (Flow 8). It stays open while you walk on.
 4. **Compare** with **As it is**.
 5. **More like this** adds close variations below the option. They stay there.
 6. **Try it elsewhere.** Select other beats while the panel is open, and the same idea moves there.
@@ -186,14 +189,18 @@ What's offered depends on the lane:
 
 | Lane | Families |
 |---|---|
-| Drums | Grooves (famous breaks apart), each drum row, at the end, every few bars. Also the genre's usual tempo and swing, and a famous break's own swing while you try it |
-| Chords | Chords to start from (empty bars only), stabs, long chords, piano riffs, with the other lanes, push into the next chord, simplify |
-| Bass | On the roots, then lines by how they treat the kick, with the other lanes, spread evenly |
-| Lead | A skeleton from the chords |
-| Bass or lead with a clash | Fix the clash, first in the list |
+| Drums, *New* | Grooves (famous breaks apart), each drum row, at the end, every few bars. Also the genre's usual tempo and swing, and a famous break's own swing while you try it |
+| Chords, *Chords* | Chords to start from (empty bars only), fill the empty bars, another way to the next chord, play another chord here, lead into the next chord, more or less colour, spread the notes differently, move the shape, the whole loop |
+| Chords, *Rhythm* | Stabs, long chords, piano riffs, with the other lanes, push into the next chord, simplify |
+| Drums, *Change what’s there* | The same beat played differently, take something away, move one row |
+| Bass, *New* | On the roots, then lines by how they treat the kick, with the other lanes, spread evenly |
+| Bass, *Change what’s there* | Into the next chord, more movement or less, length and height |
+| Lead, *New* | A skeleton from the chords, broken chords, with the other lanes, spread evenly |
+| Lead, *Change what’s there* | Between your notes, say it twice, timing and height, less |
+| Bass or lead with a clash | Fix the clash, first under *Change what’s there*. If the notes are short and on their way to the next one, it's last |
 
 A chords rhythm keeps your notes and changes only when they play (P2). With no chords yet, it plays a
-placeholder chord and says so. Moves join as families in M5.
+placeholder chord and says so. A new chord over a rhythm keeps that rhythm, and a stab that comes in early goes along with its chord.
 
 ### Flow 4. Read and correct a chord (FR-A3–A5, FR-A9)
 
@@ -228,8 +235,9 @@ placeholder chord and says so. Moves join as families in M5.
 
 ### Flow 8. Ask why (FR-X1–X3)
 
-1. **Select** anything and click **Why?** in the action bar.
-2. **One line** appears in the panel, with **More** if there's a longer explanation.
+1. **Select** one chord or one note and click **Why?** in the action bar.
+2. **One line** appears there: what the chord does between the ones around it, or what the note is to its chord. **More** says more.
+3. **In Ideas,** *Why?* does the same for the move you're trying, in three parts.
 
 ### Flow 9. Print a pattern (FR-R1, Core)
 

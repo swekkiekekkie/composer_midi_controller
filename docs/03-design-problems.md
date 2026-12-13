@@ -149,7 +149,7 @@ when the listening list sounds right to you, not when the tests pass.
   you'd wonder where a known option went).
 - **No preview on hovering.** With the loop playing, moving the mouse to the Keep button would play
   everything on the way there. A click or the arrow keys preview.
-- **Moves aren't in the panel yet.** They come as families later (M5).
+- **Moves are families in the panel** since M5, in their own half of it (see P1).
 - **"Redo this bar"** after a clash isn't a button of its own: select the bar and pick any idea.
 - **"On a clone"** waits for clones (M4).
 - **"That's not it"** remembers the reading you rejected. If the music changes so that the app
@@ -189,6 +189,16 @@ live playing is your call, and the app doesn't police it.
 **Overtaken by the redesign (R1, R3):** in practice, immediate re-rolls replaced notes you'd made
 yourself. Now everything the app proposes previews, and keeping it is one click, so there are no
 confirmations to wade through. Browsing named options replaces rolling.
+
+**As built in M5 (D49):** everything is a family in the Ideas panel, also what this table calls a continuous control or a goal-seeking tool.
+The spice dial became *A bit richer* and *Much richer*. The detour planner became *Fill the empty bars* and *Another way to C*. Five choices:
+
+- **Two halves per lane,** because one list of sixty can't be overseen. For chords: *Chords* (which ones) and *Rhythm* (when). For other lanes:
+  *New* and *Change what’s there*. It opens on the half you most likely want: the chords when you selected a chord, the rhythm for the whole lane.
+- **Names say what you'll hear,** with the chord: *Slide instead: D♭7*. The musicians' word is in "Why?".
+- **Every version is its own option,** so there are no settings per move. From familiar to adventurous, within a family.
+- **A move on one chord needs a place.** With several selected, it takes the last one where it fits and says so ("In bar 4, on G").
+- **What can't be used says what it needs,** behind *Show 12 that change nothing here*.
 
 **A practical split** from the move sample: a catalogue of discrete moves with one consistent
 UI (36 of 45 sampled), plus a small, fixed set of tools with custom UI.
@@ -598,14 +608,16 @@ request (FR-X2), and hearing it in your own song beats any abstract example (01 
 
 ### First version (D46)
 
-- **Words.** About 67 terms, each with one plain sentence, often a bit more, and where in the app you can hear it. In descriptions they have a
+- **Words.** About 78 terms, each with one plain sentence, often a bit more, and where in the app you can hear it. In descriptions they have a
   faint dotted line. Click one for a small card. Words inside the card work the same way.
 - **A page per genre,** behind **?** in the top bar. It opens on the genre you're in: what makes it what it is, how to build it up, which records to
   hear and for what, what's often said but isn't true, and how sure all that is.
 - **It sits next to your music.** The lanes make room, the song keeps playing, and reading changes nothing.
 - **One text per word,** in `src/teach/`. Where you can hear something is looked up in the lenses, so it can't point to what's gone.
 
-**Not built:** "why?" on a chord or a note (M5), hearing with and without (FR-X4), following what you already know (E2), and lessons (E4).
+**Since M5,** "Why?" is there for a chord, a note and every move: one line for a chord or note, with *More*; for a move, why it works, when to use it and what to watch out for.
+
+**Not built:** hearing with and without (FR-X4), following what you already know (E2), and lessons (E4).
 
 **Open, for you:**
 

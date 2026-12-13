@@ -550,3 +550,24 @@ In the meanwhile I'll start reading the new genre research docs you produced
 
 ok I love it! I have been reading the genre research, I do not have much to comment on it, but it was enlightening and quite educational. I do not have good ideas yet on how to present this educational part of the application in the UI/UX. Please remind if and where in the build plan we plan on designing/implementing this? I think we could do some implementation now already.
 This also concern the current milestone: all of the options from the Ideas tab are quite good, and can be used to create pretty good sounding music. I have been thinking of criticisms for a long time, but most of them are nitpicky, and others are I think fixed by future milestones, so I therefore think it best to proceed to the next milestone.
+
+----------
+
+its great. I have been testing it for a while, and will continue to do so for the next 15-20 minutes and them come with a feedback list
+
+## Turn 17: M5, moves
+
+**Commits:**
+
+- `9bd3c45` moves on chords, melody, bass and drums, and "Why?" (M5)
+- `HASH` docs (D48, D49)
+
+I want you to proceed to the next milestone. I have a list of complaints, but I think it is best discussed after the next milestone as most are about moves that are not yet available (complaints as in: "I do such and so, but now I want to do this, but the application does not support me to do so, or I do not know how to do so")
+
+----------
+
+are you still actively working?
+
+----------
+
+Did I accidentely stop you? Please continue, you were doing well! I am already actively testing the application by hand and it looks great!
