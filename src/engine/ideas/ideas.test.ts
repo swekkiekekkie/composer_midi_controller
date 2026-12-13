@@ -365,6 +365,14 @@ describe('lead ideas (FR-T5, M9)', () => {
     for (let i = 1; i < notes.length; i++) expect(Math.abs(notes[i]!.pitch - notes[i - 1]!.pitch)).toBeLessThanOrEqual(6);
   });
 
+  it('alternating 3rd and 7th stays or falls by a step where the roots fall a fifth', () => {
+    const song = songWithChords('jazz-old', ['Dm7', 'G7', 'Cmaj7', 'Cmaj7'], ['lead']);
+    const line = (id: string) => notesOf(option(song, song.lanes[1]!, id).lane).sort((a, b) => a.start - b.start).map((n) => n.pitch);
+    expect(line('skeleton:alternate').map(mod12)).toEqual([5, 5, 4]); // F F E
+    expect(line('skeleton:alternate-7').map(mod12)).toEqual([0, 11, 11]); // C B B
+    for (const l of [line('skeleton:alternate'), line('skeleton:alternate-7')]) for (let i = 1; i < l.length; i++) expect([0, -1, -2]).toContain(l[i]! - l[i - 1]!);
+  });
+
   it('say why there is nothing to build on without chords', () => {
     const song = createSong();
     const lead = emptyLane(song, 'lead', 1);

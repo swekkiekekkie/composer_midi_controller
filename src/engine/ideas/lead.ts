@@ -50,7 +50,8 @@ export function leadIdeas(ctx: Context): IdeaFamily[] {
       ideas: [
         idea(ctx, { id: 'skeleton:thirds', name: 'The 3rds', hint: "One long note per chord: the one that says most about it, its 3rd.", lane: line((r, p) => leadPitch(tone(r, 0), p)), ...unavailable }),
         idea(ctx, { id: 'skeleton:sevenths', name: 'The 7ths', hint: 'One long note per chord, on its 7th: more floating than the 3rds.', lane: line((r, p) => leadPitch(tone(r, 1), p)), ...unavailable }),
-        idea(ctx, { id: 'skeleton:alternate', name: '3rd, then 7th', hint: 'Alternates the two. Over chords moving in fourths or fifths, the line falls by small steps.', lane: line((r, p, i) => leadPitch(tone(r, i % 2), p)), ...unavailable }),
+        idea(ctx, { id: 'skeleton:alternate', name: '3rd, then 7th', hint: 'Alternates the two. Where each root falls a fifth (or climbs a fourth), as in Dm7 G7 C, the line stays put or falls by a step.', lane: line((r, p, i) => leadPitch(tone(r, i % 2), p)), ...unavailable }),
+        idea(ctx, { id: 'skeleton:alternate-7', name: '7th, then 3rd', hint: 'The partner of “3rd, then 7th”, starting on the other note. The two together carry the whole progression.', lane: line((r, p, i) => leadPitch(tone(r, (i + 1) % 2), p)), ...unavailable }),
         idea(ctx, { id: 'skeleton:still', name: 'Hardly moving', hint: 'Stays on the same note while the chords allow it, then moves as little as possible.', lane: line((r, p) => nearest(r, p)), ...unavailable }),
       ],
     },

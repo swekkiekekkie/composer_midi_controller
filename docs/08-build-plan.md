@@ -141,7 +141,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 
 | File | What it does |
 |---|---|
-| `events.ts` | Works out which notes fall in a window of time, with each lane looping at its own pattern length, muted lanes left out, and applying song-wide swing (D18) to notes exactly on the offbeat. Window edges are fractional ticks, so it takes every pass a window touches (an earlier version skipped the first step of a pass whenever a window ended less than a tick after the loop end). Pure, so all timing logic is tested without audio. |
+| `events.ts` | Works out which notes fall in a window of time, with each lane looping at its own pattern length, muted lanes left out, and applying song-wide swing (D18) to notes exactly on the offbeat. The end of a note moves along too, so swung notes never overlap. Window edges are fractional ticks, so it takes every pass a window touches (an earlier version skipped the first step of a pass whenever a window ended less than a tick after the loop end). Pure, so all timing logic is tested without audio. |
 | `events.test.ts` | Windows, loop wrap, the first step with fractional window edges, every note exactly once over many small windows, lanes of different lengths looping independently, shortened patterns, notes cut at the pattern end, muted lanes, swing on 16ths and 8ths. |
 
 **State** (`src/state/`)
@@ -242,8 +242,8 @@ ideas work best on a copy.
 **A milestone is done when its listening list sounds right to you,** not when the tests pass.
 
 **Not placed yet:** the educational part (D43, [P9](03-design-problems.md#p9-teaching-someone-who-doesnt-know-the-concepts))
-and research into other genres. My pick: a list of concepts that grows from M4 on, its texts with "why?" in
-M5, and a second genre once house sounds right to you.
+and turning the techno, breakbeat and jazz research into lenses. My pick: a list of concepts that grows from M4 on, its texts with "why?" in
+M5, and a second genre once house sounds right to you: breaks at house tempo, with a better jazz after it.
 
 **Two quick measurements** go alongside M0, as throwaway scripts outside the app (02, part 3):
 
@@ -333,7 +333,8 @@ Not tested yet: MIDI out to the real OP-XY, and how the preview sounds feel.
 **Known rough edges:**
 
 - **The house content is checked on paper only.** Soulful and jazzy house rest on the thinnest sources.
-- **The lenses outside house aren't researched.** They have the old M3 patterns under plain names.
+- **The lenses outside house still have the old M3 patterns.** The [research](09-genre-research/README.md) for techno, breakbeat and jazz is done, and has to be turned into lenses.
+- **The swing percentage isn't the one musicians use.** 100% in the app is 75% on their scale, so "70% swing" is 80 here.
 - The analysis still uses fixed weights. "That's not it" is the way out when it's wrong.
 - Variations you asked for are kept for the session only, like undo.
 - Songs saved before M3b open fine, but their locks are dropped. Their notes don't change.

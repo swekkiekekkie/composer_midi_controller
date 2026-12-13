@@ -1,6 +1,6 @@
 # Move sample
 
-44 moves written against the template, to test three things with real examples:
+45 moves written against the template, to test three things with real examples:
 
 1. Does one template fit all three domains (P1)?
 2. Do parameters explode, as you feared?
@@ -8,13 +8,15 @@
 
 Examples are in C major or A minor unless noted.
 
-**Important caveat:** this was written from my own knowledge. **Nothing has been checked
-against sources or tested by ear.** The confidence column is my own estimate, so it can't
-replace that check:
+**What's been checked.** This was first written from my own knowledge. In December 2026 the harmony and melody moves,
+and what jazz says about the rhythm moves, were checked against sources: see the
+[jazz research](09-genre-research/jazz/README.md). **Nothing has been tested by ear.** The confidence column:
 
-- **A** standard theory, and I'm confident in the name and content
-- **B** real practice, but names and boundaries vary between sources
+- **A** a source or a count supports the name and the content
+- **B** the content is right, but the name, the genre or the use varies or has no source
 - **C** my own label for something real, which needs checking before it teaches anyone anything
+
+A genre marked ° has no source yet.
 
 **Column guide:**
 
@@ -26,32 +28,36 @@ replace that check:
 
 ---
 
-## Harmony: discrete moves (22)
+## Harmony: discrete moves (23)
+
+*Adv* here is for a pop listener's ear, with the value inside jazz in brackets. The chords were all spelled right from the
+start. The check changed names, genres and missing options ([details](09-genre-research/jazz/check-harmony.md)).
 
 | ID | Move | Example | Main choice | Other input | Bars | Adv | Lenses | Conf |
 |---|---|---|---|---|---|---|---|---|
-| H1 | Tritone substitution | G7 → C becomes D♭7 → C | Plain, with extensions | – | 0 | 3 | Jazz, neo-soul | A |
-| H2 | Secondary dominant | Am7 → Dm7 becomes A7 → Dm7 | Plain, altered | – | 0 | 2 | Jazz, pop, gospel | A |
-| H3 | Related ii–V insertion | Before Dm7, add Em7♭5 A7 | Same bar, extra bar | – | 0/+1 | 2 | Jazz | A |
-| H4 | Backdoor approach | Dm7 G7 → C becomes Fm7 B♭7 → C | Full, B♭7 only | – | 0 | 3 | Jazz, soul | A |
-| H5 | Deceptive resolution | G7 → C becomes G7 → Am, or G7 → A♭ | vi, ♭VI, IV | – | 0 | 2–3 | Most | A |
-| H6 | Minor iv | F → C becomes Fm → C | Fm, Fm6, F then Fm | – | 0 | 2 | Pop, soul, jazz | A |
-| H7 | ♭VI–♭VII–I | Approach C with A♭ B♭ C | Triads, with sevenths | – | 0/+1 | 2 | Rock, pop, film | A |
-| H8 | Picardy third | Final Am becomes A major | Triad, with added colour | – | 0 | 2 | Classical, film | A |
-| H9 | Pivot chord modulation | C to G via Am = vi of C, ii of G: Am D7 G | Per available pivot | **Destination key** | +1/+2 | 3 | Most | A |
-| H10 | Chromatic mediant | C → A♭, E, A or E♭ major | One per target | – | 0 | 4 | Film, neo-soul | A |
-| H11 | Neo-Riemannian P/L/R | C → Cm (P), Em (L), Am (R) | The three, or chains | – | 0 | 3–4 | Film, electronic | A |
-| H12 | Major-third cycle (Coltrane) | Cmaj7 E♭7 A♭maj7 B7 Emaj7 G7 Cmaj7 | Full, partial | **Span** | +2/+4 | 5 | Modern jazz | A |
-| H13 | Falling-colours turnaround (Dameron) | Cmaj7 E♭maj7 A♭maj7 D♭maj7 → C | Maj7 or dominant | – | 0/+2 | 4 | Jazz | A |
-| H14 | Passing diminished | Cmaj7 → Dm7 becomes Cmaj7 C♯dim7 Dm7 | Ascending, descending | – | 0 | 2 | Gospel, swing, jazz | A |
-| H15 | Line cliché | Am Am(maj7) Am7 Am6 | Descending, ascending | – | 0 | 2 | Jazz, pop, film | A |
-| H16 | Pedal point | Keep G in the bass under C/G F/G G | Tonic, dominant | **Held note** | 0 | 3 | Most, esp. electronic | A |
-| H17 | Planing | Dm9 E♭m9 Em9 | Chromatic, diatonic | **Interval, direction** | 0 | 3–4 | Neo-soul, modern jazz, house | A |
-| H18 | Quartal voicing | "So What" shape over Dm7: D G C F A | Per shape | – | 0 | 3 | Modal and modern jazz | A |
-| H19 | Descending-fifths sequence | C F B° Em Am Dm G C | Triads, sevenths, secondary | **Length** | +2/+4 | 2 | Baroque, jazz, pop | A |
-| H20 | Parallel stab | Move C E G B as a block | One per interval | **Interval** | 0 | 2–4 | House, techno, dub | C |
-| H21 | Cadence evasion | Dm7 G7 → Am, then repeat Dm7 G7 → C | Per evasion chord | **Extra bars** | +2/+4 | 2 | Jazz, pop | B |
-| H22 | Reduce to vamp | Dm7 G7 C Am becomes Dm7 G7 repeated, or one chord | Which chords to keep | – | 0 | 1 | House, techno, funk, modal | C |
+| H1 | Tritone substitution | Dm7 G7 → C becomes Dm7 D♭7 → C | Plain 7, with 9 and 13, with ♯11 | – | 0 | 3 (2) | Jazz from bebop on, bossa, blues, funk, neo-soul | A |
+| H2 | Secondary dominant | Am7 → Dm7 becomes A7 → Dm7 | Plain, with 9 or 13 (before major), with ♭9 or ♭13 (before minor) | – | 0 | 2 (1) | Jazz, pop°, gospel° | A |
+| H3 | Related two–five | A7 → Dm7 becomes Em7 A7 → Dm7 | Em7 (more common), Em7♭5 (darker) | – | 0: the A7 gives up half its time. +1: extra bar | 2 (1) | Jazz | A |
+| H4 | Backdoor | Dm7 G7 → C becomes Fm7 B♭7 → C | B♭7 only, Fm7 B♭7, F then Fm7 B♭7 | – | 0 | 3 (2) | Jazz (mostly songs from before 1950), soul° | A |
+| H5 | Deceptive resolution | G7 → C becomes G7 → Em7 or G7 → Am | iii, vi, ♭VI, IV. Jazz lens: iii first. Others: vi first | – | 0 | 2, ♭VI 3 | Most | A |
+| H6 | Minor iv | F → C becomes Fm → C | Fm, Fm6, Fm(maj7), F then Fm | – | 0 | 2 | Pop, soul°, jazz | A |
+| H7 | ♭VI–♭VII–I | Approach C with A♭ B♭ C | Triads, with sevenths (A♭maj7 B♭7) | – | 0/+1 | 2 | Rock°, pop°, film and game music. **Not jazz** | A |
+| H8 | Picardy third | In A minor, the final Am becomes A major | Triad, with added colour | – | 0 | 2 | Classical, film° | B |
+| H9 | Pivot chord modulation | C to G via Am = vi of C, ii of G: Am D7 G | Per available pivot. Jazz lens adds "home turns minor": Cmaj7, Cm7 F7, B♭maj7 (not a pivot in the strict sense) | **Destination key** | +1/+2 | 3 (2) | Most | A |
+| H10 | Chromatic mediant | C → A♭, E, A or E♭ major | One per target. Jazz lens: enter it through its own V7 | – | 0 | 4 (3) | Film°, postbop, neo-soul° | B |
+| H11 | One-step triad changes (P, L, R, slide) | C → Cm (P), Em (L), Am (R), C♯m (slide) | The four, or chains | – | 0 | L and R 1, P 2, slide 4, chains 3–4 | Film°, electronic°, contemporary jazz (slide and chains) | A for P, L, R and slide, B for the lenses |
+| H12 | Coltrane changes (major-third cycle) | Dm7 G7 C C becomes Dm7 E♭7, A♭maj7 B7, Emaj7 G7, Cmaj7. Or from home: Cmaj7 E♭7, A♭maj7 B7, Emaj7 G7, Cmaj7 | In place of a ii–V–I, or from home | **Span** | 0 (in place of four bars), +4 as a new passage | 5 | Jazz after Coltrane, around 1959–60 | A |
+| H13 | Tadd Dameron turnaround | Cmaj7 Am7 Dm7 G7 becomes Cmaj7 E♭maj7 A♭maj7 D♭maj7, 2 beats each | All maj7, all dominant after C, mixed (E♭7 A♭maj7 D♭7) | – | 0 | 4 (3) | Jazz from bebop on | A for the name, B for which version is the original |
+| H14 | Passing diminished | Up: Cmaj7 Dm7 becomes Cmaj7 C♯dim7 Dm7. Down: Em7 Dm7 becomes Em7 E♭dim7 Dm7 | Up, down | – | 0 | 2 | Swing and older songs, gospel° | A |
+| H15 | Line cliché | Down: Am Am(maj7) Am7 Am6 (A G♯ G F♯). Up from the 5th: Am F/A Am6 (E F F♯) | Down, up | – | 0 | 2 | Jazz, pop°, film° | A |
+| H16 | Pedal point | Keep G in the bass: C/G F/G G | Tonic, dominant | **Held note** | 0 | 3 (2) | Jazz from the late 1950s on (postbop, modal), electronic° | A |
+| H17 | Planing (parallel chords) | Em9 E♭m9 Dm9. Postbop: Fmaj7♯11 E♭maj7♯11 D♭maj7♯11 | Exact (one chord type), or within the scale (the type changes) | **Interval, direction** | 0 | 3–4 | Postbop and contemporary jazz, neo-soul°, house | A |
+| H18a | So What voicing | Dm7 as D G C F A, from low to high | Per position, in scale steps or semitones | – | 0 | 3 (2) | Modal jazz on. Needs 5 notes, root included | A |
+| H18b | Quartal voicing | Dm7 as D G C F, all fourths | 3, 4 or 5 notes | – | 0 | 3 | Modal jazz, postbop | A |
+| H19 | Descending-fifths sequence | C F B° Em Am Dm G C. Jazz: Cmaj7 Fmaj7 Bm7♭5 E7 Am7 Dm7 G7 Cmaj7 | Triads, sevenths, all dominant | **Length** | +2/+4 | 2 (1) | Baroque°, jazz, pop° | A |
+| H20 | Parallel stab | Move C E G B as a block | One per interval | **Interval** | 0 | 2–4 | House, techno°, dub°. Not jazz. Sourced in the house report | C |
+| H21 | Dodged ending, then again | Jazz: Dm7 G7 Em7 A7, then Dm7 G7 C. Pop: Dm7 G7 Am, then Dm7 G7 C | Per dodging chord: Em7 A7, Am, A♭ | **Extra bars** | +2/+4 | 2 (1) | Jazz, pop° | B |
+| H22 | Reduce to vamp | Dm7 G7 C Am becomes Dm7 G7 repeated, or one chord | Which chords to keep | – | 0 | 1 | House, techno°, funk, modal jazz, fusion | B |
 
 ## Harmony: other kinds (2)
 
@@ -66,21 +72,36 @@ replace that check:
 
 | ID | Move | Example | Main choice | Other input | Bars | Adv | Lenses | Conf |
 |---|---|---|---|---|---|---|---|---|
-| M1 | Passing tone | E → G becomes E F G | Diatonic, chromatic | – | 0 | 1 | All | A |
-| M2 | Neighbour tone | E E becomes E F E | Upper, lower | – | 0 | 1 | All | A |
-| M3 | Suspension | C held over G, resolving to B | 4–3, 9–8, 7–6 | – | 0 | 2 | Most | A |
-| M4 | Enclosure | Target E: F D♯ E | Above first, below first | – | 0 | 3 | Bebop, jazz | A |
-| M5 | Sequence | Repeat a motif a step lower | Diatonic, real | **Steps, repeats** | 0/+ | 2 | All | A |
-| M6 | Inversion | Up a third becomes down a third | Diatonic, exact | – | 0 | 3 | Most | A |
-| M7 | Rhythmic displacement | Shift a motif by an eighth | Each offset | **Offset** | 0 | 3 | Jazz, breakbeat | A |
-| M8 | Answer phrase | Follow a phrase with a varied reply | Same or opposite contour | – | 0/+ | 2 | All | B |
+| M1 | Passing tone | E → G becomes E F G | By scale, by half steps (E F F♯ G) | – | 0 | 1 | All | A |
+| M2 | Neighbour tone | E E becomes E F E | Upper, lower | By scale or half step (E D♯ E) | 0 | 1 | All | A |
+| M3 | Suspension | Dm7 → G7: C stays over G7, then falls to B | 4–3, 9–8, 7–6 | – | 0 | 2 | Pop, soul, gospel, jazz ballads | A |
+| M4 | Enclosure | Target E over C: F D♯ E | Above first, below first | – | 0 | 3 | Jazz: bebop, hard bop, cool, swing a little less | A |
+| M5 | Sequence | C D E, then B C D: the same shape, a step lower | By scale, exactly, fitted to each chord | **Steps, repeats** | 0/+ | 2 | All | A |
+| M6 | Upside down (melodic inversion) | C E D becomes C A B | By scale, exactly (C A♭ B♭) | – | 0 | 3 | None in particular | A for the term, C for its use |
+| M7 | Shift it (rhythmic displacement) | Play a motif again, an 8th later | Each offset, whole beats too | **Offset**, and one repeat or all | 0 | 3 | Jazz, breakbeat, techno | A |
+| M8 | Question and answer | Two bars ending on D over C, then the same start, ending on C | How it ends: same start with a new end, a new phrase in the same rhythm, or another lane answers | – | 0/+ | 2 | All | A for the idea, B for which notes |
+
+**What each needs to work:**
+
+- **M1** fills the gap and keeps going the same way. **M2** steps away and comes back.
+- **M3:** the held note has to be a chord note before the change. It hangs over the stronger beat, then falls a step.
+- **M4:** the two notes come just before the target. By default above by scale and below by half step, and for at most one
+  target in three or four.
+- **M5 and M6:** the rhythm stays the same, or nobody hears the link. A sequence has nothing to do with a sequencer, and
+  M6 isn't chord inversion.
+- **M7:** the original has to be heard first, so in a loop you shift one of the repeats.
+- **M8:** the ending makes it an answer. Open first (the 2nd, 5th or 7th of the key), then closed (usually 1).
+
+**For jazz, worth adding next:** an approach note (a half step below the target), one melody note that comes early, a broken
+chord from the 3rd, the same rhythm with new notes, and one half step added to a run so it lands on the beat. In harmony: a 6
+for a maj7, iii for I, II7 before ii7, V9sus for a ii–V, ♭IImaj7 for V7, and C6 Cdim7 C6.
 
 ## Melody: other kinds (2)
 
 | ID | Move | Kind | What you use | Conf |
 |---|---|---|---|---|
-| M9 | Skeleton from chords | Generator | Guide tones, such as 3rds and 7ths, per chord | A |
-| M10 | Contour drawing | Goal-seeking | Draw a line, and it snaps to tones | C |
+| M9 | Skeleton from chords (a guide-tone line) | Generator | One long note per chord: the nearest 3rd or 7th (starting on either), or all 3rds, or all 7ths. All 3rds leap more. Over one chord there's nothing to follow | A |
+| M10 | Contour drawing | Goal-seeking | Draw a line. Long and stressed notes snap to chord notes, the rest to the scale. Snapping everything gives broken chords | C |
 
 ---
 
@@ -88,20 +109,20 @@ replace that check:
 
 | ID | Move | Example | Main choice | Other input | Bars | Adv | Lenses | Conf |
 |---|---|---|---|---|---|---|---|---|
-| R1 | Push the arrival | The chord on bar 3 lands a sixteenth early | Which changes | **Amount** | 0 | 2 | Most | A |
-| R2 | Offbeat placement | Hits on the "and" of each beat | Straight, with exceptions | – | 0 | 1–2 | House, dub, reggae | A |
-| R3 | Euclidean distribution | 3 hits in 8 steps gives the tresillo | Per rotation | **Hits, steps** | 0 | 2–4 | Techno, breakbeat, Afro-Cuban | A |
-| R4 | Fill at cycle end | Busier final bar of four | Per pattern | **Length** | 0 | 2 | Breakbeat, house | B |
-| R5 | Ghost notes | Add quiet hits between main ones | Per pattern | **Amount** | 0 | 2 | Breakbeat, funk, jazz | A |
+| R1 | Push the arrival (anticipation) | The chord of bar 2 lands on the last 8th of bar 1 (jazz), or the last 16th (house, funk). It's already the new chord | Which changes | **Amount** | 0 | 2 | Most. In jazz, the favourite place for a chord | A |
+| R2 | Offbeat placement | Hits on the "and" of each beat | Straight, with exceptions | – | 0 | 1–2 | House, dub, reggae, some jazz | A |
+| R3 | Evenly spread hits (Euclidean) | 3 hits in 8 steps gives the tresillo `x..x..x.` | Per rotation | **Hits, steps** | 0 | 2–4 | Breakbeat, Afro-Cuban, funk bass. In techno a few producers use it; it isn't how the genre was made. A clave is not one | A |
+| R4 | Fill at cycle end (in jazz: a set-up) | Busier final bar of four | Per pattern | **Length** | 0 | 2 | Breakbeat, house, jazz. In techno hardly | B |
+| R5 | Ghost notes | Add very quiet hits between main ones. In breaks mostly just before and after beat 3, and before the next bar | Per pattern | **Amount** | 0 | 2 | Breakbeat, funk. In jazz they're called comping and change every bar | A |
 
 ## Rhythm: other kinds (5)
 
 | ID | Move | Kind | What you use | Conf |
 |---|---|---|---|---|
 | R6 | Density and syncopation | Continuous | A pad, plus repetition. A tweak on top of the rhythm the lane's function and lens produce, not the main way in | C |
-| R7 | Swing | Continuous | One amount, song-wide | A |
+| R7 | Swing | Continuous | One amount, song-wide, on 8ths (jazz) or 16ths (house, funk). In jazz the right amount depends on the tempo: about 70% at 120 bpm and 58% at 290 | A |
 | R8 | Tension curve | Goal-seeking | Draw it, and patterns are matched | C |
-| R9 | Re-roll | Generator | A button, with locks | C |
+| R9 | Re-roll | Generator | *Replaced by named ideas with "More like this" (D40)* | C |
 | R10 | Fit to another lane | Generator | Which lane to build against, and how (double, sparser, fill gaps, answer…). It reads that lane's current notes, with no ongoing link | C |
 
 ## Rhythm: added from your review (2, not in the counts below)
@@ -111,7 +132,7 @@ moves but also contributes its own.
 
 | ID | Move | Example | Main choice | Other input | Bars | Adv | Lenses | Conf |
 |---|---|---|---|---|---|---|---|---|
-| R11 | Periodic variation | Extra kicks at the end of every 2nd bar, a bigger change every 4th or 8th | Small, medium or large per period | **Periods** (2, 4, 8…) | 0 | 1–2 | Four-on-the-floor genres | B |
+| R11 | Periodic variation | Extra kicks at the end of every 2nd bar, a bigger change every 4th or 8th | Small, medium or large per period | **Periods** (2, 4, 8…) | 0 | 1–2 | House most. Techno switches parts on and off instead. In jazz the comments also differ from each other | B |
 | R12 | Backspin | The loop "spins back" before a drop, now and then | Where it happens | – | 0 | 2 | DJ-ish genres | C |
 
 R4 (fill at cycle end) becomes one case of R11. R12 is mostly an audio effect, so it may not be possible
@@ -128,18 +149,14 @@ to use it, and how it goes wrong.
 ### H1. Tritone substitution
 
 - **What it does:** replaces a dominant chord with the dominant a tritone away. G7 becomes D♭7.
-- **Why it works:** the tension in G7 comes from its tritone, B and F. D♭7 contains the same two
-  notes (F and C♭, and C♭ sounds as B), so it pulls toward C in the same way: B up to C and F
-  down to E. The bass then moves by semitone, D♭ to C, instead of by a fifth.
-- **When to use it:** when a V–I sounds too obvious, or when you want a smooth, descending bass.
-- **How it goes wrong:** the new chord is outside the key, which can stick out in plain diatonic
-  music. The melody matters too: a D over G7 was a plain 5th, and over D♭7 it becomes a ♭9.
-  That can sound rich or sound like a mistake, so listen to both.
+- **Why it works:** the two notes that make G7 recognisable are its 3rd and 7th, B and F. D♭7 contains the same two (F and C♭, and C♭ sounds as B), so it can do the same job. F falls to E, and B steps up to C or just stays if home is Cmaj7. The bass now falls a semitone, D♭ to C, instead of a fifth.
+- **When to use it:** when a V–I sounds too obvious, or when you want a smooth, descending bass, as in Dm7 D♭7 C. It works best when the dominant really goes home.
+- **How it goes wrong:** the new chord is outside the key, which can stick out in plain diatonic music. Check the melody. Over D♭7, the notes B, F, G, A♭, B♭ and E♭ fit. A D was a plain 5th over G7 and is now a ♭9, and a held C or G♭ clashes. That can sound rich or sound like a mistake, so listen to both.
 
 ### H6. Minor iv
 
 - **What it does:** swaps the major IV for a minor iv borrowed from the parallel minor. F → C
-  becomes Fm → C.
+  becomes Fm → C. With a 6 on top (Fm6) it's the older jazz colour.
 - **Why it works:** Fm's A♭ falls a semitone to G, the 5th of C. A chromatic pull appears where
   the music was previously plain, which reads as a sudden, bittersweet shade before the bright
   arrival.
@@ -167,12 +184,12 @@ to use it, and how it goes wrong.
 
 | Group | Moves | Main choice only | Plus one or two inputs |
 |---|---|---|---|
-| Harmony, discrete | 22 | 15 | 7 |
-| Melody, discrete | 8 | 6 | 2 |
+| Harmony, discrete | 23 | 16 | 7 |
+| Melody, discrete | 8 | 5 | 3 |
 | Rhythm, discrete | 5 | 1 | 4 |
-| **Total** | **35** | **22** | **13** |
+| **Total** | **36** | **22** | **14** |
 
-**Not at this level, on paper.** Across 35 discrete moves, none needed more than three inputs (a main
+**Not at this level, on paper.** Across 36 discrete moves, none needed more than three inputs (a main
 choice plus up to two others), and 22 needed only the main choice. Your layer split contributes a lot to
 this, because no harmony move here needs a rhythm parameter.
 
@@ -187,11 +204,11 @@ Three reasons not to trust that too far:
 
 ### Does one template fit?
 
-**Partly.** It fits the 35 discrete moves reasonably well, and doesn't fit the other 9:
+**Partly.** It fits the 36 discrete moves reasonably well, and doesn't fit the other 9:
 
 | Kind | Count | Template fit |
 |---|---|---|
-| Discrete | 35 | Good |
+| Discrete | 36 | Good |
 | Continuous | 3 | Poor: no "result" to pick, only a position |
 | Goal-seeking | 3 | Poor: needs its own editor |
 | Generator | 3 | Poor: output changes each time |
@@ -222,9 +239,8 @@ applied note by note. Melody decoration may need to apply across a selection in 
 - **A table row is easy, and that's misleading.** The real cost is in three places: the rule for
   when a move applies, the engine logic producing good versions, and a reviewed explanation. I
   only wrote three explanations here.
-- **Jazz is well covered, and electronic genres are thin.** Only H20, H22 and a few rhythm moves are
-  strongly electronic. Your genres need more moves of that kind, and it may be that much of what
-  makes them work isn't describable as moves at all, as S1 suggested. R11 and R12 are a start.
-- **Reliability:** I'd stand behind most of the A entries, but the C entries and "Adv" ratings are
-  my own framing. A source-check pass is needed before anything reaches the app, particularly as
-  you can't catch my mistakes yet (A1).
+- **Swing and bebop are well covered, and the rest is thin.** Modern jazz and the electronic genres need more moves of their
+  own. Much of what makes techno and deep house work isn't a move at all, but sound, or parts switched on and off.
+- **Reliability:** the check found no wrongly spelled chord, but plenty of wrong emphasis. One name was my own invention,
+  one move had the wrong length, and the dodged ending jazz uses most was missing. So "I know this" isn't enough for teaching
+  text (A1).

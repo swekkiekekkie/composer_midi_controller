@@ -14,15 +14,32 @@ always be looked up, corrected and added to. It has three uses:
 | Genre | State | Where |
 |---|---|---|
 | House, with deep, garage (NY/NJ), soulful and jazzy house | Researched and checked against sources. Not checked by ear | [house/](house/README.md) |
-| Techno, breakbeat, old jazz, modern jazz | **Not researched.** The app's content for these is what I know without sources, all marked `mine` | – |
+| Techno, with Detroit, minimal, dub, acid and others | Researched and checked. Nearly all from lessons. Not in the app yet | [techno/](techno/README.md) |
+| Breakbeat, with the famous breaks and twelve styles | Researched and checked. Best on old funk, thin on modern styles. Not in the app yet | [breakbeat/](breakbeat/README.md) |
+| Jazz, from swing to modal | Researched and checked, with numbers from large collections. Jazz-funk, bossa and recent jazz are thin. Not in the app yet | [jazz/](jazz/README.md) |
 | UK garage, Latin house, Afro house, piano house | Only as far as the house research touched them. Each needs its own before it becomes a lens | [house/subgenres.md](house/subgenres.md) |
+
+"Not in the app yet" means that the app's techno, breakbeat and jazz lenses still have what I made up in M3. Nothing in any
+genre has been checked by ear.
 
 Each genre gets a folder: a `README.md` in plain language to read first, the research reports in
 full, and the check.
 
+## What the four genres share
+
+Worth knowing for the app and for teaching, because you meet them everywhere:
+
+- **Groups of three 16ths** against a steady beat: in house stabs, techno echoes, rave piano and funk bass.
+- **One chord shape moved around,** also out of the key, in house, techno and rave. Jazz usually does the opposite.
+- **A chord that comes in early,** already the next one. A 16th early in house, an 8th early in jazz.
+- **Ghost notes.** The quiet hits make the groove, in all four.
+- **A minor chord and the major chord a fourth higher** (Cm7 F7) in funk and jazz-funk. House more often has two minor ones.
+- **House and techno have the same beat.** Breakbeat and UK garage share their simplest kick. Names say less than you'd think.
+
 ## How to research a genre
 
-This is what worked for house, with what I'd do differently.
+The instructions every research agent gets are in [the brief](brief.md). Four genres have now been done this way. This is
+what works, with what I'd do differently.
 
 1. **Split by subject, not by subgenre.** Three reports: drums and swing; chords, chord rhythm and
    bass; and what the subgenres are and where each trait comes from. Each subgenre then shows up
@@ -34,18 +51,25 @@ This is what worked for house, with what I'd do differently.
    author made up a typical pattern, and that more than a vendor's or machine-written page. One
    weak page never carries a pattern alone.
 4. **Write patterns exactly,** one character per 16th, and say whether steps count from 0 or 1.
-   The house reports differ in this, which was a mistake. **Use 0–15 from now on.**
+   The house reports differ in this, which was a mistake. The others use 0–15.
 5. **Look for disagreements and common misconceptions** on purpose. For house they were among the
    most useful pages, for the app and for teaching.
 6. **Put it in the app,** with `evidence` per item and `heard` naming the record where there is one.
 7. **Have someone else check the app against the sources,** not against the reports, including
    every one-line description. For house this found 13 real mistakes, most of them in descriptions
    and in what was called "sourced".
-8. **Correct the reports themselves,** and mark where.
+8. **Correct the reports themselves,** and mark where. Let the checker do it.
 9. **You listen.** Put the record next to the app. Nothing above replaces this.
 
 **Rights:** a report may quote a sentence and transcribe a short pattern, with the source. Downloaded
 pages, pictures, audio and MIDI files from others never go into this repository.
 
-**For teaching, the next one should also ask:** how do good teachers explain this to a beginner, in
-what order, and which record shows it most clearly? The house research wasn't asked that.
+**What the second round taught:**
+
+- **The patterns are nearly always right, and the sentences around them aren't.** Every check found the same: exact copies, with
+  "always" where "often" was true. Those sentences are what people read, so check them hardest.
+- **Numbers need their small print.** "65% of phrases start off the beat" sounded like a rule until it turned out that 68% of *all*
+  notes are off the beat.
+- **Large open collections beat any number of lessons,** where they exist. Jazz has them, techno doesn't.
+- **Say how pages may be read.** Some agents disguised their program as a browser, or used archived copies. The brief forbids it now.
+- **Asking how it's taught** was worth it. Every report has an order of learning, the words you need, and records to hear.

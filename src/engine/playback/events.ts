@@ -21,7 +21,8 @@ export interface NoteEvent {
 /**
  * Swing delays the offbeat of each pair (two 16ths, or two 8ths). At full swing the offbeat
  * lands at 75% of the pair instead of 50%. Only notes exactly on the offbeat move, so
- * hand-placed timing is left alone.
+ * hand-placed timing is left alone. The end of a note moves the same way, so a note before a swung one
+ * is held until it, and the swung one is shorter and stops in time for the next.
  */
 export function swingOffset(start: Tick, swing: Swing): number {
   if (swing.amount <= 0) return 0;
@@ -48,13 +49,15 @@ export function eventsInWindow(song: Song, from: number, to: number): NoteEvent[
         if (note.start >= length) continue; // beyond a shortened pattern: kept, but silent
         const tick = pass * length + note.start;
         if (tick < from || tick >= to) continue;
+        // A note never rings past the loop end, so it can't overlap its own next pass.
+        const start = note.start + swingOffset(note.start, song.swing);
+        const end = Math.min(note.start + note.duration, length);
         events.push({
           laneId: lane.id,
           pitch: note.pitch,
           velocity: note.velocity,
-          tick: tick + swingOffset(note.start, song.swing),
-          // A note never rings past the loop end, so it can't overlap its own next pass.
-          duration: Math.max(1, Math.min(note.duration, length - note.start)),
+          tick: pass * length + start,
+          duration: Math.max(1, end + swingOffset(end, song.swing) - start),
         });
       }
     }

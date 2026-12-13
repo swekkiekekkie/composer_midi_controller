@@ -509,6 +509,8 @@ ok so you did a lot of research, using three subagents, but that produced nothin
 **Commits:**
 
 - `d681aae` several separate beats in one selection, ideas that follow the selection, and a list without what changes nothing (D44)
+- `ddc1334` techno and breakbeat research, with overviews
+- `HASH` jazz research with an overview, the moves in 05 corrected, and the mistakes it found in the app
 
 I have read your research on house, and like it a lot. While I proceed to testing the application, please research other genres of music we previously discussed wanting to support with this application.
 

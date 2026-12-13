@@ -46,6 +46,12 @@ describe('lens data', () => {
     }
   });
 
+  it.each(['jazz-old', 'jazz-modern'])('%s keeps to the 8ths: swing on 8ths doesn’t move anything in between', (id) => {
+    const lens = getLens(id);
+    const bars = [...lens.grooves.flatMap((g) => Object.values(g.rows).flat()), ...Object.values(lens.rows).flat().flatMap((r) => r.bars), ...lens.chords.flatMap((c) => c.bars), ...lens.bass.flatMap((b) => b.bars)];
+    for (const bar of bars) for (const s of hits(bar)) expect(s % 2, bar).toBe(0);
+  });
+
   it('every house groove has four on the floor, except the one that says it doesn’t', () => {
     for (const lens of LENSES.filter((l) => l.group === 'House'))
       for (const g of lens.grooves) {

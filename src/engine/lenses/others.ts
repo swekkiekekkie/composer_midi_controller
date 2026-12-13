@@ -1,6 +1,6 @@
 /**
  * Every lens that isn't house. They still have the first patterns from M3, which are common
- * practice as far as I know and haven't been researched the way house has (docs/09), hence
+ * practice as far as I know. Their research is done (docs/09) but not turned into lenses yet, hence
  * "mine" throughout. House came first because it's the genre to go deep on (D41).
  */
 
@@ -64,7 +64,7 @@ export const TECHNO: Lens = {
   id: 'techno',
   name: 'Techno',
   group: 'Other genres',
-  about: 'A first version: not researched yet.',
+  about: 'A first version: its patterns don’t come from the research yet.',
   texture: { noteCount: 3, rootless: false, low: 53, high: 72 },
   sounds: { chords: 'stab', bass: 'bass', lead: 'pluck', drums: 'kit' },
   anchors: ['kick'],
@@ -103,7 +103,7 @@ export const BREAKBEAT: Lens = {
   id: 'breakbeat',
   name: 'Breakbeat',
   group: 'Other genres',
-  about: 'A first version: not researched yet.',
+  about: 'A first version: its patterns don’t come from the research yet.',
   texture: { noteCount: 3, rootless: false, low: 55, high: 76 },
   sounds: { chords: 'stab', bass: 'bass', lead: 'pluck', drums: 'kit' },
   anchors: ['snare'],
@@ -146,7 +146,7 @@ export const JAZZ_OLD: Lens = {
   id: 'jazz-old',
   name: 'Jazz, old',
   group: 'Other genres',
-  about: 'A first version: not researched yet. Meant for 8th swing.',
+  about: 'A first version: its patterns don’t come from the research yet. Meant for 8th swing.',
   texture: { noteCount: 4, rootless: false, low: 52, high: 74 },
   sounds: { chords: 'keys', bass: 'bass', lead: 'keys', drums: 'kit' },
   anchors: ['closedHat'],
@@ -156,13 +156,13 @@ export const JAZZ_OLD: Lens = {
   rows: Object.fromEntries([
     row('ride', ['swing', 'Ride pattern', 'The usual one: long, short-short.', 'x...x.x.x...x.x.'], ['ride-sparse', 'Ride, one skip', 'One skip a bar.', 'x...x.x.x...x...']),
     row('snare', ['before-3', 'One before 3', 'A single comment.', '......g.........'], ['late', 'Two late', 'Answers at the end of the bar.', '..........g...g.'], ['after', 'After 1 and 3', 'Two quiet ones.', '..g.......g.....']),
-    row('kick', ['on-1', 'Only on 1', 'Marks the bar.', 'x...............'], ['drop', 'One late', 'A kick after beat 3.', '...........x....']),
+    row('kick', ['on-1', 'Only on 1', 'Marks the bar.', 'x...............'], ['drop', 'One late', 'A kick after beat 3.', '..........x.....']),
   ]),
   chords: [
     COMPING.charleston,
     COMPING.reverse,
-    chords('late', 'Late in the bar', 'Before beat 3, then after it.', '......x-.....x--'),
-    chords('spread', 'One short, one long', 'After 1, then a longer one.', '..x-.......x----'),
+    chords('late', 'Before 3 and before 1', 'Just before beat 3, then just before the next bar. Red Garland’s favourite.', '......x-......x-'),
+    chords('spread', 'One short, one long', 'After beat 1, then a longer one after beat 3.', '..x-......x-----'),
     chords('on-one-three', 'On 1 and 3', 'Two held chords.', 'x---....x---....'),
   ],
   bass: [
@@ -182,7 +182,7 @@ export const JAZZ_MODERN: Lens = {
   id: 'jazz-modern',
   name: 'Jazz, modern',
   group: 'Other genres',
-  about: 'A first version: not researched yet.',
+  about: 'A first version: its patterns don’t come from the research yet.',
   // Rootless four-note voicings (S2, step 7).
   texture: { noteCount: 4, rootless: true, low: 52, high: 74 },
   sounds: { chords: 'keys', bass: 'bass', lead: 'keys', drums: 'kit' },
@@ -192,15 +192,15 @@ export const JAZZ_MODERN: Lens = {
   grooves: [groove('swing', 'Ride and hi-hat', 'The ride keeps time, the hi-hat closes on 2 and 4.', { ride: 'x...x.x.x...x.x.', closedHat: '....x.......x...' })],
   rows: Object.fromEntries([
     row('ride', ['swing', 'Ride pattern', 'The usual one: long, short-short.', 'x...x.x.x...x.x.'], ['8ths', 'Every 8th', 'Straight and even.', 'x.x.x.x.x.x.x.x.']),
-    row('snare', ['before-3', 'One before 3', 'A single comment.', '......g.........'], ['off', 'Off the beat', 'Two quiet ones, off the 8ths.', '...g.......g....'], ['three', 'Three', 'A chatty bar.', '..g.....g.....g.']),
-    row('kick', ['before-3', 'Just before 3', 'One kick a bar.', '.......x........'], ['drop', 'One late', 'A kick after beat 3.', '...........x....']),
+    row('snare', ['before-3', 'One before 3', 'A single comment.', '......g.........'], ['off', 'Off the beat', 'Two quiet ones, after beats 1 and 3.', '..g.......g.....'], ['three', 'Three', 'A chatty bar.', '..g.....g.....g.']),
+    row('kick', ['before-3', 'Just before 3', 'One kick a bar.', '......x.........'], ['drop', 'One late', 'A kick after beat 3.', '..........x.....']),
   ]),
   chords: [
     COMPING.charleston,
     COMPING.reverse,
-    chords('off', 'Off the 8ths', 'Two chords, both off the beat.', '...x-.....x-....'),
-    chords('late', 'Late in the bar', 'Before beat 3, then after it.', '......x-.....x--'),
-    chords('long-short', 'Long, then short', 'On 1, then just after 3.', 'x--.....x-......'),
+    chords('off', 'After 1 and 3', 'Two short chords, both off the beat.', '..x-......x-....'),
+    chords('late', 'Before 3 and before 1', 'Just before beat 3, then just before the next bar. Red Garland’s favourite.', '......x-......x-'),
+    chords('long-short', 'Long, then short', 'On 1, then on 3.', 'x--.....x-......'),
   ],
   bass: [
     bass('walking', 'Four a bar', 'Walks through the chord: root, 3rd, 5th, 7th.', 'R---3---5---7---'),

@@ -191,7 +191,7 @@ yourself. Now everything the app proposes previews, and keeping it is one click,
 confirmations to wade through. Browsing named options replaces rolling.
 
 **A practical split** from the move sample: a catalogue of discrete moves with one consistent
-UI (35 of 44 sampled), plus a small, fixed set of tools with custom UI.
+UI (36 of 45 sampled), plus a small, fixed set of tools with custom UI.
 
 **Keeping parameters under control:**
 
@@ -483,12 +483,23 @@ Sources and the full reasoning are in [genre research](09-genre-research/house/R
 
 **Limitation:** I'm better placed on jazz harmony, since it's a well-documented tradition, than on club music,
 which is defined more by sound, arrangement and culture. House is researched now, though on paper only: your ear
-still has to check it. The other lenses hold what I know without sources.
+still has to check it. The other lenses in the app still hold what I made up without sources; their research is done.
 
 **Settled:** two lenses that want different kicks. The base wins. The other kick can be offered by name,
 saying what it does to the genre, but they're never blended.
 
-**Open:** combining lenses yourself, per lane or per role (FR-L8).
+**After researching techno, breakbeat and jazz** (proposals, nothing is built):
+
+- **Techno is a base of its own,** not a kind of house. It shares the beat, but not the tempo, swing, clap or bass.
+- **Breakbeat can be a looser base.** It decides the snare and an uneven kick. Each style sets its own tempo, and the swing comes with
+  the beat. The first to build would be breaks at house tempo, with house's chords and bass.
+- **Jazz shouldn't be split into old and modern,** but by what keeps the time and whether the chords travel: jazz-funk, bebop, modal,
+  bossa and swing. Often jazz is the guest, on a base that isn't jazz.
+- **"Keeps the time" isn't always the kick.** In jazz it's the ride cymbal. So what a base owns is the timekeeping, whoever plays it.
+- **Some styles can't be made of notes,** such as industrial techno. The app should say so and not offer them.
+
+**Open, for you:** the split of jazz, and which genre comes after house. My pick is breaks at house tempo, since it reuses the most and
+you'd hear the difference at once. Also open: combining lenses yourself, per lane or per role (FR-L8).
 
 ---
 

@@ -84,6 +84,14 @@ describe('swing (D18)', () => {
     expect(swingOffset(TICKS_PER_STEP + 3, swing)).toBe(0); // hand-placed timing isn't moved
   });
 
+  it('moves the end of a note along with the beat it lies on, so swung notes meet and never overlap', () => {
+    const song = { ...songWithNotes([]), swing: { amount: 1, grid: 16 as const } };
+    for (const step of [0, 1, 2, 15]) song.lanes[0] = addNote(song.lanes[0]!, { pitch: 40, start: step * TICKS_PER_STEP, duration: TICKS_PER_STEP, velocity: 90 }).lane;
+    const events = eventsInWindow(song, 0, TICKS_PER_BAR);
+    // The first is held until the late one starts; the late one stops where the next begins.
+    expect(events.map((e) => [e.tick, e.duration])).toEqual([[0, 36], [36, 12], [48, 36], [TICKS_PER_BAR - 12, 12]]);
+  });
+
   it('swings 8ths on the 8th grid', () => {
     const swing = { amount: 0.5, grid: 8 as const };
     expect(swingOffset(2 * TICKS_PER_STEP, swing)).toBe(12);
