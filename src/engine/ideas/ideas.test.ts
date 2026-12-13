@@ -321,16 +321,16 @@ describe('breaks', () => {
     expect(families[1]!.ideas.find((i) => i.name === 'Impeach the President')!.swing).toBe(0.4);
   });
 
-  it('a long bass note moves to the new root when it doesn’t belong to the next chord', () => {
+  it('a long bass note moves to the new root where the chord changes', () => {
     const bassOver = (symbols: string[]) => {
       const song = songWithChords('house-breaks', symbols, ['bass']);
       return notesOf(option(song, song.lanes[1]!, 'bass:long-sub').lane).sort((a, b) => a.start - b.start).map((n) => [mod12(n.pitch), n.start / TICKS_PER_STEP, n.duration / TICKS_PER_STEP]);
     };
     // One chord: as on the record, A and then a long C.
     expect(bassOver(['Am', 'Am', 'Am', 'Am']).slice(0, 2)).toEqual([[9, 0, 6], [0, 6, 26]]);
-    // C isn't in G, so G takes over in bar 2. It is in F, so there it would stay.
+    // Every chord gets its root, also where the old note would have fitted.
     expect(bassOver(['Am', 'G', 'Am', 'G']).slice(0, 3)).toEqual([[9, 0, 6], [0, 6, 10], [7, 16, 16]]);
-    expect(bassOver(['Am', 'F', 'Am', 'F']).slice(0, 2)).toEqual([[9, 0, 6], [0, 6, 26]]);
+    expect(bassOver(['Am', 'F', 'Am', 'F']).slice(0, 3)).toEqual([[9, 0, 6], [0, 6, 10], [5, 16, 16]]);
   });
 
   it('chords answer the loud snares, not the quiet ones', () => {

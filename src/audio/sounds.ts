@@ -82,8 +82,11 @@ function playTone(spec: ToneSpec, midi: number, time: number, duration: number, 
   const env = ctx.createGain();
   const release = time + duration;
   env.gain.setValueAtTime(0, time);
-  env.gain.linearRampToValueAtTime(peak, time + spec.attack);
-  env.gain.setTargetAtTime(peak * spec.sustain, time + spec.attack, spec.decay / 3);
+  // A note shorter than a slow fade-in has to be in before it ends. Otherwise "hold" comes after
+  // "let go" and the note drones on.
+  const attack = Math.min(spec.attack, duration / 2);
+  env.gain.linearRampToValueAtTime(peak, time + attack);
+  env.gain.setTargetAtTime(peak * spec.sustain, time + attack, spec.decay / 3);
   env.gain.setTargetAtTime(0, release, spec.release / 4);
   filter.connect(env).connect(masterOutput());
 

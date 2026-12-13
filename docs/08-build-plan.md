@@ -310,7 +310,7 @@ until you have a loop.
 | 2 | Deep house | *Stripped*, *One shape, three chords*, *Electric piano*, *Skippy roots and 5ths*. Tempo and swing: *Deep* | Does the chord that comes in early feel right? |
 | 3 | Garage house | *Jersey*, *Two plain chords*, *Sparse, leaning ahead*, *Root and octave*. Once at *Garage*, once at *Quick and upbeat* | Does it shuffle? Is the quick one what you meant by "garage-y"? |
 | 4 | Soulful and jazzy house | *Shaker and tambourine* with *Lifting to home*; *Rim and quiet snares* with *Minor 9th and a 13th* | These are the least certain |
-| 5 | House breaks | The groove you start with, *Falling, in minor*, *Electric piano*, *Two notes in two bars*. Then swap the groove for *A bar without kick*, and for *Amen, two bars* | Does it still feel like your kind of music, with another beat? |
+| 5 | House breaks | The groove you start with, *Falling, in minor*, *Electric piano*, *Long notes*. Then swap the groove for *A bar without kick*, and for *Amen, two bars* | Does it still feel like your kind of music, with another beat? |
 | 6 | House breaks or Breakbeat | *Impeach the President* and *Funky President*, with and without their own swing. Next to the records | Is the swing what makes them? |
 
 The earlier milestones, as they were when built:

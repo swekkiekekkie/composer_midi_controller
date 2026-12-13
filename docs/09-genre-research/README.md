@@ -66,6 +66,8 @@ pages, pictures, audio and MIDI files from others never go into this repository.
 
 **What the second round taught:**
 
+- **Check what the app plays, not only what's written down.** For breaks, no hit was out of place, but a soft sound turned every short
+  chord into a drone, and a bass line never reached the root of some chords. Only running the app's own code showed that.
 - **The patterns are nearly always right, and the sentences around them aren't.** Every check found the same: exact copies, with
   "always" where "often" was true. Those sentences are what people read, so check them hardest.
 - **Numbers need their small print.** "65% of phrases start off the beat" sounded like a rule until it turned out that 68% of *all*

@@ -11,7 +11,7 @@ import { TICKS_PER_BEAT, TICKS_PER_STEP, type Tick } from '../model/time';
 import { updateNotes } from '../model/notes';
 import { clipRanges } from '../model/ranges';
 import type { Lane } from '../model/types';
-import { chordPitchClasses, type Chord } from '../theory/chord';
+import type { Chord } from '../theory/chord';
 import { mod12 } from '../theory/pitch';
 import { againstIdeas, idea, lensFamilies, otherLanes, rhythmIdeas, type Context } from './build';
 import { bassClass, bassNear, bassPitch, bassTonePitch, chordOf, chordRuns, harmonyWithout, placeholderChord } from './pitches';
@@ -31,10 +31,10 @@ export function bassIdeas(ctx: Context): IdeaFamily[] {
   const own = notesInScope(ctx.lane, ctx.scope);
   const harmonyChanges = chordRuns(ctx.song, ctx.lane.id);
 
-  /** A held note, moving to the new root where a chord arrives that it doesn't belong to. */
+  /** A held note, moving to the new root where the chord changes, so no chord goes without its root. */
   const held = (note: NewNote): NewNote[] => {
     const end = note.start + note.duration;
-    const change = harmonyChanges.find((r) => r.start > note.start && r.start < end && !chordPitchClasses(r.chord).has(mod12(note.pitch)));
+    const change = harmonyChanges.find((r) => r.start > note.start && r.start < end && mod12(note.pitch) !== bassClass(r.chord));
     // Just before a change it may already be the next chord's note, or a short overlap nobody minds.
     if (!change || end - change.start < TICKS_PER_BEAT) return [note];
     return [{ ...note, duration: change.start - note.start }, ...held({ ...note, start: change.start, duration: end - change.start, pitch: bassPitch(bassClass(change.chord)) })];

@@ -178,7 +178,7 @@ export const DEEP_HOUSE: Lens = compose({
     ],
     bass: [
       around('skippy', 'Skippy roots and 5ths', 'Light roots and 5ths that fall around the beats and land only on beat 2. Two bars long.', ['.R-.R-.5-.5-..5-', '.R-.R-.5-.5-.5R-'], { heard: 'Frankie Knuckles, “The Whistle Song” (EK 12" mix)' }),
-      around('roots-two-bars', 'Roots, two bars', 'Only roots, weaving around the kick under long chords.', ['R-..R..R-.R.R-..', 'R-..R..R-.R.R.R.'], { heard: 'Kerri Chandler, “Keep Me Inside”' }),
+      around('roots-two-bars', 'Roots, two bars', 'Only roots: with the kick on beats 1, 2 and 4, and a few in between, under long chords.', ['R-..R..R-.R.R-..', 'R-..R..R-.R.R.R.'], { heard: 'Kerri Chandler, “Keep Me Inside”' }),
       between('sparse-bass', 'Three a bar', 'Root, root, 7th, between the kicks, with an answer in the second bar.', ['..R-...R......7-', '..R-...5.5....7-']),
       onBeat('two-and-four', 'On 2 and 4', 'Pairs of notes starting under the clap, leaving beats 1 and 3 to the kick. On the record the note never changes.', ['....R-R-....R-R-'], { evidence: 'derived', heard: 'Kerri Chandler, “Mommy What’s a Record”' }),
     ],

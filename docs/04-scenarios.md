@@ -572,8 +572,7 @@ nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
    swing it has there is offered. You click it, and your tempo stays. You keep the break.
 3. **Chords from house.** In an empty chords lane you keep *Falling, in minor* (Am G F Dm), and then the rhythm *Electric
    piano*, which says it comes from deep house.
-4. **A bass with room.** You keep *Two notes in two bars*. Where a long note wouldn't belong to the next chord, it moves to
-   that chord's root.
+4. **A bass with room.** You keep *Long notes*. Where the chord changes, a long note moves to the new root.
 
 ---
 

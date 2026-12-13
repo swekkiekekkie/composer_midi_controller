@@ -45,7 +45,7 @@ test('S15: a broken beat under house chords', async ({ page }, testInfo) => {
   // Step 4: a bass that leaves the drums the room.
   await addLane(page, 'Bass');
   await openIdeas(page, 'Bass');
-  await pickIdea(page, 'Long and low', 'Two notes in two bars');
+  await pickIdea(page, 'Long and low', 'Long notes');
   await step('long-low-bass');
   await keepIdea(page);
   await expect(rollNotes(page)).not.toHaveCount(0);

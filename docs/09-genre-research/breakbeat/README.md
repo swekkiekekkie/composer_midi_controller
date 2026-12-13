@@ -84,7 +84,7 @@ true that funk bass avoids the kick.
 Two lenses (D45), in `src/engine/lenses/breaks.ts`:
 
 - **Breakbeat** is the base: the basic move, eight famous breaks by name, funk chords and bass.
-- **House breaks** builds on it, at 122 to 132 bpm: four modern beats, with chords and bass borrowed from house.
+- **House breaks** builds on it, at roughly 120 to 132 bpm: four modern beats, with chords and bass borrowed from house.
 
 What we chose, and why:
 
@@ -92,7 +92,7 @@ What we chose, and why:
    measured on its record.
 2. **A break on top of a steady house kick isn't in here.** That's simply house with an extra drum part.
 3. **The famous breaks are there by name,** because they're short drum patterns that everybody studies. The famous *bass lines*
-   that people would recognise aren't offered as a line for your own track.
+   that people would recognise aren't offered as a line for your own track. The one complete line in here, from *Hot Pants*, says so.
 4. **A 7 chord isn't called tense here.** In funk it's home.
 
 **Where it comes from**
@@ -107,8 +107,8 @@ What we chose, and why:
 | Answer after beat 3 · One long one on beat 3 · With the snares · Stabs and silence | [harmony 3](harmony.md#3-chord-and-stab-rhythms): C1 · C4b · C3 · C5 |
 | Long, after beat 3 · Rave piano | C6, put together by us · R1 |
 | High pairs, low end · Big jumps | [harmony 4](harmony.md#4-bass): B8 · B2, its other bar |
-| Three with odd gaps · With the kick | The shared start of B4 and B5 · 4.3 |
-| Two notes in two bars | B13 |
+| Three, then silence · Where the kick usually is | The shared start of B4 and B5 · 4.3 |
+| Long notes | B13 |
 | Chords to start from | [harmony 2](harmony.md#2-chords-per-style), by the record the app names. How long each chord lasts isn't known, except for *Minor, then bright* |
 
 ## Things often said that aren't true

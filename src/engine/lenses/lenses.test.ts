@@ -5,7 +5,7 @@ import { DRUM_ROWS } from './drums';
 import { getLens, LENSES } from './lenses';
 
 const ALL = [...LENSES, getLens(null)];
-const CHARS = { drums: /^[xXg.]*$/, chords: /^[xn.-]*$/, bass: /^[RO3567ro.-]*$/ };
+const CHARS = { drums: /^[xXg.]*$/, chords: /^[xXn.-]*$/, bass: /^[RO3567ro.-]*$/ };
 const rowIds = new Set(DRUM_ROWS.map((r) => r.id));
 const FOUR = [0, 4, 8, 12];
 const hits = (bar: string) => [...bar].flatMap((ch, i) => (ch === '.' || ch === '-' ? [] : [i]));

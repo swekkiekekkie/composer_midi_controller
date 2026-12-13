@@ -535,5 +535,6 @@ In the meanwhile I'll start reading the new genre research docs you produced
 **Commits:**
 
 - `0f5bd0c` Breakbeat and House breaks (D45)
+- `HASH` corrections from the check of those lenses; short pad chords no longer drone
 
 (Asked which genre should get its own lens after house.) Breaks at house tempo
