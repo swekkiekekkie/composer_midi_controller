@@ -171,6 +171,44 @@ input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; bord
 .lane-ideas.on, .lane-ideas:hover:not(:disabled) { border-color: var(--accent); }
 .lane-ideas.on { background: var(--accent-soft); }
 
+/* Patterns: small numbered buttons, in the lane header and in the scene grid. */
+.pattern-picker { display: flex; flex-wrap: wrap; gap: 3px; }
+.pattern { min-width: 24px; padding: 1px 6px; font-size: 12px; background: none; color: var(--muted); }
+.pattern.on { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; }
+.pattern.waiting { animation: waiting 0.5s steps(1) infinite alternate; }
+@keyframes waiting { to { background: var(--accent-soft); color: var(--text); } }
+.lane-patterns { display: flex; flex-direction: column; gap: 4px; }
+.lane-clone { padding: 1px 8px; font-size: 12px; color: var(--text); }
+.lane-rests { margin: 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.lane-pattern { order: -1; margin-left: 4px; font-size: 11px; color: var(--muted); }
+.lane-title .lane-name { order: -2; }
+.pattern-name-input { width: 90px; color: var(--text); }
+.menu-item { background: none; border-color: transparent; text-align: left; padding: 4px 0; }
+.menu-item:hover:not(:disabled) { text-decoration: underline; border-color: transparent; }
+.menu-item.danger { color: var(--danger); }
+
+/* ── Scenes ──────────────────────────────────────────────── */
+
+.scene-switch { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+.scenes-view { padding: 16px; overflow-x: auto; }
+.scenes-empty { padding: 16px; margin: 0; color: var(--muted); }
+.scene-grid { border-collapse: collapse; }
+.scene-grid th, .scene-grid td { padding: 8px 14px; border: 1px solid var(--line); text-align: left; font-weight: 400; vertical-align: middle; }
+.scene-grid thead th { border-top: none; font-weight: 600; }
+.scene-grid thead th:first-child { border: none; }
+.scene-grid td { min-width: 110px; }
+.scene-grid .muted { opacity: 0.5; }
+.scene-grid tr.current th[scope='row'] { box-shadow: inset 3px 0 0 var(--accent); }
+.scene-grid tr.current { background: #181a1e; }
+.scene-head { display: flex; align-items: center; gap: 8px; min-width: 190px; }
+.scene-name { flex: 1; padding: 2px 4px; background: none; border-color: transparent; text-align: left; font-weight: 600; }
+.scene-name:hover { border-color: var(--line-strong) !important; }
+.name-input { width: 120px; background: var(--bg); border-color: var(--line-strong); }
+.scene-state { width: 46px; font-size: 11px; color: var(--muted); }
+.scene-state.playing, .scene-state.next { color: var(--accent); }
+.add-scene { margin: 10px 0 0; }
+.scenes-help { max-width: 620px; margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+
 /* ⋯ menus: rarely used settings, for a lane and for the view. */
 .more-menu { position: relative; }
 .more-button { width: 22px; height: 22px; padding: 0; line-height: 1; background: none; border-color: transparent; color: var(--muted); }

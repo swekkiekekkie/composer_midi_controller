@@ -192,3 +192,72 @@ describe('trying a genre’s tempo and swing', () => {
     expect(store.getState().song.swing.amount).toBe(0);
   });
 });
+
+describe('patterns and undo', () => {
+  function withClone() {
+    const store = createAppStore();
+    store.getState().setLens('house');
+    store.getState().addLane('drums');
+    const id = store.getState().song.lanes[0]!.id;
+    const lane = () => store.getState().song.lanes[0]!;
+    const count = (i: number) => lane().patterns[i]!.notes.length;
+    const add = (tick: number) => store.getState().changeLane(id, (l) => toggleHit(l, 37, tick, 24, false));
+    return { store, id, lane, count, add };
+  }
+
+  it('undo stays in the pattern you’re in', () => {
+    const { store, id, lane, count, add } = withClone();
+    const plain = count(0);
+    add(24);
+    store.getState().cloneLanePattern(id);
+    add(72);
+    expect([count(0), count(1)]).toEqual([plain + 1, plain + 2]);
+    // In the first pattern, undo takes back its own change, not the later one in the clone.
+    store.getState().choosePattern(id, lane().patterns[0]!.id);
+    store.getState().undoLane(id);
+    expect([count(0), count(1)]).toEqual([plain, plain + 2]);
+    expect(lane().currentPatternId).toBe(lane().patterns[0]!.id);
+    // The clone starts with nothing to undo but what you did in it.
+    store.getState().choosePattern(id, lane().patterns[1]!.id);
+    store.getState().undoLane(id);
+    store.getState().undoLane(id);
+    expect(count(1)).toBe(plain + 1);
+    store.getState().redoLane(id);
+    expect(count(1)).toBe(plain + 2);
+  });
+
+  it('a changed sound isn’t brought back by undoing a note in another pattern', () => {
+    const { store, id, lane, add } = withClone();
+    add(24);
+    store.getState().cloneLanePattern(id);
+    store.getState().changeLane(id, (l) => ({ ...l, channel: 9 }));
+    store.getState().choosePattern(id, lane().patterns[0]!.id);
+    store.getState().undoLane(id);
+    expect(lane().channel).toBe(9);
+    store.getState().choosePattern(id, lane().patterns[1]!.id);
+    store.getState().undoLane(id);
+    expect(lane().channel).toBe(1);
+  });
+
+  it('an idea kept on a clone leaves the original as it was', () => {
+    const { store, id, lane } = withClone();
+    const before = lane().patterns[0]!.notes;
+    store.getState().openIdeas(id);
+    store.getState().setPreview(ideasFor(store.getState().song, id, store.getState().ideas!.scope).flatMap((f) => f.ideas).find((i) => i.id === 'groove:chicago')!);
+    const heard = currentPattern(store.getState().preview!.idea.lane).notes;
+    store.getState().keepPreview(true);
+    expect(lane().patterns).toHaveLength(2);
+    expect(lane().patterns[0]!.notes).toBe(before);
+    expect(currentPattern(lane()).notes).toEqual(heard);
+  });
+
+  it('an idea you’re trying goes along to another pattern', () => {
+    const { store, id, lane } = withClone();
+    store.getState().cloneLanePattern(id);
+    store.getState().openIdeas(id);
+    store.getState().setPreview(ideasFor(store.getState().song, id, store.getState().ideas!.scope).flatMap((f) => f.ideas).find((i) => i.id === 'groove:chicago')!);
+    store.getState().choosePattern(id, lane().patterns[0]!.id);
+    expect(store.getState().preview!.idea.id).toBe('groove:chicago');
+    expect(store.getState().preview!.idea.lane.currentPatternId).toBe(lane().patterns[0]!.id);
+  });
+});

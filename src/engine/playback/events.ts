@@ -7,7 +7,7 @@
  */
 
 import { TICKS_PER_STEP, type Tick } from '../model/time';
-import { currentPattern, patternTicks, type Id, type Song, type Swing } from '../model/types';
+import { currentPattern, isSilent, patternTicks, type Id, type Song, type Swing } from '../model/types';
 
 export interface NoteEvent {
   laneId: Id;
@@ -35,7 +35,7 @@ export function eventsInWindow(song: Song, from: number, to: number): NoteEvent[
   const events: NoteEvent[] = [];
 
   for (const lane of song.lanes) {
-    if (lane.muted) continue;
+    if (isSilent(lane)) continue;
     const pattern = currentPattern(lane);
     const length = patternTicks(pattern);
     const notes = pattern.notes;

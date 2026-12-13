@@ -4,7 +4,7 @@
  *
  * Click an option, or walk through them with the arrow keys, to preview it: ghost notes in the
  * editor, and what you hear if the song is playing. Nothing starts playing by itself. "As it is"
- * goes back for comparison. Enter or Keep puts it in the song; Escape or × drops it. "More like
+ * goes back for comparison. Enter or Keep puts it in the song, Shift+Enter in a clone of the pattern; Escape or × drops it. "More like
  * this" adds close variations below the option, where they stay.
  *
  * The list holds only what would change something in the selection. Select something else and the
@@ -126,7 +126,7 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
       else if (e.key === 'ArrowUp') go(at > 0 ? flat[at - 1] : null); // above the first one: as it is
       else if (e.key === 'ArrowRight') go(usable[Math.min(column + 1, usable.length - 1)]?.[0]);
       else if (e.key === 'ArrowLeft') go(column > 0 ? usable[column - 1]![0] : null);
-      else if (e.key === 'Enter' && store.preview && !boxRef.current?.contains(e.target as Node)) store.keepPreview(); // a button you tabbed to in the panel keeps its own Enter
+      else if (e.key === 'Enter' && store.preview && !boxRef.current?.contains(e.target as Node)) store.keepPreview(e.shiftKey); // a button you tabbed to in the panel keeps its own Enter
       else return;
       e.preventDefault();
     }
@@ -150,6 +150,9 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
           onClick={() => active && moreLikeThis(lane.id, scope, everything, active)}
         >
           More like this
+        </button>
+        <button disabled={!active || active.current} title="Put this in a copy of the pattern, and leave the original as it was (Shift+Enter)" onClick={() => actions.keepPreview(true)}>
+          Keep on a clone
         </button>
         <button className="keep" disabled={!active || active.current} title="Put this in the song (Enter)" onClick={() => actions.keepPreview()}>
           Keep

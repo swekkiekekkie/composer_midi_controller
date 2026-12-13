@@ -60,6 +60,7 @@ export interface ReadingOverride {
 
 export interface Pattern {
   id: Id;
+  /** Short: "1", "2", or what you call it. */
   name: string;
   /** Each pattern loops at its own length, as on the OP-XY. */
   lengthBars: LoopBars;
@@ -79,9 +80,19 @@ export interface Lane {
   channel: number;
   /** Silent in playback. A listening switch, not an edit, so it isn't part of undo. */
   muted: boolean;
-  /** Patterns arrive in M4. Until then each lane has exactly one. */
+  /** At least one (D10). */
   patterns: Pattern[];
+  /** The one you see, and that plays in the current scene unless the lane rests. */
   currentPatternId: Id;
+  /** Silent in the current scene (a "–" in the scene grid). */
+  resting: boolean;
+}
+
+/** Which pattern each lane plays, together (FR-P2). Null or missing: the lane rests. See scenes.ts. */
+export interface Scene {
+  id: Id;
+  name: string;
+  patterns: Record<Id, Id | null>;
 }
 
 export interface SongKey {
@@ -97,7 +108,7 @@ export interface Swing {
 }
 
 export interface Song {
-  version: 3;
+  version: 4;
   /** Shown in the song menu and used as the file name when saving to a file. */
   name: string;
   tempo: number;
@@ -107,7 +118,13 @@ export interface Song {
   /** One lens for the whole song for now (FR-L7). Null means no lens. */
   lensId: string | null;
   lanes: Lane[];
+  /** At least one. */
+  scenes: Scene[];
+  currentSceneId: Id;
 }
+
+/** Whether you don't hear a lane: muted, or resting in this scene. */
+export const isSilent = (lane: Lane): boolean => lane.muted || lane.resting;
 
 /** How long a pattern is, in ticks. */
 export function patternTicks(pattern: Pattern): Tick {

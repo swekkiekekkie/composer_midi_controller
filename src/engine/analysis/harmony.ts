@@ -3,7 +3,7 @@
  *
  * Chords and bass decide what the chord is; a melody only colours it. Step by step:
  *
- * 1. Every lane that isn't muted or drums plays its current pattern on repeat over the song
+ * 1. Every lane you hear (not muted, not resting in this scene) except drums plays its current pattern on repeat over the song
  *    cycle (the longest pattern), exactly as playback does: notes past a shortened pattern are
  *    silent, and notes are cut at the pattern end.
  * 2. The cycle is cut where the notes in the **chords lanes** change, to the 16th, so a chord
@@ -32,7 +32,7 @@
  */
 
 import { TICKS_PER_BAR, TICKS_PER_BEAT, TICKS_PER_STEP, type Tick } from '../model/time';
-import { currentPattern, patternTicks, songCycleTicks, type ReadingOverride, type Song } from '../model/types';
+import { currentPattern, isSilent, patternTicks, songCycleTicks, type ReadingOverride, type Song } from '../model/types';
 import { chordPitchClasses, formatChord, type Chord } from '../theory/chord';
 import { fromChordRef } from '../model/chords';
 import { defaultSpelling, mod12, pitchClassOf, type PitchClass } from '../theory/pitch';
@@ -132,7 +132,7 @@ function playedSpans(spans: TypedSpan[], notes: { pitch: number; start: Tick; du
 function collect(song: Song, cycle: Tick): Collected {
   const result: Collected = { notes: [], typed: [], overrides: [] };
   for (const lane of song.lanes) {
-    if (lane.muted || lane.function === 'drums') continue;
+    if (isSilent(lane) || lane.function === 'drums') continue;
     const pattern = currentPattern(lane);
     const length = patternTicks(pattern);
     const role = lane.function;

@@ -3,10 +3,13 @@
  * save is refused instead of crashing the app later.
  */
 
+import { newId } from './ids';
 import type { Note, Pattern, Song } from './types';
 
+/** A version 3 save: one pattern per lane and no scenes. */
+type SongV3 = Omit<Song, 'version' | 'scenes' | 'currentSceneId'> & { version: 3 };
 /** A version 2 save: no song name yet. */
-type SongV2 = Omit<Song, 'version' | 'name'> & { version: 2 };
+type SongV2 = Omit<SongV3, 'version' | 'name'> & { version: 2 };
 /** A version 1 save: one song-wide loop length instead of one per pattern. */
 type SongV1 = Omit<SongV2, 'version'> & { version: 1; loopBars: 1 | 2 | 4 };
 
@@ -18,9 +21,10 @@ function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null;
 }
 
-function isSong(v: unknown): v is Song | SongV2 | SongV1 {
-  if (!isObject(v) || ![1, 2, 3].includes(v.version as number)) return false;
-  if (v.version === 3 && typeof v.name !== 'string') return false;
+function isSong(v: unknown): v is Song | SongV3 | SongV2 | SongV1 {
+  if (!isObject(v) || ![1, 2, 3, 4].includes(v.version as number)) return false;
+  if (v.version === 4 && !(Array.isArray(v.scenes) && v.scenes.every((s: unknown) => isObject(s) && typeof s.id === 'string' && isObject(s.patterns)) && v.scenes.some((s: unknown) => isObject(s) && s.id === v.currentSceneId))) return false;
+  if ((v.version === 3 || v.version === 4) && typeof v.name !== 'string') return false;
   if (typeof v.tempo !== 'number' || !isObject(v.swing)) return false;
   if (v.version === 1 && ![1, 2, 4].includes(v.loopBars as number)) return false;
   if (!Array.isArray(v.lanes)) return false;
@@ -48,8 +52,8 @@ function withoutLocks(pattern: Pattern & { lockedRows?: unknown }): Pattern {
 }
 
 /** Bring older saves up to date, so they keep loading. */
-function upgrade(saved: Song | SongV2 | SongV1): Song {
-  let v2: SongV2 | Song;
+function upgrade(saved: Song | SongV3 | SongV2 | SongV1): Song {
+  let v2: SongV2 | SongV3 | Song;
   if (saved.version === 1) {
     // Version 1 had one loop length for the whole song; give it to every pattern.
     const { loopBars, ...rest } = saved;
@@ -65,9 +69,21 @@ function upgrade(saved: Song | SongV2 | SongV1): Song {
     v2 = saved;
   }
   // Version 2 had no song name.
-  const song: Song = v2.version === 2 ? { ...v2, version: 3, name: 'Untitled' } : v2;
+  const v3: SongV3 | Song = v2.version === 2 ? { ...v2, version: 3, name: 'Untitled' } : v2;
+  // Version 3 had no scenes, and called its one pattern "Pattern 1".
+  const sceneId = newId('sc');
+  const song: Song =
+    v3.version === 3
+      ? {
+          ...v3,
+          version: 4,
+          lanes: v3.lanes.map((l) => ({ ...l, patterns: l.patterns.map((p) => ({ ...p, name: p.name.replace(/^Pattern (?=\d+$)/, '') })) })),
+          scenes: [{ id: sceneId, name: 'Scene 1', patterns: {} }],
+          currentSceneId: sceneId,
+        }
+      : v3;
   // Fields added within a version, and locks, which re-rolls needed and the Ideas panel doesn't.
-  return { ...song, lanes: song.lanes.map((lane) => ({ ...lane, muted: lane.muted ?? false, patterns: lane.patterns.map(withoutLocks) })) };
+  return { ...song, lanes: song.lanes.map((lane) => ({ ...lane, muted: lane.muted ?? false, resting: lane.resting ?? false, patterns: lane.patterns.map(withoutLocks) })) };
 }
 
 /** The song in `text`, or null if it isn't a valid saved song. */

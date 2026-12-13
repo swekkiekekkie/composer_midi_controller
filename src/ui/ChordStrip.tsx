@@ -3,7 +3,8 @@
  * drawn as labelled blocks (P2).
  *
  * Drag across beats to select a span, then type a chord in the action bar (Flow 2). Clicking an
- * existing chord selects exactly its span. With Shift, beats or chords are added to the selection, or
+ * existing chord selects exactly its span; click it again for just that beat, or drag inside it for
+ * some of its beats, to change only part of it. With Shift, beats or chords are added to the selection, or
  * taken out of it.
  *
  * Where a chord sounds like something else because of the other lanes, the block says so in small
@@ -14,6 +15,7 @@
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { stripMarks } from '../engine/analysis/marks';
 import { fromChordRef } from '../engine/model/chords';
+import { sameRanges } from '../engine/model/ranges';
 import { TICKS_PER_BAR, TICKS_PER_BEAT, type Tick } from '../engine/model/time';
 import { currentPattern, patternTicks, type ChordSpan, type Lane } from '../engine/model/types';
 import { formatChord } from '../engine/theory/chord';
@@ -27,7 +29,7 @@ const HEIGHT = 28;
 
 interface BeatDrag {
   anchor: number; // beat index where the drag started
-  /** Set when the drag started on an existing chord: its span, until the pointer leaves it. */
+  /** Set when the drag started on an existing chord: its span, until the pointer moves to another beat. */
   span?: ChordSpan;
   selecting: BeatSelecting;
 }
@@ -62,12 +64,11 @@ export function ChordStrip({ lane }: { lane: Lane }) {
       const drag = dragRef.current;
       if (!drag) return;
       const beat = beatAt(e.clientX);
-      const tick = beat * TICKS_PER_BEAT;
-      if (drag.span && tick >= drag.span.start && tick < drag.span.end) {
+      if (drag.span && beat === drag.anchor) {
         selectRange(lane.id, drag.selecting, { start: drag.span.start, end: drag.span.end });
         return;
       }
-      // Left the chord the drag started on: switch to selecting beats.
+      // More than a click: select beats, also within one chord.
       drag.span = undefined;
       selectRange(lane.id, drag.selecting, beatsFrom(drag.anchor, beat));
     };
@@ -84,13 +85,15 @@ export function ChordStrip({ lane }: { lane: Lane }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dragging, width, beats]);
 
-  function onDown(e: ReactMouseEvent, span?: ChordSpan) {
+  function onDown(e: ReactMouseEvent, clicked?: ChordSpan) {
     if (e.button !== 0) return;
     e.stopPropagation();
     e.preventDefault(); // the browser would take the focus away from the chord field again
     const store = getAppStore().getState();
     store.focusLane(lane.id);
     const anchor = beatAt(e.clientX);
+    const again = clicked && !e.shiftKey && !e.ctrlKey && !e.metaKey && sameRanges(beatsIn(store.selection, lane.id)?.ranges ?? [], [clicked]);
+    const span = again ? undefined : clicked;
     const first = span ?? beatsFrom(anchor, anchor);
     const selecting = startSelecting(lane.id, first, e);
     selectRange(lane.id, selecting, { start: first.start, end: first.end });

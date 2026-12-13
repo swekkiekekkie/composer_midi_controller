@@ -4,7 +4,7 @@ import { against, hitsOf, tile, variations, withLengths, type AgainstMode, type 
 import { DRUM_ROWS, hitLevel } from '../lenses/drums';
 import type { Lens, NamedRhythm } from '../lenses/types';
 import { STEPS_PER_BAR, TICKS_PER_STEP, type Tick } from '../model/time';
-import { currentPattern, patternTicks, type Lane, type Song } from '../model/types';
+import { currentPattern, isSilent, patternTicks, type Lane, type Song } from '../model/types';
 import { hitsInScope } from './scope';
 import { sameNotes, type Idea, type IdeaFamily, type OpenVariations, type Scope } from './types';
 
@@ -97,7 +97,7 @@ export function onsetSteps(lane: Lane, total: number, rowIds?: string[]): number
 
 /** The lanes an idea can be built against: audible, and playing something. */
 export function otherLanes(ctx: Context): Lane[] {
-  return ctx.song.lanes.filter((l) => l.id !== ctx.lane.id && !l.muted && onsetSteps(l, ctx.total).length > 0);
+  return ctx.song.lanes.filter((l) => l.id !== ctx.lane.id && !isSilent(l) && onsetSteps(l, ctx.total).length > 0);
 }
 
 /** An idea built against another lane (R10): named after it, and showing its hits. */

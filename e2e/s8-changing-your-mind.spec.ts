@@ -3,12 +3,12 @@ import { addLane, drumHits, enterChord, focusLane, freshStart, ideasPanel, keepI
 import { stepRecorder } from './steps.ts';
 
 /**
- * S8, changing your mind all evening (04). Covers steps 1, 3 and 4: a house loop, walking through
+ * S8, changing your mind all evening (04). Covers steps 1, 3, 4 and 6: a house loop, walking through
  * drum ideas and going back to the second one (it's still in the list, under the same name), and
  * undo in the drums taking back the drum change, not the chord typed before it (F17). Step 2's
- * moves come with M5, so D♭7 is typed here; steps 5–6 (clones) come with M4.
+ * moves come with M5, so D♭7 is typed here; step 6's clone holds another ending, typed.
  */
-test('S8: changing your mind all evening (steps 1, 3, 4)', async ({ page }, testInfo) => {
+test('S8: changing your mind all evening (steps 1, 3, 4, 6)', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's8-changing-your-mind');
   await freshStart(page);
 
@@ -60,4 +60,16 @@ test('S8: changing your mind all evening (steps 1, 3, 4)', async ({ page }, test
   expect(await drumHits(page)).toEqual(start);
   await expect(chords).toHaveText(['C', 'Am', 'Dm', 'D♭7']);
   await step('undo-in-drums');
+
+  // Step 6: clone before anything risky. The clone gets the other ending, and you swap between them.
+  await focusLane(page, 'Chords');
+  await page.getByRole('button', { name: 'Clone pattern 1 of Chords' }).click();
+  await enterChord(page, 12, 14, 16, 'Fm7');
+  await enterChord(page, 14, 16, 16, 'B♭7');
+  await expect(chords).toHaveText(['C', 'Am', 'Dm', 'Fm7', 'B♭7']);
+  await step('other-ending-on-a-clone');
+  await page.getByRole('button', { name: 'Chords pattern 1' }).click();
+  await expect(chords).toHaveText(['C', 'Am', 'Dm', 'D♭7']);
+  await page.getByRole('button', { name: 'Chords pattern 2' }).click();
+  await expect(chords).toHaveText(['C', 'Am', 'Dm', 'Fm7', 'B♭7']);
 });

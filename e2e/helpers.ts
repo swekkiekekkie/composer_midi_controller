@@ -142,8 +142,13 @@ export async function pickIdea(page: Page, family: string, name: string): Promis
 }
 
 export async function keepIdea(page: Page): Promise<void> {
-  await ideasPanel(page).getByRole('button', { name: 'Keep' }).click();
+  await ideasPanel(page).getByRole('button', { name: 'Keep', exact: true }).click();
   await expect(ideasPanel(page)).toHaveCount(0);
+}
+
+/** The pattern a lane plays in each scene, as the grid shows it: "1", "2", or "–" for a rest. */
+export async function sceneGrid(page: Page): Promise<string[]> {
+  return page.locator('.scene-grid tbody tr').evaluateAll((rows) => rows.map((r) => [...r.querySelectorAll('td')].map((td) => td.querySelector('.pattern.on')?.textContent ?? '–').join(' ')));
 }
 
 /** Drag across the ruler of a focused bass, lead or drums lane to select beats [from, to). With `add`, hold Shift. */

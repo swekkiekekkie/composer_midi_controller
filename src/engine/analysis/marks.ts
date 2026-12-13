@@ -10,7 +10,7 @@
 
 import { fromChordRef } from '../model/chords';
 import { TICKS_PER_BEAT, type Tick } from '../model/time';
-import { currentPattern, patternTicks, type Id, type Lane, type Song } from '../model/types';
+import { currentPattern, isSilent, patternTicks, type Id, type Lane, type Song } from '../model/types';
 import { chordPitchClasses, chordTones, formatChord, type Chord } from '../theory/chord';
 import { defaultSpelling, formatNote, mod12, pitchClassOf } from '../theory/pitch';
 import type { HarmonySpan } from './harmony';
@@ -124,7 +124,7 @@ function whyDifferent(song: Song, start: Tick, end: Tick, typed: Chord, sounds: 
 function soundingIn(song: Song, start: Tick, end: Tick): { lane: Lane; pitches: Set<number> }[] {
   const order = { bass: 0, chords: 1, lead: 2, drums: 3 };
   return song.lanes
-    .filter((l) => !l.muted && l.function !== 'drums')
+    .filter((l) => !isSilent(l) && l.function !== 'drums')
     .sort((a, b) => order[a.function] - order[b.function])
     .flatMap((lane) => {
       const pattern = currentPattern(lane);

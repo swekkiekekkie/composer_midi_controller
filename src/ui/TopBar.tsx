@@ -93,6 +93,7 @@ function ViewMenu() {
 export function TopBar() {
   const playing = useTransport((s) => s.playing);
   const song = useApp((s) => s.song);
+  const view = useApp((s) => s.view);
   const actions = getAppStore().getState();
 
   return (
@@ -108,10 +109,10 @@ export function TopBar() {
         </button>
         <SongMenu />
         <div className="segmented" role="tablist" aria-label="View">
-          <button role="tab" aria-selected="true" className="active">
+          <button role="tab" aria-selected={view === 'lanes'} className={view === 'lanes' ? 'active' : ''} onClick={() => actions.setView('lanes')}>
             Lanes
           </button>
-          <button role="tab" aria-selected="false" disabled title="Scenes come in M4">
+          <button role="tab" aria-selected={view === 'scenes'} className={view === 'scenes' ? 'active' : ''} title="Which patterns play together" onClick={() => actions.setView('scenes')}>
             Scenes
           </button>
         </div>

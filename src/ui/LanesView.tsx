@@ -5,7 +5,7 @@
  */
 
 import { useApp } from '../state/store';
-import type { Lane } from '../engine/model/types';
+import { isSilent, type Lane } from '../engine/model/types';
 import { AddLane } from './AddLane';
 import { BarRuler } from './BarRuler';
 import { ChordStrip } from './ChordStrip';
@@ -13,6 +13,7 @@ import { DrumGrid } from './DrumGrid';
 import { LaneHeader } from './LaneHeader';
 import { LaneStrip } from './LaneStrip';
 import { PianoRoll } from './PianoRoll';
+import { SceneSwitch } from './ScenesView';
 
 function Editor({ lane }: { lane: Lane }) {
   if (lane.function === 'drums') return <DrumGrid lane={lane} />;
@@ -31,12 +32,13 @@ export function LanesView() {
 
   return (
     <div className="lanes-view">
+      <SceneSwitch />
       {lanes.map((lane) => {
         const focused = lane.id === focusedLaneId;
         return (
           <div
             key={lane.id}
-            className={`lane-row${focused ? ' focused' : ''}${lane.muted ? ' muted' : ''}`}
+            className={`lane-row${focused ? ' focused' : ''}${isSilent(lane) ? ' muted' : ''}`}
             data-lane={lane.name}
           >
             <LaneHeader lane={lane} focused={focused} />

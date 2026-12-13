@@ -8,14 +8,17 @@ import { TICKS_PER_BAR, TICKS_PER_STEP, STEPS_PER_BAR, type LoopBars } from './t
 import { songCycleTicks, type Lane, type LaneFunction, type Note, type Song } from './types';
 
 export function createSong(name = 'Untitled'): Song {
+  const sceneId = newId('sc');
   return {
-    version: 3,
+    version: 4,
     name,
     tempo: 120,
     swing: { amount: 0, grid: 16 },
     key: null,
     lensId: null,
     lanes: [],
+    scenes: [{ id: sceneId, name: 'Scene 1', patterns: {} }],
+    currentSceneId: sceneId,
   };
 }
 
@@ -83,12 +86,13 @@ export function createLane(song: Song, fn: LaneFunction, lengthBars: LoopBars = 
     patterns: [
       {
         id: patternId,
-        name: 'Pattern 1',
+        name: '1',
         lengthBars,
         notes: fn === 'drums' ? lensDrumNotes(lens, lengthBars) : [],
         chordSpans: [],
       },
     ],
     currentPatternId: patternId,
+    resting: false,
   };
 }

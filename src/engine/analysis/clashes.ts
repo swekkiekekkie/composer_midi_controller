@@ -6,7 +6,7 @@
 
 import { updateNotes } from '../model/notes';
 import { joinRanges, rangeAt, type Range } from '../model/ranges';
-import { currentPattern, patternTicks, songCycleTicks, type Id, type Lane, type Song } from '../model/types';
+import { currentPattern, isSilent, patternTicks, songCycleTicks, type Id, type Lane, type Song } from '../model/types';
 import { chordPitchClasses, type Chord } from '../theory/chord';
 import { mod12, type Midi } from '../theory/pitch';
 import { pitchFit, spanAt } from './fit';
@@ -62,7 +62,7 @@ export interface LaneClashes {
 /** Which other lanes clash while `changed` (in the cycle) plays. For the offer after a chord change. */
 export function clashesAfterChange(song: Song, changed: Range[], except: Id): LaneClashes[] {
   return song.lanes.flatMap((lane): LaneClashes[] => {
-    if (lane.id === except || lane.muted) return [];
+    if (lane.id === except || isSilent(lane)) return [];
     const length = patternTicks(currentPattern(lane));
     // A shorter pattern repeats, so a stretch may run over its end and start again.
     const ranges = joinRanges(

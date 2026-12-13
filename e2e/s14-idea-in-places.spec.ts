@@ -14,7 +14,7 @@ test('S14: one idea in several places', async ({ page }, testInfo) => {
   const list = ideasPanel(page).locator('.idea-family .idea');
   const active = ideasPanel(page).locator('.idea-family .idea.active');
   const status = ideasPanel(page).getByRole('status');
-  const keep = ideasPanel(page).getByRole('button', { name: 'Keep' });
+  const keep = ideasPanel(page).getByRole('button', { name: 'Keep', exact: true });
 
   // Step 1: select beat 4 of bars 1 and 3, the second one with Shift.
   await selectBeats(page, 3, 4, 16);

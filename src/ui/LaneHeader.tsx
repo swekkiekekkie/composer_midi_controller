@@ -6,9 +6,10 @@
  * The mute button is always visible, so any lane can be silenced without focusing it.
  *
  * When focused, it also shows Ideas (for what's selected in the lane, or all of it), the pattern
+ * lane's patterns with Clone (D10), the
  * length (1, 2 or 4 bars, per pattern and undoable; a longer length leaves the new bars empty,
- * while ×2 repeats what's there), and undo and redo for this lane only (F17). What you rarely
- * change, the preview sound, MIDI channel and removing the lane, is behind ⋯.
+ * while ×2 repeats what's there), and undo and redo for this pattern only (F17). What you rarely
+ * change, the preview sound, MIDI channel, an empty pattern, and removing a pattern or the lane, is behind ⋯.
  */
 
 import { useState } from 'react';
@@ -19,7 +20,10 @@ import { LOOP_BAR_OPTIONS } from '../engine/model/time';
 import { currentPattern, type Lane, type SoundId } from '../engine/model/types';
 import { canRedo, canUndo } from '../state/history';
 import { getAppStore, useApp } from '../state/store';
+import { useTransport } from '../audio/transport';
+import { scenesPlaying } from '../engine/model/scenes';
 import { MoreMenu } from './MoreMenu';
+import { PatternPicker } from './PatternPicker';
 
 /** True when the name is just the function's default name, like "Chords" or "Chords 2". */
 function nameSaysFunction(lane: Lane): boolean {
@@ -75,9 +79,11 @@ function LaneName({ lane }: { lane: Lane }) {
 
 /** What you rarely change about a lane. */
 function LaneMenu({ lane }: { lane: Lane }) {
+  const song = useApp((s) => s.song);
   const actions = getAppStore().getState();
+  const pattern = currentPattern(lane);
   return (
-    <MoreMenu label={`More for ${lane.name}`} title="Sound, MIDI channel, remove">
+    <MoreMenu label={`More for ${lane.name}`} title="Sound, MIDI channel, patterns, remove">
       {(close) => (
         <>
           <label className="mini-field">
@@ -109,6 +115,40 @@ function LaneMenu({ lane }: { lane: Lane }) {
               ))}
             </select>
           </label>
+          <label className="mini-field">
+            <span>Pattern name</span>
+            <input
+              key={pattern.id}
+              className="pattern-name-input"
+              aria-label={`${lane.name} pattern name`}
+              defaultValue={pattern.name}
+              maxLength={12}
+              onBlur={(e) => actions.renamePattern(lane.id, pattern.id, e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.currentTarget.blur();
+              }}
+            />
+          </label>
+          <button
+            className="menu-item"
+            onClick={() => {
+              actions.newPattern(lane.id);
+              close();
+            }}
+          >
+            New empty pattern
+          </button>
+          <button
+            className="menu-item danger"
+            disabled={lane.patterns.length === 1}
+            onClick={() => {
+              const used = scenesPlaying(song, lane, pattern.id).filter((name) => name !== song.scenes.find((s) => s.id === song.currentSceneId)?.name);
+              if (window.confirm(`Remove pattern ${pattern.name} of ${lane.name}? This can't be undone.${used.length ? ` ${lane.name} rests in ${used.join(', ')} then.` : ''}`)) actions.deletePattern(lane.id, pattern.id);
+              close();
+            }}
+          >
+            Remove pattern {pattern.name}
+          </button>
           <button
             className="lane-remove"
             aria-label={`Remove ${lane.name}`}
@@ -128,6 +168,7 @@ function LaneMenu({ lane }: { lane: Lane }) {
 export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) {
   const history = useApp((s) => s.history);
   const ideasOpen = useApp((s) => s.ideas?.laneId === lane.id);
+  const waiting = useTransport((s) => s.waiting.includes(lane.id) || s.leaving !== null);
   const actions = getAppStore().getState();
 
   return (
@@ -149,6 +190,7 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
           M
         </button>
         {focused && <LaneMenu lane={lane} />}
+        {!focused && (lane.patterns.length > 1 || lane.resting) && <span className="lane-pattern" title={lane.resting ? 'Rests in this scene' : `Plays pattern ${currentPattern(lane).name}`}>{lane.resting ? 'rests' : currentPattern(lane).name}</span>}
       </div>
       {focused && (
         <div className="lane-controls">
@@ -161,6 +203,23 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
           >
             Ideas
           </button>
+          <div className="lane-patterns">
+            <div className="mini-field">
+              <span>Patterns</span>
+              <button className="lane-clone" aria-label={`Clone pattern ${currentPattern(lane).name} of ${lane.name}`} title="Copy this pattern and go on with the copy. The original stays as it is." onClick={() => actions.cloneLanePattern(lane.id)}>
+                Clone
+              </button>
+            </div>
+            <PatternPicker
+              lane={lane}
+              playing={lane.resting ? null : lane.currentPatternId}
+              waiting={waiting}
+              label={`${lane.name} patterns`}
+              rest={false}
+              onPick={(id) => actions.choosePattern(lane.id, id)}
+            />
+          </div>
+          {lane.resting && <p className="lane-rests">Rests in this scene, so you don’t hear it. Pick a pattern to play it.</p>}
           <div className="mini-field">
             <span>Bars</span>
             <div className="segmented small" role="radiogroup" aria-label={`${lane.name} pattern length`}>
@@ -192,16 +251,16 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
           <div className="lane-buttons">
             <button
               aria-label={`Undo in ${lane.name}`}
-              title="Undo in this lane (Ctrl+Z)"
-              disabled={!canUndo(history, lane.id)}
+              title="Undo in this pattern (Ctrl+Z)"
+              disabled={!canUndo(history, lane)}
               onClick={() => actions.undoLane(lane.id)}
             >
               ↶ Undo
             </button>
             <button
               aria-label={`Redo in ${lane.name}`}
-              title="Redo in this lane (Ctrl+Shift+Z)"
-              disabled={!canRedo(history, lane.id)}
+              title="Redo in this pattern (Ctrl+Shift+Z)"
+              disabled={!canRedo(history, lane)}
               onClick={() => actions.redoLane(lane.id)}
             >
               ↷ Redo
