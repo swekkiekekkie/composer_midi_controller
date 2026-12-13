@@ -71,7 +71,7 @@ export function stripMarks(song: Song, lane: Lane, harmony: HarmonySpan[]): Stri
         const chord = fromChordRef(s.chord);
         // The next chord coming in early isn't a disagreement.
         const next = end === pass + s.end && end - start < TICKS_PER_BEAT && pattern.chordSpans.find((n) => n.start === s.end % length);
-        const early = next && !differs(fromChordRef(next.chord), top);
+        const early = next && span.base && formatChord(fromChordRef(next.chord)) === formatChord(span.base) && formatChord(span.base) !== formatChord(chord);
         if (differs(chord, top) && !early) marks.push({ kind: 'differs', start, end, chord: top, typed: chord, alternatives, why: whyDifferent(song, start, end, chord, top) });
         at = end;
       }

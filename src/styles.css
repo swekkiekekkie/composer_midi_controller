@@ -285,11 +285,11 @@ input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; bord
 .ideas-scope { color: var(--muted); }
 .ideas-space { flex: 1; }
 .ideas-head .keep:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; }
-/* Columns that fill up one after the other; a family never breaks across two. The box around them
-   scrolls: with a limited height of their own, the browser would break families to fit. */
 .ideas-scroll { flex: 1; min-height: 0; overflow-y: auto; border-top: 1px solid var(--line); }
-.ideas-families { padding: 2px 16px 8px; columns: 190px; column-gap: 16px; }
-.idea-family { break-inside: avoid; padding-top: 8px; }
+/* Which family goes in which column is worked out in columns.ts. */
+.ideas-families { display: flex; gap: 16px; padding: 2px 16px 8px; }
+.ideas-column { flex: 1 1 0; min-width: 0; max-width: 260px; }
+.idea-family { padding-top: 8px; }
 .idea-family h3 { margin: 0 0 4px 8px; font-size: 11px; font-weight: 600; color: var(--muted); }
 .idea { border-color: transparent; background: none; }
 .ideas-families .idea { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; width: 100%; padding: 3px 8px; text-align: left; line-height: 1.3; }

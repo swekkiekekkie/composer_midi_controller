@@ -143,7 +143,7 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   // and nothing sounds, because the song isn't playing.
   await openIdeas(page, 'Chords');
   const quiet = await soundsStarted();
-  await pickIdea(page, 'Stabs', 'Threes, half a beat late');
+  await pickIdea(page, 'Stabs', 'Threes, an 8th late');
   await expect(page.locator('.roll-ghost')).not.toHaveCount(0);
   expect(await rollOnsets(page)).toEqual([0, 16 * 24]);
   await step('stabs-previewed');

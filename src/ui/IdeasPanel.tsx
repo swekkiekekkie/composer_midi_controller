@@ -8,7 +8,7 @@
  * this" adds close variations below the option, where they stay.
  */
 
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { VARIATIONS_PER_PRESS } from '../engine/ideas/build';
 import { ideasFor } from '../engine/ideas/ideas';
 import type { Idea, IdeaFamily, Scope } from '../engine/ideas/types';
@@ -17,7 +17,11 @@ import { getLens } from '../engine/lenses/lenses';
 import { currentPattern, patternTicks, type Id, type Lane } from '../engine/model/types';
 import { getAppStore, useApp } from '../state/store';
 import { isTyping } from './typing';
+import { spreadOverColumns } from './columns';
 import { beatsLabel } from './positions';
+
+/** The narrowest column that fits most names on one line. */
+const COLUMN_WIDTH = 206;
 
 function scopeLabel(lane: Lane, scope: Scope): string {
   const parts = [];
@@ -60,6 +64,8 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
   const activeBase = active && all.find((i) => i.id === baseId(active.id));
   const canMore = !!activeBase && activeBase.more > (variations?.[activeBase.id] ?? 0);
   const boxRef = useRef<HTMLDivElement>(null);
+  const [columnCount, setColumnCount] = useState(() => Math.floor(window.innerWidth / COLUMN_WIDTH));
+  const columns = spreadOverColumns(families, (f) => f.ideas.length + 1.2, columnCount);
 
   // The page gets room for the panel below the lanes, and the lane it's about stays in view.
   useLayoutEffect(() => {
@@ -67,7 +73,10 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
     if (!box) return;
     // The button that opened it would otherwise take Enter for itself.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    const room = () => document.documentElement.style.setProperty('--dock', `${box.offsetHeight}px`);
+    const room = () => {
+      document.documentElement.style.setProperty('--dock', `${box.offsetHeight}px`);
+      setColumnCount(Math.floor(box.offsetWidth / COLUMN_WIDTH));
+    };
     room();
     const observer = new ResizeObserver(room);
     observer.observe(box);
@@ -129,22 +138,26 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
       </header>
       <div className="ideas-scroll">
         <div className="ideas-families">
-          {families.map((family) => (
-            <div key={family.id} className="idea-family" role="group" aria-label={family.name}>
-              <h3>{family.name}</h3>
-              {family.ideas.map((idea) => (
-                <button
-                  key={idea.id}
-                  data-idea={idea.id}
-                  className={`idea${idea.id === active?.id ? ' active' : ''}${idea.variation ? ' variation' : ''}`}
-                  aria-pressed={idea.id === active?.id}
-                  disabled={!!idea.unavailable}
-                  title={idea.unavailable ?? idea.hint}
-                  onClick={() => actions.setPreview(idea)}
-                >
-                  <span>{idea.name}</span>
-                  {idea.current && <span className="idea-tag">now</span>}
-                </button>
+          {columns.map((column) => (
+            <div key={column[0]!.id} className="ideas-column">
+              {column.map((family) => (
+                <div key={family.id} className="idea-family" role="group" aria-label={family.name}>
+                  <h3>{family.name}</h3>
+                  {family.ideas.map((idea) => (
+                    <button
+                      key={idea.id}
+                      data-idea={idea.id}
+                      className={`idea${idea.id === active?.id ? ' active' : ''}${idea.variation ? ' variation' : ''}`}
+                      aria-pressed={idea.id === active?.id}
+                      disabled={!!idea.unavailable}
+                      title={idea.unavailable ?? idea.hint}
+                      onClick={() => actions.setPreview(idea)}
+                    >
+                      <span>{idea.name}</span>
+                      {idea.current && <span className="idea-tag">now</span>}
+                    </button>
+                  ))}
+                </div>
               ))}
             </div>
           ))}

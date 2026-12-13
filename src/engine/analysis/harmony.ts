@@ -18,7 +18,8 @@
  *    it and doesn't also play the root.
  * 5. **Typed chords** are base chords (P3): where what sounds fits inside one, it goes first and
  *    the plain reading stays as an alternative (C E G B under a typed Am9 is Am9, or Cmaj7).
- *    Where chords or bass take the harmony outside it, the plain reading wins.
+ *    Where chords or bass take the harmony outside it, the plain reading wins. A typed chord whose
+ *    notes come in less than a beat early counts from there, also around the end of the loop.
  * 6. A **melody** note held long enough may add to the chord on the same root (a held B♭ makes C
  *    a C7, an A makes it C6), and never moves the root. A note that doesn't fit any chord on that
  *    root is a tense note over it, not a new chord (F over Em7). Passing notes don't count.
@@ -102,6 +103,31 @@ function isPassing(notes: { pitch: number; start: Tick; duration: Tick }[], i: n
   return joined && step(note.pitch, before.pitch) && step(note.pitch, after.pitch);
 }
 
+/**
+ * The typed chords as they're played: a chord starts early where the lane's own notes, less than a
+ * beat before the change, belong to it and not to the chord before it.
+ */
+function playedSpans(spans: TypedSpan[], notes: { pitch: number; start: Tick; duration: Tick }[], length: Tick): TypedSpan[] {
+  const sorted = spans.filter((s) => s.start < length).map((s) => ({ ...s, end: Math.min(s.end, length) })).sort((a, b) => a.start - b.start);
+  const inside = (chord: Chord, list: typeof notes) => list.every((n) => chordPitchClasses(chord).has(mod12(n.pitch)));
+  const result: TypedSpan[] = sorted.map((s) => ({ ...s }));
+  sorted.forEach((span, i) => {
+    const next = sorted.find((s) => s.start === span.end % length);
+    if (!next || next === span) return;
+    const from = Math.max(span.start + 1, span.end - TICKS_PER_BEAT + 1);
+    const starts = [...new Set(notes.filter((n) => n.start >= from && n.start < span.end).map((n) => n.start))].sort((a, b) => a - b);
+    const early = starts.find((at) => {
+      const sounding = notes.filter((n) => n.start < span.end && n.start + n.duration > at);
+      return inside(next.chord, sounding) && !inside(span.chord, sounding);
+    });
+    if (early === undefined) return;
+    result[i]!.end = early;
+    if (span.end === length) result.push({ start: early, end: length, chord: next.chord });
+    else result[i + 1]!.start = early;
+  });
+  return result;
+}
+
 /** Every sounding note and typed chord over the cycle, each pattern on repeat (step 1). */
 function collect(song: Song, cycle: Tick): Collected {
   const result: Collected = { notes: [], typed: [], overrides: [] };
@@ -111,12 +137,10 @@ function collect(song: Song, cycle: Tick): Collected {
     const length = patternTicks(pattern);
     const role = lane.function;
     const own = pattern.notes.filter((n) => n.start < length).sort((a, b) => a.start - b.start || a.pitch - b.pitch);
+    const played = role === 'chords' ? playedSpans(pattern.chordSpans.map((s) => ({ start: s.start, end: s.end, chord: fromChordRef(s.chord) })), own, length) : [];
     for (let offset = 0; offset < cycle; offset += length) {
       if (role === 'chords') {
-        for (const span of pattern.chordSpans) {
-          if (span.start >= length) continue;
-          result.typed.push({ start: offset + span.start, end: Math.min(offset + Math.min(span.end, length), cycle), chord: fromChordRef(span.chord) });
-        }
+        for (const span of played) result.typed.push({ ...span, start: offset + span.start, end: Math.min(offset + span.end, cycle) });
         for (const o of pattern.readingOverrides ?? []) {
           if (o.start < length) result.overrides.push({ ...o, start: offset + o.start, end: Math.min(offset + o.end, offset + length, cycle) });
         }

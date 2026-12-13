@@ -3,6 +3,7 @@ import { against, euclid, parseSteps, spread, variations } from '../generators/r
 import { DRUM_ROWS } from '../lenses/drums';
 import { getLens } from '../lenses/lenses';
 import { analyseHarmony } from '../analysis/harmony';
+import { laneFits } from '../analysis/fit';
 import { stripMarks } from '../analysis/marks';
 import { enterChord } from '../model/chords';
 import { addNote } from '../model/notes';
@@ -199,8 +200,16 @@ describe('chord ideas', () => {
     const piano = option(song, lane, 'stabs:electric-piano').lane;
     expect(steps(piano)).toEqual([0, 8, 14]);
     expect([at(piano, 0), at(piano, 8), at(piano, 14)]).toEqual([am, am, dm]);
-    const heard = { ...song, lanes: [piano] };
-    expect(stripMarks(heard, piano, analyseHarmony(heard))).toEqual([]); // early isn't a different chord
+    // Early isn't a different chord, and its notes are measured against the chord they belong to,
+    // also when the root is left to the bass, and around the end of the loop.
+    for (const [lensId, id] of [['deep-house', 'stabs:electric-piano'], ['jazzy-house', 'stabs:electric-piano'], ['garage-house', 'stabs:push-end'], ['garage-house', 'push:8']] as const) {
+      const rich = songWithChords(lensId, ['Am9', 'D13']);
+      const early = option(rich, rich.lanes[0]!, id).lane;
+      const heard = { ...rich, lanes: [early] };
+      const harmony = analyseHarmony(heard);
+      expect(stripMarks(heard, early, harmony)).toEqual([]);
+      expect(new Set(laneFits(early, harmony, 2 * TICKS_PER_BAR).values())).toEqual(new Set(['tone']));
+    }
 
     const threes = option({ ...song, lensId: 'house' }, lane, 'stabs:threes').lane;
     expect(at(threes, 14)).toEqual(am);

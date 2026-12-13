@@ -171,7 +171,7 @@ export const DEEP_HOUSE: Lens = compose({
       { id: 'rolling', name: 'Rolling, no clap', hint: 'No clap at all: a rim and a shaker carry it.', evidence: 'derived', rows: { kick: [FOUR], openHat: [OFF], closedHat: ['.........g......'], shaker: ['...x.......x....'], rim: ['.x.......x......'] } },
     ],
     chords: [
-      stab('threes-late', 'Threes, half a beat late', 'A chord every three 16ths, starting halfway between beats 1 and 2. Short and even.', ['..x..x..x..x..x.']),
+      stab('threes-late', 'Threes, an 8th late', 'A chord every three 16ths, starting halfway between beats 1 and 2. Short and even.', ['..x..x..x..x..x.']),
       stab('one-chord', 'Around one chord', 'Five stabs a bar, only one of them on a beat. Good when the chord hardly changes.', ['..x-.x..x.x-.x..'], { heard: 'Motor City Drum Ensemble, “Raw Cuts #3”' }),
       stab('two-bar-stabs', 'Two-bar stabs', 'The first bar starts late; the second starts on the beat and is busier.', ['..x.x..x..x..x..', 'x.x.x.xx..x..x..'], { heard: 'Kerri Chandler, “Where Is Love?”' }),
       held('electric-piano', 'Electric piano', 'Two long chords, then the next one comes in early and stays.', ['x-----..x---..n-', '--------------..']),
