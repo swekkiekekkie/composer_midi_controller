@@ -488,7 +488,7 @@ still has to check it. The other lenses in the app still hold what I made up wit
 **Settled:** two lenses that want different kicks. The base wins. The other kick can be offered by name,
 saying what it does to the genre, but they're never blended.
 
-**After researching techno, breakbeat and jazz** (proposals, nothing is built):
+**After researching techno, breakbeat and jazz** (proposals; only breakbeat is built, D45):
 
 - **Techno is a base of its own,** not a kind of house. It shares the beat, but not the tempo, swing, clap or bass.
 - **Breakbeat can be a looser base.** It decides the snare and an uneven kick. Each style sets its own tempo, and the swing comes with
@@ -498,8 +498,11 @@ saying what it does to the genre, but they're never blended.
 - **"Keeps the time" isn't always the kick.** In jazz it's the ride cymbal. So what a base owns is the timekeeping, whoever plays it.
 - **Some styles can't be made of notes,** such as industrial techno. The app should say so and not offer them.
 
-**Open, for you:** the split of jazz, and which genre comes after house. My pick is breaks at house tempo, since it reuses the most and
-you'd hear the difference at once. Also open: combining lenses yourself, per lane or per role (FR-L8).
+**What building House breaks taught** (D45): a second family fits the same recipe, a base plus chosen parts. Two things were new. A part may
+need other words in its new place (house describes its bass by how it treats a kick on every beat, and here there isn't one). And swing can
+belong to a single groove, not only to a genre.
+
+**Open, for you:** the split of jazz. Also open: combining lenses yourself, per lane or per role (FR-L8).
 
 ---
 

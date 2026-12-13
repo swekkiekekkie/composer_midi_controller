@@ -61,6 +61,38 @@ describe('lens data', () => {
   });
 });
 
+describe('breaks (D45)', () => {
+  const breaks = LENSES.filter((l) => l.group === 'Breaks');
+
+  it('keep the kick off the snares, start on it nearly always, and never play it on every beat', () => {
+    expect(breaks.map((l) => l.id)).toEqual(['house-breaks', 'breakbeat']);
+    for (const lens of breaks)
+      for (const g of lens.grooves) {
+        for (const bar of g.rows.kick!) for (const s of [4, 12]) expect(hits(bar), `${g.name}`).not.toContain(s);
+        expect(hits(g.rows.kick![0]!)).toContain(0);
+        // The first snare stays on beat 2. Only the second one moves.
+        for (const bar of g.rows.snare!) expect(hits(bar), g.name).toContain(4);
+      }
+  });
+
+  it('offer a swing only for breaks it was measured for, inside what was measured', () => {
+    for (const g of getLens('breakbeat').grooves) {
+      if (g.swing === undefined) continue;
+      expect(g.heard).toBeDefined();
+      expect(50 + 25 * g.swing).toBeGreaterThanOrEqual(51.5);
+      expect(50 + 25 * g.swing).toBeLessThanOrEqual(63);
+    }
+  });
+
+  it('at house tempo take chords and bass from house, without talking about a kick on every beat', () => {
+    const lens = getLens('house-breaks');
+    expect(lens.chords.map((c) => c.from)).toContain('Deep house');
+    const borrowed = lens.bass.filter((b) => b.family === 'From house');
+    expect(borrowed).toHaveLength(4);
+    for (const r of [...lens.bass, ...lens.chords].filter((x) => x.from === 'House' || x.from === 'Deep house')) expect(`${r.family} ${r.hint}`).not.toMatch(/kick/i);
+  });
+});
+
 describe('composing a subgenre (D41)', () => {
   const jazzy = getLens('jazzy-house');
 

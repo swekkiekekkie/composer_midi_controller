@@ -15,11 +15,11 @@ always be looked up, corrected and added to. It has three uses:
 |---|---|---|
 | House, with deep, garage (NY/NJ), soulful and jazzy house | Researched and checked against sources. Not checked by ear | [house/](house/README.md) |
 | Techno, with Detroit, minimal, dub, acid and others | Researched and checked. Nearly all from lessons. Not in the app yet | [techno/](techno/README.md) |
-| Breakbeat, with the famous breaks and twelve styles | Researched and checked. Best on old funk, thin on modern styles. Not in the app yet | [breakbeat/](breakbeat/README.md) |
+| Breakbeat, with the famous breaks and twelve styles | Researched and checked. Best on old funk, thin on modern styles. In the app as Breakbeat and House breaks | [breakbeat/](breakbeat/README.md) |
 | Jazz, from swing to modal | Researched and checked, with numbers from large collections. Jazz-funk, bossa and recent jazz are thin. Not in the app yet | [jazz/](jazz/README.md) |
 | UK garage, Latin house, Afro house, piano house | Only as far as the house research touched them. Each needs its own before it becomes a lens | [house/subgenres.md](house/subgenres.md) |
 
-"Not in the app yet" means that the app's techno, breakbeat and jazz lenses still have what I made up in M3. Nothing in any
+"Not in the app yet" means that the app's techno and jazz lenses still have what I made up in M3. Nothing in any
 genre has been checked by ear.
 
 Each genre gets a folder: a `README.md` in plain language to read first, the research reports in

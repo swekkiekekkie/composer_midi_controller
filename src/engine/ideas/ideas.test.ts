@@ -89,7 +89,7 @@ describe('rhythm', () => {
 });
 
 describe('every idea', () => {
-  const songs: [string, Song][] = [null, 'house', 'deep-house', 'garage-house', 'soulful-house', 'jazzy-house', 'techno', 'breakbeat', 'jazz-old', 'jazz-modern'].map((lens) => {
+  const songs: [string, Song][] = [null, 'house', 'deep-house', 'garage-house', 'soulful-house', 'jazzy-house', 'house-breaks', 'techno', 'breakbeat', 'jazz-old', 'jazz-modern'].map((lens) => {
     const base = songWithChords(lens, ['Am9', 'Dm7'], ['bass', 'lead']);
     const drums = createLane(base, 'drums', 2);
     return [lens ?? 'no lens', { ...base, lanes: [...base.lanes, drums] }];
@@ -309,6 +309,36 @@ describe('chord ideas', () => {
     const i = option({ ...song, lanes: [drums, chords] }, chords, `answer:${drums.id}`);
     expect(steps(i.lane)).toEqual([6, 14]);
     expect(i.against?.laneId).toBe(drums.id);
+  });
+});
+
+describe('breaks', () => {
+  it('are listed apart from the other grooves, and bring their own swing', () => {
+    const song = { ...createSong(), lensId: 'house-breaks' };
+    const drums = createLane(song, 'drums', 2);
+    const families = ideasFor({ ...song, lanes: [drums] }, drums.id, wholeLane(drums));
+    expect(families.slice(0, 2).map((f) => f.name)).toEqual(['Grooves', 'Famous breaks']);
+    expect(families[1]!.ideas.find((i) => i.name === 'Impeach the President')!.swing).toBe(0.4);
+  });
+
+  it('a long bass note moves to the new root when it doesn’t belong to the next chord', () => {
+    const bassOver = (symbols: string[]) => {
+      const song = songWithChords('house-breaks', symbols, ['bass']);
+      return notesOf(option(song, song.lanes[1]!, 'bass:long-sub').lane).sort((a, b) => a.start - b.start).map((n) => [mod12(n.pitch), n.start / TICKS_PER_STEP, n.duration / TICKS_PER_STEP]);
+    };
+    // One chord: as on the record, A and then a long C.
+    expect(bassOver(['Am', 'Am', 'Am', 'Am']).slice(0, 2)).toEqual([[9, 0, 6], [0, 6, 26]]);
+    // C isn't in G, so G takes over in bar 2. It is in F, so there it would stay.
+    expect(bassOver(['Am', 'G', 'Am', 'G']).slice(0, 3)).toEqual([[9, 0, 6], [0, 6, 10], [7, 16, 16]]);
+    expect(bassOver(['Am', 'F', 'Am', 'F']).slice(0, 2)).toEqual([[9, 0, 6], [0, 6, 26]]);
+  });
+
+  it('chords answer the loud snares, not the quiet ones', () => {
+    const song = { ...createSong(), lensId: 'breakbeat' };
+    let drums = emptyLane(song, 'drums', 1);
+    drums = option({ ...song, lanes: [drums] }, drums, 'groove:move-ghosts').lane;
+    const chords = emptyLane(song, 'chords', 1);
+    expect(steps(option({ ...song, lanes: [drums, chords] }, chords, `answer:${drums.id}`).lane)).toEqual([6, 14]);
   });
 });
 

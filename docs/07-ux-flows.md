@@ -184,7 +184,7 @@ What's offered depends on the lane:
 
 | Lane | Families |
 |---|---|
-| Drums | Grooves, each drum row, at the end, every few bars. Also the genre's usual tempo and swing |
+| Drums | Grooves (famous breaks apart), each drum row, at the end, every few bars. Also the genre's usual tempo and swing, and a famous break's own swing while you try it |
 | Chords | Chords to start from (empty bars only), stabs, long chords, piano riffs, with the other lanes, push into the next chord, simplify |
 | Bass | On the roots, then lines by how they treat the kick, with the other lanes, spread evenly |
 | Lead | A skeleton from the chords |

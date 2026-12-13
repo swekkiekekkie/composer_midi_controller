@@ -18,19 +18,18 @@ test('S4: groove-first breakbeat', async ({ page }, testInfo) => {
   await page.getByLabel('Drums pattern length').getByRole('radio', { name: '2' }).click();
   await step('breakbeat-drums');
 
-  // Step 3: the other groove, then close variations of it. The snare stays on 2 and 4 (F6).
+  // Step 3: another groove, then close variations of it. The snare stays on 2 and 4 (F6).
   await openIdeas(page, 'Drums');
   const start = await drumHits(page);
-  await pickIdea(page, 'Grooves', 'Break, late kicks');
+  await pickIdea(page, 'Grooves', 'With quiet snares');
   await expect(page.locator('.drum-cell.adding')).not.toHaveCount(0);
-  await expect(page.locator('.drum-cell.removing')).not.toHaveCount(0);
   expect(await drumHits(page)).toEqual(start); // only a preview
   await step('groove-previewed');
   await ideasPanel(page).getByRole('button', { name: 'More like this' }).click();
   await expect(ideasPanel(page).locator('.idea.variation')).toHaveCount(3);
   await keepIdea(page);
   expect(await drumHits(page)).not.toEqual(start);
-  expect(await drumRow(page, 'Snare')).toEqual([5, 13, 21, 29]);
+  expect(await drumRow(page, 'Snare')).toEqual([5, 8, 10, 13, 16, 21, 24, 26, 29, 32]); // 2 and 4, and the quiet ones around them
   await step('variation-kept');
 
   // Step 4: you like the hats and snare, so select the kick row: ideas now leave the rest alone.

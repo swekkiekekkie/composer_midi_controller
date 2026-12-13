@@ -7,11 +7,12 @@
 import { spread, type Hit } from '../generators/rhythm';
 import { spanAt } from '../analysis/fit';
 import { NORMAL_VELOCITY, velocityOf } from '../lenses/drums';
-import { TICKS_PER_STEP, type Tick } from '../model/time';
+import { TICKS_PER_BEAT, TICKS_PER_STEP, type Tick } from '../model/time';
 import { updateNotes } from '../model/notes';
 import { clipRanges } from '../model/ranges';
 import type { Lane } from '../model/types';
-import type { Chord } from '../theory/chord';
+import { chordPitchClasses, type Chord } from '../theory/chord';
+import { mod12 } from '../theory/pitch';
 import { againstIdeas, idea, lensFamilies, otherLanes, rhythmIdeas, type Context } from './build';
 import { bassClass, bassNear, bassPitch, bassTonePitch, chordOf, chordRuns, harmonyWithout, placeholderChord } from './pitches';
 import { comingSpan, hitsInScope, notesInScope, replaceInScope, touchesScope, type NewNote } from './scope';
@@ -28,14 +29,23 @@ export function bassIdeas(ctx: Context): IdeaFamily[] {
     return (hit.early && chordOf(comingSpan(spans, tick, ctx.total * TICKS_PER_STEP))) || chordAt(tick);
   };
   const own = notesInScope(ctx.lane, ctx.scope);
+  const harmonyChanges = chordRuns(ctx.song, ctx.lane.id);
 
+  /** A held note, moving to the new root where a chord arrives that it doesn't belong to. */
+  const held = (note: NewNote): NewNote[] => {
+    const end = note.start + note.duration;
+    const change = harmonyChanges.find((r) => r.start > note.start && r.start < end && !chordPitchClasses(r.chord).has(mod12(note.pitch)));
+    // Just before a change it may already be the next chord's note, or a short overlap nobody minds.
+    if (!change || end - change.start < TICKS_PER_BEAT) return [note];
+    return [{ ...note, duration: change.start - note.start }, ...held({ ...note, start: change.start, duration: end - change.start, pitch: bassPitch(bassClass(change.chord)) })];
+  };
   const line = (all: Hit[]): Lane =>
     replaceInScope(
       ctx.lane,
       ctx.scope,
-      hitsInScope(all, ctx.scope).map((hit): NewNote => {
+      hitsInScope(all, ctx.scope).flatMap((hit): NewNote[] => {
         const start = hit.step * TICKS_PER_STEP;
-        return { start, pitch: bassTonePitch(chordFor(hit), hit.tone ?? 'root'), duration: hit.length * TICKS_PER_STEP, velocity: velocityOf(hit, NORMAL_VELOCITY) };
+        return held({ start, pitch: bassTonePitch(chordFor(hit), hit.tone ?? 'root'), duration: hit.length * TICKS_PER_STEP, velocity: velocityOf(hit, NORMAL_VELOCITY) });
       }),
       true,
     );
@@ -51,7 +61,7 @@ export function bassIdeas(ctx: Context): IdeaFamily[] {
       true,
     );
 
-  const runs = chordRuns(ctx.song, ctx.lane.id).filter((r) => touchesScope(ctx.scope, r.start, r.end));
+  const runs = harmonyChanges.filter((r) => touchesScope(ctx.scope, r.start, r.end));
   const simple: Idea[] = [];
   simple.push(
     idea(ctx, {

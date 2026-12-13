@@ -54,6 +54,10 @@ export interface NamedRhythm extends Named {
 /** A whole drum groove: bars per row id (drums.ts). A row left out is silent. */
 export interface NamedGroove extends Named {
   rows: Record<string, Steps[]>;
+  /** The heading it's listed under. Plain "Grooves" if left out. */
+  family?: string;
+  /** The swing measured on the record, as the app's own amount for 16ths. Offered, never set by itself. */
+  swing?: number;
 }
 
 /** A change at the end of the phrase: what each listed row plays in its last `steps` steps. */

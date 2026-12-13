@@ -560,6 +560,23 @@ nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
 
 ---
 
+## S15. A broken beat under house chords
+
+*Tests: a lens built on another base than house, and a famous break with its own swing (D45, FR-T18).*
+
+**Goal:** something like house, but with a beat that stumbles.
+
+1. **Lens and drums.** You pick *House breaks* and add drums. The beat is broken from the start: a kick on 1, and the
+   others between the beats.
+2. **A famous break.** In Ideas, under *Famous breaks*, you try *Impeach the President*. The line below names the record. The
+   swing it has there is offered. You click it, and your tempo stays. You keep the break.
+3. **Chords from house.** In an empty chords lane you keep *Falling, in minor* (Am G F Dm), and then the rhythm *Electric
+   piano*, which says it comes from deep house.
+4. **A bass with room.** You keep *Two notes in two bars*. Where a long note wouldn't belong to the next chord, it moves to
+   that chord's root.
+
+---
+
 ## Combined findings
 
 ### New problems
@@ -744,7 +761,7 @@ as soon as some of its steps work, and grows as milestones land. The table says 
 **Now (M3b):** partial tests for S1 (steps 1–3 and 6), S3 (the melody entered by hand, the chords it
 implies and the colours), S4 (steps 1, 3, 4 and 7), S7 (steps 1, 2, 6 and 7, one pattern per lane), S8
 (steps 1, 3 and 4, with step 2's D♭7 typed), S9 (steps 1, 2, 4 and 5, with step 3's notes entered by
-hand) and S10 (steps 1–3); full ones for S13 and S14. They were rewritten for the Ideas panel.
+hand) and S10 (steps 1–3); full ones for S13, S14 and S15. They were rewritten for the Ideas panel.
 
 **What the M3b tests and screenshots found, and what changed:**
 
@@ -798,6 +815,7 @@ Milestones are in the order since the redesign: M4 is clones and scenes, M5 is m
 | S12 The next evening | M1 (1, reopening the song) | M6 | 2 needs the no-device notice and app/device lanes (FR-S4, FR-L9, Core). 3 needs the to-do list (FR-H3, Core). 4 needs clones (M4) and R11 (M5). 5 needs print state (FR-R3, Core) and the scene grid (M4) | 6: mocked MIDI output |
 | S13 Starting over | – | Done (song library, during M1 try-out) | – | None |
 | S14 One idea in several places | – | Done (M3b try-out) | – | None |
+| S15 A broken beat under house chords | – | Done (D45) | – | None |
 
 **The device in tests.** The tests run in Firefox with no OP-XY. Steps that send to the device use
 a mocked MIDI output: the test replaces `navigator.requestMIDIAccess` with a fake that records every

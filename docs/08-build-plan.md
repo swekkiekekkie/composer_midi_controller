@@ -132,7 +132,8 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `types.ts` | What a lens is made of (P6): texture, sounds, grooves, drum rows, fills, chord rhythms, bass lines, chords to start from, and its usual tempo and swing. Every item says how well it's supported (`evidence`) and, where there is one, which record to hear it in (`heard`). |
 | `compose.ts` | Builds a subgenre (D41): a base genre, named parts of others (changed first where needed, such as jazz at twice the speed), things of its own, and what it leaves out. |
 | `house.ts` | House, deep house, garage house (NY/NJ), soulful house and jazzy house. The place to start reading. |
-| `others.ts` | No lens, techno, breakbeat, old and modern jazz. Not researched yet. |
+| `breaks.ts` | Breakbeat, with the famous breaks and the swing each has on its record, and House breaks: broken beats under house's chords and bass (D45). |
+| `others.ts` | No lens, techno, old and modern jazz. Still the patterns from M3. |
 | `lenses.ts` | The list of lenses, and finding one by id. |
 | `drums.ts` | The drum rows (kick, rim, snare, clap, closed and open hat, ride, tambourine, shaker) with their General MIDI notes, and the three levels of loudness. |
 | `lenses.test.ts` | The data is well-formed, every house groove keeps its four kicks except the one that says it doesn't, and composing: order, where parts came from, and never claiming more than the original. |
@@ -214,6 +215,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `e2e/s9-old-jazz.spec.ts` | S9 steps 1, 2, 4, 5: C6, A7, Dm7, G7 typed; a skeleton for the lead (E C♯ F B); step 3's notes entered by hand; A7 swapped for E♭7; Fm7 in bar 3, the clash it leaves, fixed, and then only that bar redone. |
 | `e2e/s13-start-over.spec.ts` | S13: rename the song, add a lane, New song, open the first one again from the list (Ctrl+O), save to a file and load it back as a new song, a non-song file refused, the open song surviving a reload, and deleting a song. |
 | `e2e/s14-idea-in-places.spec.ts` | S14 in full: two beats with Shift, one idea on both, the idea following to another bar, "No change here", only the added beat kept, what changes nothing shown on request, and one chord and one rhythm on two chords at once. |
+| `e2e/s15-house-breaks.spec.ts` | S15 in full: the House breaks lens, a famous break with its own swing and your own tempo kept, chords and a rhythm from house, and a long, low bass. |
 | `e2e/s1-deep-house.spec.ts` | S1 steps 1–3 and 6: lens, drums, Am9 as four held notes (C E G B), each placed note heard (counted by wrapping the audio context), note editing, undo, mute, a reload, a 1-bar pattern repeating and doubled with ×2. Then stab rhythms previewed, "More like this", kept, and one stab dragged late; a bass that fills the gaps of the stabs; and Gm9 entered over the stabs, keeping their note counts. |
 | `vite.config.ts` | Vite and Vitest settings. The dev server is on port 5310, or on `PORT` if that's set, so tests can run next to a server you're using. |
 | `playwright.config.ts` | Runs the scenario tests in Firefox against the dev server, on the same port. |
@@ -242,8 +244,8 @@ ideas work best on a copy.
 **A milestone is done when its listening list sounds right to you,** not when the tests pass.
 
 **Not placed yet:** the educational part (D43, [P9](03-design-problems.md#p9-teaching-someone-who-doesnt-know-the-concepts))
-and turning the techno, breakbeat and jazz research into lenses. My pick: a list of concepts that grows from M4 on, its texts with "why?" in
-M5, and a second genre once house sounds right to you: breaks at house tempo, with a better jazz after it.
+and turning the techno and jazz research into lenses. My pick: a list of concepts that grows from M4 on, its texts with "why?" in
+M5. Breaks at house tempo are built (D45); a better jazz would be next, starting with more research into jazz-funk.
 
 **Two quick measurements** go alongside M0, as throwaway scripts outside the app (02, part 3):
 
@@ -294,7 +296,7 @@ to it yet, and that's the part that counts. You can:
 - press Ideas (or I) for what you selected, walk through named options, hear them in the loop, and keep one
 - ask for more like one of them
 - select several separate beats with Shift, and try one idea on one selection after another (your feedback, D44)
-- choose between five house lenses, each with its own grooves, rhythms, bass lines and chords to start from
+- choose between five house lenses, each with its own grooves, rhythms, bass lines and chords to start from, and two for breaks (D45)
 - see in the chord strip where your lanes make a chord sound like something else, read why, and say "that's not it"
 - fix a clash after changing a chord
 - switch note colours on, with what they mean next to the switch
@@ -308,6 +310,8 @@ until you have a loop.
 | 2 | Deep house | *Stripped*, *One shape, three chords*, *Electric piano*, *Skippy roots and 5ths*. Tempo and swing: *Deep* | Does the chord that comes in early feel right? |
 | 3 | Garage house | *Jersey*, *Two plain chords*, *Sparse, leaning ahead*, *Root and octave*. Once at *Garage*, once at *Quick and upbeat* | Does it shuffle? Is the quick one what you meant by "garage-y"? |
 | 4 | Soulful and jazzy house | *Shaker and tambourine* with *Lifting to home*; *Rim and quiet snares* with *Minor 9th and a 13th* | These are the least certain |
+| 5 | House breaks | The groove you start with, *Falling, in minor*, *Electric piano*, *Two notes in two bars*. Then swap the groove for *A bar without kick*, and for *Amen, two bars* | Does it still feel like your kind of music, with another beat? |
+| 6 | House breaks or Breakbeat | *Impeach the President* and *Funky President*, with and without their own swing. Next to the records | Is the swing what makes them? |
 
 The earlier milestones, as they were when built:
 
@@ -332,8 +336,8 @@ Not tested yet: MIDI out to the real OP-XY, and how the preview sounds feel.
 
 **Known rough edges:**
 
-- **The house content is checked on paper only.** Soulful and jazzy house rest on the thinnest sources.
-- **The lenses outside house still have the old M3 patterns.** The [research](09-genre-research/README.md) for techno, breakbeat and jazz is done, and has to be turned into lenses.
+- **The house and breaks content is checked on paper only.** For House breaks the modern beats are single lessons, and nobody has transcribed a bass line at that tempo. Soulful and jazzy house rest on the thinnest sources.
+- **The techno and jazz lenses still have the old M3 patterns.** The [research](09-genre-research/README.md) is done, and has to be turned into lenses.
 - **The swing percentage isn't the one musicians use.** 100% in the app is 75% on their scale, so "70% swing" is 80 here.
 - The analysis still uses fixed weights. "That's not it" is the way out when it's wrong.
 - Variations you asked for are kept for the session only, like undo.

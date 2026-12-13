@@ -207,13 +207,13 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
           </button>
         )}
       </footer>
-      {lane.function === 'drums' && <FeelLine />}
+      {lane.function === 'drums' && <FeelLine own={active?.swing} />}
     </section>
   );
 }
 
-/** How the genre usually moves, to use if you like. The lens never sets it by itself. */
-function FeelLine() {
+/** How the genre usually moves, and how the break you're trying does, to use if you like. The lens never sets it by itself. */
+function FeelLine({ own }: { own?: number | undefined }) {
   const song = useApp((s) => s.song);
   const before = useApp((s) => s.feelBefore);
   const { feel } = getLens(song.lensId);
@@ -223,6 +223,15 @@ function FeelLine() {
   return (
     <div className="feel-line" role="group" aria-label="Tempo and swing">
       <span>{feel.text}</span>
+      {own !== undefined && (
+        <button
+          aria-pressed={song.swing.amount === own && song.swing.grid === 16}
+          title="How much this break swings on the record. Your tempo stays."
+          onClick={() => actions.tryFeel({ tempo: song.tempo, swing: { amount: own, grid: 16 } })}
+        >
+          This break’s own: {percent(own)} swing
+        </button>
+      )}
       {feel.presets.map((p) => (
         <button
           key={p.name}

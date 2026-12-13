@@ -1,7 +1,7 @@
 /** Shared pieces for building ideas: the context, named rhythms with their variations, references. */
 
 import { against, hitsOf, tile, variations, withLengths, type AgainstMode, type Hit } from '../generators/rhythm';
-import { DRUM_ROWS } from '../lenses/drums';
+import { DRUM_ROWS, hitLevel } from '../lenses/drums';
 import type { Lens, NamedRhythm } from '../lenses/types';
 import { STEPS_PER_BAR, TICKS_PER_STEP, type Tick } from '../model/time';
 import { currentPattern, patternTicks, type Lane, type Song } from '../model/types';
@@ -84,12 +84,12 @@ export function lensFamilies(ctx: Context, rhythms: NamedRhythm[], prefix: strin
   return [...families].map(([name, ideas]) => ({ id: `${prefix}:${name}`, name, ideas }));
 }
 
-/** The onset steps of a lane's pattern, repeated over `total` steps; for drums, optionally some rows. */
+/** The onset steps of a lane's pattern, repeated over `total` steps; for drums, optionally the clear hits of some rows. */
 export function onsetSteps(lane: Lane, total: number, rowIds?: string[]): number[] {
   const pattern = currentPattern(lane);
   const length = patternTicks(pattern) / TICKS_PER_STEP;
   const rows = rowIds && new Set(DRUM_ROWS.filter((r) => rowIds.includes(r.id)).map((r) => r.pitch));
-  const own = [...new Set(pattern.notes.filter((n) => !rows || rows.has(n.pitch)).map((n) => Math.floor(n.start / TICKS_PER_STEP)).filter((s) => s < length))];
+  const own = [...new Set(pattern.notes.filter((n) => !rows || (rows.has(n.pitch) && hitLevel(n.velocity) !== 'ghost')).map((n) => Math.floor(n.start / TICKS_PER_STEP)).filter((s) => s < length))];
   const result: number[] = [];
   for (let offset = 0; offset < total; offset += length) for (const s of own) if (offset + s < total) result.push(offset + s);
   return result.sort((a, b) => a - b);

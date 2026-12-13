@@ -1,5 +1,5 @@
 /**
- * Every lens that isn't house. They still have the first patterns from M3, which are common
+ * Every lens that isn't house or breaks. They still have the first patterns from M3, which are common
  * practice as far as I know. Their research is done (docs/09) but not turned into lenses yet, hence
  * "mine" throughout. House came first because it's the genre to go deep on (D41).
  */
@@ -96,41 +96,6 @@ export const TECHNO: Lens = {
     { id: 'one-minor', name: 'One chord', hint: 'Stays on one chord; the sound does the moving.', evidence: 'mine', mode: 'minor', chords: [['1', 'min', 16]] },
     { id: 'shift', name: 'One chord, shifted', hint: 'The same minor shape a semitone up for the last bar.', evidence: 'mine', mode: 'minor', parallel: true, chords: [['1', 'm7', 12], ['b2', 'm7', 4]] },
   ],
-};
-
-export const BREAKBEAT: Lens = {
-  ...NO_ROLES,
-  id: 'breakbeat',
-  name: 'Breakbeat',
-  group: 'Other genres',
-  about: 'A first version: its patterns don’t come from the research yet.',
-  texture: { noteCount: 3, rootless: false, low: 55, high: 76 },
-  sounds: { chords: 'stab', bass: 'bass', lead: 'pluck', drums: 'kit' },
-  anchors: ['snare'],
-  stabSteps: 2,
-  feel: null,
-  grooves: [
-    groove('break', 'Break', 'Two kicks up front, one after beat 3, snare on 2 and 4.', { kick: 'x.x.......x.....', snare: '....X.......X...', closedHat: 'x.x.x.x.x.x.x.x.' }),
-    groove('break-late', 'Break, late kicks', 'The kicks gather after beat 3.', { kick: 'x..x......xx....', snare: '....X.......X...', closedHat: 'x.x.x.x.x.x.x.x.' }),
-  ],
-  rows: Object.fromEntries([
-    row('kick', ['two-one', 'Two, then one', 'Two up front, one after beat 3.', 'x.x.......x.....'], ['answer', 'Around the second snare', 'One after beat 3, one on beat 4.', 'x.........x.x...'], ['extra', 'One more at the end', 'A pickup before beat 4 ends.', 'x.x.......x..x..'], ['push', 'Pushed', 'One just before beat 3.', 'x......x..x.....'], ['full', 'Four', 'Two up front, two in the middle.', 'x.x....x..x.....']),
-    row('closedHat', ['8ths', 'Every 8th', 'Two hats per beat.', 'x.x.x.x.x.x.x.x.'], ['16ths', 'Every 16th', 'Four hats per beat.', 'xxxxxxxxxxxxxxxx'], ['rolling', 'Rolling', 'Three of every four 16ths.', 'x.xxx.xxx.xxx.xx'], ['end', '8ths with a pickup', 'One extra hat at the end.', 'x.x.x.x.x.x.x.xx']),
-    row('openHat', ['middle', 'After beat 2', 'One open hat a bar.', '......x.........'], ['end', 'At the end', 'One open hat before the next bar.', '..............x.']),
-  ]),
-  chords: [
-    chords('three', 'Three a bar', 'On 1, before 3, and after 3.', 'x-....x-..x-....'),
-    chords('late', 'Off the beat', 'Three stabs that avoid the snare.', '..x-..x-...x-...'),
-    chords('early', 'Pair, then one', 'Two quick ones, then an answer.', 'x-.x-.....x-....'),
-    chords('sparse', 'Sparse', 'Two a bar, both off the beat.', '......x-......x-'),
-  ],
-  bass: [
-    bass('with-kick', 'Three a bar', 'On 1, before 3, and after 3.', 'R-....R-..5-....'),
-    bass('long', 'Long, then short', 'A long root and a quick answer.', 'R--...R...R--...'),
-    bass('pair', 'Pair, then one', 'Two quick ones, then an answer.', 'R-.R......O-....'),
-    bass('late', 'Late answer', 'On 1 and 3, with one just after.', 'R-......R-.5-...'),
-  ],
-  vamps: [{ id: 'two-minor', name: 'Two minor chords', hint: 'Two bars each.', evidence: 'mine', mode: 'minor', chords: [['1', 'm7', 8], ['4', 'm7', 8]] }],
 };
 
 const II_V_I: Vamp = { id: 'two-five-one', name: 'Two–five–one', hint: 'The most common ending in jazz: away, tension, home.', evidence: 'sourced', mode: 'major', chords: [['2', 'm7', 4], ['5', '7', 4], ['1', 'maj7', 8]] };

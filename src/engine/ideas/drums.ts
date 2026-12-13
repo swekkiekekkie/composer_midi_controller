@@ -49,7 +49,7 @@ function grooveIdeas(ctx: Context, groove: NamedGroove): Idea[] {
     for (const { audible } of perRow) if (audible[i] && varied.length < MAX_VARIATIONS) varied.push(audible[i]!);
   const shown = opened(ctx, id, varied, perRow.flatMap((r) => r.all));
 
-  const extra = origin(groove);
+  const extra = { ...origin(groove), ...(groove.swing === undefined ? {} : { swing: groove.swing }) };
   return [
     idea(ctx, { id, name: groove.name, hint: groove.hint, lane: apply(rows), more: varied.length, ...extra }),
     ...shown.map((v, i) =>
@@ -124,6 +124,12 @@ export function drumIdeas(ctx: Context): IdeaFamily[] {
       }),
     );
   const rows = [...new Map(single.map((f) => [f.name, f.name])).keys()].map((name) => ({ id: `rows:${name}`, name, ideas: single.filter((f) => f.name === name).flatMap((f) => f.ideas) }));
-  const grooves = { id: 'grooves', name: ctx.scope.rows ? 'These rows, from a groove' : 'Grooves', ideas: ctx.lens.grooves.flatMap((g) => grooveIdeas(ctx, g)) };
-  return ctx.scope.rows?.length === 1 ? [...rows, grooves, ...phraseIdeas(ctx)] : [grooves, ...rows, ...phraseIdeas(ctx)];
+  // With rows selected, one list: what those rows do in any groove.
+  const heading = (g: NamedGroove) => (ctx.scope.rows ? 'These rows, from a groove' : (g.family ?? 'Grooves'));
+  const grooves = [...new Set(ctx.lens.grooves.map(heading))].map((name, i) => ({
+    id: i === 0 ? 'grooves' : `grooves:${name}`,
+    name,
+    ideas: ctx.lens.grooves.filter((g) => heading(g) === name).flatMap((g) => grooveIdeas(ctx, g)),
+  }));
+  return ctx.scope.rows?.length === 1 ? [...rows, ...grooves, ...phraseIdeas(ctx)] : [...grooves, ...rows, ...phraseIdeas(ctx)];
 }

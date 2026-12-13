@@ -30,6 +30,8 @@ export interface Idea {
   from?: string;
   /** A record it was transcribed from, to check by ear. */
   heard?: string;
+  /** The swing that belongs to it, to try if you like (the app's amount, 16ths). */
+  swing?: number;
   /** The lane this idea is built against, whose hits show faintly while it previews. */
   against?: { laneId: Id; onsets: Tick[] };
   /** Why it can't be used right now. */

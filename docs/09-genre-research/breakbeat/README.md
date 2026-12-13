@@ -9,6 +9,7 @@ technical:
 | [harmony.md](harmony.md) | Chords, stabs, bass lines and riffs, from funk to rave and trip-hop |
 | [styles.md](styles.md) | What "breakbeat" means, twelve styles and how they relate, and which to build first |
 | [check.md](check.md) | A second agent's check against the sources |
+| [check-app.md](check-app.md) | Another check, of what the app offers |
 
 ## How far to trust this
 
@@ -78,20 +79,37 @@ true that funk bass avoids the kick.
 | Big beat, nu skool, Florida breaks | 100–140 | Loud breaks, samples, sound | Too little in the notes |
 | Jungle, drum and bass, 2-step | 130–180 | Neighbours | Families of their own |
 
-## What this means for the app
+## How it's in the app
 
-Not built yet. These are my conclusions, for when its turn comes:
+Two lenses (D45), in `src/engine/lenses/breaks.ts`:
 
-1. **Breakbeat can be a base,** but a looser one than house. It decides the snare and the uneven kick. Each style sets
-   its own tempo, and the swing comes with the beat.
-2. **"Breakbeat house" is two things.** Either the break replaces the house kick, or it plays on top of it. The second
-   is simply house with an extra drum part.
-3. **The famous breaks can be offered by name,** with the record to hear them in. They're short drum patterns that
-   everybody studies. The well-known *bass lines* are different: show them as "how that record goes", not as a line
-   for your own track.
-4. **A 7 chord mustn't be called tense** in a funk setting. The app's explanations have to know that.
-5. **The app's current breakbeat lens** is a fair start: its first groove has both important kicks. But it has no
-   ghost notes and no moved snares, and those are what make it live.
+- **Breakbeat** is the base: the basic move, eight famous breaks by name, funk chords and bass.
+- **House breaks** builds on it, at 122 to 132 bpm: four modern beats, with chords and bass borrowed from house.
+
+What we chose, and why:
+
+1. **It owns the snare and the uneven kick,** not the tempo. The swing comes with the break, so a famous one offers the swing
+   measured on its record.
+2. **A break on top of a steady house kick isn't in here.** That's simply house with an extra drum part.
+3. **The famous breaks are there by name,** because they're short drum patterns that everybody studies. The famous *bass lines*
+   that people would recognise aren't offered as a line for your own track.
+4. **A 7 chord isn't called tense here.** In funk it's home.
+
+**Where it comes from**
+
+| In the app | Source |
+|---|---|
+| Famous breaks | [drums 3](drums.md#3-the-famous-breaks), each under its own name. *Amen, two bars* is 4.2. Amen's crash is played on the ride, because the app has no crash |
+| The basic move · With quiet snares | The rules in [drums 2](drums.md#2-what-is-well-supported-and-what-is-one-example) |
+| Started again early | drums 4.1 |
+| Breakbeat house · A bar without kick · Two kicks and a rim · Stuttering kick | drums 5.4 · 5.6, the lessons after Bicep, MusicRadar's UK techno, and DJ Seinfeld |
+| What happens at the end of a phrase | drums 7 |
+| Answer after beat 3 · One long one on beat 3 · With the snares · Stabs and silence | [harmony 3](harmony.md#3-chord-and-stab-rhythms): C1 · C4b · C3 · C5 |
+| Long, after beat 3 · Rave piano | C6, put together by us · R1 |
+| High pairs, low end · Big jumps | [harmony 4](harmony.md#4-bass): B8 · B2, its other bar |
+| Three with odd gaps · With the kick | The shared start of B4 and B5 · 4.3 |
+| Two notes in two bars | B13 |
+| Chords to start from | [harmony 2](harmony.md#2-chords-per-style), by the record the app names. How long each chord lasts isn't known, except for *Minor, then bright* |
 
 ## Things often said that aren't true
 

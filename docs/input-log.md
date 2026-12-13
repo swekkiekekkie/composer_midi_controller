@@ -529,3 +529,11 @@ Ok thus far I love it! this is a great improvement!!!! The only feedback I have 
 ----------
 
 In the meanwhile I'll start reading the new genre research docs you produced
+
+## Turn 15: House breaks
+
+**Commits:**
+
+- `HASH` Breakbeat and House breaks (D45)
+
+(Asked which genre should get its own lens after house.) Breaks at house tempo

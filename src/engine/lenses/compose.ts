@@ -8,8 +8,8 @@
  * what makes the subgenre itself.
  *
  * A part that only works when changed says so (`adapt`). Jazz swings its 8ths and house its 16ths,
- * so jazz phrasing is borrowed at twice the speed. A changed part sounds different, so `hints`
- * describes it again, by id.
+ * so jazz phrasing is borrowed at twice the speed. A part that sounds different in its new
+ * place, or is described by something that isn't there, gets new words: `hints`, by id, and `family`.
  */
 
 import type { Lens, NamedRhythm, Roles, Steps } from './types';
@@ -17,8 +17,8 @@ import type { Lens, NamedRhythm, Roles, Steps } from './types';
 type ListRole = 'grooves' | 'fills' | 'chords' | 'bass' | 'vamps';
 
 export type Take =
-  | { from: Lens; role: ListRole; ids: string[]; adapt?: 'double time'; hints?: Record<string, string> }
-  | { from: Lens; role: 'rows'; row: string; ids: string[]; adapt?: 'double time'; hints?: Record<string, string> };
+  | { from: Lens; role: ListRole; ids: string[]; adapt?: 'double time'; hints?: Record<string, string>; family?: string }
+  | { from: Lens; role: 'rows'; row: string; ids: string[]; adapt?: 'double time'; hints?: Record<string, string>; family?: string };
 
 export interface Recipe extends Partial<Pick<Lens, 'texture' | 'sounds' | 'stabSteps' | 'anchors'>> {
   id: string;
@@ -48,9 +48,13 @@ function pick<T extends { id: string; from?: string }>(list: T[], ids: string[],
   });
 }
 
-function adapted(rhythms: NamedRhythm[], { adapt, hints }: Take): NamedRhythm[] {
-  if (!adapt) return rhythms;
-  return rhythms.map((r) => ({ ...r, evidence: r.evidence === 'mine' ? 'mine' : 'derived', hint: hints?.[r.id] ?? r.hint, bars: r.bars.map(doubleTime) }));
+function adapted(rhythms: NamedRhythm[], { adapt, hints, family }: Take): NamedRhythm[] {
+  return rhythms.map((r) => ({
+    ...r,
+    hint: hints?.[r.id] ?? r.hint,
+    family: family ?? r.family,
+    ...(adapt ? { evidence: r.evidence === 'mine' ? ('mine' as const) : ('derived' as const), bars: r.bars.map(doubleTime) } : {}),
+  }));
 }
 
 /** Own parts first, then what was taken, then the rest of the base. The same part only once. */
