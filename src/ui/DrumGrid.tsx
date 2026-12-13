@@ -13,12 +13,14 @@ import { useMemo, type MouseEvent } from 'react';
 import { audition } from '../audio/audition';
 import { ACCENT_VELOCITY, DRUM_ROWS, hitLevel, NORMAL_VELOCITY } from '../engine/lenses/drums';
 import { nextLevel, toggleHit } from '../engine/model/notes';
+import { rangeAt, sameRanges } from '../engine/model/ranges';
 import { TICKS_PER_STEP } from '../engine/model/time';
 import { currentPattern, patternTicks, type Lane, type Note } from '../engine/model/types';
 import { getAppStore, useApp } from '../state/store';
 import { BarRuler } from './BarRuler';
 import { tickToX, useCycle, usePlayhead, useWidth } from './grid';
 import { usePreviewed } from './previewed';
+import { beatsIn } from './selectBeats';
 import './drums.css';
 
 /** Hits on a step, keyed by "pitch:step". Off-step hits aren't shown for now. */
@@ -42,7 +44,7 @@ export function DrumGrid({ lane }: { lane: Lane }) {
   const previewed = usePreviewed(lane);
   const added = previewed && hitMap(previewed.added, loopLength);
   const selection = useApp((s) => s.selection);
-  const selected = selection?.kind === 'span' && selection.laneId === lane.id ? selection : null;
+  const selected = beatsIn(selection, lane.id);
 
   /** Select a row over the selected beats, or the whole pattern. Again: let go of it. */
   function selectRow(e: MouseEvent, pitch: number) {
@@ -50,9 +52,10 @@ export function DrumGrid({ lane }: { lane: Lane }) {
     const rows = selected?.rows ?? [];
     const others = rows.filter((p) => p !== pitch);
     const next = e.shiftKey ? (rows.includes(pitch) ? others : [...rows, pitch]) : rows.length === 1 && rows[0] === pitch ? [] : [pitch];
-    const whole = !selected || (selected.start === 0 && selected.end === loopLength);
+    const all = [{ start: 0, end: loopLength }];
+    const whole = !selected || sameRanges(selected.ranges, all);
     if (next.length === 0 && whole) store.select(null);
-    else store.select({ kind: 'span', laneId: lane.id, start: selected?.start ?? 0, end: selected?.end ?? loopLength, ...(next.length ? { rows: next } : {}) });
+    else store.select({ kind: 'span', laneId: lane.id, ranges: selected?.ranges ?? all, ...(next.length ? { rows: next } : {}) });
   }
 
   function toggle(pitch: number, step: number, level: boolean) {
@@ -66,8 +69,7 @@ export function DrumGrid({ lane }: { lane: Lane }) {
   }
 
   const inSelection = (pitch: number, step: number) => {
-    const tick = step * TICKS_PER_STEP;
-    return !!selected && tick >= selected.start && tick < selected.end && (!selected.rows || selected.rows.includes(pitch));
+    return !!selected && !!rangeAt(selected.ranges, step * TICKS_PER_STEP) && (!selected.rows || selected.rows.includes(pitch));
   };
 
   return (

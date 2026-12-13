@@ -7,6 +7,7 @@
 import { strength, type Hit } from '../generators/rhythm';
 import { velocityOf } from '../lenses/drums';
 import { enterChord, fromChordRef } from '../model/chords';
+import { clipRanges, rangeAt } from '../model/ranges';
 import { TICKS_PER_BEAT, TICKS_PER_STEP, type Tick } from '../model/time';
 import { currentPattern, patternTicks, type ChordSpan, type Lane, type Note } from '../model/types';
 import { chordPitchClasses, formatChord, getQuality, type Chord } from '../theory/chord';
@@ -16,7 +17,7 @@ import { voiceChord } from '../voicing/voicing';
 import type { Vamp } from '../lenses/types';
 import { againstIdeas, idea, lensFamilies, origin, otherLanes, type Context } from './build';
 import { chordRuns, placeholderChord } from './pitches';
-import { comingSpan, hitsInScope, notesInScope, replaceInScope, type NewNote } from './scope';
+import { comingSpan, hitsInScope, notesInScope, replaceInScope, touchesScope, type NewNote } from './scope';
 import type { Idea, IdeaFamily } from './types';
 
 const STAB_VELOCITY = 96;
@@ -65,7 +66,7 @@ function applyRhythm(ctx: Context, all: Hit[]): Lane {
     previous = pitches;
     for (const pitch of pitches) added.push({ pitch, start, duration: hit.length * TICKS_PER_STEP, velocity: velocityOf(hit, STAB_VELOCITY) });
   }
-  return replaceInScope(ctx.lane, ctx.scope, added);
+  return replaceInScope(ctx.lane, ctx.scope, added, true);
 }
 
 /** Fewer, held and pushed versions of the rhythm that's there. */
@@ -83,13 +84,17 @@ function ownRhythm(ctx: Context): IdeaFamily[] {
   const simpler: Idea[] = [];
   // One held block per chord: a new one wherever the notes or the typed chord change.
   const shape = (s: Stab) => `${spanOfStab(s, spans, patternTicks(currentPattern(ctx.lane)))?.id ?? ''}:${s.notes.map((n) => mod12(n.pitch)).sort((a, b) => a - b).join()}`;
-  const changes = stabs.filter((s, i) => i === 0 || shape(s) !== shape(stabs[i - 1]!));
   const held = replaceInScope(
     ctx.lane,
     ctx.scope,
-    changes.flatMap((s, i) => {
-      const from = i === 0 ? ctx.scope.start : s.start;
-      return s.notes.map(({ pitch, velocity }) => ({ pitch, velocity, start: from, duration: (changes[i + 1]?.start ?? ctx.scope.end) - from }));
+    ctx.scope.ranges.flatMap((range) => {
+      const inside = stabs.filter((s) => rangeAt([range], s.start));
+      const changes = inside.filter((s, i) => i === 0 || shape(s) !== shape(inside[i - 1]!));
+      return changes.flatMap((s, i) => {
+        const from = i === 0 ? range.start : s.start;
+        const rings = (n: Note) => Math.max(range.end, n.start + n.duration);
+        return s.notes.map((n) => ({ pitch: n.pitch, velocity: n.velocity, start: from, duration: (changes[i + 1]?.start ?? rings(n)) - from }));
+      });
     }),
   );
   simpler.push(idea(ctx, { id: 'own:held', name: 'Held', hint: 'One long chord until the next one, as when you type it.', lane: held }));
@@ -103,8 +108,9 @@ function ownRhythm(ctx: Context): IdeaFamily[] {
     simpler.push(idea(ctx, { id: 'own:short', name: 'Shorter stabs', hint: 'The same rhythm, each chord cut to a 16th.', lane: keep(stabs, () => TICKS_PER_STEP) }));
 
   const push = (id: string, name: string, steps: number, hint: string): Idea => {
-    const arrivals = stabs.filter((s, i) => i > 0 && s.start % TICKS_PER_BEAT === 0 && shape(s) !== shape(stabs[i - 1]!));
     const shift = steps * TICKS_PER_STEP;
+    // Not the first one of a stretch: it would land before what you selected.
+    const arrivals = stabs.filter((s, i) => i > 0 && rangeAt(ctx.scope.ranges, s.start - shift) && s.start % TICKS_PER_BEAT === 0 && shape(s) !== shape(stabs[i - 1]!));
     const moved = stabs.flatMap((s): NewNote[] => {
       const arrives = arrivals.includes(s);
       const coming = arrivals.find((a) => a.start > s.start && a.start - shift < s.start + Math.max(...s.notes.map((n) => n.duration)));
@@ -164,7 +170,7 @@ const voicingAt = (lane: Lane, tick: Tick) => currentPattern(lane).notes.filter(
 /** The first chord's exact shape moved by `semitones`, up or down, whichever is nearer. */
 function slideTo(lane: Lane, start: Tick, end: Tick, shape: Midi[], semitones: number): Lane {
   const shift = semitones > 6 ? semitones - 12 : semitones;
-  return replaceInScope(lane, { start, end }, shape.map((pitch) => ({ pitch: pitch + shift, start, duration: end - start, velocity: STAB_VELOCITY })));
+  return replaceInScope(lane, { ranges: [{ start, end }] }, shape.map((pitch) => ({ pitch: pitch + shift, start, duration: end - start, velocity: STAB_VELOCITY })));
 }
 
 /** The key to start in: the song's, or a common one for the mode. */
@@ -176,15 +182,17 @@ function startKey(ctx: Context, vamp: Vamp): Key {
 /** Chords for bars with nothing in them. */
 function starts(ctx: Context): IdeaFamily[] {
   const pattern = currentPattern(ctx.lane);
-  if (notesInScope(ctx.lane, ctx.scope).length > 0 || pattern.chordSpans.some((s) => s.start < ctx.scope.end && s.end > ctx.scope.start)) return [];
-  const { start, end } = ctx.scope;
+  if (notesInScope(ctx.lane, ctx.scope).length > 0 || pattern.chordSpans.some((s) => touchesScope(ctx.scope, s.start, s.end))) return [];
+  const { ranges } = ctx.scope;
+  const start = ranges[0]!.start;
+  const end = ranges.at(-1)!.end;
   const texture = ctx.lens.texture;
   const families: IdeaFamily[] = [];
 
-  const heard = chordRuns(ctx.song, ctx.lane.id).filter((r) => r.start < end && r.end > start);
+  const heard = chordRuns(ctx.song, ctx.lane.id).filter((r) => touchesScope(ctx.scope, r.start, r.end));
   if (heard.length > 0) {
     let lane = ctx.lane;
-    for (const run of heard) lane = enterChord(lane, Math.max(start, run.start), Math.min(end, run.end), run.chord, texture);
+    for (const run of heard) for (const r of clipRanges(ranges, run.start, run.end)) lane = enterChord(lane, r.start, r.end, run.chord, texture);
     const names = heard.map((r) => formatChord(r.chord));
     families.push({ id: 'heard', name: 'From what is playing', ideas: [idea(ctx, { id: 'heard:chords', name: names.slice(0, 4).join(' ') + (names.length > 4 ? ' …' : ''), hint: 'The chords your other lanes already imply, played out loud.', lane })] });
   }
@@ -195,14 +203,15 @@ function starts(ctx: Context): IdeaFamily[] {
       const key = startKey(ctx, vamp);
       const chords = vampChords(vamp, key);
       let lane = ctx.lane;
-      let first: Midi[] | null = null;
+      let first: { shape: Midi[]; root: number } | undefined;
       for (let at = start, i = 0; at < end; i++) {
         const { chord, ticks } = chords[i % chords.length]!;
         const to = Math.min(end, at + ticks);
-        lane = enterChord(lane, at, to, chord, texture);
-        if (vamp.parallel) {
-          first ??= voicingAt(lane, at);
-          lane = slideTo(lane, at, to, first, mod12(pitchClassOf(chord.root) - pitchClassOf(chords[0]!.chord.root)));
+        for (const r of clipRanges(ranges, at, to)) {
+          lane = enterChord(lane, r.start, r.end, chord, texture);
+          if (!vamp.parallel) continue;
+          first ??= { shape: voicingAt(lane, r.start), root: pitchClassOf(chord.root) };
+          lane = slideTo(lane, r.start, r.end, first.shape, mod12(pitchClassOf(chord.root) - first.root));
         }
         at = to;
       }
@@ -216,7 +225,7 @@ function starts(ctx: Context): IdeaFamily[] {
 
 export function chordIdeas(ctx: Context): IdeaFamily[] {
   const pattern = currentPattern(ctx.lane);
-  const placeholder = notesInScope(ctx.lane, ctx.scope).length === 0 && !pattern.chordSpans.some((s) => s.start < ctx.scope.end && s.end > ctx.scope.start) && pattern.notes.length === 0;
+  const placeholder = notesInScope(ctx.lane, ctx.scope).length === 0 && !pattern.chordSpans.some((s) => touchesScope(ctx.scope, s.start, s.end)) && pattern.notes.length === 0;
   const apply = (hits: Hit[]) => applyRhythm(ctx, hits);
   const rhythms = [...lensFamilies(ctx, ctx.lens.chords, 'stabs', apply), withOthers(ctx)];
   if (placeholder) {

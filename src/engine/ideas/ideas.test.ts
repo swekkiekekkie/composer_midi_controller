@@ -118,12 +118,64 @@ describe('every idea', () => {
   });
 
   it.each(songs)('in %s changes nothing outside the selected bar', (_, song) => {
-    const scope = { start: TICKS_PER_BAR, end: 2 * TICKS_PER_BAR };
+    const scope = { ranges: [{ start: TICKS_PER_BAR, end: 2 * TICKS_PER_BAR }] };
     for (const lane of song.lanes) {
       const before = notesOf(lane).filter((n) => n.start < TICKS_PER_BAR).map((n) => `${n.pitch}:${n.start}:${n.duration}`).sort();
       for (const i of options(song, lane, scope).values()) {
         expect(notesOf(i.lane).filter((n) => n.start < TICKS_PER_BAR).map((n) => `${n.pitch}:${n.start}:${n.duration}`).sort()).toEqual(before);
       }
+    }
+  });
+});
+
+describe('several separate beats (your feedback on M3b)', () => {
+  const beat = (bar: number, b: number) => ({ start: (bar - 1) * TICKS_PER_BAR + (b - 1) * 96, end: (bar - 1) * TICKS_PER_BAR + b * 96 });
+  const sounding = (lane: Lane, from: number, to: number) => notesOf(lane).filter((n) => n.start < to && n.start + n.duration > from).map((n) => n.pitch).sort((a, b) => a - b);
+  const shape = (n: { pitch: number; start: number; duration: number; velocity: number }) => `${n.pitch}:${n.start}:${n.duration}:${n.velocity}`;
+  const base = songWithChords('jazzy-house', ['Am9', 'D13'], ['bass', 'lead']);
+  const full: Song = { ...base, lanes: [...base.lanes, createLane(base, 'drums', 2)] };
+  const scope: Scope = { ranges: [beat(1, 2), beat(2, 2), beat(2, 4)] };
+
+  it('change only those beats, and are the same idea there as on the whole pattern', () => {
+    for (const lane of full.lanes) {
+      const whole = options(full, lane);
+      for (const [id, i] of options(full, lane, scope)) {
+        const had = new Set(notesOf(lane).map(shape));
+        if (lane.function === 'drums') {
+          for (const n of notesOf(i.lane)) if (!had.has(shape(n))) expect(scope.ranges.some((r) => n.start >= r.start && n.start < r.end), id).toBe(true);
+          if (id.startsWith('groove:') || id.startsWith('row:')) {
+            const there = (l: Lane) => notesOf(l).filter((n) => scope.ranges.some((r) => n.start >= r.start && n.start < r.end)).map(shape).sort();
+            if (whole.has(id)) expect(there(i.lane), id).toEqual(there(whole.get(id)!.lane));
+          }
+        } else {
+          // In the other beats you hear the same notes as before, whatever was cut.
+          for (const b of [beat(1, 3), beat(1, 4), beat(2, 3)]) expect(sounding(i.lane, b.start, b.end), id).toEqual(sounding(lane, b.start, b.end));
+        }
+      }
+    }
+  });
+
+  it('a new rhythm on beat 1 leaves the rest of a held chord', () => {
+    const lane = full.lanes[0]!;
+    const i = option(full, lane, 'stabs:threes', { ranges: [beat(1, 1)] });
+    expect(steps(i.lane).slice(0, 3)).toEqual([0, 3, 4]);
+    expect(sounding(i.lane, 96, TICKS_PER_BAR)).toEqual(sounding(lane, 96, TICKS_PER_BAR));
+  });
+
+  it('a held chord is already held, whichever beats you pick', () => {
+    expect(option(full, full.lanes[0]!, 'own:held', { ranges: [beat(1, 1)] }).current).toBe(true);
+  });
+
+  it('"More like this" only offers what you’d hear there, under an id that doesn’t change', () => {
+    const drums = full.lanes[3]!;
+    const open = { 'groove:rim-and-ghosts': 3 };
+    const here = [...options(full, drums, { ranges: [beat(2, 2)] }, open).values()].filter((i) => i.variation);
+    expect(here.length).toBeGreaterThan(0);
+    const original = option(full, drums, 'groove:rim-and-ghosts', { ranges: [beat(2, 2)] });
+    for (const v of here) {
+      expect(notesOf(v.lane).map(shape).sort()).not.toEqual(notesOf(original.lane).map(shape).sort());
+      // Select something else and it's still findable.
+      expect(ideasFor(full, drums.id, wholeLane(drums), {}, v.id).flatMap((f) => f.ideas).find((i) => i.id === v.id)!.hint).toBe(v.hint);
     }
   });
 });

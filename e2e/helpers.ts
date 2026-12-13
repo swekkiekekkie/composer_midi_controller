@@ -146,12 +146,14 @@ export async function keepIdea(page: Page): Promise<void> {
   await expect(ideasPanel(page)).toHaveCount(0);
 }
 
-/** Drag across the ruler of a focused bass, lead or drums lane to select beats [from, to). */
-export async function selectBeats(page: Page, from: number, to: number, beats: number): Promise<void> {
+/** Drag across the ruler of a focused bass, lead or drums lane to select beats [from, to). With `add`, hold Shift. */
+export async function selectBeats(page: Page, from: number, to: number, beats: number, add = false): Promise<void> {
   const box = (await page.locator('.bar-ruler').boundingBox())!;
   const x = (beat: number) => box.x + ((beat + 0.5) / beats) * box.width;
   await page.mouse.move(x(from), box.y + box.height / 2);
+  if (add) await page.keyboard.down('Shift');
   await page.mouse.down();
   await page.mouse.move(x(to - 1), box.y + box.height / 2, { steps: 3 });
   await page.mouse.up();
+  if (add) await page.keyboard.up('Shift');
 }

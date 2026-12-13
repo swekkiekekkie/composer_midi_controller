@@ -13,6 +13,7 @@
  * (D38: no automatic rhythm).
  */
 
+import type { Range } from './ranges';
 import type { Texture } from '../lenses/lenses';
 import { formatChord, getQuality, type Chord } from '../theory/chord';
 import type { Midi } from '../theory/pitch';
@@ -160,4 +161,9 @@ export function overrideReading(lane: Lane, start: Tick, end: Tick, instead: Cho
 
 export function spanAt(lane: Lane, tick: Tick): ChordSpan | undefined {
   return currentPattern(lane).chordSpans.find((s) => s.start <= tick && tick < s.end);
+}
+
+/** Clear several stretches. */
+export function clearRanges(lane: Lane, ranges: Range[]): Lane {
+  return ranges.reduce((l, r) => clearSpan(l, r.start, r.end), lane);
 }

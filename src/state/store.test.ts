@@ -130,10 +130,54 @@ describe('previewing an idea (R1)', () => {
 
   it('the panel follows what you select in its lane', () => {
     const { store, id } = withDrums();
-    store.getState().select({ kind: 'span', laneId: id, start: 0, end: TICKS_PER_BAR, rows: [42] });
-    expect(store.getState().ideas!.scope).toEqual({ start: 0, end: TICKS_PER_BAR, rows: [42] });
+    const ranges = [{ start: 0, end: TICKS_PER_BAR }];
+    store.getState().select({ kind: 'span', laneId: id, ranges, rows: [42] });
+    expect(store.getState().ideas!.scope).toEqual({ ranges, rows: [42] });
     store.getState().select(null);
-    expect(store.getState().ideas!.scope).toEqual({ start: 0, end: 4 * TICKS_PER_BAR });
+    expect(store.getState().ideas!.scope).toEqual({ ranges: [{ start: 0, end: 4 * TICKS_PER_BAR }] });
+  });
+
+  it('selecting something else keeps the idea, worked out for the new selection', () => {
+    const { store, id, idea, notes } = withDrums();
+    const before = notes();
+    const bar = (n: number) => ({ start: (n - 1) * TICKS_PER_BAR, end: n * TICKS_PER_BAR });
+    const beat = (n: number, b: number) => ({ start: bar(n).start + (b - 1) * 96, end: bar(n).start + b * 96 });
+    const select = (...ranges: { start: number; end: number }[]) => store.getState().select({ kind: 'span', laneId: id, ranges });
+    const changedIn = () => {
+      const had = new Set(before.map((n) => `${n.pitch}:${n.start}:${n.velocity}`));
+      return currentPattern(store.getState().preview!.idea.lane).notes.filter((n) => !had.has(`${n.pitch}:${n.start}:${n.velocity}`)).map((n) => n.start);
+    };
+
+    select(bar(1));
+    store.getState().setPreview(idea('groove:skipping-hat'));
+    select(bar(2), bar(4));
+    expect(store.getState().preview!.idea.id).toBe('groove:skipping-hat');
+    expect(changedIn().length).toBeGreaterThan(0);
+    for (const at of changedIn()) expect([2, 4]).toContain(Math.floor(at / TICKS_PER_BAR) + 1);
+
+    // Its extra snare is only on beat 4, so on the snare row it changes nothing on beat 1...
+    const snare = 38;
+    store.getState().select({ kind: 'span', laneId: id, ranges: [beat(1, 1)], rows: [snare] });
+    expect(store.getState().preview!.idea).toMatchObject({ id: 'groove:skipping-hat', current: true });
+    store.getState().keepPreview();
+    expect(notes()).toBe(before);
+    expect(store.getState().ideas).not.toBeNull();
+    // ...and it's back as soon as there's something to do.
+    store.getState().select({ kind: 'span', laneId: id, ranges: [beat(1, 4)], rows: [snare] });
+    expect(store.getState().preview!.idea.current).toBe(false);
+    store.getState().keepPreview();
+    expect(notes().length).toBe(before.length + 1);
+  });
+
+  it('an idea that can’t be used on the new selection stays selected, and says so', () => {
+    const { store, id, idea } = withDrums();
+    store.getState().setPreview(idea('every:2-4'));
+    store.getState().select({ kind: 'span', laneId: id, ranges: [{ start: 0, end: TICKS_PER_BAR }] });
+    const { idea: now } = store.getState().preview!;
+    expect(now.id).toBe('every:2-4');
+    expect(now.current).toBe(true);
+    expect(now.unavailable).toMatch(/bar 4/);
+    expect(currentPattern(heardSong(store.getState()).lanes[0]!).notes).toBe(currentPattern(store.getState().song.lanes[0]!).notes);
   });
 });
 

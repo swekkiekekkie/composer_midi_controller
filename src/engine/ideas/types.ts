@@ -1,13 +1,14 @@
 /** Ideas: named options for what you've selected, grouped into families (the redesign, R2, R3). */
 
+import type { Range } from '../model/ranges';
 import type { Tick } from '../model/time';
 import type { Id, Lane, Note } from '../model/types';
 import type { Midi } from '../theory/pitch';
 
 /** What you selected. Nothing outside it changes. */
 export interface Scope {
-  start: Tick;
-  end: Tick;
+  /** One stretch, or several separate ones. Never empty. */
+  ranges: Range[];
   /** Only these drum rows. */
   rows?: Midi[];
   /** Only these notes; the others in the same stretch stay. */
@@ -19,9 +20,11 @@ export interface Idea {
   name: string;
   /** One plain sentence. */
   hint: string;
+  /** The family it's listed in. */
+  family?: { id: string; name: string };
   /** The whole lane as it would be. Keeping the idea puts this in place. */
   lane: Lane;
-  /** The lane is already like this. */
+  /** It changes nothing in what you selected: the lane is already like this there. */
   current: boolean;
   /** The genre a subgenre borrowed it from. */
   from?: string;

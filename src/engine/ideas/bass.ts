@@ -9,11 +9,12 @@ import { spanAt } from '../analysis/fit';
 import { NORMAL_VELOCITY, velocityOf } from '../lenses/drums';
 import { TICKS_PER_STEP, type Tick } from '../model/time';
 import { updateNotes } from '../model/notes';
+import { clipRanges } from '../model/ranges';
 import type { Lane } from '../model/types';
 import type { Chord } from '../theory/chord';
 import { againstIdeas, idea, lensFamilies, otherLanes, rhythmIdeas, type Context } from './build';
 import { bassClass, bassNear, bassPitch, bassTonePitch, chordOf, chordRuns, harmonyWithout, placeholderChord } from './pitches';
-import { comingSpan, hitsInScope, notesInScope, replaceInScope, type NewNote } from './scope';
+import { comingSpan, hitsInScope, notesInScope, replaceInScope, touchesScope, type NewNote } from './scope';
 import type { Idea, IdeaFamily } from './types';
 
 const MAX_LENGTH = 4;
@@ -36,6 +37,7 @@ export function bassIdeas(ctx: Context): IdeaFamily[] {
         const start = hit.step * TICKS_PER_STEP;
         return { start, pitch: bassTonePitch(chordFor(hit), hit.tone ?? 'root'), duration: hit.length * TICKS_PER_STEP, velocity: velocityOf(hit, NORMAL_VELOCITY) };
       }),
+      true,
     );
   const rhythmOnly = (all: Hit[]): Lane =>
     replaceInScope(
@@ -46,9 +48,10 @@ export function bassIdeas(ctx: Context): IdeaFamily[] {
         const note = own.filter((n) => n.start <= start).at(-1) ?? own[0];
         return { start, pitch: note?.pitch ?? bassPitch(bassClass(chordAt(start))), duration: hit.length * TICKS_PER_STEP, velocity: velocityOf(hit, NORMAL_VELOCITY) };
       }),
+      true,
     );
 
-  const runs = chordRuns(ctx.song, ctx.lane.id).filter((r) => r.start < ctx.scope.end && r.end > ctx.scope.start);
+  const runs = chordRuns(ctx.song, ctx.lane.id).filter((r) => touchesScope(ctx.scope, r.start, r.end));
   const simple: Idea[] = [];
   simple.push(
     idea(ctx, {
@@ -58,10 +61,10 @@ export function bassIdeas(ctx: Context): IdeaFamily[] {
       lane: replaceInScope(
         ctx.lane,
         ctx.scope,
-        runs.map((r) => {
-          const start = Math.max(r.start, ctx.scope.start);
-          return { start, duration: Math.min(r.end, ctx.scope.end) - start, pitch: bassPitch(bassClass(r.chord)), velocity: NORMAL_VELOCITY };
-        }),
+        runs.flatMap((r) =>
+          clipRanges(ctx.scope.ranges, r.start, r.end).map(({ start, end }) => ({ start, duration: end - start, pitch: bassPitch(bassClass(r.chord)), velocity: NORMAL_VELOCITY })),
+        ),
+        true,
       ),
       ...(runs.length === 0 ? { unavailable: 'There are no chords to follow yet.' } : {}),
     }),

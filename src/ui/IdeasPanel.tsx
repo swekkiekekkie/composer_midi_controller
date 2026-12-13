@@ -6,6 +6,9 @@
  * editor, and what you hear if the song is playing. Nothing starts playing by itself. "As it is"
  * goes back for comparison. Enter or Keep puts it in the song; Escape or × drops it. "More like
  * this" adds close variations below the option, where they stay.
+ *
+ * The list holds only what would change something in the selection. Select something else and the
+ * idea you were trying stays selected, for the new selection; where it changes nothing, it says so.
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -14,6 +17,7 @@ import { ideasFor } from '../engine/ideas/ideas';
 import type { Idea, IdeaFamily, Scope } from '../engine/ideas/types';
 import { DRUM_ROW_BY_PITCH } from '../engine/lenses/drums';
 import { getLens } from '../engine/lenses/lenses';
+import { coversRange } from '../engine/model/ranges';
 import { currentPattern, patternTicks, type Id, type Lane } from '../engine/model/types';
 import { getAppStore, useApp } from '../state/store';
 import { isTyping } from './typing';
@@ -26,8 +30,8 @@ const COLUMN_WIDTH = 206;
 function scopeLabel(lane: Lane, scope: Scope): string {
   const parts = [];
   if (scope.noteIds) parts.push(`${scope.noteIds.length} selected ${scope.noteIds.length === 1 ? 'note' : 'notes'}`);
-  else if (scope.start === 0 && scope.end === patternTicks(currentPattern(lane))) parts.push('whole pattern');
-  else parts.push(beatsLabel(scope.start, scope.end));
+  else if (coversRange(scope.ranges, { start: 0, end: patternTicks(currentPattern(lane)) })) parts.push('whole pattern');
+  else parts.push(beatsLabel(scope.ranges));
   if (scope.rows) parts.push(scope.rows.map((p) => DRUM_ROW_BY_PITCH.get(p)?.label ?? p).join(', '));
   return parts.join(' · ');
 }
@@ -41,9 +45,22 @@ function moreLikeThis(laneId: Id, scope: Scope, families: IdeaFamily[], active: 
   const open = store.variations[laneId] ?? {};
   const next = { ...open, [base]: (open[base] ?? 0) + VARIATIONS_PER_PRESS };
   const known = new Set(families.flatMap((f) => f.ideas.map((i) => i.id)));
-  const fresh = ideasFor(store.song, laneId, scope, next).flatMap((f) => f.ideas).find((i) => !known.has(i.id));
+  const fresh = ideasFor(store.song, laneId, scope, next, active.id).flatMap((f) => f.ideas).find((i) => !known.has(i.id) && !isIdle(i));
   store.openVariations(laneId, base, next[base]!);
   if (fresh) store.setPreview(fresh);
+}
+
+/** Does nothing to what's selected. */
+const isIdle = (idea: Idea) => idea.current || !!idea.unavailable;
+
+/** The families to show: without the ideas that change nothing, but always with the selected one. */
+function listed(families: IdeaFamily[], active: Idea | null, showAll: boolean): IdeaFamily[] {
+  const shown = families.map((f) => ({ ...f, ideas: f.ideas.filter((i) => showAll || !isIdle(i) || i.id === active?.id) })).filter((f) => f.ideas.length > 0);
+  if (!active?.family || shown.some((f) => f.ideas.some((i) => i.id === active.id))) return shown;
+  // It isn't offered at all for this selection.
+  const { id, name } = active.family;
+  if (shown.some((f) => f.id === id)) return shown.map((f) => (f.id === id ? { ...f, ideas: [active, ...f.ideas] } : f));
+  return [{ id, name, ideas: [active] }, ...shown];
 }
 
 export function IdeasPanel() {
@@ -57,10 +74,15 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
   const song = useApp((s) => s.song);
   const preview = useApp((s) => s.preview);
   const variations = useApp((s) => s.variations[lane.id]);
-  const families = useMemo(() => ideasFor(song, lane.id, scope, variations), [song, lane.id, scope, variations]);
-  const actions = getAppStore().getState();
   const active = preview?.idea ?? null;
-  const all = families.flatMap((f) => f.ideas);
+  const [showAll, setShowAll] = useState(false);
+  const everything = useMemo(() => ideasFor(song, lane.id, scope, variations, active?.id), [song, lane.id, scope, variations, active?.id]);
+  const all = everything.flatMap((f) => f.ideas);
+  // Only what changes something here, and the one you've selected. When nothing does, all of it, with why.
+  const idle = all.filter((i) => isIdle(i) && i.id !== active?.id).length;
+  const nothing = !all.some((i) => !isIdle(i));
+  const families = useMemo(() => listed(everything, active, showAll || nothing), [everything, active, showAll, nothing]);
+  const actions = getAppStore().getState();
   const activeBase = active && all.find((i) => i.id === baseId(active.id));
   const canMore = !!activeBase && activeBase.more > (variations?.[activeBase.id] ?? 0);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -125,11 +147,11 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
         <button
           disabled={!canMore}
           title={active ? 'Add close variations of this one' : 'Pick an idea first'}
-          onClick={() => active && moreLikeThis(lane.id, scope, families, active)}
+          onClick={() => active && moreLikeThis(lane.id, scope, everything, active)}
         >
           More like this
         </button>
-        <button className="keep" disabled={!active} title="Put this in the song (Enter)" onClick={() => actions.keepPreview()}>
+        <button className="keep" disabled={!active || active.current} title="Put this in the song (Enter)" onClick={() => actions.keepPreview()}>
           Keep
         </button>
         <button className="quiet close" aria-label="Close ideas" title="Close without changing anything (Escape)" onClick={() => actions.closeIdeas()}>
@@ -147,14 +169,14 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
                     <button
                       key={idea.id}
                       data-idea={idea.id}
-                      className={`idea${idea.id === active?.id ? ' active' : ''}${idea.variation ? ' variation' : ''}`}
+                      className={`idea${idea.id === active?.id ? ' active' : ''}${idea.variation ? ' variation' : ''}${isIdle(idea) ? ' idle' : ''}`}
                       aria-pressed={idea.id === active?.id}
-                      disabled={!!idea.unavailable}
+                      disabled={!!idea.unavailable && idea.id !== active?.id}
                       title={idea.unavailable ?? idea.hint}
                       onClick={() => actions.setPreview(idea)}
                     >
                       <span>{idea.name}</span>
-                      {idea.current && <span className="idea-tag">now</span>}
+                      {idea.current && <span className="idea-tag">no change</span>}
                     </button>
                   ))}
                 </div>
@@ -166,6 +188,9 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
       <footer className="ideas-foot" role="status">
         {active ? (
           <>
+            {active.current && (
+              <strong className="ideas-warning">No change here{active.unavailable ? `: ${active.unavailable}` : ': what you selected already sounds like this.'}</strong>
+            )}
             <span>{active.hint}</span>
             {active.from && <span className="ideas-from">From {active.from}.</span>}
             {active.heard && <span className="ideas-from">Hear it in {active.heard}.</span>}
@@ -174,6 +199,12 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
           <span>
             <b>{lens.name}.</b> {lens.about}
           </span>
+        )}
+        {nothing && !active && <span className="ideas-from">Nothing in the list would change what you selected.</span>}
+        {!nothing && idle > 0 && (
+          <button className="quiet ideas-idle" aria-pressed={showAll} onClick={() => setShowAll(!showAll)}>
+            {showAll ? 'Hide' : 'Show'} {idle} that {idle === 1 ? 'changes' : 'change'} nothing here
+          </button>
         )}
       </footer>
       {lane.function === 'drums' && <FeelLine />}

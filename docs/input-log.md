@@ -503,3 +503,27 @@ Check out your branch in the working copy, I want to read along with your work
 ----------
 
 ok so you did a lot of research, using three subagents, but that produced nothing under docs/ ? I think all of that research should persists under docs/, so it can always be referred back to. It will also likely serve as the basis for the educational part of the application, which will need a lot of writing, and careful planning of how this app can be useful and educational to someone who does not know about all the concepts that are involved (which includes me). Also, in the future similar research will need to be done for other genres.
+
+## Turn 14: trying out M3b, and research into the other genres
+
+**Commits:**
+
+- `HASH` several separate beats in one selection, ideas that follow the selection, and a list without what changes nothing (D44)
+
+I have read your research on house, and like it a lot. While I proceed to testing the application, please research other genres of music we previously discussed wanting to support with this application.
+
+----------
+
+internet dropped for a second, please continue
+
+----------
+
+Ok thus far I love it! this is a great improvement!!!! The only feedback I have for now is:
+
+1. I would like to be able to do beat (i.e. bar 1 beat 2, i guess our technical term would be span) multiselection, and then be able to apply the idea to those selections.
+2. I would like the currently selected idea to remain selected when the span selection changes.
+3. I would like the idea list to be filtered to beats that actually bring a change to the selected span. If the span (multi)selection changes to one where the current idea makes no changes, keep it selected but show/warn the that for the current selection, there are no changes.
+
+----------
+
+In the meanwhile I'll start reading the new genre research docs you produced

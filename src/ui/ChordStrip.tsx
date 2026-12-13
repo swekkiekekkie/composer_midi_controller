@@ -3,7 +3,8 @@
  * drawn as labelled blocks (P2).
  *
  * Drag across beats to select a span, then type a chord in the action bar (Flow 2). Clicking an
- * existing chord selects exactly its span.
+ * existing chord selects exactly its span. With Shift, beats or chords are added to the selection, or
+ * taken out of it.
  *
  * Where a chord sounds like something else because of the other lanes, the block says so in small
  * print (engine/analysis/marks.ts), and where you typed nothing, the chord the lanes add up to
@@ -19,6 +20,7 @@ import { formatChord } from '../engine/theory/chord';
 import { useHarmony } from '../state/harmony';
 import { getAppStore, useApp } from '../state/store';
 import { repeatOffsets, tickToX, useCycle, useWidth } from './grid';
+import { beatsIn, selectRange, startSelecting, type BeatSelecting } from './selectBeats';
 import './editors.css';
 
 const HEIGHT = 28;
@@ -27,6 +29,7 @@ interface BeatDrag {
   anchor: number; // beat index where the drag started
   /** Set when the drag started on an existing chord: its span, until the pointer leaves it. */
   span?: ChordSpan;
+  selecting: BeatSelecting;
 }
 
 export function ChordStrip({ lane }: { lane: Lane }) {
@@ -49,14 +52,8 @@ export function ChordStrip({ lane }: { lane: Lane }) {
     return Math.min(beats - 1, Math.max(0, Math.floor((x / Math.max(1, width)) * cycleBeats)));
   }
 
-  function selectBeats(a: number, b: number) {
-    const from = Math.min(a, b);
-    const to = Math.max(a, b) + 1;
-    getAppStore().getState().select({ kind: 'span', laneId: lane.id, start: from * TICKS_PER_BEAT, end: to * TICKS_PER_BEAT });
-  }
-
-  function selectSpan(span: ChordSpan) {
-    getAppStore().getState().select({ kind: 'span', laneId: lane.id, start: span.start, end: span.end });
+  function beatsFrom(a: number, b: number) {
+    return { start: Math.min(a, b) * TICKS_PER_BEAT, end: (Math.max(a, b) + 1) * TICKS_PER_BEAT };
   }
 
   useEffect(() => {
@@ -67,12 +64,12 @@ export function ChordStrip({ lane }: { lane: Lane }) {
       const beat = beatAt(e.clientX);
       const tick = beat * TICKS_PER_BEAT;
       if (drag.span && tick >= drag.span.start && tick < drag.span.end) {
-        selectSpan(drag.span);
+        selectRange(lane.id, drag.selecting, { start: drag.span.start, end: drag.span.end });
         return;
       }
       // Left the chord the drag started on: switch to selecting beats.
       drag.span = undefined;
-      selectBeats(drag.anchor, beat);
+      selectRange(lane.id, drag.selecting, beatsFrom(drag.anchor, beat));
     };
     const onUp = () => {
       dragRef.current = null;
@@ -94,9 +91,10 @@ export function ChordStrip({ lane }: { lane: Lane }) {
     const store = getAppStore().getState();
     store.focusLane(lane.id);
     const anchor = beatAt(e.clientX);
-    if (span) selectSpan(span);
-    else selectBeats(anchor, anchor);
-    dragRef.current = { anchor, span };
+    const first = span ?? beatsFrom(anchor, anchor);
+    const selecting = startSelecting(lane.id, first, e);
+    selectRange(lane.id, selecting, { start: first.start, end: first.end });
+    dragRef.current = { anchor, span, selecting };
     setDragging(true);
   }
 
@@ -107,7 +105,7 @@ export function ChordStrip({ lane }: { lane: Lane }) {
   const spans = currentPattern(preview ?? lane).chordSpans;
   // While an idea previews, what the old notes sounded like doesn't matter.
   const marks = preview ? [] : stripMarks(song, lane, harmony);
-  const selected = selection?.kind === 'span' && selection.laneId === lane.id ? selection : null;
+  const selected = beatsIn(selection, lane.id);
 
   const cells = [];
   for (let beat = 0; beat < cycleBeats; beat++) {
@@ -146,9 +144,9 @@ export function ChordStrip({ lane }: { lane: Lane }) {
                 {formatChord(m.chord)}
               </text>
             ))}
-          {selected && (
-            <rect className="strip-selection" x={xOf(selected.start)} y={1} width={xOf(selected.end - selected.start)} height={HEIGHT - 2} />
-          )}
+          {selected?.ranges.map((r) => (
+            <rect key={r.start} className="strip-selection" x={xOf(r.start)} y={1} width={xOf(r.end - r.start)} height={HEIGHT - 2} />
+          ))}
           {repeatOffsets(loopLength, cycle)
             .slice(1)
             .flatMap((at) =>

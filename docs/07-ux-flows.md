@@ -97,7 +97,7 @@ when you keep something, or with Escape or its close button, which drop the prev
   so in small print. Where you typed nothing, the chord your lanes imply shows faintly in italics.
   Extra colour isn't worth a mark (a 9th in the melody over Am7 is still Am7), and neither is a chord
   that comes in a little early.
-- **Ruler:** bass, lead and drums lanes have a thin ruler instead. Drag across it to select beats.
+- **Ruler:** bass, lead and drums lanes have a thin ruler instead. Drag across it to select beats. In both, Shift adds separate beats or chords.
 - **Note colours** (view ⋯, off by default, FR-A6): in the chord, not in it but sits well, or rubs
   against it. While they're on, selecting one note says what it is to its chord.
 - **Focused lane:** a piano roll for chords, bass and lead lanes, and a step grid for drums. The
@@ -153,13 +153,14 @@ become the end-to-end tests later (04, last section).
 
 ### Flow 3. Try ideas (FR-T1–T5, FR-M3, later FR-M2)
 
-1. **Select** beats, notes or drum rows (click a row's name), or nothing for the whole lane.
+1. **Select** beats, notes or drum rows (click a row's name), or nothing for the whole lane. Hold Shift to
+   add more beats, anywhere in the pattern, or to take them out again. Ctrl works too.
 2. **Ideas,** in the lane header or the action bar, or press I:
 
    ```
    ┌─ Ideas for Chords   whole pattern   [As it is]      [More like this] [Keep] [×] ┐
    │ Stabs                 Long chords           Push into the next chord  Simplify  │
-   │  Threes, an 8th late   Electric piano        A 16th early              Held  now │
+   │  Threes, an 8th late   Electric piano        A 16th early         Shorter stabs │
    │   Threes, an 8th late 2  Held, then two short  An 8th early                       │
    │  Around one chord                                                                │
    ├──────────────────────────────────────────────────────────────────────────────────┤
@@ -173,7 +174,11 @@ become the end-to-end tests later (04, last section).
    and which record to hear it in.
 4. **Compare** with **As it is**.
 5. **More like this** adds close variations below the option. They stay there.
-6. **Keep** (or Enter) puts it in the song as one undo step and closes the panel. Escape or × drops it.
+6. **Try it elsewhere.** Select other beats while the panel is open, and the same idea moves there.
+7. **What's in the list:** only ideas that change something in what you selected. `Show 6 that change
+   nothing here` shows the rest. If the idea you had selected changes nothing in the new selection, it stays
+   selected and the line below says **No change here**, with the reason. Keep is off then.
+8. **Keep** (or Enter) puts it in the song as one undo step and closes the panel. Escape or × drops it.
 
 What's offered depends on the lane:
 

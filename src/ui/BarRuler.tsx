@@ -1,35 +1,31 @@
 /**
  * The thin ruler above a bass, lead or drum editor: drag across it to select beats, for the Ideas
- * panel or to clear them. Chords lanes have the chord strip for this.
+ * panel or to clear them. With Shift, beats are added to the selection or taken out of it. Chords lanes have the chord strip for this.
  */
 
 import { useEffect, useRef, useState } from 'react';
 import { TICKS_PER_BAR, TICKS_PER_BEAT } from '../engine/model/time';
 import { currentPattern, patternTicks, type Lane } from '../engine/model/types';
-import { getAppStore, useApp } from '../state/store';
+import { useApp } from '../state/store';
 import { tickToX, useCycle, useWidth } from './grid';
+import { beatsIn, selectRange, startSelecting, type BeatSelecting } from './selectBeats';
 
 export function BarRuler({ lane }: { lane: Lane }) {
   const selection = useApp((s) => s.selection);
   const cycle = useCycle();
   const [ref, width] = useWidth<HTMLDivElement>();
   const anchor = useRef(0);
+  const selecting = useRef<BeatSelecting>({ before: [], mode: 'replace' });
   const [dragging, setDragging] = useState(false);
   const length = patternTicks(currentPattern(lane));
-  const selected = selection?.kind === 'span' && selection.laneId === lane.id ? selection : null;
+  const selected = beatsIn(selection, lane.id);
 
   const beatAt = (clientX: number) => {
     const x = clientX - ref.current!.getBoundingClientRect().left;
     return Math.min(length / TICKS_PER_BEAT - 1, Math.max(0, Math.floor((x / Math.max(1, width)) * (cycle / TICKS_PER_BEAT))));
   };
-  const select = (a: number, b: number) =>
-    getAppStore().getState().select({
-      kind: 'span',
-      laneId: lane.id,
-      start: Math.min(a, b) * TICKS_PER_BEAT,
-      end: (Math.max(a, b) + 1) * TICKS_PER_BEAT,
-      ...(selected?.rows ? { rows: selected.rows } : {}),
-    });
+  const beats = (a: number, b: number) => ({ start: Math.min(a, b) * TICKS_PER_BEAT, end: (Math.max(a, b) + 1) * TICKS_PER_BEAT });
+  const select = (a: number, b: number) => selectRange(lane.id, selecting.current, beats(a, b));
 
   useEffect(() => {
     if (!dragging) return;
@@ -51,11 +47,12 @@ export function BarRuler({ lane }: { lane: Lane }) {
       ref={ref}
       role="group"
       aria-label={`Select beats in ${lane.name}`}
-      title="Drag to select beats"
+      title="Drag to select beats. Shift adds more, or takes them out again."
       onMouseDown={(e) => {
         if (e.button !== 0) return;
         e.preventDefault();
         anchor.current = beatAt(e.clientX);
+        selecting.current = startSelecting(lane.id, beats(anchor.current, anchor.current), e);
         select(anchor.current, anchor.current);
         setDragging(true);
       }}
@@ -70,7 +67,7 @@ export function BarRuler({ lane }: { lane: Lane }) {
             </div>
           );
         })}
-      {selected && width > 0 && <div className="ruler-selection" style={{ left: tickToX(selected.start, width, cycle), width: tickToX(selected.end - selected.start, width, cycle) }} />}
+      {width > 0 && selected?.ranges.map((r) => <div key={r.start} className="ruler-selection" style={{ left: tickToX(r.start, width, cycle), width: tickToX(r.end - r.start, width, cycle) }} />)}
     </div>
   );
 }

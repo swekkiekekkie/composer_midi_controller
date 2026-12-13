@@ -16,8 +16,9 @@ import { describePitch, spanAt, type Fit } from '../engine/analysis/fit';
 import { stripMarks, type StripMark } from '../engine/analysis/marks';
 import { DRUM_ROW_BY_PITCH } from '../engine/lenses/drums';
 import { getLens } from '../engine/lenses/lenses';
-import { clearSpan, enterChord, fromChordRef, labelSpan, overrideReading } from '../engine/model/chords';
+import { clearRanges, enterChord, fromChordRef, labelSpan, overrideReading } from '../engine/model/chords';
 import { clearRows, deleteNotes } from '../engine/model/notes';
+import { clipRanges, rangeAt } from '../engine/model/ranges';
 import { currentPattern, patternTicks, type Lane } from '../engine/model/types';
 import { formatChord, parseChordSymbol, type Chord } from '../engine/theory/chord';
 import { useHarmony } from '../state/harmony';
@@ -41,8 +42,10 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 function ChordActions({ lane, selection }: { lane: Lane; selection: SpanSelection }) {
   const song = useApp((s) => s.song);
   const harmony = useHarmony();
-  const existing = currentPattern(lane).chordSpans.find((s) => s.start === selection.start && s.end === selection.end);
-  const [text, setText] = useState(existing ? formatChord(fromChordRef(existing.chord)) : '');
+  const { ranges } = selection;
+  // The chord that's there, if it's the same in everything you selected.
+  const there = new Set(ranges.map((r) => currentPattern(lane).chordSpans.find((s) => s.start === r.start && s.end === r.end)).map((s) => (s ? formatChord(fromChordRef(s.chord)) : '')));
+  const [text, setText] = useState(there.size === 1 ? [...there][0]! : '');
   const [error, setError] = useState<string | null>(null);
   const [changed, setChanged] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -51,8 +54,8 @@ function ChordActions({ lane, selection }: { lane: Lane; selection: SpanSelectio
   // Typing replaces the old chord.
   useEffect(() => inputRef.current?.select(), []);
 
-  const mark = stripMarks(song, lane, harmony).find((m) => m.start < selection.end && m.end > selection.start);
-  const clashes = changed ? clashesAfterChange(song, selection.start, selection.end, lane.id) : [];
+  const mark = ranges.length === 1 ? stripMarks(song, lane, harmony).find((m) => clipRanges(ranges, m.start, m.end).length > 0) : undefined;
+  const clashes = changed ? clashesAfterChange(song, ranges, lane.id) : [];
 
   return (
     <form
@@ -65,17 +68,17 @@ function ChordActions({ lane, selection }: { lane: Lane; selection: SpanSelectio
           return;
         }
         setError(null);
-        actions.changeLane(lane.id, (l) => enterChord(l, selection.start, selection.end, chord, getLens(song.lensId).texture));
+        actions.changeLane(lane.id, (l) => ranges.reduce((r, { start, end }) => enterChord(r, start, end, chord, getLens(song.lensId).texture), l));
         setChanged(true);
         // Play the new voicing: the notes on the first onset in the span.
         const entered = getAppStore().getState().song.lanes.find((l) => l.id === lane.id);
-        const inSpan = entered ? currentPattern(entered).notes.filter((n) => n.start >= selection.start && n.start < selection.end) : [];
+        const inSpan = entered ? currentPattern(entered).notes.filter((n) => rangeAt(ranges.slice(0, 1), n.start)) : [];
         const first = Math.min(...inSpan.map((n) => n.start));
         audition(lane, inSpan.filter((n) => n.start === first).map((n) => n.pitch));
       }}
     >
       <span className="action-where">
-        {capital(beatsLabel(selection.start, selection.end))} · {lane.name}
+        {capital(beatsLabel(selection.ranges))} · {lane.name}
       </span>
       <label className="chord-input">
         <span>Chord</span>
@@ -100,7 +103,7 @@ function ChordActions({ lane, selection }: { lane: Lane; selection: SpanSelectio
         />
       </label>
       <button type="submit">Set</button>
-      <button type="button" onClick={() => actions.changeLane(lane.id, (l) => clearSpan(l, selection.start, selection.end))}>
+      <button type="button" onClick={() => actions.changeLane(lane.id, (l) => clearRanges(l, ranges))}>
         Clear
       </button>
       <IdeasButton lane={lane} />
@@ -113,7 +116,7 @@ function ChordActions({ lane, selection }: { lane: Lane; selection: SpanSelectio
           title="See what you could do about it. Nothing has been changed."
           onClick={() => {
             actions.focusLane(c.laneId);
-            actions.select({ kind: 'span', laneId: c.laneId, start: c.start, end: c.end });
+            actions.select({ kind: 'span', laneId: c.laneId, ranges: c.ranges });
             actions.openIdeas(c.laneId);
           }}
         >
@@ -160,11 +163,11 @@ function RangeActions({ lane, selection }: { lane: Lane; selection: SpanSelectio
   return (
     <div className="action-bar-content">
       <span className="action-where">
-        {capital(beatsLabel(selection.start, selection.end))} · {lane.name}
+        {capital(beatsLabel(selection.ranges))} · {lane.name}
         {rows && ` · ${rows}`}
       </span>
       <IdeasButton lane={lane} />
-      <button onClick={() => actions.changeLane(lane.id, (l) => (selection.rows ? clearRows(l, selection.start, selection.end, selection.rows) : clearSpan(l, selection.start, selection.end)))}>Clear</button>
+      <button onClick={() => actions.changeLane(lane.id, (l) => (selection.rows ? clearRows(l, selection.ranges, selection.rows) : clearRanges(l, selection.ranges)))}>Clear</button>
     </div>
   );
 }
@@ -222,7 +225,7 @@ export function ActionBar() {
         <NoteActions lane={lane} noteIds={selection.noteIds} />
       ) : lane.function === 'chords' ? (
         // Keyed by the span, so a new selection gets a fresh, focused input.
-        <ChordActions key={`${lane.id}:${selection.start}:${selection.end}`} lane={lane} selection={selection} />
+        <ChordActions key={`${lane.id}:${selection.ranges.map((r) => `${r.start}-${r.end}`).join()}`} lane={lane} selection={selection} />
       ) : (
         <RangeActions lane={lane} selection={selection} />
       )}

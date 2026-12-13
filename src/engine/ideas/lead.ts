@@ -4,28 +4,28 @@
  */
 
 import { NORMAL_VELOCITY } from '../lenses/drums';
+import { clipRanges } from '../model/ranges';
 import { REGISTERS } from '../model/registers';
 import type { Lane } from '../model/types';
 import { chordTones } from '../theory/chord';
 import { mod12, pitchClassOf, type Midi, type PitchClass } from '../theory/pitch';
 import { idea, type Context } from './build';
 import { chordRuns, guideTones, leadPitch, type ChordRun } from './pitches';
-import { replaceInScope, type NewNote } from './scope';
+import { replaceInScope, touchesScope, type NewNote } from './scope';
 import type { IdeaFamily } from './types';
 
 export function leadIdeas(ctx: Context): IdeaFamily[] {
-  const runs = chordRuns(ctx.song, ctx.lane.id).filter((r) => r.start < ctx.scope.end && r.end > ctx.scope.start);
-  const unavailable = runs.length === 0 ? { unavailable: 'There are no chords to follow yet.' } : {};
+  const runs = chordRuns(ctx.song, ctx.lane.id);
+  const unavailable = !runs.some((r) => touchesScope(ctx.scope, r.start, r.end)) ? { unavailable: 'There are no chords to follow yet.' } : {};
 
   const line = (choose: (run: ChordRun, previous: Midi | null, i: number) => Midi): Lane => {
     let previous: Midi | null = null;
-    const notes = runs.map((run, i): NewNote => {
+    const notes = runs.flatMap((run, i): NewNote[] => {
       const pitch = choose(run, previous, i);
       previous = pitch;
-      const start = Math.max(run.start, ctx.scope.start);
-      return { pitch, start, duration: Math.min(run.end, ctx.scope.end) - start, velocity: NORMAL_VELOCITY };
+      return clipRanges(ctx.scope.ranges, run.start, run.end).map((r) => ({ pitch, start: r.start, duration: r.end - r.start, velocity: NORMAL_VELOCITY }));
     });
-    return replaceInScope(ctx.lane, ctx.scope, notes);
+    return replaceInScope(ctx.lane, ctx.scope, notes, true);
   };
   const tone = (run: ChordRun, which: number) => {
     const tones = guideTones(run.chord);

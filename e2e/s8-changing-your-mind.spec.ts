@@ -23,14 +23,15 @@ test('S8: changing your mind all evening (steps 1, 3, 4)', async ({ page }, test
   await expect(chords).toHaveText(['C', 'Am', 'Dm', 'D♭7']);
   await step('house-loop');
 
-  // Step 3: walk through five grooves with the arrow key. Nothing is in the song yet.
+  // Step 3: walk through the other four grooves with the arrow key (the one you have isn't in the
+  // list). Nothing is in the song yet.
   await focusLane(page, 'Drums');
   const start = await drumHits(page);
   await openIdeas(page, 'Drums');
-  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowDown');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');
   await expect(ideasPanel(page).locator('.idea.active')).toHaveText('90s house');
   expect(await drumHits(page)).toEqual(start);
-  await step('five-grooves-later');
+  await step('four-grooves-later');
 
   // The second one was the best. It's still there, under the same name.
   await pickIdea(page, 'Grooves', 'Skipping hat');

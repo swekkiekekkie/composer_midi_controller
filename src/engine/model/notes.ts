@@ -3,6 +3,7 @@
  * one; nothing is mutated, so the store can keep old lanes for undo.
  */
 
+import { rangeAt, type Range } from './ranges';
 import { ACCENT_VELOCITY, GHOST_VELOCITY, hitLevel, NORMAL_VELOCITY } from '../lenses/drums';
 import { newId } from './ids';
 import { octaveShiftInto } from './registers';
@@ -25,8 +26,8 @@ export function deleteNotes(lane: Lane, ids: Iterable<Id>): Lane {
 }
 
 /** Remove the hits of some drum rows from [start, end). */
-export function clearRows(lane: Lane, start: Tick, end: Tick, rows: number[]): Lane {
-  return deleteNotes(lane, currentPattern(lane).notes.filter((n) => n.start >= start && n.start < end && rows.includes(n.pitch)).map((n) => n.id));
+export function clearRows(lane: Lane, ranges: Range[], rows: number[]): Lane {
+  return deleteNotes(lane, currentPattern(lane).notes.filter((n) => rangeAt(ranges, n.start) && rows.includes(n.pitch)).map((n) => n.id));
 }
 
 export function updateNotes(lane: Lane, change: (note: Note) => Note | null, ids: Iterable<Id>): Lane {

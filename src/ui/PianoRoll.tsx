@@ -32,6 +32,7 @@ import { useHarmony } from '../state/harmony';
 import { getAppStore, useApp } from '../state/store';
 import { repeatOffsets, tickToX, useCycle, usePlayhead, useWidth, xToStep } from './grid';
 import { usePreviewed } from './previewed';
+import { beatsIn } from './selectBeats';
 import './editors.css';
 
 const ROW_HEIGHT = 10;
@@ -67,7 +68,7 @@ export function PianoRoll({ lane }: { lane: Lane }) {
   const loopLength = patternTicks(pattern);
   const stepWidth = width / (cycle / TICKS_PER_STEP);
   const selectedIds = new Set(selection?.kind === 'notes' && selection.laneId === lane.id ? selection.noteIds : []);
-  const selectedSpan = selection?.kind === 'span' && selection.laneId === lane.id ? selection : null;
+  const selectedBeats = beatsIn(selection, lane.id)?.ranges ?? [];
   // Note colours by fit with the harmony (FR-A6).
   const showFit = useApp((s) => s.noteColours);
   const harmony = useHarmony();
@@ -329,7 +330,9 @@ export function PianoRoll({ lane }: { lane: Lane }) {
           >
             {rows}
             {columns}
-            {selectedSpan && <rect className="roll-span-selection" x={xOf(selectedSpan.start)} y={0} width={xOf(selectedSpan.end - selectedSpan.start)} height={height} />}
+            {selectedBeats.map((r) => (
+              <rect key={`beats-${r.start}`} className="roll-span-selection" x={xOf(r.start)} y={0} width={xOf(r.end - r.start)} height={height} />
+            ))}
             {previewed?.idea.against?.onsets.map((tick) => (
               <rect key={`against-${tick}`} className="roll-against" x={xOf(tick)} y={0} width={stepWidth} height={height} />
             ))}

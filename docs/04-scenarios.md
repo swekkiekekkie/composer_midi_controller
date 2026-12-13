@@ -356,7 +356,7 @@ to a 4-bar loop.
 2. **Try an ending.** You select the G in bar 4 and audition two ghosts (P1). One is D♭7 (H1), a
    chord that slides into the C at the top of the loop by a half step. The other replaces bars 3–4
    with Fm7 B♭7 (H4), a softer, darker way back to C. You keep D♭7.
-3. **Five drum grooves.** You walk through five grooves in Ideas (R9). The second was the best, and you
+3. **Four drum grooves.** You walk through four other grooves in Ideas (R9). The first was the best, and you
    want it back. It's still in the list, under the same name.
 4. **Undo.** You press undo. Which change does it take back: the groove, or the D♭7 from before that? You
    expected the groove, because that's the lane you're in.
@@ -536,6 +536,27 @@ it.
 - **Saving stays automatic** (F22). "Save" means a file, for backup and moving songs between
   browsers. There's no unsaved state to warn about.
 - **Ctrl+N can't be used:** the browser keeps it for a new window. New song is in the menu only.
+
+---
+
+## S14. One idea in several places
+
+*Tests: separate beats in one selection, an idea that follows the selection, and a list without what does
+nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
+
+**Goal:** a house beat with a little extra in a few places, not everywhere.
+
+1. **Two beats.** In the ruler above the drums you click beat 4 of bar 1, and Shift-click beat 4 of bar 3.
+2. **One idea for both.** You open Ideas and pick *Skipping hat*. Its extra hits show in both beats and nowhere
+   else. *The basics*, which you already have, isn't in the list.
+3. **Try bar 2 instead.** You select bar 2. *Skipping hat* is still selected, and its hits are now there.
+4. **No change here.** You select only the snare row, on beat 1. *Skipping hat* has no snare there. It stays
+   selected, says that it changes nothing here, and can't be kept.
+5. **Add beat 4.** Shift-click. Now there's one quiet snare to add. You keep it, and that's all that changes.
+6. **What changes nothing.** In a chords lane with held chords, *Held* isn't in the list. You click "Show … that
+   change nothing here", and there it is.
+7. **Two chords at once.** You click the Dm7 in bar 2 and Shift-click the one in bar 4, type D13, and both
+   change. Then one stab rhythm goes on both.
 
 ---
 
@@ -723,7 +744,7 @@ as soon as some of its steps work, and grows as milestones land. The table says 
 **Now (M3b):** partial tests for S1 (steps 1–3 and 6), S3 (the melody entered by hand, the chords it
 implies and the colours), S4 (steps 1, 3, 4 and 7), S7 (steps 1, 2, 6 and 7, one pattern per lane), S8
 (steps 1, 3 and 4, with step 2's D♭7 typed), S9 (steps 1, 2, 4 and 5, with step 3's notes entered by
-hand) and S10 (steps 1–3); a full one for S13. They were rewritten for the Ideas panel.
+hand) and S10 (steps 1–3); full ones for S13 and S14. They were rewritten for the Ideas panel.
 
 **What the M3b tests and screenshots found, and what changed:**
 
@@ -776,6 +797,7 @@ Milestones are in the order since the redesign: M4 is clones and scenes, M5 is m
 | S11 Building backward | M5 (3–4, with the chord typed instead of captured) | M6 | Chord capture and keeping a played voicing (FR-E9, FR-E10) are Core, M6. The planner is assumed M5 | 1: mocked MIDI input |
 | S12 The next evening | M1 (1, reopening the song) | M6 | 2 needs the no-device notice and app/device lanes (FR-S4, FR-L9, Core). 3 needs the to-do list (FR-H3, Core). 4 needs clones (M4) and R11 (M5). 5 needs print state (FR-R3, Core) and the scene grid (M4) | 6: mocked MIDI output |
 | S13 Starting over | – | Done (song library, during M1 try-out) | – | None |
+| S14 One idea in several places | – | Done (M3b try-out) | – | None |
 
 **The device in tests.** The tests run in Firefox with no OP-XY. Steps that send to the device use
 a mocked MIDI output: the test replaces `navigator.requestMIDIAccess` with a fake that records every

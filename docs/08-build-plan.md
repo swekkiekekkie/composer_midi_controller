@@ -92,9 +92,9 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 
 | File | What it does |
 |---|---|
-| `ideas.ts` | The way in: `ideasFor(song, lane, selection)` gives the families for that lane. Puts fixes for clashes first for bass and lead. |
+| `ideas.ts` | The way in: `ideasFor(song, lane, selection)` gives the families for that lane. Also finds the same idea for another selection (D44). Puts fixes for clashes first for bass and lead. |
 | `types.ts` | What an idea, a family and a selection (scope) are. |
-| `scope.ts` | Only what you selected changes: the notes and hits inside it, and replacing them without touching the rest. Also which chord an early note belongs to. |
+| `scope.ts` | Only what you selected changes, in one or several stretches: the notes and hits inside it, and replacing them without touching the rest. A held chord stays for the beats you didn't select. Also which chord an early note belongs to. |
 | `build.ts` | Shared pieces: a named rhythm as an idea with its variations ("More like this"), rhythms built against another lane, and leaving out options that sound the same. |
 | `pitches.ts` | The chords under a lane without counting the lane itself, and which pitches a bass or lead plays on them. |
 | `chords.ts` | Chords to start from in empty bars, stab rhythms that keep your notes, pushes, and simpler versions of what's there. |
@@ -116,6 +116,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 |---|---|
 | `types.ts` | The song model: `Song`, `Lane` (with its function, fixed once created, D15 and D26, and a mute switch, D27), `Pattern` (with its own length of 1, 2 or 4 bars, D28, and readings you corrected, FR-A9), `Note`, `ChordSpan` and `ChordRef`. All plain JSON-safe data. Notes are the only truth; chord spans are markers over them (P2). Also the length helpers: a pattern's length in ticks, and the song's cycle, which is its longest pattern. |
 | `time.ts` | Musical time in ticks (96 per quarter, 24 per 16th step), pattern lengths of 1, 2 or 4 bars (D19, D28), snapping and "bar.beat" formatting. |
+| `ranges.ts` | Separate stretches of a pattern (D44): joining them, taking a piece out, and asking what they hold (`ranges.test.ts`). |
 | `registers.ts` | Each lane function's home register (chords around C3–C6, bass around E1–G3, and so on) and the preview sounds that suit it. A register is a home, not a limit: it decides where the piano roll opens, and how many octaves pasted notes move when they go into a lane with a different function. |
 | `ids.ts` | Short random ids for model objects. |
 | `song.ts` | Creates songs (named, "Untitled" by default) and lanes. A new lane gets a name from its function, a free MIDI channel, the lens's preview sound, a pattern as long as the song's longest (4 bars in an empty song), and for drums the lens's starting pattern (Flow 1). |
@@ -147,7 +148,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 
 | File | What it does |
 |---|---|
-| `store.ts` | The Zustand store: the open song and its id in the library, focused lane, selection (notes, or beats with optional drum rows), undo history, the open Ideas panel with its preview and the variations you asked for, note colours (off by default, remembered in the browser), and the tempo and swing from before you tried a genre's. `heardSong` is the song with the preview in it, which playback uses; any edit, undo or change of focus drops the preview. Keeping a preview is one undo step. Every lane edit goes through `changeLane`, which records it for that lane's undo. Song-wide settings and mute sit outside lane history. A vanilla store, so playback can read it without React. |
+| `store.ts` | The Zustand store: the open song and its id in the library, focused lane, selection (notes, or stretches of beats with optional drum rows), undo history, the open Ideas panel with its preview and the variations you asked for, note colours (off by default, remembered in the browser), and the tempo and swing from before you tried a genre's. `heardSong` is the song with the preview in it, which playback uses; any edit, undo or change of focus drops the preview, while selecting something else keeps it for the new selection. Keeping a preview is one undo step. Every lane edit goes through `changeLane`, which records it for that lane's undo. Song-wide settings and mute sit outside lane history. A vanilla store, so playback can read it without React. |
 | `history.ts` | Undo and redo per lane (F17). Each lane has its own past and future, so undoing in the drums never takes back a chord. |
 | `clipboard.ts` | Copy, cut and paste of notes, across lanes. Paste goes to the step under the mouse in the focused lane's editor, otherwise straight after the copied block. Repeated pastes keep going, so Ctrl+V several times fills the pattern. |
 | `persist.ts` | Automatic saving of the open song into its library slot shortly after every change, and right away when switching songs or leaving the page. On start it reopens the last song, brings in the single song saved before the library existed, or makes a new one. A song that can't be read is never overwritten. Tracks whether the last save worked, for the "Not saved" warning. |
@@ -182,10 +183,11 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `DrumGrid.tsx` | The step grid for drums lanes, with row labels in the shared gutter. Click toggles a hit, Shift-click changes how loud it is. Click a row's name to select the row (Shift for more), for Ideas or Delete. A new hit plays. A previewed idea shows outlines where it adds a hit and fades what it removes. Cells are labelled buttons, so tests can click them. Steps past a shorter pattern's end show its repeat faintly and are disabled. |
 | `LaneStrip.tsx` | The thin view of an unfocused lane: its notes in miniature, with bar lines and the playhead, and a shorter pattern's repeats drawn faintly. Notes are coloured by fit when colours are on. Click to focus. |
 | `ActionBar.tsx` | Appears at the bottom when something is selected. For beats in a chords lane: the chord field (Flow 2), Clear and Ideas, why the chord sounds like something else with "Call it …" and "That's not it" (Flow 4), and which lanes clash after a change. For notes and drum rows: Delete and Ideas, and what one note is to its chord while colours are on. The Ideas panel takes its place while open. |
-| `IdeasPanel.tsx` | The Ideas panel (Flow 3): families in columns, previews by click or arrow keys, As it is, More like this, Keep, one line about the option, and for drums the genre's tempo and swing. |
+| `IdeasPanel.tsx` | The Ideas panel (Flow 3): families in columns, previews by click or arrow keys, As it is, More like this, Keep, one line about the option, only what changes something in the selection (with the rest one click away), and for drums the genre's tempo and swing. |
 | `columns.ts` | Spreads the families over the panel's columns as evenly as possible, without breaking one (`columns.test.ts`). |
 | `previewed.ts` | Which notes a preview adds and takes away in a lane, for drawing ghosts. |
-| `BarRuler.tsx` | The thin ruler above bass, lead and drums editors: drag to select beats. |
+| `BarRuler.tsx` | The thin ruler above bass, lead and drums editors: drag to select beats, Shift for more. |
+| `selectBeats.ts` | Selecting beats by dragging, with Shift to add or take out. Shared by the ruler and the chord strip. |
 | `MoreMenu.tsx` | A ⋯ button with a small panel, for a lane and for the view. |
 | `positions.ts` | Stretches of a pattern in words ("bars 1–2"). |
 | `typing.ts` | Whether a key press is going into a text field. |
@@ -205,12 +207,13 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `e2e/steps.ts` | Saves a numbered screenshot per scenario step to `e2e/screenshots/<scenario>/` (D25), emptying the folder when the test starts so only the latest run is there. |
 | `e2e/helpers.ts` | Shared scenario steps done with the mouse: a fresh start, adding and focusing lanes, entering a chord, clicking a note in, selecting beats, switching note colours, and opening, picking and keeping ideas. Also reading back notes, drum hits and what the chord strip says. |
 | `e2e/s4-groove-first.spec.ts` | S4 steps 1, 3, 4, 7: breakbeat drums over 2 bars, a groove previewed, a variation kept, only the kick row changed, and a chords lane answering the drums with a placeholder chord. |
-| `e2e/s8-changing-your-mind.spec.ts` | S8 steps 1, 3, 4: a house loop with D♭7 typed in bar 4, five grooves walked through with nothing changed yet, the second one found again and kept, the genre's tempo and swing tried and put back, and Ctrl+Z in the drums leaving D♭7 alone. |
+| `e2e/s8-changing-your-mind.spec.ts` | S8 steps 1, 3, 4: a house loop with D♭7 typed in bar 4, four grooves walked through with nothing changed yet, the first one found again and kept, the genre's tempo and swing tried and put back, and Ctrl+Z in the drums leaving D♭7 alone. |
 | `e2e/s3-melody-first.spec.ts` | S3 as far as it goes: the melody entered by hand, the chords it implies in an empty chords lane (Dm in bar 1), those chords previewed and kept as an idea, and note colours. |
 | `e2e/s7-lead-over-chords.spec.ts` | S7 steps 1, 2, 6, 7 with one pattern per lane: Am Am F G and techno drums; a held F making "sounds like G7" with its reason, and "That's not it"; then Em7, the F clashing, the app saying so, and the fix kept. |
 | `e2e/s10-techno-one-chord.spec.ts` | S10 steps 1–3: drums, bass and a stab lane from the techno lens, one Fm7 for 4 bars with nothing to say about it, and the bass spread as 3 hits over 8 steps, all on F. |
 | `e2e/s9-old-jazz.spec.ts` | S9 steps 1, 2, 4, 5: C6, A7, Dm7, G7 typed; a skeleton for the lead (E C♯ F B); step 3's notes entered by hand; A7 swapped for E♭7; Fm7 in bar 3, the clash it leaves, fixed, and then only that bar redone. |
 | `e2e/s13-start-over.spec.ts` | S13: rename the song, add a lane, New song, open the first one again from the list (Ctrl+O), save to a file and load it back as a new song, a non-song file refused, the open song surviving a reload, and deleting a song. |
+| `e2e/s14-idea-in-places.spec.ts` | S14 in full: two beats with Shift, one idea on both, the idea following to another bar, "No change here", only the added beat kept, what changes nothing shown on request, and one chord and one rhythm on two chords at once. |
 | `e2e/s1-deep-house.spec.ts` | S1 steps 1–3 and 6: lens, drums, Am9 as four held notes (C E G B), each placed note heard (counted by wrapping the audio context), note editing, undo, mute, a reload, a 1-bar pattern repeating and doubled with ×2. Then stab rhythms previewed, "More like this", kept, and one stab dragged late; a bass that fills the gaps of the stabs; and Gm9 entered over the stabs, keeping their note counts. |
 | `vite.config.ts` | Vite and Vitest settings. The dev server is on port 5310, or on `PORT` if that's set, so tests can run next to a server you're using. |
 | `playwright.config.ts` | Runs the scenario tests in Firefox against the dev server, on the same port. |
@@ -290,6 +293,7 @@ to it yet, and that's the part that counts. You can:
 
 - press Ideas (or I) for what you selected, walk through named options, hear them in the loop, and keep one
 - ask for more like one of them
+- select several separate beats with Shift, and try one idea on one selection after another (your feedback, D44)
 - choose between five house lenses, each with its own grooves, rhythms, bass lines and chords to start from
 - see in the chord strip where your lanes make a chord sound like something else, read why, and say "that's not it"
 - fix a clash after changing a chord

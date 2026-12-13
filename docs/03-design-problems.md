@@ -142,6 +142,11 @@ when the listening list sounds right to you, not when the tests pass.
 
 **Where it differs from the proposal above:**
 
+- **One idea, several places (D44, after your first try-out).** A selection can be several separate
+  stretches of beats. An idea is one version of the whole pattern, of which you use only the beats you
+  selected, so it means the same thing wherever you try it. It stays selected while you select other
+  beats. The list leaves out what changes nothing there, and one click shows those too (mine: otherwise
+  you'd wonder where a known option went).
 - **No preview on hovering.** With the loop playing, moving the mouse to the Keep button would play
   everything on the way there. A click or the arrow keys preview.
 - **Moves aren't in the panel yet.** They come as families later (M5).

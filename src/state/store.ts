@@ -8,7 +8,8 @@
  *
  * A previewed idea (R1 in the redesign) lives next to the song, never in it: it's drawn as ghost
  * notes and played, but not saved or undone, until you keep it. Editing anything drops it, since
- * it was worked out from the song as it was. `heardSong` is what playback plays.
+ * it was worked out from the song as it was. Selecting something else in the lane keeps it, worked
+ * out again for what's selected. `heardSong` is what playback plays.
  *
  * `songId` is the open song's place in the library (library.ts). Loading another song resets
  * the focus, selection and undo history: undo doesn't carry across songs.
@@ -16,18 +17,19 @@
 
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
+import { ideaElsewhere } from '../engine/ideas/ideas';
 import { notesScope, wholeLane } from '../engine/ideas/scope';
 import type { Idea, OpenVariations, Scope } from '../engine/ideas/types';
 import { createLane, createSong } from '../engine/model/song';
-import type { Tick } from '../engine/model/time';
-import { currentPattern, type Id, type Lane, type LaneFunction, type Song, type SongKey, type Swing } from '../engine/model/types';
+import { clipRanges, type Range } from '../engine/model/ranges';
+import { currentPattern, patternTicks, type Id, type Lane, type LaneFunction, type Song, type SongKey, type Swing } from '../engine/model/types';
 import type { Midi } from '../engine/theory/pitch';
 import { record, redo, undo, type History } from './history';
 
 export type Selection =
   | { kind: 'notes'; laneId: Id; noteIds: Id[] }
-  /** Some beats of a lane's pattern, and for drums optionally only some rows. */
-  | { kind: 'span'; laneId: Id; start: Tick; end: Tick; rows?: Midi[] };
+  /** Some beats of a lane's pattern, in one or more stretches, and for drums optionally only some rows. */
+  | { kind: 'span'; laneId: Id; ranges: Range[]; rows?: Midi[] };
 
 /** The song's tempo and swing before you tried a genre's usual ones, to put back. */
 export type FeelBefore = Pick<Song, 'tempo' | 'swing'>;
@@ -99,11 +101,12 @@ function savedNoteColours(): boolean {
 function scopeOf(lane: Lane, selection: Selection | null): Scope {
   if (selection?.laneId !== lane.id) return wholeLane(lane);
   if (selection.kind === 'notes') return notesScope(lane, selection.noteIds) ?? wholeLane(lane);
-  const { start, end } = wholeLane(lane);
-  const scope: Scope = { start: Math.max(start, selection.start), end: Math.min(end, selection.end) };
-  if (selection.rows) scope.rows = selection.rows;
-  return scope.end > scope.start ? scope : wholeLane(lane);
+  const ranges = clipRanges(selection.ranges, 0, patternTicks(currentPattern(lane)));
+  if (ranges.length === 0) return wholeLane(lane);
+  return selection.rows ? { ranges, rows: selection.rows } : { ranges };
 }
+
+const sameSelection = (a: Selection | null, b: Selection | null) => JSON.stringify(a) === JSON.stringify(b);
 
 /** The song as it sounds: with the previewed idea in place. */
 export function heardSong(state: Pick<AppState, 'song' | 'preview'>): Song {
@@ -206,11 +209,15 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
 
     select: (selection) =>
       set((s) => {
+        if (sameSelection(s.selection, selection)) return {}; // dragging within one beat
         const lane = s.ideas && s.song.lanes.find((l) => l.id === s.ideas!.laneId);
         if (!lane) return { selection };
         // With the panel open, it follows what you select in its lane.
         if (selection && selection.laneId !== lane.id) return { selection, ideas: null, preview: null };
-        return { selection, ideas: { laneId: lane.id, scope: scopeOf(lane, selection) }, preview: null };
+        // The idea you were trying stays, now for what you've selected.
+        const scope = scopeOf(lane, selection);
+        const preview = s.preview && { laneId: lane.id, idea: ideaElsewhere(s.song, lane, scope, s.variations[lane.id] ?? {}, s.preview.idea) };
+        return { selection, ideas: { laneId: lane.id, scope }, preview };
       }),
     setNoteColours: (noteColours) => {
       try {
@@ -231,10 +238,10 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     setPreview: (idea) => set((s) => ({ preview: s.ideas && idea && !idea.unavailable ? { laneId: s.ideas.laneId, idea } : null })),
     keepPreview: () => {
       const { preview, selection, song } = get();
-      if (!preview) return;
+      if (!preview || preview.idea.current) return; // nothing to keep
       const before = song.lanes.find((l) => l.id === preview.laneId);
       if (!before) return;
-      if (!preview.idea.current) get().changeLane(preview.laneId, (l) => ({ ...l, patterns: preview.idea.lane.patterns }));
+      get().changeLane(preview.laneId, (l) => ({ ...l, patterns: preview.idea.lane.patterns }));
       // Selected notes were replaced: select the ones that took their place.
       const old = new Set(currentPattern(before).notes.map((n) => n.id));
       const noteIds = currentPattern(preview.idea.lane).notes.filter((n) => !old.has(n.id)).map((n) => n.id);

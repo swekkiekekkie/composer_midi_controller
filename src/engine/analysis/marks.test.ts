@@ -73,8 +73,8 @@ describe('chord strip marks', () => {
 describe('after a chord change', () => {
   it('says which lanes clash, and how often (S9)', () => {
     const song = build(['Fm7', 'G7'], [41, 43], [76, 77]); // E over Fm7; F fits G7
-    expect(clashesAfterChange(song, 0, BAR, song.lanes[0]!.id)).toMatchObject([{ name: 'Lead', count: 1, start: 0, end: BAR }]);
-    expect(clashesAfterChange(song, BAR, 2 * BAR, song.lanes[0]!.id)).toEqual([]);
+    expect(clashesAfterChange(song, [{ start: 0, end: BAR }], song.lanes[0]!.id)).toMatchObject([{ name: 'Lead', count: 1, ranges: [{ start: 0, end: BAR }] }]);
+    expect(clashesAfterChange(song, [{ start: BAR, end: 2 * BAR }], song.lanes[0]!.id)).toEqual([]);
   });
 });
 

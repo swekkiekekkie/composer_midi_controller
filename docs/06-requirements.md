@@ -112,11 +112,12 @@ throwaway timing test first (02, part 3) and joins at Core.
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
 | FR-T1 | **Ideas** (button or I) lists named options for what you selected, or for the whole focused lane, grouped in families, from the lens: grooves, drum rows, stab rhythms, bass lines, chords to start from. The same situation always gives the same list. A typed chord is a held block (D38) | D22, D40 | Proto |
-| FR-T2 | What you didn't select never changes: beats, notes or drum rows. This replaces locks. Variations leave the rows alone that define the genre, such as the kick | S4, F6, D40 | Proto |
+| FR-T2 | What you didn't select never changes: beats, notes or drum rows. You can select several separate stretches of beats (Shift adds or takes out), and an idea, a chord or Clear works on all of them (D44). This replaces locks. Variations leave the rows alone that define the genre, such as the kick | S4, F6, D40 | Proto |
 | FR-T3 | "More like this" adds close variations below an option. They stay in the list, so you can always go back to one. This replaces re-rolls and their history | F17, D40 | Proto |
 | FR-T4 | Options built against another lane name it ("Fill the gaps of Chords"). Its hits show faintly while one previews | R10, P2, D40 | Proto |
 | FR-T5 | Skeleton from chords for a lead (guide tones), and roots for a bass: first in their Ideas list | M9, D40 | Proto |
 | FR-T15 | Each option says in one plain sentence what you'll hear, which genre it was borrowed from, and the record it was transcribed from, if any | D41, A1 | Proto |
+| FR-T17 | The selected idea stays selected when the selection changes, worked out for the new one. The list holds only ideas that change something there. If the selected one doesn't, it stays with a warning, and there's nothing to keep | D44 | Proto |
 | FR-T16 | A genre's usual tempo and swing are offered in the drums' Ideas, with yours one click away. A lens never sets them by itself | D41, D21 | Proto |
 | FR-T6 | Detour planner with a fixed start and end, routes grouped by strategy, within one loop | H24, S11 | Proto |
 | FR-T7 | Density and syncopation as tweaks on a lane's rhythm | R6 | Core |
