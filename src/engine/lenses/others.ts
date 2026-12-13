@@ -82,7 +82,7 @@ export const TECHNO: Lens = {
   ]),
   chords: [
     chords('offbeat', 'Offbeat', 'Short stabs between the beats.', '..x-..x-..x-..x-'),
-    chords('late', 'Just off the beat', 'Three stabs, each a 16th off the beat.', '...x-.x-...x-.x-'),
+    chords('late', 'Just off the beat', 'Four stabs, none on a beat: two a 16th before one, two halfway.', '...x-.x-...x-.x-'),
     chords('threes', 'Threes', 'Every three 16ths, so it slips against the kick.', 'x-.x-.x-.x-.x-..'),
     chords('sparse', 'Sparse', 'A few stabs with room between.', '..x-.....x-...x-'),
   ],

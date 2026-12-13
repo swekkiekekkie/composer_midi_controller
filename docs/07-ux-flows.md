@@ -88,8 +88,8 @@ when you keep something, or with Escape or its close button, which drop the prev
   - **Focused lane only:** **Ideas** (for what's selected in the lane, or all of it), its patterns with **Clone**, pattern length
     (1, 2 or 4 bars, undoable, D28; picking a longer one leaves the new bars empty, while ×2 doubles
     the pattern and repeats what's in it, D33), and undo and redo for that pattern.
-  - **⋯:** what you rarely change: the preview sound (only those that suit the function, D31), the
-    MIDI channel, the pattern's name, a new empty pattern, removing a pattern, and **Remove lane**, red and asking first, far from undo and redo (D30).
+  - **⋯:** what you rarely change: the preview sound (only those that suit the function, D31), the MIDI channel, the pattern's name, a new
+    empty pattern, removing a pattern, and **Remove lane**, red and asking first, far from undo and redo (D30).
 - **Lengths:** lanes loop independently. Every editor spans the longest pattern that's playing, so
   bars line up across lanes, and a shorter pattern repeats faintly in the rest. You edit only the
   real bars, not the faint repeats.

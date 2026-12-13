@@ -85,7 +85,8 @@ It holds up, with these refinements, which are how the app does it (D41):
 
 ## Things often said that aren't true
 
-- **"House chords sit between the beats."** The open hat does. Most transcribed stabs hit beat 1.
+- **"House chords sit between the beats."** The open hat does. Of the transcribed stabs, about half hit beat 1, and none plays only
+  between the beats.
 - **"House needs 7ths and 9ths."** Move Your Body is three plain minor chords.
 - **"The bass must never hit with the kick."** Of the bass lines found, many do.
 - **"House is swung" and "house is straight".** Early Chicago is nearly straight, garage swings a lot.

@@ -598,7 +598,7 @@ request (FR-X2), and hearing it in your own song beats any abstract example (01 
 
 ### First version (D46)
 
-- **Words.** About 45 terms, each with one plain sentence, often a bit more, and where in the app you can hear it. In descriptions they have a
+- **Words.** About 67 terms, each with one plain sentence, often a bit more, and where in the app you can hear it. In descriptions they have a
   faint dotted line. Click one for a small card. Words inside the card work the same way.
 - **A page per genre,** behind **?** in the top bar. It opens on the genre you're in: what makes it what it is, how to build it up, which records to
   hear and for what, what's often said but isn't true, and how sure all that is.

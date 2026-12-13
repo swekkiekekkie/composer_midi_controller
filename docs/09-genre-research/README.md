@@ -66,6 +66,8 @@ pages, pictures, audio and MIDI files from others never go into this repository.
 
 **What the second round taught:**
 
+- **Texts for learning need a check of their own.** The research was right and the short versions of it weren't always: shortening turns "in a two–five–one"
+  into "always". [That check](check-teaching.md) also found links that explained the wrong meaning of a word.
 - **Check what the app plays, not only what's written down.** For breaks, no hit was out of place, but a soft sound turned every short
   chord into a drone, and a bass line never reached the root of some chords. Only running the app's own code showed that.
 - **The patterns are nearly always right, and the sentences around them aren't.** Every check found the same: exact copies, with

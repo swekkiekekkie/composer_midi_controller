@@ -35,5 +35,5 @@ export function whereToHear({ lensId, lane, role, id, notice }: Hear): string | 
   const list: { id: string; name: string }[] = role.startsWith('rows:') ? (lens.rows[role.slice(5)] ?? []) : lens[role as 'grooves' | 'chords' | 'bass' | 'vamps' | 'fills'];
   const item = list.find((x) => x.id === id);
   if (lens.id !== lensId || !item) return null;
-  return `With the ${lens.name} lens, under Ideas for ${functionName(lane).toLowerCase()}: “${item.name}”.${notice ? ` ${notice}` : ''}`;
+  return `With the ${lens.name} lens, under Ideas for ${functionName(lane).toLowerCase()}: “${item.name}”.${role === 'vamps' ? ' It’s only offered for bars that are still empty.' : ''}${notice ? ` ${notice}` : ''}`;
 }

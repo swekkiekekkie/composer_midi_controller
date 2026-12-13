@@ -22,10 +22,13 @@ describe('words', () => {
   });
 
   it('are found in a text once each, the longest one first, and not inside other words', () => {
-    expect(marked('Ghost notes and swing. More swing, off the beat.')).toEqual(['Ghost notes=ghost', 'swing=swing', 'off the beat=offbeat']);
+    expect(marked('Ghost notes and swing. More swing, on the offbeats.')).toEqual(['Ghost notes=ghost', 'swing=swing', 'offbeats=offbeat']);
     expect(marked('A chord every three 16ths, so it keeps slipping against the beat.')).toEqual(['every three 16ths=threes']);
     expect(marked('Swinging ridership on the G7thing')).toEqual([]);
     expect(pieces('An open hat.').map((p) => (typeof p === 'string' ? p : `[${p.text}]`)).join('')).toBe('An [open hat].');
+    // Not where the word means something else (the check of these texts found these).
+    expect(marked('Open hats just off the beat, a kick that walks like a break, roots four a bar.')).toEqual(['Open hats=open-hat', 'break=break', 'roots=root']);
+    expect(marked('G♯: the major 7th of Amaj7')).toEqual(['major 7th=seventh']);
     expect(pieces('More swing', ['swing'])).toEqual(['More swing']);
   });
 

@@ -196,7 +196,7 @@ export const GARAGE_HOUSE: Lens = compose({
   id: 'garage-house',
   name: 'Garage house (NY/NJ)',
   base: HOUSE,
-  about: 'American garage: house with a shuffle. The swing is in the quiet hits between the beats, and the chords are syncopated. Not UK garage, which is faster and often drops kicks.',
+  about: 'American garage: house with a shuffle. The swing is in the quiet hits on the 16ths in between, and the chords are syncopated. Not UK garage, which is faster and often drops kicks.',
   texture: { noteCount: 4, rootless: false, low: 52, high: 74 },
   feel: {
     text: 'Usually 120 to 127 bpm with a clear swing. Near 130 it starts to sound like UK garage with a straight kick.',
@@ -208,7 +208,7 @@ export const GARAGE_HOUSE: Lens = compose({
   leaveOut: ['chicago'],
   own: {
     grooves: [
-      { id: 'jersey', name: 'Jersey', hint: 'A busy rim, mostly between the beats. Turn up the swing to hear it shuffle.', evidence: 'derived', rows: { kick: [FOUR], clap: [BACK], snare: [BACK], openHat: [OFF], closedHat: ['..gg.......g....'], rim: ['..X..xX...X.xxXx'] } },
+      { id: 'jersey', name: 'Jersey', hint: 'A busy rim that mostly stays away from the beats. Turn up the swing to hear it shuffle.', evidence: 'derived', rows: { kick: [FOUR], clap: [BACK], snare: [BACK], openHat: [OFF], closedHat: ['..gg.......g....'], rim: ['..X..xX...X.xxXx'] } },
       {
         id: 'jersey-90s',
         name: 'Jersey, 90s',
@@ -240,7 +240,7 @@ export const GARAGE_HOUSE: Lens = compose({
     bass: [
       around('root-octave', 'Root and octave', 'Low, then high, with a jump up to the next chord at the end of the bar.', ['R-O-..R-.R-....o'], { heard: 'Kerri Chandler, “Track 1 (The Way It Goes)”' }),
       around('two-bar-walk', 'Two bars, moving', 'Roots and 3rds in the first bar, octave jumps in the second.', ['R.R.3..R..3.R..R', 'R.O.R..r..O.RO.O'], { heard: 'Kerri Chandler, “Come Home” (Kerri’s Mmmh Mix)' }),
-      around('organ', 'Organ threes', 'Every three 16ths and a late push, for an organ-like bass.', ['R-.R-.O..R-.7.R-'], { evidence: 'derived' }),
+      around('organ', 'Organ threes', 'Every three 16ths, catching up at the end, for an organ-like bass.', ['R-.R-.O..R-.7.R-'], { evidence: 'derived' }),
     ],
     vamps: [
       { id: 'two-down', name: 'Two plain chords', hint: 'Plain minor chords a step apart, a bar each.', evidence: 'sourced', heard: 'Kerri Chandler, “Checkmate”', mode: 'minor', chords: [['1', 'min', 4], ['b7', 'min', 4]] },

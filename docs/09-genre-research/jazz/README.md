@@ -29,8 +29,8 @@ that walks: a new note on every beat. The snare and kick make comments.
 **The chords move in one way, again and again.** "Away, tension, home", such as Dm7, G7, C. It's called a two–five–one, and
 about three in four tunes have it. ([harmony 1](harmony.md#1-the-short-version))
 
-**Two notes carry a chord:** its 3rd and its 7th. With the bass, they're enough to know what it is. From chord to
-chord they stay, or fall by one small step, which is why jazz chords seem to melt into each other.
+**Two notes carry a chord:** its 3rd and its 7th. With the bass, they're enough to know what it is. In a
+two–five–one, at each change one of them stays and the other falls one small step, which is why those chords connect so smoothly.
 
 **It swings, and how much depends on the speed.** The offbeats come late. Around 120 bpm a lot, at 290 only a
 little. Drummers do it more than soloists. ([rhythm 3](rhythm-section.md#3-swing-measured))
@@ -39,7 +39,7 @@ little. Drummers do it more than soloists. ([rhythm 3](rhythm-section.md#3-swing
 once in 16 bars. So the cymbal can loop, but the chords and the comments shouldn't.
 
 **But about half of the styles called jazz aren't like this at all.** Bossa and jazz-funk don't swing their 8ths. Modal
-jazz stays on one chord for minutes.
+jazz can stay on one chord for 8 or 16 bars.
 
 ## Not "old" and "modern"
 
