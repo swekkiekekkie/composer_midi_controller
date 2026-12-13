@@ -187,6 +187,12 @@ function playDrum(pitch: number, time: number, velocity: number): Voice {
     case 51: // ride
       sources.push(noiseHit(time, 0.12 * v, 0.6, 'bandpass', 6000, 0.8));
       break;
+    case 54: // tambourine: a short hit and the jingles after it
+      sources.push(noiseHit(time, 0.16 * v, 0.03, 'bandpass', 5000, 3), noiseHit(time + 0.01, 0.14 * v, 0.14, 'bandpass', 9000, 5));
+      break;
+    case 82: // shaker
+      sources.push(noiseHit(time, 0.2 * v, 0.07, 'bandpass', 5500, 1.5));
+      break;
     default:
       sources.push(noiseHit(time, 0.2 * v, 0.1, 'bandpass', 3000, 2));
   }

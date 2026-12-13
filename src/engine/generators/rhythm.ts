@@ -1,39 +1,56 @@
 /**
- * Rhythms as steps (16ths): parsing the lens's step strings, Euclidean spreads (R3), and
- * building a rhythm against another lane's hits (R10).
+ * Rhythms as steps (16ths): parsing step strings, Euclidean spreads (R3), and building a rhythm
+ * against another lane's hits (R10). Everything here is deterministic: the same situation gives
+ * the same rhythm, so options can be browsed and found again (R3 in the redesign).
  *
- * A rhythm is a list of hits, each with a step, a length in steps and an accent. Pitches come
- * later, from the lane's chords (P2: a rhythm says when, never what).
+ * A rhythm is a list of hits. Pitches come from the lane's own notes or the chords (P2: a rhythm
+ * says when), except in a bass line, where each hit names a chord tone.
  */
 
-import type { Random } from './random';
-import { sample } from './random';
+/** Which tone of the chord a bass hit plays. */
+export type BassTone = 'root' | 'octave' | 'third' | 'fifth' | 'sixth' | 'seventh';
 
 export interface Hit {
   step: number;
   /** In steps, at least 1. */
   length: number;
-  accent: boolean;
+  level: 'ghost' | 'normal' | 'accent';
+  /** Bass lines only. */
+  tone?: BassTone;
 }
 
+const TONES: Record<string, BassTone> = { R: 'root', O: 'octave', '3': 'third', '5': 'fifth', '6': 'sixth', '7': 'seventh' };
+
 /**
- * Parse a step string: "x" a hit, "X" an accented hit, "-" holds the previous hit one more
- * step, "." a rest. An empty string is a bar with no hits.
+ * Parse a step string, one character per 16th:
+ *
+ * - `x` a hit, `X` an accented hit, `g` a ghost hit (quiet)
+ * - `R` `O` `3` `5` `6` `7`: a bass hit on the chord's root, the octave above, 3rd, 5th, 6th, 7th
+ * - `-` holds the previous hit one more step, `.` a rest
  */
 export function parseSteps(text: string): Hit[] {
   const hits: Hit[] = [];
   [...text].forEach((ch, step) => {
-    if (ch === 'x' || ch === 'X') hits.push({ step, length: 1, accent: ch === 'X' });
-    else if (ch === '-' && hits.length > 0 && hits.at(-1)!.step + hits.at(-1)!.length === step) hits.at(-1)!.length++;
+    const last = hits.at(-1);
+    if (ch === 'x') hits.push({ step, length: 1, level: 'normal' });
+    else if (ch === 'X') hits.push({ step, length: 1, level: 'accent' });
+    else if (ch === 'g') hits.push({ step, length: 1, level: 'ghost' });
+    else if (TONES[ch]) hits.push({ step, length: 1, level: 'normal', tone: TONES[ch]! });
+    else if (ch === '-' && last && last.step + last.length === step) last.length++;
   });
   return hits;
 }
 
-/** A one-bar rhythm repeated over `steps`. */
-export function tile(bar: Hit[], barSteps: number, steps: number): Hit[] {
+/** Bars as one list of hits, and how long they are. A hold may carry over a bar line. */
+export function hitsOf(bars: string[]): { hits: Hit[]; phrase: number } {
+  return { hits: parseSteps(bars.map((b) => b.padEnd(16, '.')).join('')), phrase: bars.length * 16 };
+}
+
+/** A rhythm of `phrase` steps repeated over `total`. */
+export function tile(hits: Hit[], phrase: number, total: number): Hit[] {
   const result: Hit[] = [];
-  for (let offset = 0; offset < steps; offset += barSteps)
-    for (const h of bar) if (offset + h.step < steps) result.push({ ...h, step: offset + h.step });
+  for (let offset = 0; offset < total; offset += phrase)
+    for (const h of hits) if (offset + h.step < total) result.push({ ...h, step: offset + h.step });
   return result;
 }
 
@@ -61,7 +78,7 @@ export function withLengths(onsets: number[], total: number, maxLength: number, 
   const ends = [...new Set([...sorted, ...stops])].sort((a, b) => a - b);
   return sorted.map((step) => {
     const next = ends.find((e) => e > step) ?? total + (ends[0] ?? 0);
-    return { step, length: Math.max(1, Math.min(maxLength, next - step)), accent: false };
+    return { step, length: Math.max(1, Math.min(maxLength, next - step)), level: 'normal' };
   });
 }
 
@@ -74,62 +91,89 @@ export function strength(step: number): number {
 }
 
 /** How to build against another lane (R10). */
-export type AgainstMode = 'double' | 'sparser' | 'fill' | 'answer';
-
-export const AGAINST_MODES: { id: AgainstMode; label: string }[] = [
-  { id: 'double', label: 'double' },
-  { id: 'sparser', label: 'sparser' },
-  { id: 'fill', label: 'fill gaps' },
-  { id: 'answer', label: 'answer' },
-];
+export type AgainstMode = 'double' | 'fill' | 'answer';
 
 /**
  * Onsets built against `reference` (another lane's onset steps within `total`). It reads the
  * reference once: there's no ongoing link (R10).
  *
- * - double: the same steps.
- * - sparser: about half of them, keeping the strongest steps.
- * - fill gaps: as many hits, on free 8ths (or 16ths when the 8ths are full).
- * - answer: a reply an 8th after each hit, or a dotted 8th when that's taken; a few dropped.
+ * - **double:** the same steps.
+ * - **fill:** one hit in each gap of two steps or more, in the middle of it, on an 8th if it can.
+ * - **answer:** a reply an 8th after each hit, or a dotted 8th when that's taken.
  */
-export function against(reference: number[], total: number, mode: AgainstMode, rand: Random): number[] {
+export function against(reference: number[], total: number, mode: AgainstMode): number[] {
   const ref = [...new Set(reference)].filter((s) => s >= 0 && s < total).sort((a, b) => a - b);
   const taken = new Set(ref);
-  switch (mode) {
-    case 'double':
-      return ref;
-    case 'sparser': {
-      if (ref.length <= 1) return ref;
-      const keep = Math.ceil(ref.length / 2);
-      const ranked = ref.map((s) => ({ s, key: strength(s) + rand() * 0.5 })).sort((a, b) => b.key - a.key);
-      return ranked
-        .slice(0, keep)
-        .map((r) => r.s)
-        .sort((a, b) => a - b);
+  if (ref.length === 0) return [];
+  if (mode === 'double') return ref;
+  const result = new Set<number>();
+  if (mode === 'answer') {
+    for (const s of ref) {
+      const reply = [s + 2, s + 3].map((r) => r % total).find((r) => !taken.has(r));
+      if (reply !== undefined) result.add(reply);
     }
-    case 'fill': {
-      const eighths = range(total).filter((s) => s % 2 === 0 && !taken.has(s));
-      const free = eighths.length > 0 ? eighths : range(total).filter((s) => !taken.has(s));
-      const count = Math.max(1, Math.min(free.length, ref.length || Math.ceil(total / 4)));
-      return sample(rand, free, count);
-    }
-    case 'answer': {
-      if (ref.length === 0) return [];
-      const replies = new Set<number>();
-      for (const s of ref) {
-        const options = [s + 2, s + 3].map((r) => r % total);
-        const reply = options.find((r) => !taken.has(r) && !replies.has(r));
-        if (reply !== undefined) replies.add(reply);
-      }
-      // The other lane leaves no room (16th hats, say): answer on top of it rather than not at all.
-      if (replies.size === 0) for (const st of ref) if (strength(st) >= 2) replies.add((st + 2) % total);
-      const list = [...replies].sort((a, b) => a - b);
-      const drop = list.length > 2 ? Math.floor(rand() * Math.ceil(list.length / 3)) : 0;
-      return sample(rand, list, list.length - drop);
-    }
+  } else {
+    ref.forEach((from, i) => {
+      const to = i + 1 < ref.length ? ref[i + 1]! : total + ref[0]!;
+      if (to - from < 2) return;
+      const middle = (from + to) / 2;
+      const free = Array.from({ length: to - from - 1 }, (_, k) => from + 1 + k);
+      free.sort((a, b) => a % 2 - (b % 2) || Math.abs(a - middle) - Math.abs(b - middle) || a - b);
+      result.add(free[0]! % total);
+    });
   }
+  return [...result].sort((a, b) => a - b);
 }
 
-function range(n: number): number[] {
-  return Array.from({ length: n }, (_, i) => i);
+/** A close variation of a rhythm: one hit changed, with a description in plain words. */
+export interface Varied {
+  hits: Hit[];
+  hint: string;
+}
+
+/**
+ * Close variations of a rhythm of `phrase` steps ("More like this", R3 in the redesign): one hit
+ * moved a 16th, added or left out. Always in the same order, changes near the end of the phrase
+ * first, because that's where a loop usually varies. The first hit of the phrase stays.
+ */
+export function variations(hits: Hit[], phrase: number): Varied[] {
+  const at = new Set(hits.map((h) => h.step));
+  const bars = phrase / 16;
+  const where = (step: number) => {
+    const beat = `beat ${Math.floor((step % 16) / 4) + 1}`;
+    return bars > 1 ? `${beat} of bar ${Math.floor(step / 16) + 1}` : beat;
+  };
+  const early: Varied[] = [];
+  const fewer: Varied[] = [];
+  const more: Varied[] = [];
+  const late: Varied[] = [];
+  const ordered = [...hits].sort((a, b) => a.step - b.step);
+  for (const h of [...ordered].reverse()) {
+    if (h.step === 0) continue;
+    const swap = (next: Hit[]) => fitLengths([...ordered.filter((o) => o !== h), ...next], phrase);
+    if (!at.has(h.step - 1) && h.step - 1 > 0) early.push({ hits: swap([{ ...h, step: h.step - 1 }]), hint: `the hit on ${where(h.step)} comes a 16th earlier` });
+    if (ordered.length > 2) fewer.push({ hits: swap([]), hint: `without the hit on ${where(h.step)}` });
+    if (!at.has(h.step + 1) && h.step + 1 < phrase) late.push({ hits: swap([{ ...h, step: h.step + 1 }]), hint: `the hit on ${where(h.step)} comes a 16th later` });
+    const extra = h.step + 3 < phrase && !at.has(h.step + 3) && !at.has(h.step + 2) ? h.step + 3 : h.step - 3;
+    if (extra > 0 && !at.has(extra)) more.push({ hits: fitLengths([...ordered, { ...h, step: extra, length: Math.min(h.length, 2), level: 'normal' }], phrase), hint: `one more hit on ${where(extra)}` });
+  }
+  const result: Varied[] = [];
+  const seen = new Set<string>([key(ordered)]);
+  for (let i = 0; i < ordered.length; i++)
+    for (const list of [early, more, fewer, late]) {
+      const v = list[i];
+      if (v && !seen.has(key(v.hits))) {
+        seen.add(key(v.hits));
+        result.push(v);
+      }
+    }
+  return result;
+}
+
+const key = (hits: Hit[]) => hits.map((h) => h.step).sort((a, b) => a - b).join();
+
+/** Sorted, with no hit ringing into the next one. */
+function fitLengths(hits: Hit[], phrase: number): Hit[] {
+  const sorted = [...hits].sort((a, b) => a.step - b.step);
+  return sorted.map((h, i) => ({ ...h, length: Math.max(1, Math.min(h.length, (sorted[i + 1]?.step ?? phrase) - h.step)) }));
 }

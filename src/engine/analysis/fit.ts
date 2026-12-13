@@ -21,8 +21,8 @@
 
 import { currentPattern, patternTicks, type Id, type Lane } from '../model/types';
 import type { Tick } from '../model/time';
-import { chordPitchClasses, type Chord } from '../theory/chord';
-import { mod12, pitchClassOf } from '../theory/pitch';
+import { chordPitchClasses, chordTones, type Chord } from '../theory/chord';
+import { formatNote, mod12, pitchClassOf, transposeSpelled } from '../theory/pitch';
 import type { HarmonySpan } from './harmony';
 
 export type Fit = 'tone' | 'colour' | 'clash';
@@ -94,4 +94,25 @@ export function laneFits(lane: Lane, spans: HarmonySpan[], cycle: Tick): Map<Id,
     }
   }
   return fits;
+}
+
+const INTERVAL_NAMES = ['root', '♭9th', '9th', '3rd', '3rd', '11th', '♯11th', '5th', '♭13th', '13th', '7th', '7th'];
+
+/** The note and what it is to the chord: "B", "9th". Chord tones use the chord's own spelling. */
+export function describePitch(pitch: number, chord: Chord): { note: string; role: string; fit: Fit } {
+  const fit = pitchFit(pitch, chord);
+  const pc = mod12(pitch);
+  const interval = mod12(pc - pitchClassOf(chord.root));
+  const index = chord.quality.degrees.findIndex((d) => mod12(d.semitones) === interval);
+  if (index >= 0) {
+    const { number } = chord.quality.degrees[index]!;
+    const role = interval === 0 ? 'root' : number === 2 ? '2nd' : number === 3 ? '3rd' : `${number}th`;
+    return { note: formatNote(chordTones(chord)[index]!), role, fit };
+  }
+  if (chord.bass && pitchClassOf(chord.bass) === pc) return { note: formatNote(chord.bass), role: 'bass note', fit };
+  const majorThird = chord.quality.degrees.some((d) => d.semitones === 4);
+  // A 3rd the chord doesn't have: over a major chord the minor 3rd is heard as a ♯9.
+  const role = interval === 3 && majorThird ? '♯9th' : interval === 11 ? 'major 7th' : interval === 4 && !majorThird ? 'major 3rd' : INTERVAL_NAMES[interval]!;
+  const letters = [0, 1, 1, role === '♯9th' ? 1 : 2, 2, 3, 3, 4, 5, 5, 6, 6][interval]!;
+  return { note: formatNote(transposeSpelled(chord.root, letters, interval)), role, fit };
 }

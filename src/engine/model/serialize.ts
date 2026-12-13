@@ -3,7 +3,7 @@
  * save is refused instead of crashing the app later.
  */
 
-import type { Song } from './types';
+import type { Note, Pattern, Song } from './types';
 
 /** A version 2 save: no song name yet. */
 type SongV2 = Omit<Song, 'version' | 'name'> & { version: 2 };
@@ -36,6 +36,17 @@ function isSong(v: unknown): v is Song | SongV2 | SongV1 {
   );
 }
 
+function withoutLocks(pattern: Pattern & { lockedRows?: unknown }): Pattern {
+  const { lockedRows: _rows, ...rest } = pattern;
+  return {
+    ...rest,
+    notes: rest.notes.map((note: Note & { locked?: unknown }) => {
+      const { locked: _locked, ...plain } = note;
+      return plain;
+    }),
+  };
+}
+
 /** Bring older saves up to date, so they keep loading. */
 function upgrade(saved: Song | SongV2 | SongV1): Song {
   let v2: SongV2 | Song;
@@ -55,8 +66,8 @@ function upgrade(saved: Song | SongV2 | SongV1): Song {
   }
   // Version 2 had no song name.
   const song: Song = v2.version === 2 ? { ...v2, version: 3, name: 'Untitled' } : v2;
-  // Fields added within a version.
-  return { ...song, lanes: song.lanes.map((lane) => ({ ...lane, muted: lane.muted ?? false })) };
+  // Fields added within a version, and locks, which re-rolls needed and the Ideas panel doesn't.
+  return { ...song, lanes: song.lanes.map((lane) => ({ ...lane, muted: lane.muted ?? false, patterns: lane.patterns.map(withoutLocks) })) };
 }
 
 /** The song in `text`, or null if it isn't a valid saved song. */

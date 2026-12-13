@@ -14,7 +14,7 @@
  */
 
 import type { Texture } from '../lenses/lenses';
-import { getQuality, type Chord } from '../theory/chord';
+import { formatChord, getQuality, type Chord } from '../theory/chord';
 import type { Midi } from '../theory/pitch';
 import { tonesForCount, tonesNear, voiceChord, voiceUnderTop } from '../voicing/voicing';
 import { newId } from './ids';
@@ -92,7 +92,7 @@ export function enterChord(lane: Lane, start: Tick, end: Tick, chord: Chord, tex
 
     const span: ChordSpan = { id: newId('s'), start, end, chord: toChordRef(chord) };
     const spans = [...cutSpans(pattern.chordSpans, start, end), span].sort((a, b) => a.start - b.start);
-    return { ...pattern, notes, chordSpans: spans };
+    return withoutOverrides({ ...pattern, notes, chordSpans: spans }, start, end);
   });
 }
 
@@ -127,11 +127,35 @@ function revoiceStabs(notes: Note[], chord: Chord, texture: Texture): Note[] {
 
 /** Remove chords and notes from [start, end). */
 export function clearSpan(lane: Lane, start: Tick, end: Tick): Lane {
-  return withPattern(lane, (pattern) => ({
-    ...pattern,
-    notes: cutNotes(pattern.notes, start, end).kept,
-    chordSpans: cutSpans(pattern.chordSpans, start, end),
-  }));
+  return withPattern(lane, (pattern) =>
+    withoutOverrides({ ...pattern, notes: cutNotes(pattern.notes, start, end).kept, chordSpans: cutSpans(pattern.chordSpans, start, end) }, start, end),
+  );
+}
+
+/** Your corrections don't survive a new chord in the same place. */
+function withoutOverrides(pattern: Pattern, start: Tick, end: Tick): Pattern {
+  if (!pattern.readingOverrides?.length) return pattern;
+  return { ...pattern, readingOverrides: pattern.readingOverrides.filter((o) => o.end <= start || o.start >= end) };
+}
+
+/**
+ * Write down the chord for [start, end) without touching a note: for when the strip says what it
+ * sounds like and you agree.
+ */
+export function labelSpan(lane: Lane, start: Tick, end: Tick, chord: Chord): Lane {
+  return withPattern(lane, (pattern) => {
+    const span: ChordSpan = { id: newId('s'), start, end, chord: toChordRef(chord) };
+    const chordSpans = [...cutSpans(pattern.chordSpans, start, end), span].sort((a, b) => a.start - b.start);
+    return withoutOverrides({ ...pattern, chordSpans }, start, end);
+  });
+}
+
+/** "That's not it" (FR-A9): over [start, end), read `chord` where the app says `instead`. */
+export function overrideReading(lane: Lane, start: Tick, end: Tick, instead: Chord, chord: Chord): Lane {
+  return withPattern(lane, (pattern) => {
+    const kept = withoutOverrides(pattern, start, end).readingOverrides ?? [];
+    return { ...pattern, readingOverrides: [...kept, { start, end, instead: formatChord(instead), chord: toChordRef(chord) }] };
+  });
 }
 
 export function spanAt(lane: Lane, tick: Tick): ChordSpan | undefined {

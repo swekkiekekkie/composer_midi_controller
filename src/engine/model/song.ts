@@ -1,6 +1,7 @@
 /** Creating songs and lanes. */
 
-import { DRUM_ROWS, ACCENT_VELOCITY, NORMAL_VELOCITY } from '../lenses/drums';
+import { hitsOf, tile } from '../generators/rhythm';
+import { DRUM_ROWS, NORMAL_VELOCITY, velocityOf } from '../lenses/drums';
 import { getLens, type Lens } from '../lenses/lenses';
 import { newId } from './ids';
 import { TICKS_PER_BAR, TICKS_PER_STEP, STEPS_PER_BAR, type LoopBars } from './time';
@@ -45,26 +46,23 @@ function freeChannel(song: Song): number {
   return 1;
 }
 
-/** The lens's starting drum pattern, repeated for every bar of the loop. */
+/** The lens's first groove, repeated over the loop. */
 export function lensDrumNotes(lens: Lens, loopBars: LoopBars): Note[] {
-  const notes: Note[] = [];
-  for (const row of DRUM_ROWS) {
-    const steps = lens.groove[row.id]?.[0];
-    if (!steps) continue;
-    for (let bar = 0; bar < loopBars; bar++) {
-      [...steps].forEach((ch, step) => {
-        if (ch === '.') return;
-        notes.push({
-          id: newId('n'),
-          pitch: row.pitch,
-          start: (bar * STEPS_PER_BAR + step) * TICKS_PER_STEP,
-          duration: TICKS_PER_STEP,
-          velocity: ch === 'X' ? ACCENT_VELOCITY : NORMAL_VELOCITY,
-        });
-      });
-    }
-  }
-  return notes;
+  const groove = lens.grooves[0];
+  if (!groove) return [];
+  const total = loopBars * STEPS_PER_BAR;
+  return DRUM_ROWS.flatMap((row) => {
+    const bars = groove.rows[row.id];
+    if (!bars) return [];
+    const { hits, phrase } = hitsOf(bars);
+    return tile(hits, phrase, total).map((h) => ({
+      id: newId('n'),
+      pitch: row.pitch,
+      start: h.step * TICKS_PER_STEP,
+      duration: TICKS_PER_STEP,
+      velocity: velocityOf(h, NORMAL_VELOCITY),
+    }));
+  });
 }
 
 /** A new lane's length: the longest pattern already in the song, or 4 bars. */

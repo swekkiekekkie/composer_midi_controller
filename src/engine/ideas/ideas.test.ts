@@ -1,0 +1,296 @@
+import { describe, expect, it } from 'vitest';
+import { against, euclid, parseSteps, spread, variations } from '../generators/rhythm';
+import { DRUM_ROWS } from '../lenses/drums';
+import { getLens } from '../lenses/lenses';
+import { enterChord } from '../model/chords';
+import { addNote } from '../model/notes';
+import { createLane, createSong } from '../model/song';
+import { TICKS_PER_BAR, TICKS_PER_STEP } from '../model/time';
+import { currentPattern, type Lane, type LaneFunction, type Song } from '../model/types';
+import { formatChord, parseChordSymbol } from '../theory/chord';
+import { fromChordRef } from '../model/chords';
+import { mod12, parseNoteName } from '../theory/pitch';
+import { ideasFor } from './ideas';
+import { chordRuns, guideTones } from './pitches';
+import { wholeLane } from './scope';
+import type { Idea, OpenVariations, Scope } from './types';
+
+const chord = (s: string) => parseChordSymbol(s)!;
+const pitch = (name: string) => DRUM_ROWS.find((r) => r.id === name)!.pitch;
+const notesOf = (lane: Lane) => currentPattern(lane).notes;
+const steps = (lane: Lane, p?: number) =>
+  [...new Set(notesOf(lane).filter((n) => p === undefined || n.pitch === p).map((n) => n.start / TICKS_PER_STEP))].sort((a, b) => a - b);
+
+function emptyLane(song: Song, fn: LaneFunction, bars: 1 | 2 | 4 = 4): Lane {
+  const l = createLane(song, fn, bars);
+  return { ...l, patterns: [{ ...l.patterns[0]!, notes: [] }] };
+}
+
+function songWithChords(lensId: string | null, symbols: string[], more: LaneFunction[] = []): Song {
+  let song = { ...createSong(), lensId };
+  let chords = emptyLane(song, 'chords', symbols.length as 1 | 2 | 4);
+  symbols.forEach((s, bar) => {
+    chords = enterChord(chords, bar * TICKS_PER_BAR, (bar + 1) * TICKS_PER_BAR, chord(s), getLens(lensId).texture);
+  });
+  song = { ...song, lanes: [chords] };
+  for (const fn of more) song = { ...song, lanes: [...song.lanes, emptyLane(song, fn, symbols.length as 1 | 2 | 4)] };
+  return song;
+}
+
+function options(song: Song, lane: Lane, scope: Scope = wholeLane(lane), open: OpenVariations = {}): Map<string, Idea> {
+  return new Map(ideasFor(song, lane.id, scope, open).flatMap((f) => f.ideas).map((i) => [i.id, i]));
+}
+function option(song: Song, lane: Lane, id: string, scope?: Scope, open?: OpenVariations): Idea {
+  const found = options(song, lane, scope, open).get(id);
+  if (!found) throw new Error(`No idea ${id}. There are: ${[...options(song, lane, scope, open).keys()].join(', ')}`);
+  return found;
+}
+
+describe('rhythm', () => {
+  it('parses hits, levels, holds and bass tones', () => {
+    expect(parseSteps('x-.X..g')).toEqual([
+      { step: 0, length: 2, level: 'normal' },
+      { step: 3, length: 1, level: 'accent' },
+      { step: 6, length: 1, level: 'ghost' },
+    ]);
+    expect(parseSteps('R-O5').map((h) => h.tone)).toEqual(['root', 'octave', 'fifth']);
+    expect(parseSteps('')).toEqual([]);
+  });
+
+  it('spreads 3 hits over 8 steps as x..x..x. (R3, S10 step 3)', () => {
+    expect(euclid(3, 8).map((b) => (b ? 'x' : '.')).join('')).toBe('x..x..x.');
+    expect(spread(3, 8, 16, 4).map((h) => h.step)).toEqual([0, 3, 6, 8, 11, 14]);
+  });
+
+  it('doubles, fills the gaps of, and answers another lane (R10, S4 step 7)', () => {
+    expect(against([4, 12], 16, 'double')).toEqual([4, 12]);
+    expect(against([0, 4, 8, 12], 16, 'fill')).toEqual([2, 6, 10, 14]);
+    expect(against([4, 12], 16, 'answer')).toEqual([6, 14]);
+  });
+
+  it('varies a rhythm by one hit at a time, never the first', () => {
+    const base = parseSteps('x..x..x..x..x.x.');
+    const all = variations(base, 16);
+    expect(all.length).toBeGreaterThan(5);
+    for (const v of all) {
+      expect(v.hits.some((h) => h.step === 0)).toBe(true);
+      const before = new Set(base.map((h) => h.step));
+      const after = new Set(v.hits.map((h) => h.step));
+      const changed = [...before].filter((s) => !after.has(s)).length + [...after].filter((s) => !before.has(s)).length;
+      expect(changed).toBeGreaterThan(0);
+      expect(changed).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
+describe('every idea', () => {
+  const songs: [string, Song][] = [null, 'house', 'deep-house', 'garage-house', 'soulful-house', 'jazzy-house', 'techno', 'breakbeat', 'jazz-old', 'jazz-modern'].map((lens) => {
+    const base = songWithChords(lens, ['Am9', 'Dm7'], ['bass', 'lead']);
+    const drums = createLane(base, 'drums', 2);
+    return [lens ?? 'no lens', { ...base, lanes: [...base.lanes, drums] }];
+  });
+
+  it.each(songs)('in %s stays inside the pattern, is deterministic, and leaves other lanes out of it', (_, song) => {
+    for (const lane of song.lanes) {
+      const families = ideasFor(song, lane.id, wholeLane(lane), {});
+      const again = ideasFor(song, lane.id, wholeLane(lane), {});
+      expect(families.length).toBeGreaterThan(0);
+      const ids = families.flatMap((f) => f.ideas.map((i) => i.id));
+      expect(new Set(ids).size).toBe(ids.length);
+      const shape = (i: Idea) => notesOf(i.lane).map((n) => [n.pitch, n.start, n.duration, n.velocity].join());
+      families.forEach((f, a) =>
+        f.ideas.forEach((i, b) => {
+          expect(shape(i)).toEqual(shape(again[a]!.ideas[b]!));
+          expect(i.lane.id).toBe(lane.id);
+          for (const n of notesOf(i.lane)) {
+            expect(n.start).toBeGreaterThanOrEqual(0);
+            expect(n.start + n.duration).toBeLessThanOrEqual(2 * TICKS_PER_BAR);
+            expect(n.duration).toBeGreaterThan(0);
+          }
+        }),
+      );
+    }
+  });
+
+  it.each(songs)('in %s changes nothing outside the selected bar', (_, song) => {
+    const scope = { start: TICKS_PER_BAR, end: 2 * TICKS_PER_BAR };
+    for (const lane of song.lanes) {
+      const before = notesOf(lane).filter((n) => n.start < TICKS_PER_BAR).map((n) => `${n.pitch}:${n.start}:${n.duration}`).sort();
+      for (const i of options(song, lane, scope).values()) {
+        expect(notesOf(i.lane).filter((n) => n.start < TICKS_PER_BAR).map((n) => `${n.pitch}:${n.start}:${n.duration}`).sort()).toEqual(before);
+      }
+    }
+  });
+});
+
+describe('drum ideas', () => {
+  const song = { ...createSong(), lensId: 'house' };
+  const drums = createLane(song, 'drums', 2);
+  const s = { ...song, lanes: [drums] };
+
+  it('a new lane starts on the first groove, and the list says so', () => {
+    expect(option(s, drums, 'groove:core').current).toBe(true);
+    expect(option(s, drums, 'groove:chicago').current).toBe(false);
+  });
+
+  it('"More like this" keeps the kick, clap and offbeat hat (F6)', () => {
+    const open = { 'groove:skipping-hat': 9 };
+    const found = [...options(s, drums, undefined, open).values()].filter((i) => i.variation);
+    expect(found.length).toBeGreaterThanOrEqual(6);
+    for (const i of found)
+      for (const row of ['kick', 'clap', 'openHat']) expect(steps(i.lane, pitch(row))).toEqual(steps(option(s, drums, 'groove:skipping-hat').lane, pitch(row)));
+  });
+
+  it('with a row selected, only that row changes (what locks were for, S4)', () => {
+    const scope = { ...wholeLane(drums), rows: [pitch('closedHat')] };
+    const found = options(s, drums, scope);
+    expect(found.size).toBeGreaterThan(2);
+    for (const i of found.values()) {
+      expect(steps(i.lane, pitch('kick'))).toEqual(steps(drums, pitch('kick')));
+      expect(steps(i.lane, pitch('clap'))).toEqual(steps(drums, pitch('clap')));
+    }
+  });
+
+  it('changes something at the end of every 2nd bar, and says when there are too few bars (R11)', () => {
+    const small = option(s, drums, 'every:2');
+    expect(small.unavailable).toBeUndefined();
+    expect(steps(small.lane, pitch('snare'))).toEqual([31]);
+    expect(option(s, drums, 'every:2-4').unavailable).toMatch(/4 bars/);
+  });
+});
+
+describe('chord ideas', () => {
+  it('keep each chord’s pitches and labels (P2)', () => {
+    const song = songWithChords('deep-house', ['Am9', 'Gm9']);
+    const lane = song.lanes[0]!;
+    const pitchesIn = (l: Lane, bar: number) => new Set(notesOf(l).filter((n) => Math.floor(n.start / TICKS_PER_BAR) === bar).map((n) => n.pitch));
+    for (const [id, i] of options(song, lane)) {
+      if (!id.startsWith('stabs:')) continue;
+      for (const bar of [0, 1]) for (const p of pitchesIn(i.lane, bar)) expect(pitchesIn(lane, bar).has(p)).toBe(true);
+      expect(currentPattern(i.lane).chordSpans).toEqual(currentPattern(lane).chordSpans);
+    }
+  });
+
+  it('a push moves each change early, with the new chord’s notes', () => {
+    const song = songWithChords('house', ['Am', 'Dm']);
+    const lane = song.lanes[0]!;
+    const pushed = option(song, lane, 'push:8').lane;
+    expect(steps(pushed)).toEqual([0, 14]);
+    expect(notesOf(pushed).filter((n) => n.start > 0).map((n) => mod12(n.pitch)).sort((a, b) => a - b)).toEqual([2, 5, 9]);
+    // The next rhythm still gives the pushed stab's notes to the second chord.
+    const again = option({ ...song, lanes: [pushed] }, pushed, 'stabs:held').lane;
+    expect(notesOf(again).filter((n) => n.start === TICKS_PER_BAR).map((n) => mod12(n.pitch)).sort((a, b) => a - b)).toEqual([2, 5, 9]);
+  });
+
+  it('play a placeholder chord when there are none, and say so (S4 step 7)', () => {
+    const song = { ...createSong(), lensId: 'house' };
+    const lane = emptyLane(song, 'chords', 1);
+    const i = option({ ...song, lanes: [lane] }, lane, 'stabs:threes');
+    for (const n of notesOf(i.lane)) expect([0, 3, 7, 10]).toContain(mod12(n.pitch));
+    expect(i.hint).toMatch(/placeholder Cm7/);
+  });
+
+  it('offer chords to start from in the song’s key', () => {
+    const song: Song = { ...createSong(), lensId: 'house', key: { tonic: parseNoteName('E')!.note, mode: 'minor' } };
+    const lane = emptyLane(song, 'chords', 2);
+    const i = option({ ...song, lanes: [lane] }, lane, 'vamp:two-minor');
+    expect(currentPattern(i.lane).chordSpans.map((c) => formatChord(fromChordRef(c.chord)))).toEqual(['Em7', 'Am7']);
+    expect(options({ ...song, lanes: [lane] }, lane).has('vamp:two-major')).toBe(false);
+  });
+
+  it('slide one exact shape where the source does', () => {
+    const song: Song = { ...createSong(), lensId: 'deep-house' };
+    const lane = emptyLane(song, 'chords', 2);
+    const i = option({ ...song, lanes: [lane] }, lane, 'vamp:slide-down');
+    const shape = (at: number) => {
+      const p = notesOf(i.lane).filter((n) => n.start === at).map((n) => n.pitch).sort((a, b) => a - b);
+      return p.map((x) => x - p[0]!);
+    };
+    expect(shape(TICKS_PER_BAR)).toEqual(shape(0));
+    expect(shape(1.5 * TICKS_PER_BAR)).toEqual(shape(0));
+  });
+
+  it('answer the clap (S4 step 7)', () => {
+    const song = { ...createSong(), lensId: 'house' };
+    const drums = createLane(song, 'drums', 1);
+    const chords = emptyLane(song, 'chords', 1);
+    const i = option({ ...song, lanes: [drums, chords] }, chords, `answer:${drums.id}`);
+    expect(steps(i.lane)).toEqual([6, 14]);
+    expect(i.against?.laneId).toBe(drums.id);
+  });
+});
+
+describe('bass ideas', () => {
+  it('play tones of the chord under each hit (S1 step 6)', () => {
+    const song = songWithChords('deep-house', ['Am9', 'Gm9'], ['bass']);
+    const bass = song.lanes[1]!;
+    for (const [id, i] of options(song, bass)) {
+      if (i.unavailable || !id.startsWith('bass:')) continue;
+      for (const n of notesOf(i.lane)) expect(n.start < TICKS_PER_BAR ? [9, 0, 4, 7] : [7, 10, 2, 5]).toContain(mod12(n.pitch));
+    }
+  });
+
+  it('spread 3 hits over 8 steps on F (S10 step 3)', () => {
+    const song = songWithChords('techno', ['Fm7'], ['bass']);
+    const i = option(song, song.lanes[1]!, 'spread:3-8');
+    expect(steps(i.lane)).toEqual([0, 3, 6, 8, 11, 14]);
+    for (const n of notesOf(i.lane)) expect(n.pitch).toBe(41);
+  });
+
+  it('fill the gaps of the stabs, stopping before the next (S1 step 6)', () => {
+    let song: Song = { ...createSong(), lensId: 'deep-house' };
+    let chords = emptyLane(song, 'chords', 1);
+    for (const st of [2, 6, 10, 14]) for (const p of [60, 64, 67, 71]) chords = addNote(chords, { pitch: p, start: st * TICKS_PER_STEP, duration: 2 * TICKS_PER_STEP, velocity: 90 }).lane;
+    chords = enterChord(chords, 0, TICKS_PER_BAR, chord('Am9'), getLens('deep-house').texture);
+    song = { ...song, lanes: [chords] };
+    const bass = emptyLane(song, 'bass', 1);
+    const i = option({ ...song, lanes: [chords, bass] }, bass, `fill:${chords.id}`);
+    for (const n of notesOf(i.lane)) {
+      expect([2, 6, 10, 14]).not.toContain(n.start / TICKS_PER_STEP);
+      expect(mod12(n.pitch)).toBe(9);
+      expect(n.duration).toBeLessThanOrEqual(2 * TICKS_PER_STEP);
+    }
+  });
+
+  it('gives one held root per chord, and can move your own rhythm onto the roots', () => {
+    const song = songWithChords('jazz-old', ['C6', 'A7', 'Dm7', 'G7'], ['bass']);
+    const bass = song.lanes[1]!;
+    expect(notesOf(option(song, bass, 'roots:held').lane).map((n) => mod12(n.pitch))).toEqual([0, 9, 2, 7]);
+    let own = bass;
+    for (const st of [0, 6, 18]) own = addNote(own, { pitch: 40, start: st * TICKS_PER_STEP, duration: 24, velocity: 90 }).lane;
+    const moved = option({ ...song, lanes: [song.lanes[0]!, own] }, own, 'roots:move').lane;
+    expect(steps(moved)).toEqual([0, 6, 18]);
+    expect(notesOf(moved).map((n) => mod12(n.pitch))).toEqual([0, 0, 9]);
+  });
+});
+
+describe('lead ideas (FR-T5, M9)', () => {
+  it('3rds give E | C♯ | F | B over C6 A7 Dm7 G7 (S9 step 2)', () => {
+    const song = songWithChords('jazz-old', ['C6', 'A7', 'Dm7', 'G7'], ['lead']);
+    const notes = notesOf(option(song, song.lanes[1]!, 'skeleton:thirds').lane).sort((a, b) => a.start - b.start);
+    expect(notes.map((n) => mod12(n.pitch))).toEqual([4, 1, 5, 11]);
+    expect(notes.every((n) => n.duration === TICKS_PER_BAR)).toBe(true);
+    for (let i = 1; i < notes.length; i++) expect(Math.abs(notes[i]!.pitch - notes[i - 1]!.pitch)).toBeLessThanOrEqual(6);
+  });
+
+  it('say why there is nothing to build on without chords', () => {
+    const song = createSong();
+    const lead = emptyLane(song, 'lead', 1);
+    expect(option({ ...song, lanes: [lead] }, lead, 'skeleton:thirds').unavailable).toMatch(/no chords/);
+  });
+
+  it('merge bars that keep the same chord, and pick the 3rd first, then the 7th', () => {
+    const song = songWithChords('techno', ['Fm7', 'Fm7'], ['lead']);
+    expect(chordRuns(song, song.lanes[1]!.id)).toHaveLength(1);
+    expect(guideTones(chord('G7'))).toEqual([11, 5]);
+    expect(guideTones(chord('Csus4'))).toEqual([5]);
+  });
+
+  it('offer to fix a clash first (FR-A5, S9)', () => {
+    const song = songWithChords('jazz-old', ['Fm7'], ['lead']);
+    const lead = addNote(song.lanes[1]!, { pitch: 64, start: 0, duration: 96, velocity: 90 }).lane;
+    const s = { ...song, lanes: [song.lanes[0]!, lead] };
+    expect(ideasFor(s, lead.id, wholeLane(lead))[0]!.id).toBe('fix');
+    expect(notesOf(option(s, lead, 'fix:nearest').lane).map((n) => n.pitch)).toEqual([63]);
+  });
+});

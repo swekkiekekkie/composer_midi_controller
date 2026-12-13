@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { getLens } from '../lenses/lenses';
-import { enterChord } from '../model/chords';
 import { addNote } from '../model/notes';
 import { createLane, createSong } from '../model/song';
 import { TICKS_PER_BAR } from '../model/time';
 import { currentPattern, type Lane } from '../model/types';
 import { parseChordSymbol, type Chord } from '../theory/chord';
-import { applyAnalysedChord, moveToChordTones, nearestChordTone } from './apply';
+import { moveToChordTones, nearestChordTone } from './clashes';
 import { laneFits, pitchFit } from './fit';
 import type { HarmonySpan } from './harmony';
 
@@ -62,32 +60,12 @@ describe('note fit', () => {
   });
 });
 
-describe('editing through the analysed chords lane', () => {
-  const texture = getLens('jazz-old').texture;
-
-  it('re-voices chosen chords lanes and marks clashes in other chosen lanes, keeping their pitches (S9)', () => {
-    let chords = createLane(createSong(), 'chords', 4);
-    chords = enterChord(chords, 2 * TICKS_PER_BAR, 3 * TICKS_PER_BAR, chord('Dm7'), texture);
-    const bar3 = 2 * TICKS_PER_BAR;
-    const lead = leadWith([
-      [67, bar3],
-      [64, bar3 + 96],
-      [65, bar3 + 192],
-    ]);
-    const bass = leadWith([[62, bar3]]);
-    const result = applyAnalysedChord([chords, lead, bass], [chords.id, lead.id], bar3, bar3 + TICKS_PER_BAR, chord('Fm7'), texture);
-
-    expect(result.changed.map((l) => l.id)).toEqual([chords.id]);
-    expect(currentPattern(result.changed[0]!).chordSpans.map((s) => s.chord.qualityId)).toContain('m7');
-    const e = currentPattern(lead).notes.find((n) => n.pitch === 64)!;
-    expect(result.clashes).toEqual([{ laneId: lead.id, noteIds: [e.id] }]);
-  });
-
-  it('moves clashing notes to the nearest chord tone, preferring below on a tie', () => {
+describe('moving a clash', () => {
+  it('goes to the nearest chord tone, below on a tie', () => {
     expect(nearestChordTone(64, chord('Fm7'))).toBe(63); // E → E♭
     expect(nearestChordTone(62, chord('C'))).toBe(60); // D → C (tie with E)
     const lead = leadWith([[64, 0]]);
-    const moved = moveToChordTones(lead, [currentPattern(lead).notes[0]!.id], chord('Fm7'));
+    const moved = moveToChordTones(lead, [{ noteId: currentPattern(lead).notes[0]!.id, chord: chord('Fm7') }]);
     expect(currentPattern(moved).notes[0]!.pitch).toBe(63);
   });
 });

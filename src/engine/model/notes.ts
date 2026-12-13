@@ -3,7 +3,7 @@
  * one; nothing is mutated, so the store can keep old lanes for undo.
  */
 
-import { ACCENT_VELOCITY, NORMAL_VELOCITY } from '../lenses/drums';
+import { ACCENT_VELOCITY, GHOST_VELOCITY, hitLevel, NORMAL_VELOCITY } from '../lenses/drums';
 import { newId } from './ids';
 import { octaveShiftInto } from './registers';
 import { loopTicks, type LoopBars, type Tick } from './time';
@@ -93,6 +93,7 @@ export function doublePattern(lane: Lane): Lane {
     lengthBars: (p.lengthBars * 2) as LoopBars,
     notes: [...notes, ...notes.map((n) => ({ ...n, id: newId('n'), start: n.start + length }))],
     chordSpans: [...spans, ...spans.map((s) => ({ ...s, id: newId('s'), start: s.start + length, end: s.end + length }))],
+    ...(p.readingOverrides ? { readingOverrides: p.readingOverrides.filter((o) => o.end <= length).flatMap((o) => [o, { ...o, start: o.start + length, end: o.end + length }]) } : {}),
   }));
 }
 
@@ -146,44 +147,19 @@ export function pasteNotes(lane: Lane, copied: CopiedNotes, at: Tick, loopLength
 }
 
 /**
- * A click on a drum step. Without `accent`, it adds a normal hit or removes the hit. With
- * `accent`, it adds an accented hit or switches an existing hit between normal and accented.
+ * A click on a drum step. Without `level`, it adds a normal hit or removes the hit. With it, it
+ * adds an accented hit, or changes how loud the hit is: normal, accented, quiet, normal.
  */
-export function toggleHit(lane: Lane, pitch: number, start: Tick, duration: Tick, accent: boolean): Lane {
+export function toggleHit(lane: Lane, pitch: number, start: Tick, duration: Tick, level: boolean): Lane {
   const existing = currentPattern(lane).notes.find((n) => n.pitch === pitch && n.start === start);
   if (!existing) {
-    return addNote(lane, { pitch, start, duration, velocity: accent ? ACCENT_VELOCITY : NORMAL_VELOCITY }).lane;
+    return addNote(lane, { pitch, start, duration, velocity: level ? ACCENT_VELOCITY : NORMAL_VELOCITY }).lane;
   }
-  if (!accent) return deleteNotes(lane, [existing.id]);
-  const velocity = existing.velocity >= ACCENT_VELOCITY ? NORMAL_VELOCITY : ACCENT_VELOCITY;
-  return updateNotes(lane, (n) => ({ ...n, velocity }), [existing.id]);
+  if (!level) return deleteNotes(lane, [existing.id]);
+  return updateNotes(lane, (n) => ({ ...n, velocity: nextLevel(n.velocity) }), [existing.id]);
 }
 
-/**
- * Lock or unlock notes for re-rolls (FR-T2). If any of them is unlocked, all get locked;
- * otherwise all get unlocked.
- */
-export function toggleLock(lane: Lane, ids: Iterable<Id>): Lane {
-  const target = new Set(ids);
-  const lock = currentPattern(lane).notes.some((n) => target.has(n.id) && !n.locked);
-  return updateNotes(
-    lane,
-    (n) => {
-      if (lock) return { ...n, locked: true };
-      const unlocked = { ...n };
-      delete unlocked.locked;
-      return unlocked;
-    },
-    target,
-  );
-}
-
-/** Lock or unlock a drum row: a re-roll then keeps its hits and rests (S4, step 4). */
-export function toggleRowLock(lane: Lane, pitch: number): Lane {
-  return withPattern(lane, (p) => {
-    const rows = new Set(p.lockedRows ?? []);
-    if (rows.has(pitch)) rows.delete(pitch);
-    else rows.add(pitch);
-    return { ...p, lockedRows: [...rows].sort((a, b) => a - b) };
-  });
+export function nextLevel(velocity: number): number {
+  const level = hitLevel(velocity);
+  return level === 'normal' ? ACCENT_VELOCITY : level === 'accent' ? GHOST_VELOCITY : NORMAL_VELOCITY;
 }
