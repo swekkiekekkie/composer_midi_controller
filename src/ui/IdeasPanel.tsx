@@ -20,6 +20,9 @@ import { getLens } from '../engine/lenses/lenses';
 import { coversRange } from '../engine/model/ranges';
 import { currentPattern, patternTicks, type Id, type Lane } from '../engine/model/types';
 import { getAppStore, useApp } from '../state/store';
+import { genreForLens } from '../teach/genres';
+import { Explained } from './Explained';
+import { openReader } from './lookup';
 import { isTyping } from './typing';
 import { spreadOverColumns } from './columns';
 import { beatsLabel } from './positions';
@@ -194,13 +197,20 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
             {active.current && (
               <strong className="ideas-warning">No change here{active.unavailable ? `: ${active.unavailable}` : ': what you selected already sounds like this.'}</strong>
             )}
-            <span>{active.hint}</span>
+            <span>
+              <Explained text={active.hint} />
+            </span>
             {active.from && <span className="ideas-from">From {active.from}.</span>}
             {active.heard && <span className="ideas-from">Hear it in {active.heard}.</span>}
           </>
         ) : (
           <span>
-            <b>{lens.name}.</b> {lens.about}
+            <b>{lens.name}.</b> <Explained text={lens.about} />
+            {genreForLens(song.lensId) && (
+              <button className="quiet ideas-read" onClick={() => openReader('genres', genreForLens(song.lensId)!.id)}>
+                Read more
+              </button>
+            )}
           </span>
         )}
         {nothing && !active && <span className="ideas-from">Nothing in the list would change what you selected.</span>}
@@ -225,7 +235,9 @@ function FeelLine({ own }: { own?: number | undefined }) {
   const percent = (amount: number) => `${Math.round(amount * 100)}%`;
   return (
     <div className="feel-line" role="group" aria-label="Tempo and swing">
-      <span>{feel.text}</span>
+      <span>
+        <Explained text={feel.text} />
+      </span>
       {own !== undefined && (
         <button
           aria-pressed={song.swing.amount === own && song.swing.grid === 16}

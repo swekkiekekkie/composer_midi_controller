@@ -13,6 +13,7 @@ import { LENSES } from '../engine/lenses/lenses';
 import { parseNoteName } from '../engine/theory/pitch';
 import type { Mode } from '../engine/theory/key';
 import { getAppStore, useApp } from '../state/store';
+import { closeReader, openReader, useLookup } from './lookup';
 import { MoreMenu } from './MoreMenu';
 import { SongMenu } from './SongMenu';
 import type { ReactNode } from 'react';
@@ -94,6 +95,7 @@ export function TopBar() {
   const playing = useTransport((s) => s.playing);
   const song = useApp((s) => s.song);
   const view = useApp((s) => s.view);
+  const reading = useLookup((s) => s.reader !== null);
   const actions = getAppStore().getState();
 
   return (
@@ -117,6 +119,9 @@ export function TopBar() {
           </button>
         </div>
         <ViewMenu />
+        <button className="more-button" aria-label="Words and genres" title="What the words mean, and what makes a genre" aria-expanded={reading} onClick={() => (reading ? closeReader() : openReader('genres'))}>
+          ?
+        </button>
       </div>
 
       <div className="settings">

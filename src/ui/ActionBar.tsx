@@ -23,6 +23,7 @@ import { currentPattern, patternTicks, type Lane } from '../engine/model/types';
 import { formatChord, parseChordSymbol, type Chord } from '../engine/theory/chord';
 import { useHarmony } from '../state/harmony';
 import { getAppStore, useApp, type Selection } from '../state/store';
+import { Explained } from './Explained';
 import { IdeasPanel } from './IdeasPanel';
 import { beatsLabel } from './positions';
 
@@ -187,7 +188,7 @@ function NoteFit({ lane, noteIds }: { lane: Lane; noteIds: string[] }) {
   return (
     <span className="note-fit">
       <i className={`swatch ${fit}`} />
-      {name}: the {role} of {formatChord(chord)}, {FIT_WORDS[fit]}
+      <Explained text={`${name}: the ${role} of ${formatChord(chord)}, ${FIT_WORDS[fit]}`} />
     </span>
   );
 }

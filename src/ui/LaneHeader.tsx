@@ -210,14 +210,16 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
                 Clone
               </button>
             </div>
-            <PatternPicker
-              lane={lane}
-              playing={lane.resting ? null : lane.currentPatternId}
-              waiting={waiting}
-              label={`${lane.name} patterns`}
-              rest={false}
-              onPick={(id) => actions.choosePattern(lane.id, id)}
-            />
+            {(lane.patterns.length > 1 || lane.resting) && (
+              <PatternPicker
+                lane={lane}
+                playing={lane.resting ? null : lane.currentPatternId}
+                waiting={waiting}
+                label={`${lane.name} patterns`}
+                rest={false}
+                onPick={(id) => actions.choosePattern(lane.id, id)}
+              />
+            )}
           </div>
           {lane.resting && <p className="lane-rests">Rests in this scene, so you don’t hear it. Pick a pattern to play it.</p>}
           <div className="mini-field">
