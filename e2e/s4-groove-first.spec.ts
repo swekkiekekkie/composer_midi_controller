@@ -3,10 +3,11 @@ import { addLane, drumHits, drumRow, freshStart, ideasPanel, keepIdea, openIdeas
 import { stepRecorder } from './steps.ts';
 
 /**
- * S4, groove-first breakbeat (04). Covers steps 1, 3, 4 and 7: the breakbeat lens, walking through
- * drum ideas (the backbeat is an anchor, so variations leave it alone), changing only the kick row,
- * and a chord-stab lane that answers the snare with a placeholder chord. Step 2 (the curve) and
- * fills for breakbeat come later.
+ * S4, groove-first breakbeat (04). Covers steps 1 and 3 to 7: the breakbeat lens, walking through
+ * drum ideas (the backbeat is an anchor, so variations leave it alone), changing only the kick row, a soft snare
+ * added by a move, a fill,
+ * and a chord-stab lane that answers the snare with a placeholder chord. Step 2 (the curve)
+ * comes later.
  */
 test('S4: groove-first breakbeat', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's4-groove-first');
@@ -44,6 +45,24 @@ test('S4: groove-first breakbeat', async ({ page }, testInfo) => {
   expect(await drumRow(page, 'Kick')).toEqual([1, 8, 11, 17, 24, 27]);
   expect(await drumRow(page, 'Closed hat')).toEqual(hats);
   expect(await drumRow(page, 'Snare')).toEqual(snare);
+
+  // Step 5: quiet snares, added to the beat you have. Nothing else changes.
+  const ghosts = (await drumHits(page)).length;
+  await page.keyboard.press('Escape');
+  await openIdeas(page, 'Drums');
+  await ideasPanel(page).getByRole('button', { name: 'Change what’s there' }).click();
+  await step('what-you-can-do-with-a-beat');
+  await pickIdea(page, 'The same beat, played differently', 'Softer hats in the gaps');
+  await keepIdea(page);
+  expect((await drumHits(page)).length).toBeGreaterThan(ghosts);
+  expect(await drumRow(page, 'Snare')).toEqual(snare);
+
+  // Step 6: something else at the end.
+  await openIdeas(page, 'Drums');
+  await ideasPanel(page).getByRole('button', { name: 'New', exact: true }).click();
+  await ideasPanel(page).getByRole('group', { name: 'At the end' }).locator('.idea').first().click();
+  await step('fill-at-the-end');
+  await keepIdea(page);
 
   // Step 7: a chord-stab lane that answers the snare. There are no chords yet, so it plays a
   // placeholder chord, and says so.

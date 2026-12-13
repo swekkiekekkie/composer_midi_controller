@@ -3,12 +3,13 @@ import { addLane, drumHits, enterChord, focusLane, freshStart, ideasPanel, keepI
 import { stepRecorder } from './steps.ts';
 
 /**
- * S8, changing your mind all evening (04). Covers steps 1, 3, 4 and 6: a house loop, walking through
+ * S8, changing your mind all evening (04). Covers steps 1 to 4 and 6: a house loop, two
+ * endings tried in bar 4 and the first one kept, walking through
  * drum ideas and going back to the second one (it's still in the list, under the same name), and
- * undo in the drums taking back the drum change, not the chord typed before it (F17). Step 2's
- * moves come with M5, so D♭7 is typed here; step 6's clone holds another ending, typed.
+ * undo in the drums taking back the drum change, not the chord typed before it (F17). Step 6's
+ * clone gets the other ending.
  */
-test('S8: changing your mind all evening (steps 1, 3, 4, 6)', async ({ page }, testInfo) => {
+test('S8: changing your mind all evening (steps 1–4, 6)', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's8-changing-your-mind');
   await freshStart(page);
 
@@ -17,9 +18,18 @@ test('S8: changing your mind all evening (steps 1, 3, 4, 6)', async ({ page }, t
   await addLane(page, 'Drums');
   await addLane(page, 'Chords');
   for (const [bar, symbol] of ['C', 'Am', 'Dm', 'G'].entries()) await enterChord(page, bar * 4, bar * 4 + 4, 16, symbol);
-  // Step 2, typed for now: D♭7 in bar 4.
-  await enterChord(page, 12, 16, 16, 'D♭7');
+  // Step 2: another chord than the G in bar 4. Nothing changes until you keep it.
   const chords = page.locator('[data-strip="Chords"] .strip-span');
+  await chords.nth(3).click();
+  await page.getByRole('button', { name: 'Why?' }).click();
+  await expect(page.getByRole('status', { name: 'Why G' })).toContainText('as far from home as it gets');
+  await step('why-g');
+  await page.getByRole('button', { name: 'Ideas', exact: true }).click();
+  await pickIdea(page, 'Lead into the next chord', 'Side door: Fm7 B♭7');
+  await pickIdea(page, 'Play another chord here', 'Slide instead: D♭7');
+  await step('slide-instead');
+  await keepIdea(page);
+  await page.keyboard.press('Escape');
   await expect(chords).toHaveText(['C', 'Am', 'Dm', 'D♭7']);
   await step('house-loop');
 
@@ -64,12 +74,15 @@ test('S8: changing your mind all evening (steps 1, 3, 4, 6)', async ({ page }, t
   // Step 6: clone before anything risky. The clone gets the other ending, and you swap between them.
   await focusLane(page, 'Chords');
   await page.getByRole('button', { name: 'Clone pattern 1 of Chords' }).click();
-  await enterChord(page, 12, 14, 16, 'Fm7');
-  await enterChord(page, 14, 16, 16, 'B♭7');
-  await expect(chords).toHaveText(['C', 'Am', 'Dm', 'Fm7', 'B♭7']);
+  await chords.nth(2).click();
+  await chords.nth(3).click({ modifiers: ['Shift'] });
+  await page.keyboard.press('i');
+  await pickIdea(page, 'Another way to C', 'By the side door: Fm7 B♭7');
+  await keepIdea(page);
+  await expect(chords).toHaveText(['C', 'Am', 'Fm7', 'B♭7']);
   await step('other-ending-on-a-clone');
   await page.getByRole('button', { name: 'Chords pattern 1' }).click();
   await expect(chords).toHaveText(['C', 'Am', 'Dm', 'D♭7']);
   await page.getByRole('button', { name: 'Chords pattern 2' }).click();
-  await expect(chords).toHaveText(['C', 'Am', 'Dm', 'Fm7', 'B♭7']);
+  await expect(chords).toHaveText(['C', 'Am', 'Fm7', 'B♭7']);
 });

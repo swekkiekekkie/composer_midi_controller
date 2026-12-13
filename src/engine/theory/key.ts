@@ -6,7 +6,7 @@
  */
 
 import type { Chord } from './chord';
-import { letterIndex, mod12, pitchClassOf, type SpelledNote } from './pitch';
+import { letterIndex, mod12, pitchClassOf, type SpelledNote, type PitchClass } from './pitch';
 
 export type Mode = 'major' | 'minor';
 
@@ -20,6 +20,11 @@ const SCALE_SEMITONES: Record<Mode, number[]> = {
   // Natural minor. Raised 6th and 7th show up as ♯ or ♮ degrees in numerals.
   minor: [0, 2, 3, 5, 7, 8, 10],
 };
+
+/** The seven pitch classes of a key, natural minor for minor keys, from the tonic up. */
+export function scaleOf(key: Key): PitchClass[] {
+  return SCALE_SEMITONES[key.mode].map((s) => mod12(pitchClassOf(key.tonic) + s));
+}
 
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 

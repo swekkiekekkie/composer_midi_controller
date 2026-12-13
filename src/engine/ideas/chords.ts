@@ -6,16 +6,19 @@
 
 import { strength, type Hit } from '../generators/rhythm';
 import { velocityOf } from '../lenses/drums';
-import { enterChord, fromChordRef } from '../model/chords';
+import { enterChord, fromChordRef, spanOfStab as spanOf } from '../model/chords';
 import { clipRanges, rangeAt } from '../model/ranges';
 import { TICKS_PER_BEAT, TICKS_PER_STEP, type Tick } from '../model/time';
 import { currentPattern, patternTicks, type ChordSpan, type Lane, type Note } from '../model/types';
-import { chordPitchClasses, formatChord, getQuality, type Chord } from '../theory/chord';
-import { formatNote, mod12, parseNoteName, pitchClassOf, transposeSpelled, type Midi } from '../theory/pitch';
+import { formatChord, getQuality, type Chord } from '../theory/chord';
+import { degreeOf } from '../theory/degrees';
+import { formatNote, mod12, parseNoteName, pitchClassOf, type Midi } from '../theory/pitch';
 import type { Key } from '../theory/key';
 import { voiceChord } from '../voicing/voicing';
+import type { Why } from '../moves/why';
 import type { Vamp } from '../lenses/types';
 import { againstIdeas, idea, lensFamilies, origin, otherLanes, type Context } from './build';
+import { chordMoveIdeas } from './chordMoves';
 import { chordRuns, placeholderChord } from './pitches';
 import { comingSpan, hitsInScope, notesInScope, replaceInScope, touchesScope, type NewNote } from './scope';
 import type { Idea, IdeaFamily } from './types';
@@ -33,21 +36,7 @@ function stabsIn(notes: Note[]): Stab[] {
   return [...stabs].map(([start, stab]) => ({ start, notes: stab }));
 }
 
-/**
- * The chord span a stab belongs to: the one it starts in, or the next one when it's a push: just
- * ahead of a change, and made of the next chord's notes rather than this one's (R1).
- */
-function spanOfStab(stab: Stab, spans: ChordSpan[], length: Tick): ChordSpan | undefined {
-  const own = spans.find((s) => s.start <= stab.start && stab.start < s.end);
-  const next = comingSpan(spans, stab.start, length);
-  if (!next) return own;
-  const inside = (s: ChordSpan | undefined) => {
-    if (!s) return 0;
-    const tones = chordPitchClasses(fromChordRef(s.chord));
-    return stab.notes.filter((n) => tones.has(mod12(n.pitch))).length;
-  };
-  return inside(next) > inside(own) ? next : own;
-}
+const spanOfStab = (stab: Stab, spans: ChordSpan[], length: Tick) => spanOf(stab.start, stab.notes.map((n) => n.pitch), spans, length);
 
 function applyRhythm(ctx: Context, all: Hit[]): Lane {
   const pattern = currentPattern(ctx.lane);
@@ -69,6 +58,12 @@ function applyRhythm(ctx: Context, all: Hit[]): Lane {
   return replaceInScope(ctx.lane, ctx.scope, added, true);
 }
 
+const PUSH_WHY: Why = {
+  why: 'You expect the new chord on the beat. When it’s there already, the music leans forward, and the beat itself stays open.',
+  when: 'On one or two changes, often the last one of the loop.',
+  careful: 'Early everywhere is just on time again. If the bass stays on the beat, you briefly hear two chords at once. That can be nice or messy.',
+};
+
 /** Fewer, held and pushed versions of the rhythm that's there. */
 function ownRhythm(ctx: Context): IdeaFamily[] {
   const stabs = stabsIn(notesInScope(ctx.lane, ctx.scope));
@@ -80,6 +75,8 @@ function ownRhythm(ctx: Context): IdeaFamily[] {
       ctx.scope,
       chosen.flatMap((s) => s.notes.map(({ pitch, start, duration: d, velocity }) => ({ pitch, start, velocity, duration: duration ? duration(s) : d }))),
     );
+
+  const keepNotes = (added: NewNote[][]) => replaceInScope(ctx.lane, ctx.scope, added.flat());
 
   const simpler: Idea[] = [];
   // One held block per chord: a new one wherever the notes or the typed chord change.
@@ -120,11 +117,30 @@ function ownRhythm(ctx: Context): IdeaFamily[] {
       return s.notes.map((n) => ({ pitch: n.pitch, velocity: n.velocity, start, duration: Math.min(limit, n.duration + (arrives ? shift : 0)) }));
     });
     const lane = replaceInScope(ctx.lane, ctx.scope, moved);
-    return idea(ctx, { id, name, hint, lane, ...(arrivals.length === 0 ? { unavailable: 'No chord changes on a beat in what you selected.' } : {}) });
+    return idea(ctx, { id, name, hint, lane, why: PUSH_WHY, ...(arrivals.length === 0 ? { unavailable: 'No chord changes on a beat in what you selected.' } : {}) });
+  };
+  /** The last stab before a change already plays the next chord. Nothing moves in time. */
+  const lastStabs = (): Idea => {
+    const length = patternTicks(currentPattern(ctx.lane));
+    const every = stabsIn(currentPattern(ctx.lane).notes).filter((s) => s.start < length);
+    const arriving = new Map<Stab, Stab>();
+    every.forEach((s, i) => {
+      const next = every[(i + 1) % every.length]!;
+      const change = comingSpan(spans, s.start, length);
+      const early = spanOfStab(s, spans, length) === change;
+      if (change && !early && s !== next && next.start !== s.start && spanOfStab(next, spans, length) === change && shape(next) !== shape(s)) arriving.set(s, next);
+    });
+    const usable = stabs.filter((s) => [...arriving.keys()].some((a) => a.start === s.start));
+    const lane = keepNotes(stabs.map((s) => {
+      const next = [...arriving].find(([a]) => a.start === s.start)?.[1];
+      return next ? next.notes.map((n, i) => ({ pitch: n.pitch, velocity: s.notes[Math.min(i, s.notes.length - 1)]!.velocity, start: s.start, duration: s.notes[0]!.duration })) : s.notes.map(({ pitch, velocity, start, duration }) => ({ pitch, velocity, start, duration }));
+    }));
+    return idea(ctx, { id: 'push:last', name: 'The last one already', hint: 'The last stab before a change already plays the next chord. Your rhythm stays.', lane, why: PUSH_WHY, ...(usable.length ? {} : { unavailable: 'Needs a stab in the last beat before another chord.' }) });
   };
   const pushes = [
     push('push:16', 'A 16th early', 1, 'Each new chord lands just before its beat, so the change pulls forward.'),
     push('push:8', 'An 8th early', 2, 'Each new chord lands half a beat ahead: a stronger push.'),
+    lastStabs(),
   ];
   return [
     { id: 'push', name: 'Push into the next chord', ideas: pushes },
@@ -152,16 +168,10 @@ function withOthers(ctx: Context): IdeaFamily {
   return { id: 'others', name: 'With the other lanes', ideas };
 }
 
-/** Letters and semitones above the tonic for a scale degree like "b3". */
-const DEGREE: Record<string, [letters: number, semitones: number]> = {
-  '1': [0, 0], b2: [1, 1], '2': [1, 2], b3: [2, 3], '3': [2, 4], '4': [3, 5], '#4': [3, 6], '5': [4, 7], b6: [5, 8], '6': [5, 9], b7: [6, 10], '7': [6, 11],
-};
-
 /** A vamp's chords in a key, as chord and length in ticks. */
 export function vampChords(vamp: Vamp, key: Key): { chord: Chord; ticks: Tick }[] {
   return vamp.chords.map(([degree, qualityId, beats]) => {
-    const [letters, semitones] = DEGREE[degree]!;
-    return { chord: { root: transposeSpelled(key.tonic, letters, semitones), quality: getQuality(qualityId) }, ticks: beats * TICKS_PER_BEAT };
+    return { chord: { root: degreeOf(key.tonic, degree), quality: getQuality(qualityId) }, ticks: beats * TICKS_PER_BEAT };
   });
 }
 
@@ -232,6 +242,12 @@ export function chordIdeas(ctx: Context): IdeaFamily[] {
     const name = formatChord(placeholderChord(ctx.song));
     for (const f of rhythms) f.ideas = f.ideas.map((i) => ({ ...i, hint: `${i.hint} On a placeholder ${name} until you type a chord.` }));
   }
-  return [...starts(ctx), ...rhythms, ...ownRhythm(ctx)];
+  const inSection = (section: string, families: IdeaFamily[]) => families.map((f) => ({ ...f, section }));
+  // Filling bars on the way to a chord comes before chords that start something new.
+  const moves = chordMoveIdeas(ctx);
+  return [
+    ...inSection('Chords', [...moves.filter((f) => f.id === 'way'), ...starts(ctx), ...moves.filter((f) => f.id !== 'way')]),
+    ...inSection('Rhythm', [...rhythms, ...ownRhythm(ctx)]),
+  ];
 }
 

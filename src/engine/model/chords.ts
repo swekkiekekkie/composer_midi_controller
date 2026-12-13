@@ -9,19 +9,22 @@
  *   old top, moving the same way as before (up, down or staying) from the previous stab's top
  *   where a chord tone allows it. The rest of the stab is built down from it in close position.
  *
+ * A stab that comes in early belongs to the chord that's coming. So a new chord also takes its own
+ * early stab along, and leaves the next chord's early stab alone.
+ *
  * An empty span gets one held chord, voiced by the lens and led smoothly from what came before
  * (D38: no automatic rhythm).
  */
 
 import type { Range } from './ranges';
 import type { Texture } from '../lenses/lenses';
-import { formatChord, getQuality, type Chord } from '../theory/chord';
-import type { Midi } from '../theory/pitch';
+import { chordPitchClasses, formatChord, getQuality, type Chord } from '../theory/chord';
+import { mod12, type Midi } from '../theory/pitch';
 import { tonesForCount, tonesNear, voiceChord, voiceUnderTop } from '../voicing/voicing';
 import { newId } from './ids';
 import { withPattern } from './notes';
-import type { Tick } from './time';
-import { currentPattern, type ChordRef, type ChordSpan, type Lane, type Note, type Pattern } from './types';
+import { TICKS_PER_BEAT, type Tick } from './time';
+import { currentPattern, patternTicks, type ChordRef, type ChordSpan, type Lane, type Note, type Pattern } from './types';
 
 export function toChordRef(chord: Chord): ChordRef {
   const ref: ChordRef = { root: chord.root, qualityId: chord.quality.id };
@@ -73,22 +76,70 @@ export function voicingBefore(pattern: Pattern, tick: Tick): Midi[] {
 }
 
 /**
+ * The span an early note belongs to: the one that starts within a beat after it. At the end of the
+ * pattern that's the first one, because it loops.
+ */
+export function comingSpan<T extends { start: Tick }>(spans: T[], tick: Tick, length: Tick): T | undefined {
+  const ahead = (s: T) => (s.start > tick ? s.start : s.start + length) - tick;
+  return spans.filter((s) => s.start < length && ahead(s) < TICKS_PER_BEAT).sort((a, b) => ahead(a) - ahead(b))[0];
+}
+
+/**
+ * The chord span a stab belongs to: the one it starts in, or the next one when it's a push: just
+ * ahead of a change, and made of the next chord's notes rather than this one's (R1).
+ */
+export function spanOfStab(start: Tick, pitches: Midi[], spans: ChordSpan[], length: Tick): ChordSpan | undefined {
+  const own = spans.find((s) => s.start <= start && start < s.end);
+  const next = comingSpan(spans, start, length);
+  if (!next) return own;
+  const inside = (s: ChordSpan | undefined) => {
+    if (!s) return 0;
+    const tones = chordPitchClasses(fromChordRef(s.chord));
+    return pitches.filter((p) => tones.has(mod12(p))).length;
+  };
+  return inside(next) > inside(own) ? next : own;
+}
+
+/**
  * Set the chord for [start, end). Existing stabs are re-voiced (D35). An empty span gets one
  * held chord, voiced by the lens and led from the voicing before it. Rhythms are for you to ask
- * for, in the Ideas panel (D38, D40).
+ * for, in the Ideas panel (D38, D40). `hold` is how long that one chord lasts, if not all of it.
  */
-export function enterChord(lane: Lane, start: Tick, end: Tick, chord: Chord, texture: Texture): Lane {
+export function enterChord(lane: Lane, start: Tick, end: Tick, chord: Chord, texture: Texture, hold?: Tick): Lane {
   return withPattern(lane, (pattern) => {
-    const { kept, removed } = cutNotes(pattern.notes, start, end);
-    const notes = [...kept];
+    const length = patternTicks(pattern);
+    const onset = (tick: Tick) => pattern.notes.filter((n) => n.start === tick).map((n) => n.pitch);
+    const early = (n: Note) => {
+      const own = pattern.chordSpans.find((s) => s.start <= n.start && n.start < s.end);
+      const span = own && n.start < length ? spanOfStab(n.start, onset(n.start), pattern.chordSpans, length) : undefined;
+      return span === own ? undefined : span;
+    };
+    /** This chord's own early stab, just before it. */
+    const ahead = pattern.notes.filter((n) => (n.start < start || n.start >= end) && early(n)?.start === start);
+    /** The next chord's early stab, at the end of this one. */
+    const coming = pattern.notes.filter((n) => n.start >= start && n.start < end && early(n)?.start === end % length);
+    const apart = new Set([...ahead, ...coming]);
+    // Change a part of a held chord, and the rest of it stays.
+    const goesOn = pattern.chordSpans.some((s) => s.start < end && s.end > end);
+    const own = pattern.notes.flatMap((n) => {
+      const after = n.start + n.duration - end;
+      if (apart.has(n)) return [];
+      if (!goesOn || n.start >= end || after < TICKS_PER_BEAT) return [n];
+      return [{ ...n, duration: end - n.start }, { ...n, id: newId('n'), start: end, duration: after }];
+    });
+    const { kept, removed } = cutNotes(own, start, end);
+    const notes = [...kept, ...coming];
 
-    if (removed.length === 0) {
+    if (removed.length + ahead.length === 0) {
       const previous = voicingBefore({ ...pattern, notes: kept }, start);
-      for (const pitch of voiceChord(chord, { texture, previous })) {
-        notes.push({ id: newId('n'), pitch, start, duration: end - start, velocity: 96 });
+      const until = Math.min(end, start + (hold ?? Infinity), ...coming.map((n) => n.start));
+      // A 9th you asked for should be heard, also where three notes are usual.
+      const rich = chord.quality.degrees.some((d) => d.number > 8) ? { ...texture, noteCount: Math.max(4, texture.noteCount) } : texture;
+      for (const pitch of voiceChord(chord, { texture: rich, previous })) {
+        notes.push({ id: newId('n'), pitch, start, duration: until - start, velocity: 96 });
       }
     } else {
-      notes.push(...revoiceStabs(removed, chord, texture));
+      notes.push(...revoiceStabs([...ahead, ...removed], chord, texture));
     }
 
     const span: ChordSpan = { id: newId('s'), start, end, chord: toChordRef(chord) };

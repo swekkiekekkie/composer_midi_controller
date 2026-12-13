@@ -48,14 +48,7 @@ export function hitsInScope(hits: Hit[], scope: Scope): Hit[] {
   });
 }
 
-/**
- * The span an early note belongs to: the one that starts within a beat after it. At the end of the
- * pattern that's the first one, because it loops.
- */
-export function comingSpan<T extends { start: Tick }>(spans: T[], tick: Tick, length: Tick): T | undefined {
-  const ahead = (s: T) => (s.start > tick ? s.start : s.start + length) - tick;
-  return spans.filter((s) => s.start < length && ahead(s) < TICKS_PER_BEAT).sort((a, b) => ahead(a) - ahead(b))[0];
-}
+export { comingSpan } from '../model/chords';
 
 export type NewNote = Omit<Note, 'id'>;
 

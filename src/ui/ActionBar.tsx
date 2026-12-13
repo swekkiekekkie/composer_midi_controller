@@ -6,6 +6,9 @@
  * you disagree (FR-A9). After you change a chord, it says which lanes now clash with it; the
  * options for those are in the Ideas panel like everything else.
  *
+ * "Why?" says what a chord does there, or what a note is to its chord: one line, and more if you ask
+ * again (FR-X1, FR-X2).
+ *
  * The Ideas panel takes its place while it's open, so there's one panel at a time.
  */
 
@@ -14,11 +17,13 @@ import { audition } from '../audio/audition';
 import { clashesAfterChange } from '../engine/analysis/clashes';
 import { describePitch, spanAt, type Fit } from '../engine/analysis/fit';
 import { stripMarks, type StripMark } from '../engine/analysis/marks';
+import { guessKey, roleOf } from '../engine/analysis/roles';
+import { laneChords, placesIn } from '../engine/moves/place';
 import { DRUM_ROW_BY_PITCH } from '../engine/lenses/drums';
 import { getLens } from '../engine/lenses/lenses';
 import { clearRanges, enterChord, fromChordRef, labelSpan, overrideReading } from '../engine/model/chords';
 import { clearRows, deleteNotes } from '../engine/model/notes';
-import { clipRanges, rangeAt } from '../engine/model/ranges';
+import { clipRanges, rangeAt, type Range } from '../engine/model/ranges';
 import { currentPattern, patternTicks, type Lane } from '../engine/model/types';
 import { formatChord, parseChordSymbol, type Chord } from '../engine/theory/chord';
 import { useHarmony } from '../state/harmony';
@@ -124,6 +129,7 @@ function ChordActions({ lane, selection }: { lane: Lane; selection: SpanSelectio
           {c.name}: {c.count} {c.count === 1 ? 'note clashes' : 'notes clash'} now
         </button>
       ))}
+      <WhyChord lane={lane} ranges={ranges} />
       {mark && clashes.length === 0 && <MarkActions lane={lane} mark={mark} />}
     </form>
   );
@@ -173,22 +179,64 @@ function RangeActions({ lane, selection }: { lane: Lane; selection: SpanSelectio
   );
 }
 
+/** What the selected chord does between the ones around it. Also for a chord you didn't type. */
+function WhyChord({ lane, ranges }: { lane: Lane; ranges: Range[] }) {
+  const song = useApp((s) => s.song);
+  const [open, setOpen] = useState(false);
+  const chords = laneChords(song, lane);
+  const place = ranges.length === 1 ? placesIn(chords, ranges) : [];
+  if (place.length !== 1) return null;
+  const { at, next, previous } = place[0]!;
+  const around = chords.find((c) => c.start <= at.start && at.start < c.end)!;
+  const i = chords.indexOf(around);
+  const key = song.key ?? guessKey(chords.map((c) => ({ chord: c.chord, ticks: c.end - c.start })));
+  const role = roleOf(at.chord, chords[(i + 1) % chords.length]?.chord ?? next, chords[(i - 1 + chords.length) % chords.length]?.chord ?? previous, key);
+  return <Why open={open} setOpen={setOpen} what={formatChord(at.chord)} short={role.short} more={role.more} />;
+}
+
+/** One line when you ask, and the rest when you ask again. */
+function Why({ open, setOpen, what, short, more }: { open: boolean; setOpen: (open: boolean) => void; what: string; short: string; more?: string | undefined }) {
+  const [all, setAll] = useState(false);
+  return (
+    <span className="why-answer">
+      <button type="button" className="quiet ideas-why" aria-expanded={open} title={`What ${what} does here`} onClick={() => setOpen(!open)}>
+        Why?
+      </button>
+      {open && (
+        <span role="status" aria-label={`Why ${what}`}>
+          <Explained text={short} />{' '}
+          {more && (all ? <Explained text={more} /> : <button type="button" className="quiet ideas-why" onClick={() => setAll(true)}>More</button>)}
+        </span>
+      )}
+    </span>
+  );
+}
+
 const FIT_WORDS: Record<Fit, string> = { tone: 'in the chord', colour: 'not in the chord, but sits well on it', clash: 'rubs against the chord' };
 
-/** What the selected note is to the chord under it. Only while note colours are on. */
+const FIT_MORE: Record<Fit, string> = {
+  tone: 'Notes of the chord always sound at rest. Long notes and endings are usually one of these.',
+  colour: 'It adds something the chord doesn’t have. It can stay as long as you like.',
+  clash: 'It’s a semitone away from an important note of the chord, or it changes what kind of chord it is. Short, on the way to another note, it’s fine. Long, it stands out: listen if you want that.',
+};
+
+/** What the selected note is to the chord under it: at once while note colours are on, else when you ask. */
 function NoteFit({ lane, noteIds }: { lane: Lane; noteIds: string[] }) {
   const on = useApp((s) => s.noteColours);
+  const [open, setOpen] = useState(false);
   const harmony = useHarmony();
-  if (!on || noteIds.length !== 1) return null;
+  if (noteIds.length !== 1) return null;
   const note = currentPattern(lane).notes.find((n) => n.id === noteIds[0]);
   const span = note && spanAt(harmony, note.start);
   const chord = span?.base ?? span?.readings[0]?.chord;
   if (!note || !chord) return null;
   const { note: name, role, fit } = describePitch(note.pitch, chord);
+  const line = `${name}: the ${role} of ${formatChord(chord)}, ${FIT_WORDS[fit]}`;
   return (
     <span className="note-fit">
-      <i className={`swatch ${fit}`} />
-      <Explained text={`${name}: the ${role} of ${formatChord(chord)}, ${FIT_WORDS[fit]}`} />
+      {on && <i className={`swatch ${fit}`} />}
+      {on && !open && <Explained text={line} />}
+      <Why open={open} setOpen={setOpen} what={name} short={`${line}.`} more={FIT_MORE[fit]} />
     </span>
   );
 }
@@ -209,7 +257,7 @@ function NoteActions({ lane, noteIds }: { lane: Lane; noteIds: string[] }) {
       >
         Delete
       </button>
-      {lane.function !== 'drums' && <NoteFit lane={lane} noteIds={noteIds} />}
+      {lane.function !== 'drums' && <NoteFit key={noteIds.join()} lane={lane} noteIds={noteIds} />}
     </div>
   );
 }

@@ -6,8 +6,9 @@ import { stepRecorder } from './steps.ts';
 /**
  * S1, deep house stab loop (04). Covers steps 1–3 (lens, lanes, Am9 as a rootless voicing and
  * its strip staying quiet, then stab rhythms previewed and kept in the Ideas panel, and a stab
- * dragged late) and step 6 (a bass that fills the gaps of the stabs, on the roots). Steps 4–5 join
- * with the moves (M5).
+ * dragged late), step 4
+ * (the same shape moved down in bar 2: Gm9), step 5 (the last stab before it already plays Gm9) and
+ * step 6 (a bass that fills the gaps of the stabs, on the roots).
  */
 test('S1: deep house stab loop', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's1-deep-house');
@@ -179,6 +180,32 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await page.keyboard.press('Escape');
   await step('stab-dragged-late');
 
+  // Step 4: select bar 2 in the chord strip and move the shape. Every note goes down by 2.
+  const bar2 = (await strip.boundingBox())!;
+  await page.mouse.click(bar2.x + bar2.width * 0.75, bar2.y + bar2.height / 2);
+  await page.getByRole('button', { name: 'Ideas', exact: true }).click();
+  await expect(ideasPanel(page).getByRole('button', { name: 'Chords', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  for (const name of ['Down 5: Em9', 'Up 3: Cm9', 'Down 2: Gm9']) await pickIdea(page, 'Move the shape', name);
+  await step('shape-moved');
+  await ideasPanel(page).getByRole('button', { name: 'Why?' }).click();
+  await expect(ideasPanel(page).getByRole('status')).toContainText('same sound at another height');
+  await step('why-move-the-shape');
+  await keepIdea(page);
+  await expect(page.locator('.strip-span')).toHaveText(['Am9', 'Gm9']);
+  expect(await rollPitches(page)).toEqual([58, 60, 62, 64, 65, 67, 69, 71]);
+  await page.keyboard.press('Escape');
+
+  // Step 5: the last stab of bar 1 already plays Gm9. The chord stays on the bar line.
+  const rhythm = await rollOnsets(page);
+  await openIdeas(page, 'Chords');
+  await pickIdea(page, 'Push into the next chord', 'The last one already');
+  await keepIdea(page);
+  expect(await rollOnsets(page)).toEqual(rhythm);
+  await expect(page.locator('.strip-span')).toHaveText(['Am9', 'Gm9']);
+  const pushed = await page.locator(`.piano-roll .roll-note[data-start="${14 * 24}"]`).evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-pitch'))).sort((a, b) => a - b));
+  expect(pushed).toEqual([58, 62, 65, 69]);
+  await step('pushed-into-gm9');
+
   // Step 6: a bass lane that fills the gaps of the stabs, on the roots (R10). The stabs' hits show
   // as faint columns while it previews.
   const stabOnsets = await rollOnsets(page);
@@ -188,7 +215,7 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await expect(page.locator('.roll-against')).toHaveCount(stabOnsets.length);
   await step('bass-previewed');
   await keepIdea(page);
-  expect(await rollPitches(page)).toEqual([45]);
+  expect(await rollPitches(page)).toEqual([43, 45]); // G and A
   const bassOnsets = await rollOnsets(page);
   expect(bassOnsets.length).toBeGreaterThan(0);
   for (const at of bassOnsets) expect(stabOnsets).not.toContain(at);
@@ -196,13 +223,13 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await step('bass-fills-the-gaps');
 
   // Changing the chord over stabs that are already there keeps each stab's note count and the
-  // top line (D35): drop a note from the first stab, then enter Gm9 over both bars.
+  // top line (D35): drop a note from the first stab, then enter Dm9 over both bars.
   await focusLane(page, 'Chords');
   const count = await rollNotes(page).count();
   await rollNotes(page).first().click({ button: 'right' });
   await expect(rollNotes(page)).toHaveCount(count - 1);
-  await enterChord(page, 0, 8, 8, 'Gm9');
+  await enterChord(page, 0, 8, 8, 'Dm9');
   await expect(rollNotes(page)).toHaveCount(count - 1);
-  await expect(page.locator('.chord-strip')).toContainText('Gm9');
+  await expect(page.locator('.chord-strip')).toContainText('Dm9');
   await step('chord-changed-keeping-stabs');
 });

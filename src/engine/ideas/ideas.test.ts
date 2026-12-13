@@ -420,7 +420,7 @@ describe('lead ideas (FR-T5, M9)', () => {
     const song = songWithChords('jazz-old', ['Fm7'], ['lead']);
     const lead = addNote(song.lanes[1]!, { pitch: 64, start: 0, duration: 96, velocity: 90 }).lane;
     const s = { ...song, lanes: [song.lanes[0]!, lead] };
-    expect(ideasFor(s, lead.id, wholeLane(lead))[0]!.id).toBe('fix');
+    expect(ideasFor(s, lead.id, wholeLane(lead)).find((f) => f.section !== 'New')!.id).toBe('fix');
     expect(notesOf(option(s, lead, 'fix:nearest').lane).map((n) => n.pitch)).toEqual([63]);
   });
 });

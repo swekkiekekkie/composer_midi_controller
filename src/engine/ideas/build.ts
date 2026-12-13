@@ -124,5 +124,5 @@ export function tidy(families: IdeaFamily[], keep?: string): IdeaFamily[] {
       ideas: f.ideas.filter((x, i) => x.unavailable || x.id === keep || !f.ideas.slice(0, i).some((y) => !y.unavailable && sameNotes(currentPattern(x.lane).notes, currentPattern(y.lane).notes))),
     }))
     .filter((f) => f.ideas.length > 0)
-    .map((f) => ({ ...f, ideas: f.ideas.map((i) => ({ ...i, family: { id: f.id, name: f.name } })) }));
+    .map((f) => ({ ...f, ideas: f.ideas.map((i) => ({ ...i, family: { id: f.id, name: f.name, ...(f.section ? { section: f.section } : {}) } })) }));
 }

@@ -9,28 +9,43 @@ import { joinRanges, rangeAt, type Range } from '../model/ranges';
 import { currentPattern, isSilent, patternTicks, songCycleTicks, type Id, type Lane, type Song } from '../model/types';
 import { chordPitchClasses, type Chord } from '../theory/chord';
 import { mod12, type Midi } from '../theory/pitch';
+import { TICKS_PER_BEAT } from '../model/time';
+import { scaleAt } from '../moves/melody';
 import { pitchFit, spanAt } from './fit';
+import { guessKey } from './roles';
 import { analyseHarmony } from './harmony';
 
 export interface Clash {
   noteId: Id;
   /** The chord it clashes with: the first one, when a short pattern plays under several. */
   chord: Chord;
+  /** It's short and steps into the next note, so it may well be meant like this. */
+  passing: boolean;
 }
 
-/** The clashing notes of a lane, of those starting in `ranges` of its pattern. */
+/**
+ * The clashing notes of a lane, of those starting in `ranges` of its pattern. A short note of the
+ * scale on its way to the next one isn't a clash, whatever the chord.
+ */
 export function laneClashes(song: Song, lane: Lane, scope: { ranges: Range[]; noteIds?: Id[] }): Clash[] {
   if (lane.function !== 'bass' && lane.function !== 'lead') return [];
   const spans = analyseHarmony(song);
   const cycle = songCycleTicks(song);
   const length = patternTicks(currentPattern(lane));
-  return currentPattern(lane).notes.flatMap((n): Clash[] => {
+  const notes = [...currentPattern(lane).notes].sort((a, b) => a.start - b.start);
+  const key = song.key ?? guessKey(spans.flatMap((s) => (s.base ?? s.readings[0] ? [{ chord: (s.base ?? s.readings[0]?.chord)!, ticks: s.end - s.start }] : [])));
+  return notes.flatMap((n): Clash[] => {
     if (!rangeAt(scope.ranges, n.start) || n.start >= length) return [];
     if (scope.noteIds && !scope.noteIds.includes(n.id)) return [];
     for (let at = n.start; at < cycle; at += length) {
       const span = spanAt(spans, at);
       const chord = span?.base ?? span?.readings[0]?.chord;
-      if (chord && pitchFit(n.pitch, chord) === 'clash') return [{ noteId: n.id, chord }];
+      if (!chord || pitchFit(n.pitch, chord) !== 'clash') continue;
+      const next = notes.find((m) => m.start > n.start);
+      const step = next && next.start - n.start <= TICKS_PER_BEAT / 2 ? Math.abs(next.pitch - n.pitch) : 0;
+      const passing = n.duration <= TICKS_PER_BEAT / 2 && (step === 1 || step === 2);
+      if (passing && scaleAt(chord, key).has(mod12(n.pitch))) continue;
+      return [{ noteId: n.id, chord, passing }];
     }
     return [];
   });

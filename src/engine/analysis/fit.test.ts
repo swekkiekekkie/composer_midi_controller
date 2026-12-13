@@ -65,7 +65,7 @@ describe('moving a clash', () => {
     expect(nearestChordTone(64, chord('Fm7'))).toBe(63); // E → E♭
     expect(nearestChordTone(62, chord('C'))).toBe(60); // D → C (tie with E)
     const lead = leadWith([[64, 0]]);
-    const moved = moveToChordTones(lead, [{ noteId: currentPattern(lead).notes[0]!.id, chord: chord('Fm7') }]);
+    const moved = moveToChordTones(lead, [{ noteId: currentPattern(lead).notes[0]!.id, chord: chord('Fm7'), passing: false }]);
     expect(currentPattern(moved).notes[0]!.pitch).toBe(63);
   });
 });

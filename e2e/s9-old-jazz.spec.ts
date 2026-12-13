@@ -1,14 +1,13 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { addLane, addNote, enterChord, focusLane, freshStart, keepIdea, openIdeas, pickIdea, rollNotes, rollOnsets, selectBeats, soundsLike, steps, toggleNoteColours } from './helpers.ts';
+import { addLane, enterChord, focusLane, freshStart, ideasPanel, keepIdea, openIdeas, pickIdea, rollNotes, rollOnsets, selectBeats, soundsLike, steps, toggleNoteColours } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 /**
  * S9, old jazz: a melody built on the chords (04). Covers step 1 (with held chords: comping is
- * there to ask for in Ideas), step 2 (a skeleton for the lead: E | C♯ | F | B), step 4 with the
- * tritone sub typed, and step 5: another chord in bar 3, the clash it leaves in the lead, moving
- * that note, or redoing only that bar. Step 3's decoration comes with M5, so its notes are entered
- * by hand.
+ * there to ask for in Ideas), step 2 (a skeleton for the lead: E | C♯ | F | B), step 3 (one
+ * note circled in, and the others walked to), step 4 (E♭7 for A7, from the moves), step 5: another chord in bar 3, the clash it leaves in the lead, moving
+ * that note, or redoing only that bar. And step 6: why is the A7 there?
  */
 
 test('S9: old jazz, a melody built on the chords', async ({ page }, testInfo) => {
@@ -42,24 +41,41 @@ test('S9: old jazz, a melody built on the chords', async ({ page }, testInfo) =>
   await expect(page.locator('.piano-roll .roll-note.fit-clash')).toHaveCount(0);
   await step('skeleton');
 
-  // Step 3 by hand, as M4 brings decoration: bar 3's F becomes the enclosure G, E, F.
-  const barThree = page.locator(`.piano-roll .roll-note[data-start="${32 * 24}"]`);
-  await barThree.click({ button: 'right' });
-  await addNote(page, 67, 8, 16);
-  await addNote(page, 64, 9, 16);
-  await addNote(page, 65, 10, 16);
+  // Step 3: circle into bar 3's F: G, E, F, in the time the F had.
+  await page.locator(`.piano-roll .roll-note[data-start="${32 * 24}"]`).click();
+  await page.keyboard.press('i');
+  await pickIdea(page, 'Between your notes', 'Circle in, from above');
+  await ideasPanel(page).getByRole('button', { name: 'Why?' }).click();
+  await step('circled-in');
+  await keepIdea(page);
+  await page.keyboard.press('Escape');
   await expect(leadNotes).toHaveCount(6);
-  await expect(page.locator('.piano-roll .roll-note.fit-clash')).toHaveCount(0);
+  expect(await rollOnsets(page)).toEqual(steps(0, 16, 32, 34, 36, 48));
+  // And walk from note to note: try it everywhere, then keep it in bars 1 and 2 only.
+  await openIdeas(page, 'Lead');
+  await pickIdea(page, 'Between your notes', 'Walk to the next note');
+  await step('walked');
+  await selectBeats(page, 0, 8, 16);
+  await keepIdea(page);
+  await page.keyboard.press('Escape');
+  const count = 7;
+  await expect(leadNotes).toHaveCount(count);
   await step('lead-line');
 
   // Step 4: swap A7 for E♭7 in the chords lane. The lead doesn't change: its C♯ is the same
   // pitch as D♭, the 7th of E♭7, so it still fits.
   await focusLane(page, 'Chords');
-  await enterChord(page, 4, 8, 16, 'E♭7');
+  await page.locator('[data-strip="Chords"] .strip-span').nth(1).click();
+  // Step 6, asked before it's gone: why is the A7 there?
+  await page.getByRole('button', { name: 'Why?' }).click();
+  await expect(page.getByRole('status', { name: 'Why A7' })).toContainText('A7 borrows the pull of a chord that leads home, to lead into Dm7');
+  await step('why-a7');
+  await page.getByRole('button', { name: 'Ideas', exact: true }).click();
+  await pickIdea(page, 'Play another chord here', 'Slide instead: E♭7');
+  await keepIdea(page);
   await expect(page.locator('[data-strip="Chords"] .strip-span')).toHaveText(['C6', 'E♭7', 'Dm7', 'G7']);
   await focusLane(page, 'Lead');
-  await expect(leadNotes).toHaveCount(6);
-  await expect(page.locator('.piano-roll .roll-note.fit-clash')).toHaveCount(0);
+  await expect(leadNotes).toHaveCount(count);
   await step('tritone-sub');
 
   // Step 5: set bar 3 to Fm7. The lead's E now clashes; nothing is moved, but the app says so.
@@ -71,7 +87,7 @@ test('S9: old jazz, a melody built on the chords', async ({ page }, testInfo) =>
   await expect(offer).toBeVisible();
   await step('clash-offered');
   await offer.click();
-  await expect(leadNotes).toHaveCount(6);
+  await expect(leadNotes).toHaveCount(count);
   await expect(page.locator('.piano-roll .roll-note.fit-clash')).toHaveCount(1);
 
   // Move it to the nearest chord tone: E becomes E♭, and nothing clashes any more.
@@ -80,7 +96,7 @@ test('S9: old jazz, a melody built on the chords', async ({ page }, testInfo) =>
   await keepIdea(page);
   await expect(page.locator('.piano-roll .roll-note.fit-clash')).toHaveCount(0);
   // With colours on, one selected note says what it is to its chord.
-  await page.locator(`.piano-roll .roll-note[data-start="${36 * 24}"]`).click();
+  await page.locator(`.piano-roll .roll-note[data-start="${34 * 24}"]`).click();
   await expect(page.locator('.note-fit')).toHaveText(/E♭: the 7th of Fm7, in the chord/);
   await step('clash-fixed');
 
@@ -91,7 +107,7 @@ test('S9: old jazz, a melody built on the chords', async ({ page }, testInfo) =>
   await page.keyboard.press('i');
   await pickIdea(page, 'A skeleton from the chords', 'The 3rds');
   await keepIdea(page);
-  await expect(leadNotes).toHaveCount(4);
+  await expect(leadNotes).toHaveCount(count - 2);
   const barThreeNow = page.locator(`.piano-roll .roll-note[data-start="${32 * 24}"]`);
   expect(Number(await barThreeNow.getAttribute('data-pitch')) % 12).toBe(8);
   await expect(page.locator('.piano-roll .roll-note.fit-clash')).toHaveCount(0);

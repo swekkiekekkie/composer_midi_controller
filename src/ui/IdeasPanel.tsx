@@ -7,13 +7,17 @@
  * goes back for comparison. Enter or Keep puts it in the song, Shift+Enter in a clone of the pattern; Escape or × drops it. "More like
  * this" adds close variations below the option, where they stay.
  *
+ * The list has two halves, with a switch between them: for chords the chords and their rhythm, for other
+ * lanes something new and what you can do with the notes you have. "Why?" tells why an idea works, when
+ * to use it and how it goes wrong, only if you ask (FR-X1 to FR-X3).
+ *
  * The list holds only what would change something in the selection. Select something else and the
  * idea you were trying stays selected, for the new selection; where it changes nothing, it says so.
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { VARIATIONS_PER_PRESS } from '../engine/ideas/build';
-import { ideasFor } from '../engine/ideas/ideas';
+import { firstSection, ideasFor } from '../engine/ideas/ideas';
 import type { Idea, IdeaFamily, Scope } from '../engine/ideas/types';
 import { DRUM_ROW_BY_PITCH } from '../engine/lenses/drums';
 import { getLens } from '../engine/lenses/lenses';
@@ -57,9 +61,9 @@ function moreLikeThis(laneId: Id, scope: Scope, families: IdeaFamily[], active: 
 const isIdle = (idea: Idea) => idea.current || !!idea.unavailable;
 
 /** The families to show: without the ideas that change nothing, but always with the selected one. */
-function listed(families: IdeaFamily[], active: Idea | null, showAll: boolean): IdeaFamily[] {
+function listed(families: IdeaFamily[], active: Idea | null, showAll: boolean, section: string | undefined): IdeaFamily[] {
   const shown = families.map((f) => ({ ...f, ideas: f.ideas.filter((i) => showAll || !isIdle(i) || i.id === active?.id) })).filter((f) => f.ideas.length > 0);
-  if (!active?.family || shown.some((f) => f.ideas.some((i) => i.id === active.id))) return shown;
+  if (!active?.family || active.family.section !== section || shown.some((f) => f.ideas.some((i) => i.id === active.id))) return shown;
   // It isn't offered at all for this selection.
   const { id, name } = active.family;
   if (shown.some((f) => f.id === id)) return shown.map((f) => (f.id === id ? { ...f, ideas: [active, ...f.ideas] } : f));
@@ -81,10 +85,16 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
   const [showAll, setShowAll] = useState(false);
   const everything = useMemo(() => ideasFor(song, lane.id, scope, variations, active?.id), [song, lane.id, scope, variations, active?.id]);
   const all = everything.flatMap((f) => f.ideas);
+  const sections = [...new Set(everything.flatMap((f) => f.section ?? []))];
+  const [chosen, setChosen] = useState(() => firstSection(lane, scope, everything));
+  const section = sections.includes(chosen ?? '') ? chosen : sections[0];
+  const half = useMemo(() => everything.filter((f) => f.section === section), [everything, section]);
+  const here = half.flatMap((f) => f.ideas);
+  const [why, setWhy] = useState(false);
   // Only what changes something here, and the one you've selected. When nothing does, all of it, with why.
-  const idle = all.filter((i) => isIdle(i) && i.id !== active?.id).length;
-  const nothing = !all.some((i) => !isIdle(i));
-  const families = useMemo(() => listed(everything, active, showAll || nothing), [everything, active, showAll, nothing]);
+  const idle = here.filter((i) => isIdle(i) && i.id !== active?.id).length;
+  const nothing = !here.some((i) => !isIdle(i));
+  const families = useMemo(() => listed(half, active, showAll || nothing, section), [half, active, showAll, nothing, section]);
   const actions = getAppStore().getState();
   const activeBase = active && all.find((i) => i.id === baseId(active.id));
   const canMore = !!activeBase && activeBase.more > (variations?.[activeBase.id] ?? 0);
@@ -143,6 +153,15 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
       <header className="ideas-head">
         <strong>Ideas for {lane.name}</strong>
         <span className="ideas-scope">{scopeLabel(lane, scope)}</span>
+        {sections.length > 1 && (
+          <span className="ideas-sections" role="group" aria-label="Kind of ideas">
+            {sections.map((name) => (
+              <button key={name} aria-pressed={name === section} onClick={() => setChosen(name)}>
+                {name}
+              </button>
+            ))}
+          </span>
+        )}
         <button className={`idea as-is${active ? '' : ' active'}`} aria-pressed={!active} title="Go back to your own notes, to compare" onClick={() => actions.setPreview(null)}>
           As it is
         </button>
@@ -200,8 +219,20 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
             <span>
               <Explained text={active.hint} />
             </span>
+            {active.why && (
+              <button className="quiet ideas-why" aria-expanded={why} onClick={() => setWhy(!why)}>
+                Why?
+              </button>
+            )}
             {active.from && <span className="ideas-from">From {active.from}.</span>}
             {active.heard && <span className="ideas-from">Hear it in {active.heard}.</span>}
+            {why && active.why && (
+              <dl className="why" aria-label={`Why ${active.name}`}>
+                <WhyLine name="Why it works" text={active.why.why} />
+                <WhyLine name="When to use it" text={active.why.when} />
+                <WhyLine name="Watch out" text={active.why.careful} />
+              </dl>
+            )}
           </>
         ) : (
           <span>
@@ -222,6 +253,18 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
       </footer>
       {lane.function === 'drums' && <FeelLine own={active?.swing} />}
     </section>
+  );
+}
+
+function WhyLine({ name, text }: { name: string; text: string | undefined }) {
+  if (!text) return null;
+  return (
+    <div>
+      <dt>{name}</dt>
+      <dd>
+        <Explained text={text} />
+      </dd>
+    </div>
   );
 }
 

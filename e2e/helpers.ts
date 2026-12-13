@@ -134,8 +134,10 @@ export async function openIdeas(page: Page, lane: string): Promise<void> {
   await expect(ideasPanel(page)).toBeVisible();
 }
 
-/** Preview one of its options. */
+/** Preview one of its options, in whichever half of the panel it is. */
 export async function pickIdea(page: Page, family: string, name: string): Promise<void> {
+  const group = ideasPanel(page).getByRole('group', { name: family, exact: true });
+  if ((await group.count()) === 0) await ideasPanel(page).locator('.ideas-sections button[aria-pressed="false"]').click();
   const option = ideasPanel(page).getByRole('group', { name: family, exact: true }).locator('.idea').filter({ has: page.locator(`span:text-is("${name}")`) });
   await option.click();
   await expect(option).toHaveAttribute('aria-pressed', 'true');
