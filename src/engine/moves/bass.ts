@@ -1,6 +1,6 @@
 /** Moves on a bass line you already have: how it gets from one chord to the next, and how it moves in between. */
 
-import type { BassTone } from '../generators/rhythm';
+import { isDiminished, isMinor } from '../analysis/roles';
 import { REGISTERS } from '../model/registers';
 import type { Key } from '../theory/key';
 import { TICKS_PER_BEAT, TICKS_PER_STEP, type Tick } from '../model/time';
@@ -32,10 +32,10 @@ export interface BassMove {
 }
 
 /** Where the next chord comes in, inside what you selected or right after it. At the end of the loop that's the first one. */
-function arrivals({ start, end, runs, length }: BassContext): { at: Tick; chord: Chord; from: Chord }[] {
+function arrivals({ start, end, runs, length }: BassContext): { at: Tick; chord: Chord; from: Chord; since: Tick }[] {
   return runs.flatMap((r, i) => {
     const next = runs[(i + 1) % runs.length]!;
-    return r.end > start && r.end <= end && (next.start === r.end || (r.end === length && next.start === 0)) ? [{ at: r.end, chord: next.chord, from: r.chord }] : [];
+    return r.end > start && r.end <= end && (next.start === r.end || (r.end === length && next.start === 0)) ? [{ at: r.end, chord: next.chord, from: r.chord, since: r.start }] : [];
   });
 }
 
@@ -43,7 +43,7 @@ function arrivals({ start, end, runs, length }: BassContext): { at: Tick; chord:
 function leadIn(line: MelodyNote[], ctx: BassContext, notes: (to: Midi, chord: Chord, last: MelodyNote, from: Chord) => Midi[]): MelodyNote[] | null {
   let result = line.map((n) => ({ ...n }));
   let count = 0;
-  for (const { at, chord, from } of arrivals(ctx)) {
+  for (const { at, chord, from, since } of arrivals(ctx)) {
     const last = result.filter((n) => n.start < at).at(-1);
     if (!last) continue;
     // What the bass plays there, so it leads to the right octave.
@@ -51,7 +51,7 @@ function leadIn(line: MelodyNote[], ctx: BassContext, notes: (to: Midi, chord: C
     const to = there !== undefined && mod12(there) === bassClass(chord) ? there : bassNear(bassClass(chord), last.pitch);
     const pitches = notes(to, chord, last, from);
     const begin = at - pitches.length * EIGHTH;
-    if (pitches.length === 0 || begin <= last.start - EIGHTH || !result.some((n) => n.start < begin)) continue;
+    if (pitches.length === 0 || !result.some((n) => n.start < begin && n.start + n.duration > since)) continue;
     result = result.filter((n) => n.start < begin || n.start >= at).map((n) => (n.start < begin ? { ...n, duration: Math.min(n.duration, begin - n.start) } : n));
     result.push(...pitches.map((pitch, i) => ({ pitch, start: begin + i * EIGHTH, duration: EIGHTH, velocity: last.velocity })));
     result.sort((a, b) => a.start - b.start);
@@ -60,7 +60,7 @@ function leadIn(line: MelodyNote[], ctx: BassContext, notes: (to: Midi, chord: C
   return count ? result : null;
 }
 
-const NEXT_NEEDS = 'Needs notes, and a chord that goes on to another one.';
+const NEXT_NEEDS = 'Needs a chord that goes on to another one, with a note in it well before that.';
 const chordAt = (ctx: BassContext, tick: Tick) => ctx.runs.find((r) => r.start <= tick && tick < r.end)?.chord ?? null;
 const melody = (id: string) => MELODY_MOVES.find((m) => m.id === id)!;
 /** A timing move that doesn't care about pitch. */
@@ -187,9 +187,9 @@ export const BASS_MOVES: BassMove[] = [
     id: 'walk',
     family: 'move',
     name: 'Walking bass',
-    hint: 'A note on every beat: the root, notes of the chord, and a half step into the next one.',
+    hint: 'A note on every beat: the root, notes that fit the chord, and a half step into the next one.',
     needs: 'Needs chords to walk through.',
-    why: { why: 'Every beat has a note, so the bass keeps the time. The last note of each chord leads to the next root.', when: 'In swing and later jazz. With swing on, and without a kick on every beat.', careful: 'It replaces the rhythm of your bass.' },
+    why: { why: 'Every beat has a note, so the bass keeps the time. The last note of each chord leads to the next root.', when: 'In swing and later jazz. With swing on, and no loud kick on every beat.', careful: 'It replaces the rhythm of your bass.' },
     change: (line, ctx) => {
       const result: MelodyNote[] = [];
       const velocity = line[0]?.velocity ?? 90;
@@ -200,15 +200,22 @@ export const BASS_MOVES: BassMove[] = [
         if (count < 1) return;
         const next = ctx.runs[(i + 1) % ctx.runs.length]!;
         const target = bassTonePitch(next.chord, 'root');
-        const tone = (name: BassTone) => bassTonePitch(r.chord, name);
-        const root = tone('root');
-        const colour = r.chord.quality.degrees.some((d) => d.label === 'b7') ? 'seventh' : 'sixth';
-        const up = [root, tone('third'), tone('fifth'), tone(colour), root + 12, tone(colour), tone('fifth'), tone('third')];
-        const down = [root, tone(colour) - 12, tone('fifth') - 12, tone('third') - 12];
+        const root = bassTonePitch(r.chord, 'root');
+        // Above the note the bass starts on, also when that isn't the root (C/B).
+        const above = (pitch: Midi) => root + (mod12(pitch - root) || 12);
+        const has = (label: string) => r.chord.quality.degrees.find((d) => d.label === label)?.semitones;
+        const colour = above(pitchClassOf(r.chord.root) + (has('b7') ?? has('bb7') ?? has('6') ?? (isMinor(r.chord) ? (has('7') ?? (isDiminished(r.chord) ? 9 : 10)) : 9)));
+        const [third, fifth] = (['third', 'fifth'] as const).map((name) => above(bassTonePitch(r.chord, name))) as [Midi, Midi];
+        const up = [root, third, fifth, colour, root + 12, colour, fifth, third];
+        const down = [root, ...[colour, fifth, third].sort((a, b) => b - a).map((p) => p - 12)];
         // Down to a lower root, if there's room down there.
         const path = target < root && count <= 4 && down[Math.max(1, count - 2)]! >= REGISTERS.bass.low ? down : up;
         const notes = Array.from({ length: count }, (_, k) => path[k % path.length]!);
-        if (r.end <= ctx.end && count > 1) notes[count - 1] = notes[count - 2]! > target ? target + 1 : target - 1;
+        if (r.end <= ctx.end && count > 1) {
+          const last = notes[count - 2]!;
+          const step = last > target ? 1 : -1;
+          notes[count - 1] = target + step === last ? target - step : target + step;
+        }
         notes.forEach((pitch, k) => result.push({ pitch, start: from + k * TICKS_PER_BEAT, duration: TICKS_PER_BEAT, velocity }));
       });
       return result.length ? result : null;

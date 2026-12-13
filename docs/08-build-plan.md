@@ -406,9 +406,10 @@ Not tested yet: MIDI out to the real OP-XY, and how the preview sounds feel.
 **Known rough edges:**
 
 - **The house and breaks content is checked on paper only.** For House breaks the modern beats are single lessons, and nobody has transcribed a bass line at that tempo. Soulful and jazzy house rest on the thinnest sources.
-- **The moves are checked on paper only,** like everything else. I can't hear them.
+- **The moves are checked on paper only,** like everything else. I can't hear them. A separate check of the notes and texts found 33 things, all fixed, with tests for the worst ([what it found](05-move-sample.md#what-the-check-found)).
 - **A move on one chord picks its own place** when you have several selected. Select one chord to decide yourself.
-- **Melody moves know one note at a time.** In a lead with chords in it they use the highest note.
+- **Melody moves know one note at a time.** With chords in a lead, only timing and octave moves work.
+- **The key is guessed from the chords** unless you set one in the top bar. A loop can be in two keys at once, and then "Why?" and *richer* follow the app's guess.
 - **The techno and jazz lenses still have the old M3 patterns.** The [research](09-genre-research/README.md) is done, and has to be turned into lenses.
 - **The swing percentage isn't the one musicians use.** 100% in the app is 75% on their scale, so "70% swing" is 80 here.
 - The analysis still uses fixed weights. "That's not it" is the way out when it's wrong.

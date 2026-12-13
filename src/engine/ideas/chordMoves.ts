@@ -10,11 +10,11 @@ import { guessKey, isSus } from '../analysis/roles';
 import { fromChordRef, labelSpan, spanOfStab } from '../model/chords';
 import { newId } from '../model/ids';
 import { withPattern } from '../model/notes';
-import { clipRanges, coversRange } from '../model/ranges';
+import { clipRanges, coversRange, rangeAt } from '../model/ranges';
 import { TICKS_PER_BAR, TICKS_PER_BEAT, formatPosition, type Tick } from '../model/time';
 import { currentPattern, patternTicks, type Lane, type Note } from '../model/types';
-import { chordPitchClasses, formatChord, type Chord } from '../theory/chord';
-import { scaleOf, type Key } from '../theory/key';
+import { formatChord, type Chord } from '../theory/chord';
+import { type Key } from '../theory/key';
 import { mod12, pitchClassOf } from '../theory/pitch';
 import { degreeOf } from '../theory/degrees';
 import { CHORD_MOVES, levelOf, waysTo, type ChordMove, type Placed, type Why } from '../moves/chords';
@@ -55,12 +55,26 @@ function about(ctx: Context, places: Place[], key: Key | null, chords: Placed[],
       if (options.length === 0) continue;
       const prefix = places.length > 1 ? `In ${where(place.at.start).toLowerCase()}, on ${formatChord(place.at.chord)}` : '';
       return options.map((o) =>
-        idea(ctx, { id: `${family}:${o.id}`, name: o.name, hint: prefix ? `${prefix}. ${o.hint}` : o.hint, lane: replaceChords(ctx.lane, o.chords, ctx.lens.texture), why: move.why }),
+        idea(ctx, { id: `${family}:${o.id}`, name: o.name, hint: prefix ? `${prefix}. ${o.hint}` : o.hint, lane: move.id === 'inner-line' ? innerLine(ctx, o.chords) : replaceChords(ctx.lane, o.chords, ctx.lens.texture), why: o.why ?? move.why }),
       );
     }
     return [idea(ctx, { id: `${family}:${move.id}`, name: move.name, hint: move.why.why, lane: ctx.lane, unavailable: move.needs, why: move.why })];
   });
   return { id: family, name, ideas };
+}
+
+/** The chord stays as it is, and only one of its roots walks down, a semitone per chord. */
+function innerLine(ctx: Context, chords: Placed[]): Lane {
+  const at = { start: chords[0]!.start, end: chords.at(-1)!.end };
+  let lane = replaceChords(ctx.lane, [{ ...at, chord: chords[0]!.chord }], ctx.lens.texture);
+  chords.forEach((c, down) => {
+    lane = startAgain(lane, c.start, c.end);
+    lane = onStabs({ ...ctx, scope: { ranges: [c] } }, lane, (p, chord) => {
+      const root = [...p].reverse().find((x) => mod12(x) === pitchClassOf(chord.root));
+      return root === undefined ? p : p.map((x) => (x === root ? x - down : x)).sort((a, b) => a - b);
+    });
+  });
+  return chords.reduce((l, c) => labelSpan(l, c.start, c.end, c.chord), lane);
 }
 
 /** Ways through empty bars to the chord after them, or another way than the chords you selected (H24). */
@@ -90,20 +104,14 @@ function ways(ctx: Context, chords: Placed[]): IdeaFamily[] {
 // ——— Colour ———
 
 const COLOUR_WHY: Record<string, Why> = {
-  richer: { why: 'It stacks another note on top of the chord you have. What the chord does stays the same, only its colour gets deeper.', when: 'When chords sound like a children’s song. House, soul and jazz nearly always use at least four notes.', careful: 'A melody can rub against the new note.' },
+  richer: { why: 'It adds a note to the chord you have, from further up the same stack. What the chord does stays the same, only its colour gets deeper.', when: 'When chords sound like a children’s song. House, soul and jazz nearly always use at least four notes.', careful: 'A melody can rub against the new note.' },
   plainer: { why: 'It takes the top note off the stack. What’s left says more clearly which chord it is.', when: 'When it gets too sweet or too jazzy, or before a moment that should stand out.' },
-  older: { why: 'A 6th where later music has a 7th. It’s friendly and finished, where a major 7th dreams on.', when: 'For swing and older songs.' },
+  older: { why: 'A 6th where later music has a 7th. On a major chord it’s friendly and finished. On a minor one it’s darker.', when: 'For swing and older songs.' },
   open: { why: 'The 3rd decides whether a chord is happy or sad. Here it makes way for a neighbour, so nothing is decided.', when: 'For techno, for pads, and when a melody should do the telling.' },
 };
 
 function colour(ctx: Context, places: Place[], key: Key | null): IdeaFamily {
-  const scale = key && new Set(scaleOf(key));
-  const up = (chord: Chord, place: Place): Chord => {
-    const next = richer(chord, place.next, key);
-    // A 9th from outside the key sounds like a mistake on a chord from inside it.
-    const ninth = next.quality.id === 'm9' && chord.quality.id === 'm7' && scale && !scale.has(mod12(pitchClassOf(chord.root) + 2)) && [...chordPitchClasses(chord)].every((t) => scale.has(t));
-    return ninth ? chord : next;
-  };
+  const up = (chord: Chord, place: Place): Chord => richer(chord, place.next, key);
   const change = (id: string, name: string, hint: string, needs: string, to: (chord: Chord, place: Place) => Chord, fuller = false): Idea => {
     const changed = places.map((p) => ({ place: p, chord: to(p.at.chord, p) }));
     const usable = changed.filter((c) => formatChord(c.chord) !== formatChord(c.place.at.chord));
@@ -112,7 +120,7 @@ function colour(ctx: Context, places: Place[], key: Key | null): IdeaFamily {
     if (fuller)
       lane = onStabs({ ...ctx, scope: { ranges: usable.map((c) => c.place.at) } }, lane, (p, chord) => {
         const colour = mod12(pitchClassOf(chord.root) + chord.quality.degrees.at(-1)!.semitones);
-        return p.some((x) => mod12(x) === colour) ? p : thicker(p, chord, ctx.lens.texture);
+        return p.some((x) => mod12(x) === colour) ? p : thicker(p, chord, ctx.lens.texture, colour);
       });
     return idea(ctx, { id: `colour:${id}`, name: `${name}${usable.length === 1 ? `: ${formatChord(usable[0]!.chord)}` : ''}`, hint: usable.length > 1 ? `${symbols(changed.map((c) => c.chord))}. ${hint}` : hint, lane, why: COLOUR_WHY[id.replace('2', '')]!, ...(usable.length ? {} : { unavailable: needs }) });
   };
@@ -120,11 +128,11 @@ function colour(ctx: Context, places: Place[], key: Key | null): IdeaFamily {
     id: 'colour',
     name: 'More or less colour',
     ideas: [
-      change('richer', 'A bit richer', 'One more colour on top.', 'These are as rich as they get.', up, true),
-      change('richer2', 'Much richer', 'Two more colours on top.', 'These are as rich as they get.', (c, p) => up(up(c, p), p), true),
+      change('richer', 'A bit richer', 'One more colour.', 'One more would be a note from outside the key, or there is none.', up, true),
+      change('richer2', 'Much richer', 'Up to two more colours.', 'One more would be a note from outside the key, or there is none.', (c, p) => up(up(c, p), p), true),
       change('plainer', 'A bit plainer', 'One colour less.', 'These are as plain as they get.', (c) => plainer(c)),
       change('plainer2', 'Much plainer', 'Two colours less.', 'These are as plain as they get.', (c) => plainer(plainer(c))),
-      change('older', 'Old-fashioned', 'With a 6th, as in swing.', 'Needs a plain major or minor chord.', (c) => older(c)),
+      change('older', 'Old-fashioned', 'With a 6th, as in swing.', 'Needs a major chord that doesn’t lead anywhere, or a minor one at home.', (c, p) => older(c, p.next, key)),
       change('open', 'Undecided', 'Not major and not minor.', 'Needs chords with a 3rd.', (c) => (isSus(c) ? c : open(c))),
     ],
   };
@@ -132,21 +140,34 @@ function colour(ctx: Context, places: Place[], key: Key | null): IdeaFamily {
 
 // ——— Spreading the notes ———
 
+/**
+ * Whether the stab at `start` belongs to what you selected. One that comes in early belongs to the
+ * chord that's coming, so it goes with that one.
+ */
+function belongs(lane: Lane, scope: Context['scope'], start: Tick): boolean {
+  const pattern = currentPattern(lane);
+  const pitches = pattern.notes.filter((n) => n.start === start).map((n) => n.pitch);
+  const own = pattern.chordSpans.find((s) => s.start <= start && start < s.end);
+  const span = own && spanOfStab(start, pitches, pattern.chordSpans, patternTicks(pattern));
+  return !!rangeAt(scope.ranges, span && span !== own ? span.start : start);
+}
+
 /** Change each stab in the scope on its own. The notes keep their rhythm, and their length and loudness from low to high. */
-function onStabs(ctx: Context, lane: Lane, change: (pitches: number[], chord: Chord, before: number[] | null) => number[] | null): Lane {
+function onStabs(ctx: Context, lane: Lane, change: (pitches: number[], chord: Chord, around: { before: number[] | null; next: Chord | null }) => number[] | null): Lane {
   const pattern = currentPattern(lane);
   const length = patternTicks(pattern);
   const read = laneChords(ctx.song, lane);
-  const starts = [...new Set(pattern.notes.filter((n) => inScope(n, ctx.scope) && n.start < length).map((n) => n.start))].sort((a, b) => a - b);
+  const chosen = (n: Note) => (ctx.scope.noteIds ? inScope(n, ctx.scope) : belongs(lane, ctx.scope, n.start));
+  const starts = [...new Set(pattern.notes.filter((n) => n.start < length && chosen(n)).map((n) => n.start))].sort((a, b) => a - b);
   let before: number[] | null = null;
   const added: Note[] = [];
   const gone = new Set<string>();
   for (const start of starts) {
-    const stab = pattern.notes.filter((n) => n.start === start && inScope(n, ctx.scope)).sort((a, b) => a.pitch - b.pitch);
+    const stab = pattern.notes.filter((n) => n.start === start && chosen(n)).sort((a, b) => a.pitch - b.pitch);
     const pitches = stab.map((n) => n.pitch);
     const span = spanOfStab(start, pitches, pattern.chordSpans, length);
     const chord = span ? fromChordRef(span.chord) : read.find((c) => c.start <= start && start < c.end)?.chord;
-    const result: number[] | null = chord && pitches.length > 1 ? change(pitches, chord, before) : null;
+    const result: number[] | null = chord && pitches.length > 1 ? change(pitches, chord, { before, next: read[(read.findIndex((c) => c.start <= (span?.start ?? start) && (span?.start ?? start) < c.end) + 1) % read.length]?.chord ?? null }) : null;
     before = result ?? pitches;
     if (!result || result.join() === pitches.join()) continue;
     stab.forEach((n) => gone.add(n.id));
@@ -160,7 +181,7 @@ function onStabs(ctx: Context, lane: Lane, change: (pitches: number[], chord: Ch
 
 function spread(ctx: Context): IdeaFamily {
   const one = (s: Spread) => {
-    const lane = onStabs(ctx, ctx.lane, (p, chord, before) => s.change(p, chord, ctx.lens.texture, before));
+    const lane = onStabs(ctx, ctx.lane, (p, chord, around) => s.change(p, chord, ctx.lens.texture, around));
     const idle = sameNotes(currentPattern(lane).notes, currentPattern(ctx.lane).notes);
     return idea(ctx, { id: `spread:${s.id}`, name: s.name, hint: s.hint, lane, why: s.why, ...(idle ? { unavailable: s.needs } : {}) });
   };
@@ -188,7 +209,8 @@ function shape(ctx: Context, places: Place[], chords: Placed[]): IdeaFamily {
     const scope = { ranges: [at] };
     // A held chord first gets its own beginning here, and one after it.
     const own = startAgain(ctx.lane, at.start, at.end);
-    const lane = labelSpan(withPattern(own, (p) => ({ ...p, notes: p.notes.map((n) => (inScope(n, scope) ? { ...n, pitch: n.pitch + by } : n)) })), at.start, at.end, to);
+    const moves = new Set(currentPattern(own).notes.filter((n) => belongs(own, scope, n.start)).map((n) => n.id));
+    const lane = labelSpan(withPattern(own, (p) => ({ ...p, notes: p.notes.map((n) => (moves.has(n.id) ? { ...n, pitch: n.pitch + by } : n)) })), at.start, at.end, to);
     return idea(ctx, { id: `shape:${by}`, name: `${by > 0 ? 'Up' : 'Down'} ${Math.abs(by)}: ${formatChord(to)}`, hint: `${prefix}the same shape, ${Math.abs(by)} ${Math.abs(by) === 1 ? 'semitone' : 'semitones'} ${by > 0 ? 'higher' : 'lower'}.`.replace(/^t/, 'T'), lane, why: SHAPE_WHY });
   };
   const ideas = BY.map(move);
@@ -196,7 +218,7 @@ function shape(ctx: Context, places: Place[], chords: Placed[]): IdeaFamily {
   const roots = new Set(places.map((p) => pitchClassOf(p.at.chord.root)));
   const first = places[0]!;
   const notes = currentPattern(ctx.lane).notes;
-  const firstStart = Math.min(...notes.filter((n) => n.start >= first.at.start && n.start < first.at.end).map((n) => n.start));
+  const firstStart = Math.min(...notes.filter((n) => n.start >= first.at.start && n.start < first.at.end && belongs(ctx.lane, { ranges: [first.at] }, n.start)).map((n) => n.start));
   const model = notes.filter((n) => n.start === firstStart).map((n) => n.pitch).sort((a, b) => a - b);
   let same = ctx.lane;
   if (roots.size > 1 && model.length > 1)
@@ -220,14 +242,21 @@ function shape(ctx: Context, places: Place[], chords: Placed[]): IdeaFamily {
   return { id: 'shape', name: 'Move the shape', ideas };
 }
 
-/** Held notes start again at both edges of [start, end), so you can change what's in between. */
+/**
+ * Held notes start again at both edges of [start, end), so you can change what's in between. Not a
+ * stab that comes in early for the chord at that edge: it rings on.
+ */
 function startAgain(lane: Lane, start: Tick, end: Tick): Lane {
-  const cut = (notes: Note[], tick: Tick) =>
-    notes.flatMap((n) => {
-      const after = n.start + n.duration - tick;
-      return n.start >= tick || after < TICKS_PER_BEAT ? [n] : [{ ...n, duration: tick - n.start }, { ...n, id: newId('n'), start: tick, duration: after }];
-    });
-  return withPattern(lane, (p) => ({ ...p, notes: cut(cut(p.notes, start), end) }));
+  const cut = (from: Lane, tick: Tick) =>
+    withPattern(from, (p) => ({
+      ...p,
+      notes: p.notes.flatMap((n) => {
+        const after = n.start + n.duration - tick;
+        if (n.start >= tick || after < TICKS_PER_BEAT || belongs(from, { ranges: [{ start: tick, end: tick + 1 }] }, n.start)) return [n];
+        return [{ ...n, duration: tick - n.start }, { ...n, id: newId('n'), start: tick, duration: after }];
+      }),
+    }));
+  return cut(cut(lane, start), end);
 }
 
 // ——— The whole loop ———
@@ -238,7 +267,7 @@ const LOOP_WHY: Record<string, Why> = {
   faster: { why: 'The same chords, changing twice as often, so there’s more movement in the same time.', when: 'When the loop feels slow, and for the last time round.' },
   slower: { why: 'Each chord gets twice the time, so you can sink into it.', when: 'When it feels restless. Only the first half of your chords is left.' },
   backwards: { why: 'The same chords in the opposite order. What pulled forwards now lets go.', when: 'For a surprise that still belongs to the piece.' },
-  bass: { why: 'One low note stays while the chords change above it. The chords get tense and loose again against something that doesn’t move.', when: 'For build-ups, techno and film music.', careful: 'A bass lane that plays the roots works against it. Give it the same note.' },
+  bass: { why: 'One low note stays while the chords change above it. They get tense and loose again against something that doesn’t move.', when: 'For build-ups, techno and film music.', careful: 'A bass lane that plays the roots works against it. Give it the same note.' },
 };
 
 function loop(ctx: Context, chords: Placed[], key: Key | null): IdeaFamily {
@@ -278,10 +307,13 @@ function loop(ctx: Context, chords: Placed[], key: Key | null): IdeaFamily {
     make('faster', 'faster', 'Change twice as fast', 'All chords in half the time, and then again.', () => [0, length / 2].flatMap((o) => chords.map((c) => ({ chord: c.chord, start: o + c.start / 2, end: o + c.end / 2 }))), halves ? null : 'Needs chords of at least 2 beats.'),
     make('slower', 'slower', 'Change half as often', 'The first half of your chords, each twice as long.', () => chords.flatMap((c) => (c.start * 2 >= length ? [] : [{ chord: c.chord, start: c.start * 2, end: Math.min(length, c.end * 2) }])), chords.filter((c) => c.start * 2 < length).length < 2 ? 'Then there would be only one chord left.' : null),
     make('backwards', 'backwards', 'Backwards', 'From the last chord to the first.', () => [...chords].reverse().map((c) => ({ chord: c.chord, start: length - c.end, end: length - c.start })), chords.length < 3 ? 'Needs at least three chords.' : null),
-    make('bass', 'bass', 'One low note under all', `Every chord over ${key ? 'the home note' : 'the same bass note'}.`, () => {
+    make('bass', 'bass', 'One low note under all', 'Adds the home note below every chord, always the same one.', () => {
       const bass = key?.tonic ?? first.root;
-      return chords.map((c) => ({ ...c, chord: pitchClassOf(c.chord.root) === pitchClassOf(bass) ? { root: c.chord.root, quality: c.chord.quality } : { ...c.chord, bass: degreeOf(bass, '1') } }));
-    }),
+      const lowest = Math.min(...pattern.notes.map((n) => n.pitch));
+      const low = lowest - (mod12(lowest - pitchClassOf(bass)) || 12);
+      const lane = onStabs(ctx, ctx.lane, (p) => [low, ...p]);
+      return chords.reduce((l, c) => labelSpan(l, c.start, c.end, pitchClassOf(c.chord.root) === pitchClassOf(bass) ? { root: c.chord.root, quality: c.chord.quality } : { ...c.chord, bass: degreeOf(bass, '1') }), lane);
+    }, Math.min(...pattern.notes.map((n) => n.pitch)) < 40 ? 'There’s no room below these chords.' : null),
   );
   return { id: 'loop', name: 'The whole loop', ideas };
 }

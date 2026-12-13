@@ -70,7 +70,7 @@ export const DRUM_MOVES: DrumMove[] = [
     family: 'feel',
     name: 'Hats loud between the beats',
     hint: 'The hats halfway each beat are loud, the others softer.',
-    needs: 'Needs hats, with some halfway the beats.',
+    needs: 'Needs closed hats halfway the beats, and some in other places.',
     why: { why: 'The kick has the beat and the hats have what’s between, so it goes up and down like dancing.', when: 'In house and disco.' },
     change: (hits, _, rows) => hatLevels(hits, rows, (s) => s % 4 === 2),
   },
@@ -79,7 +79,7 @@ export const DRUM_MOVES: DrumMove[] = [
     family: 'feel',
     name: 'Hats loud on the beat',
     hint: 'The hats on each beat are loud, the others softer.',
-    needs: 'Needs hats, with some on the beats.',
+    needs: 'Needs closed hats on the beats, and some in other places.',
     why: { why: 'Loud and soft hits make a row of equal ones sound like somebody’s playing them. Loud on the beat is steady, like rock and funk.', when: 'When the kick doesn’t play every beat, as in breaks.' },
     change: (hits, _, rows) => hatLevels(hits, rows, (s) => s % 4 === 0),
   },
@@ -88,7 +88,7 @@ export const DRUM_MOVES: DrumMove[] = [
     family: 'feel',
     name: 'Softer hats in the gaps',
     hint: 'The hats play every 16th. The new ones are quiet.',
-    needs: 'Needs hats that leave some 16ths open.',
+    needs: 'Needs closed hats that leave some 16ths open.',
     why: { why: 'The quiet ones add speed and not volume.', when: 'For the second half of a track, when it has to lift.' },
     change: (hits, steps, rows) => {
       const row = busiestHat(hits, rows);
@@ -101,7 +101,7 @@ export const DRUM_MOVES: DrumMove[] = [
     id: 'half-time',
     family: 'feel',
     name: 'Half as fast',
-    hint: 'The snare or clap only on beat 3, and no kick there. The hats stay.',
+    hint: 'The loud snare or clap goes to beat 3, and the kick leaves that beat. The rest stays.',
     needs: 'Needs a snare or clap on beat 2 and 4.',
     why: { why: 'The snare tells you how fast the music is. Half as many, and the same tempo feels half as fast.', when: 'For a heavy or a quiet part.', careful: 'In house it takes away the dancing. That can be just right for eight bars.' },
     change: (hits, steps, rows) => {
@@ -202,13 +202,13 @@ export const DRUM_MOVES: DrumMove[] = [
     id: 'reverse',
     family: 'place',
     name: 'Backwards',
-    hint: 'This row from back to front.',
+    hint: 'This row from back to front. The first beat stays the first beat.',
     needs: 'Select one row for this, by clicking its name.',
     oneRow: true,
     why: { why: 'The same distances in the other order. It belongs to the first one without being a copy.', when: 'For the second bar of two.' },
     change: (hits, steps) => {
       const at = new Map(steps.map((s, i) => [s, i]));
-      return hits.length ? hits.map((h) => ({ ...h, step: steps[steps.length - 1 - at.get(h.step)!]! })) : null;
+      return hits.length ? hits.map((h) => ({ ...h, step: steps[(steps.length - at.get(h.step)!) % steps.length]! })) : null;
     },
   },
 ];

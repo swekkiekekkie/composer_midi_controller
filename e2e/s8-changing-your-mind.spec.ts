@@ -22,7 +22,7 @@ test('S8: changing your mind all evening (steps 1–4, 6)', async ({ page }, tes
   const chords = page.locator('[data-strip="Chords"] .strip-span');
   await chords.nth(3).click();
   await page.getByRole('button', { name: 'Why?' }).click();
-  await expect(page.getByRole('status', { name: 'Why G' })).toContainText('as far from home as it gets');
+  await expect(page.getByRole('status', { name: 'Why G' })).toContainText('G leads home to C');
   await step('why-g');
   await page.getByRole('button', { name: 'Ideas', exact: true }).click();
   await pickIdea(page, 'Lead into the next chord', 'Side door: Fm7 B♭7');

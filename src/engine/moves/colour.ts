@@ -1,8 +1,8 @@
 /** More or less colour on the chords you have (H23), one step at a time, all of them together. */
 
-import { isDominant, isMajor, isMinor, semitonesTo } from '../analysis/roles';
+import { isDiminished, isDominant, isHalfDiminished, isMajor, isMinor, semitonesTo } from '../analysis/roles';
 import { getQuality, type Chord } from '../theory/chord';
-import type { Key } from '../theory/key';
+import { scaleOf, type Key } from '../theory/key';
 import { mod12, pitchClassOf } from '../theory/pitch';
 
 const RICHER: Record<string, string> = {
@@ -18,15 +18,38 @@ const PLAINER: Record<string, string> = {
 
 const to = (chord: Chord, id: string | undefined): Chord => (id ? { ...chord, quality: getQuality(id) } : chord);
 
-/** One step richer. A plain major chord that leads home gets the 7th that pulls, not the soft one. */
+/**
+ * One step richer, with the notes of the key where there's a choice: G in C gets its low 7th, so it
+ * becomes G7 and not Gmaj7. Where the next colour would be from outside the key, it stays as it is.
+ */
 export function richer(chord: Chord, next: Chord | undefined, key: Key | null): Chord {
-  const leads = chord.quality.id === 'maj' && ((next && semitonesTo(chord, next) === 5 && key && pitchClassOf(next.root) === pitchClassOf(key.tonic)) || (key && mod12(pitchClassOf(chord.root) - pitchClassOf(key.tonic)) === 7));
-  return to(chord, leads ? '7' : RICHER[chord.quality.id]);
+  const scale = key && new Set(scaleOf(key));
+  const inKey = (semitones: number) => !scale || scale.has(mod12(pitchClassOf(chord.root) + semitones));
+  // Only for chords that are in the key themselves. In a shape that's moved around, the key says nothing.
+  const belongs = !!scale && inKey(0) && (inKey(7) || inKey(6)) && (isMinor(chord) ? inKey(3) : true);
+  const { id } = chord.quality;
+  if (id === 'maj') return to(chord, belongs && inKey(10) && !inKey(11) ? '7' : 'maj7');
+  if (id === '7') {
+    const toMinor = (next && semitonesTo(chord, next) === 5 && isMinor(next)) || (belongs && !inKey(2) && inKey(1));
+    return to(chord, toMinor ? '7b9' : '9');
+  }
+  if (belongs && id === 'm7' && !inKey(2)) return chord;
+  if (belongs && id === 'maj9' && !inKey(9)) return chord;
+  if (belongs && id === '9' && !inKey(9)) return chord;
+  return to(chord, RICHER[id]);
 }
 export const plainer = (chord: Chord): Chord => to(chord, PLAINER[chord.quality.id]);
 
-/** The colour of swing and older songs: a 6th where later jazz has a major 7th. */
-export const older = (chord: Chord): Chord => (isDominant(chord) ? chord : to(chord, isMinor(chord) && ['min', 'm7', 'm9'].includes(chord.quality.id) ? 'm6' : isMajor(chord) ? '6' : undefined));
+/**
+ * The colour of swing and older songs: a 6th where later jazz has a 7th. Minor chords only where that's
+ * usual: at home in minor, and on the fourth.
+ */
+export function older(chord: Chord, next: Chord | undefined, key: Key | null): Chord {
+  const from = key && mod12(pitchClassOf(chord.root) - pitchClassOf(key.tonic));
+  if (isDominant(chord) || from === 7 || (next && chord.quality.id === 'maj' && semitonesTo(chord, next) === 5 && from !== 0)) return chord;
+  if (isMinor(chord)) return to(chord, ['min', 'm7', 'm9'].includes(chord.quality.id) && ((key?.mode === 'minor' && from === 0) || from === 5) ? 'm6' : undefined);
+  return to(chord, isMajor(chord) && chord.quality.id !== '69' ? '6' : undefined);
+}
 
 /** Nothing decided: no 3rd, so neither minor nor major. */
-export const open = (chord: Chord): Chord => to(chord, isDominant(chord) ? '7sus4' : 'sus2');
+export const open = (chord: Chord): Chord => (isDiminished(chord) || isHalfDiminished(chord) ? chord : to(chord, isDominant(chord) ? '7sus4' : isMinor(chord) || isMajor(chord) ? 'sus2' : undefined));

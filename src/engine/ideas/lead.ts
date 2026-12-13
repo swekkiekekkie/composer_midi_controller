@@ -53,14 +53,16 @@ export function leadIdeas(ctx: Context): IdeaFamily[] {
   };
 
   /** Each chord's notes one after the other, starting over where the chord changes. */
-  const broken = (onsets: number[], order: (tones: Midi[]) => Midi[], from = 0): Lane =>
+  const broken = (onsets: number[], order: (tones: Midi[]) => Midi[], fromThird = false): Lane =>
     replaceInScope(
       ctx.lane,
       ctx.scope,
       runs.flatMap((run): NewNote[] => {
         const root = leadPitch(mod12(pitchClassOf(run.chord.root)), 62);
-        const tones = run.chord.quality.degrees.map((d) => root + (d.semitones % 12)).sort((a, b) => a - b);
-        const turned = order([...tones.slice(from), ...tones.slice(0, from).map((p) => p + 12)]);
+        const stack = run.chord.quality.degrees;
+        const tones = stack.map((d) => root + d.semitones).sort((a, b) => a - b);
+        // From the 3rd, or what stands in for it. The root only comes back on top if there's no 9th there.
+        const turned = order(fromThird ? [...tones.slice(1), ...(stack.some((d) => d.number > 8) ? [] : [root + 12])] : tones);
         const starts = Array.from({ length: Math.ceil(ctx.total / STEPS_PER_BAR) }, (_, b) => onsets.map((s) => b * STEPS_PER_BAR + s)).flat();
         return clipRanges(ctx.scope.ranges, run.start, run.end).flatMap((r) => {
           const inside = starts.map((s) => s * TICKS_PER_STEP).filter((t) => t >= r.start && t < r.end);
@@ -116,9 +118,9 @@ export function leadIdeas(ctx: Context): IdeaFamily[] {
         brokenIdea('up', 'Up', 'The notes of each chord from low to high, two per beat.', broken(eighths, (t) => t)),
         brokenIdea('up-down', 'Up and down', 'The notes of each chord up and back down, two per beat.', broken(eighths, upDown)),
         brokenIdea('down', 'Down', 'The notes of each chord from high to low, two per beat.', broken(eighths, (t) => [...t].reverse())),
-        brokenIdea('from-third', 'Up, from the 3rd', 'Starts on the note that says most about the chord. The root comes on top.', broken(eighths, (t) => t, 1)),
+        brokenIdea('from-third', 'Up, from the 3rd', 'Starts on the note that says most about the chord. The root comes last, or not at all.', broken(eighths, (t) => t, true)),
         brokenIdea('fast', 'Up, fast', 'Four notes per beat.', broken([...Array(16).keys()], (t) => t)),
-        brokenIdea('threes', 'In threes', 'A note every three 16ths, so it keeps landing somewhere else in the bar.', broken([0, 3, 6, 9, 12, 14], upDown)),
+        brokenIdea('threes', 'In threes', 'Four notes of three 16ths and then two of two, in every bar. It pulls against the beat.', broken([0, 3, 6, 9, 12, 14], upDown)),
       ],
     },
     { id: 'others', name: 'With the other lanes', ideas: others },

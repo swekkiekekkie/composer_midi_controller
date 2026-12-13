@@ -215,8 +215,8 @@ function Why({ open, setOpen, what, short, more }: { open: boolean; setOpen: (op
 const FIT_WORDS: Record<Fit, string> = { tone: 'in the chord', colour: 'not in the chord, but sits well on it', clash: 'rubs against the chord' };
 
 const FIT_MORE: Record<Fit, string> = {
-  tone: 'Notes of the chord always sound at rest. Long notes and endings are usually one of these.',
-  colour: 'It adds something the chord doesn’t have. It can stay as long as you like.',
+  tone: 'It’s part of the chord, so it never rubs against it. Long notes and endings are usually one of these.',
+  colour: 'It adds something the chord doesn’t have, and you can hold it. On a chord that pulls it may add tension, so listen.',
   clash: 'It’s a semitone away from an important note of the chord, or it changes what kind of chord it is. Short, on the way to another note, it’s fine. Long, it stands out: listen if you want that.',
 };
 

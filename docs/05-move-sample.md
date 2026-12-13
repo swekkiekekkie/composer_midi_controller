@@ -57,6 +57,17 @@ Without a row here, but in the app: an approach note from below or above, a note
 chord as lead-in, turnarounds, broken chords, starting the loop on another chord, changing faster or slower, a walking bass and other ways for
 a bass to reach the next chord, and taking parts of a beat away.
 
+### What the check found
+
+A separate agent played the moves on about a hundred loops and compared every text with the research. The moves' chords were right, apart from one
+chain into a minor chord. Wrong were mostly what surrounded them:
+
+- **The key.** Common loops like Dm7 G7 Cmaj7 A7 were read in D minor. A chord that pulls now counts more than which chord comes first, and a blues is at home on its first chord.
+- **Colour from outside the key,** such as Gmaj7 in C. It now takes the notes of the key where there's a choice.
+- **Stabs that come in early** weren't moved along with their chord.
+- **A few shapes:** one note fewer dropped the 3rd, stacks of fourths had wrong notes, a walking bass stood still on plain minor chords, and the line inside a chord jumped an octave.
+- **Texts that claimed too much:** genres without a source, and reasons that were true for one version of a move and not for another.
+
 **Not built:** H9 (another key), H12 (Coltrane changes), H19 and H21 (they need more bars), M10, R6, R8 and R12.
 
 ---

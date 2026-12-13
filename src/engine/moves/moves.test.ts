@@ -257,3 +257,105 @@ describe('what the moves say', () => {
     expect(all(withLane(song, lead), lead).length).toBeGreaterThan(10);
   });
 });
+
+describe('what the check of M5 found', () => {
+  const names = (pitches: number[]) => pitches.map(mod12);
+  const loop = (lens: string | null, text: string) => {
+    const song = songWith(lens, text.split(' '));
+    return { song, lane: song.lanes[0]! };
+  };
+  const bassOf = (text: string) => {
+    const song = songWith('house', text.split(' '), ['bass']);
+    const lane = get(song, song.lanes[1]!, 'roots:held').lane;
+    return { song: withLane(song, lane), lane };
+  };
+
+  it('moving or spreading a chord takes its early stab along, and no other', () => {
+    const { song, lane: plain } = loop('house', 'Am F C G');
+    const lane = get(song, plain, 'push:8').lane;
+    const now = withLane(song, lane);
+    const [f, c] = [BAR - 2 * STEP, 2 * BAR - 2 * STEP];
+    expect(names(at(lane, f)).sort()).toEqual([0, 5, 9]);
+    for (const [id, by] of [['shape:-2', -2], ['spread:octave-up', 12]] as const) {
+      const i = get(now, lane, id, bars(2, 2));
+      expect(at(i.lane, f), id).toEqual(at(lane, f).map((p) => p + by));
+      expect(at(i.lane, c), id).toEqual(at(lane, c));
+      expect(notes(i.lane).map((n) => n.start), id).toEqual(notes(lane).map((n) => n.start));
+    }
+  });
+
+  it('more colour uses the notes of the key', () => {
+    const of = (lens: string, text: string) => { const { song, lane } = loop(lens, text); return symbols(get(song, lane, 'colour:richer').lane).join(' '); };
+    expect(of('house', 'Am F C G')).toBe('Am7 Fmaj7 Cmaj7 G7');
+    expect(of('house', 'Cm B♭ A♭ G')).toBe('Cm7 B♭7 A♭maj7 G7');
+    expect(of('deep-house', 'Am7 Dm7 E7 Am7')).toBe('Am9 Dm9 E7♭9 Am9');
+    expect(of('deep-house', 'Am9 Gm9')).toBe('Am11 Gm11');
+  });
+
+  it('a colour that’s added is heard', () => {
+    const { song, lane } = loop('deep-house', 'Cmaj7 Fmaj7');
+    const i = get(song, lane, 'colour:richer2');
+    expect(symbols(i.lane)[0]).toBe('Cmaj13');
+    expect(names(at(i.lane, 0))).toContain(9);
+  });
+
+  it('one note fewer keeps the 3rd', () => {
+    const { song, lane } = loop('house', 'C Am Dm G');
+    const i = get(song, lane, 'spread:fewer');
+    [4, 0, 5, 11].forEach((third, bar) => expect(names(at(i.lane, bar * BAR))).toContain(third));
+  });
+
+  it('a line inside goes down by semitones and leaves the rest', () => {
+    for (const lens of ['house', 'techno', 'deep-house', 'jazz-old'])
+      for (const name of ['Am', 'Dm', 'Em', 'C♯m', 'Cm', 'Bm']) {
+        const { song, lane } = loop(lens, `${name} G`);
+        const i = get(song, lane, 'swap:inner-line', bars(1, 1));
+        const four = [0, 1, 2, 3].map((b) => at(i.lane, b * BEAT));
+        const sum = (p: number[]) => p.reduce((a, b) => a + b, 0);
+        expect(four.map((p) => sum(p) - sum(four[0]!)), `${lens} ${name}`).toEqual([0, -1, -2, -3]);
+      }
+  });
+
+  it('one low note under all is one note, under all', () => {
+    const { song, lane } = loop('house', 'C Am Dm G');
+    const i = get(song, lane, 'loop:bass');
+    expect(new Set([0, 1, 2, 3].map((b) => at(i.lane, b * BAR)[0])).size).toBe(1);
+    [0, 1, 2, 3].forEach((b) => expect(at(i.lane, b * BAR).slice(1)).toEqual(at(lane, b * BAR)));
+  });
+
+  it('a walking bass never stands still', () => {
+    for (const text of ['Am F', 'Em C', 'Dm Gm', 'Cm A♭', 'Bm G', 'Cmaj7 Am7', 'C/B Am', 'Bdim C']) {
+      const { song, lane } = bassOf(text);
+      const walk = notes(get(song, lane, 'move:walk').lane);
+      walk.slice(1).forEach((n, i) => {
+        expect(n.pitch, `${text}: ${walk.map((x) => x.pitch).join(' ')}`).not.toBe(walk[i]!.pitch);
+        expect(Math.abs(n.pitch - walk[i]!.pitch), `${text}: ${walk.map((x) => x.pitch).join(' ')}`).toBeLessThanOrEqual(12);
+      });
+    }
+  });
+
+  it('broken chords from the 3rd start on the 3rd', () => {
+    for (const [name, third] of [['Am9', 0], ['Cmaj9', 4], ['G13', 11], ['Dm', 5], ['C6', 4]] as const) {
+      const song = songWith('house', [name], ['lead']);
+      expect(mod12(notes(get(song, song.lanes[1]!, 'broken:from-third').lane)[0]!.pitch), name).toBe(third);
+    }
+  });
+
+  it('two voices in a lead move together, and other moves say they need one', () => {
+    const song = songWith('house', ['Am', 'F'], ['lead']);
+    let lead = song.lanes[1]!;
+    for (const pitch of [69, 72]) lead = addNote(lead, { pitch, start: 0, duration: BAR, velocity: 90 }).lane;
+    const now = withLane(song, lead);
+    expect(at(get(now, lead, 'move:octave:12').lane, 0)).toEqual([81, 84]);
+    expect(at(get(now, lead, 'move:late').lane, 2 * STEP)).toEqual([69, 72]);
+    expect(all(now, lead).find((i) => i.id === 'move:passing')!.unavailable).toBe('Needs one note at a time.');
+  });
+
+  it('home promises nothing, and a diminished chord isn’t a minor one', () => {
+    const { song, lane } = loop('house', 'C F G C');
+    const first = all(song, lane, bars(2, 2)).filter((i) => !i.unavailable && i.id.startsWith('swap:dodge'));
+    expect(first).toEqual([]);
+    const dim = loop('house', 'C Bdim');
+    expect(all(dim.song, dim.lane, bars(2, 2)).filter((i) => !i.unavailable && /relative|colour:open/.test(i.id))).toEqual([]);
+  });
+});

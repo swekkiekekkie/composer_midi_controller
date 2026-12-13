@@ -44,3 +44,45 @@ describe('why a chord is there', () => {
     expect(why(1, 'Am9', 'F♯m9', 'Fm9')).toMatch(/same kind of chord as Am9, at another height/);
   });
 });
+
+describe('the key of common loops (found by the check of M5)', () => {
+  const loop = (text: string) => text.split(' ').map((c) => ({ chord: parseChordSymbol(c)!, ticks: 384 }));
+  it.each([
+    ['Dm7 G7 Cmaj7 A7', 'C major'],
+    ['Em7 A7 Dm7 G7', 'C major'],
+    ['Am7 Dm7 G7 Cmaj7', 'C major'],
+    ['Am9 Dm9 G13 Cmaj9', 'C major'],
+    ['F♯m7 Bm7 E7 Amaj7', 'A major'],
+    ['Am7 D7 Gmaj7 E7', 'G major'],
+    ['Gm7 C7 Fmaj7 D7', 'F major'],
+    ['Bm7♭5 E7 Am6 A7', 'A minor'],
+    ['C7 F7 C7 G7', 'C major'],
+    ['C7 F7 C7 C7', 'C major'],
+    ['C7 F7', 'C major'],
+    ['E7 A7 D7 G7', 'C major'],
+    ['F G C Am', 'C major'],
+    ['G Am F C', 'C major'],
+    ['C Am Dm G', 'C major'],
+    ['C F G C', 'C major'],
+    ['Am F C G', 'A minor'],
+    ['Am G F G', 'A minor'],
+    ['Am7 D7', 'A minor'],
+    ['Am Dm E Am', 'A minor'],
+    ['C6 A7 Dm7 G7', 'C major'],
+  ])('%s is in %s', (text, key) => expect(keyName(guessKey(loop(text))!)).toBe(key));
+
+  const why = (text: string, i: number) => {
+    const chords = loop(text).map((c) => c.chord);
+    return roleOf(chords[i]!, chords[(i + 1) % chords.length], chords[(i - 1 + chords.length) % chords.length], guessKey(loop(text)));
+  };
+  it('says what a chord really does', () => {
+    expect(why('Am7 Dm7 G7 Cmaj7', 2).short).toBe('G7 is tension that goes home: it leads to Cmaj7.');
+    expect(why('Am G F G', 1).short).toBe('G belongs to A minor, but shares no notes with Am.');
+    expect(why('Am Dm E Am', 2)).toMatchObject({ short: 'E leads home to Am.', more: expect.stringContaining('G♯, is a semitone below home') });
+    expect(why('Am F E7 F', 2).short).toContain('promises Am');
+    expect(why('Asus2 Fsus2', 0).short).toContain('without saying whether');
+    expect(why('C7 F7 C7 G7', 0).short).toContain('C7 is home');
+    expect(why('C F7 G C', 1).short).not.toContain('comes home');
+    expect(why('C Bdim', 1).short).toContain('leans on C');
+  });
+});

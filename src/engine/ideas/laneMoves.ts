@@ -53,17 +53,30 @@ function grouped(names: [id: string, name: string][], ideas: { family: string; i
   return names.map(([id, name]) => ({ id: `move:${id}`, name, ideas: ideas.filter((i) => i.family === id).map((i) => i.idea) }));
 }
 
+/** Moves that only change when or how high notes are. They take along what sounds at the same moment. */
+const TOGETHER = new Set(['early', 'late', 'shift', 'short', 'long', 'octave:12', 'octave:-12']);
+
 /** A move on a line, worked out for each stretch you selected. */
 function lineIdea(ctx: Context, move: Move, change: (notes: MelodyNote[], start: Tick, end: Tick) => MelodyNote[] | null): { family: string; idea: Idea } {
   let lane = ctx.lane;
   let count = 0;
-  for (const { start, end, notes } of lines(ctx)) {
-    const result = change(notes.map(plain), start, end);
-    if (!result) continue;
-    lane = swapNotes(lane, notes, result);
-    count++;
-  }
-  return { family: move.family, idea: idea(ctx, { id: `move:${move.id}`, name: move.name, hint: move.hint, lane, why: move.why, ...(count ? {} : { unavailable: move.needs }) }) };
+  const inside = notesInScope(ctx.lane, ctx.scope);
+  const stretches = lines(ctx);
+  const single = stretches.reduce((sum, l) => sum + l.notes.length, 0) === inside.length;
+  if (single || TOGETHER.has(move.id))
+    for (const { start, end, notes } of stretches) {
+      // A changed note remembers where it was, so the notes below it can follow.
+      const result = change(notes.map((n) => ({ ...plain(n), was: n })), start, end) as (MelodyNote & { was?: Note })[] | null;
+      if (!result) continue;
+      const below = inside.filter((n) => n.start >= start && n.start < end && !notes.includes(n));
+      const followed = result.flatMap(({ was, ...n }) => [
+        n,
+        ...below.filter((b) => b.start === was?.start).map((b) => ({ ...plain(b), pitch: b.pitch + n.pitch - was!.pitch, start: n.start, duration: Math.max(1, b.duration + n.duration - was!.duration) })),
+      ]);
+      lane = swapNotes(lane, [...notes, ...below], followed);
+      count++;
+    }
+  return { family: move.family, idea: idea(ctx, { id: `move:${move.id}`, name: move.name, hint: move.hint, lane, why: move.why, ...(count ? {} : { unavailable: single || TOGETHER.has(move.id) ? move.needs : 'Needs one note at a time.' }) }) };
 }
 
 const OCTAVE_WHY: Why = { why: 'The same music in another place, so it gets out of the way of other lanes.', when: 'When two lanes sit at the same height and you can’t tell them apart.' };
@@ -94,7 +107,7 @@ export function bassMoves(ctx: Context): IdeaFamily[] {
   const length = patternTicks(currentPattern(ctx.lane));
   const key = ctx.song.key ?? guessKey(runs.map((r) => ({ chord: r.chord, ticks: r.end - r.start })));
   const ideas = BASS_MOVES.map((m) => lineIdea(ctx, m, (notes, start, end) => m.change(notes, { start, end, runs, length, key })));
-  return grouped([['next', 'Into the next chord'], ['move', 'More movement, or less'], ['less', 'Length and height']], [...ideas, ...octaves(ctx, 'less', 24, REGISTERS.bass.high + 5)]);
+  return grouped([['next', 'Into the next chord'], ['move', 'More movement, or less'], ['less', 'Length and height']], [...ideas, ...octaves(ctx, 'less', REGISTERS.bass.low, REGISTERS.bass.high + 5)]);
 }
 
 export function drumMoves(ctx: Context): IdeaFamily[] {

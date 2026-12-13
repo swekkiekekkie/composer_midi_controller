@@ -11,7 +11,7 @@ import { isDiminished, isDominant, isHalfDiminished, isMajor, isMinor, semitones
 import { formatChord, getQuality, type Chord } from '../theory/chord';
 import { degreeOf } from '../theory/degrees';
 import { scaleOf, type Key } from '../theory/key';
-import { mod12, pitchClassOf, type SpelledNote } from '../theory/pitch';
+import { defaultSpelling, mod12, pitchClassOf, type SpelledNote } from '../theory/pitch';
 import { TICKS_PER_BEAT, type Tick } from '../model/time';
 import type { Why } from './why';
 
@@ -28,6 +28,8 @@ export interface ChordMoveOption {
   name: string;
   hint: string;
   chords: Placed[];
+  /** When this version works for another reason than the rest of the move. */
+  why?: Why;
 }
 
 export interface MoveContext {
@@ -80,9 +82,29 @@ const split = ({ at }: MoveContext, chords: Chord[]): Placed[] => {
 const names = (chords: Chord[]) => chords.map(formatChord).join(' ');
 const option = (id: string, words: string, hint: string, added: Chord[], chords: Placed[]): ChordMoveOption[] => (chords.length ? [{ id, name: `${words}: ${names(added)}`, hint, chords }] : []);
 const same = (a: Chord, b: Chord) => pitchClassOf(a.root) === pitchClassOf(b.root) && a.quality.id === b.quality.id;
-/** A chord that leads a fifth down: one with the ♭7, or a plain major one that goes there. */
-const leads = (from: Chord, to: Chord) => semitonesTo(from, to) === 5 && (isDominant(from) || from.quality.id === 'maj');
+/** A chord that leads a fifth down: one with the ♭7, or a plain major one that isn't home itself. */
+const leads = (from: Chord, to: Chord, key: Key | null) => semitonesTo(from, to) === 5 && (isDominant(from) || (from.quality.id === 'maj' && !(key?.mode === 'major' && pitchClassOf(key.tonic) === pitchClassOf(from.root))));
+/** A major chord as rich as the others, with the 7th and 9th of the key. Outside a key, the soft 7th. */
+const majorIn = (root: SpelledNote, level: number, key: Key | null) => {
+  const scale = key && new Set(scaleOf(key));
+  const low = scale && !scale.has(mod12(pitchClassOf(root) + 11)) && scale.has(mod12(pitchClassOf(root) + 10)) && scale.has(mod12(pitchClassOf(root) + 4));
+  return make(root, (low ? ['maj', '7', '9'] : ['maj', 'maj7', 'maj9'])[level]!);
+};
+/** The same for a minor chord: no 9th from outside the key. */
+const minorIn = (root: SpelledNote, level: number, key: Key | null) => {
+  const scale = key && new Set(scaleOf(key));
+  const odd = scale && scale.has(mod12(pitchClassOf(root) + 3)) && scale.has(pitchClassOf(root)) && !scale.has(mod12(pitchClassOf(root) + 2));
+  return minor(root, odd ? Math.min(1, level) : level);
+};
+/** B♭maj7 and not A♯maj7. */
+const easy = (chord: Chord): Chord => (chord.root.accidental > 0 && ('GAD'.includes(chord.root.letter) && !(chord.root.letter === 'G' && isMinor(chord))) ? { ...chord, root: defaultSpelling(pitchClassOf(chord.root)) } : chord);
 const fromKey = (chord: Chord, key: Key | null) => (key ? mod12(pitchClassOf(chord.root) - pitchClassOf(key.tonic)) : null);
+
+const SOFT_WHY: Why = {
+  why: 'It doesn’t have the two notes that pull. It’s a soft chord right above home, and nearly everything in it sinks down into it.',
+  when: 'For an ending that lands like a feather. Jazz uses it at the very end of a song.',
+  careful: 'It’s outside the key. Listen to your melody over it.',
+};
 
 export const CHORD_MOVES: ChordMove[] = [
   // ——— Lead into the next chord ———
@@ -90,7 +112,7 @@ export const CHORD_MOVES: ChordMove[] = [
     id: 'pull', // H2
     family: 'lead',
     name: 'Pull',
-    needs: 'Needs a chord of at least 2 beats, before another one.',
+    needs: 'Needs a chord of at least 2 beats that doesn’t do this already.',
     adventure: 2,
     why: {
       why: 'A chord with a major 3rd and a low 7th wants to fall a fifth. Put one a fifth above the next chord, and for a moment that chord sounds like home.',
@@ -143,11 +165,11 @@ export const CHORD_MOVES: ChordMove[] = [
     adventure: 2,
     why: {
       why: 'The very same chord, one semitone off, just before the real one. Your ear hears it as leaning, and not as another chord.',
-      when: 'In funk and house, short and just before the change.',
+      when: 'In funk, short and just before the change. It fits a house stab too.',
       careful: 'Keep it short. Held long, it’s a wrong chord.',
     },
     options: (m) => {
-      const near = (degree: string) => make(degreeOf(m.next.root, degree), m.next.quality.id);
+      const near = (degree: string) => easy(make(degreeOf(m.next.root, degree), m.next.quality.id));
       return [
         ...option('neighbour-up', 'From just above', `One beat of ${formatChord(near('b2'))}, then down into ${formatChord(m.next)}.`, [near('b2')], endWith(m, [near('b2')], 1)),
         ...option('neighbour-down', 'From just below', `One beat of ${formatChord(near('7'))}, then up into ${formatChord(m.next)}.`, [near('7')], endWith(m, [near('7')], 1)),
@@ -162,7 +184,7 @@ export const CHORD_MOVES: ChordMove[] = [
     adventure: 2,
     why: {
       why: 'It has the bass of the chord that pulls, but without its sharpest note. So it leads there and floats at the same time.',
-      when: 'When a real pull sounds too old-fashioned. Common in soul and in vocal house.',
+      when: 'When a real pull sounds too old-fashioned. Common in jazz from the 1960s on.',
     },
     options: (m) => {
       const sus = make(degreeOf(m.next.root, '5'), m.level === 0 ? '7sus4' : '9sus4');
@@ -191,7 +213,7 @@ export const CHORD_MOVES: ChordMove[] = [
     needs: 'Needs a major chord next, like C or Cmaj7.',
     adventure: 3,
     why: {
-      why: 'It comes home from a whole tone below. Two notes fall by a semitone, but the sharpest pull is missing, so it’s softer and a little wistful.',
+      why: 'It arrives from a whole tone below. Two notes fall by a semitone, but the sharpest pull is missing, so it’s softer and a little wistful.',
       when: 'Before a major chord that’s home, when the usual way is too strong.',
       careful: 'It needs a home you already know. Otherwise it points somewhere else.',
     },
@@ -199,7 +221,7 @@ export const CHORD_MOVES: ChordMove[] = [
       if (!isMajor(m.next)) return [];
       const two = [minor(degreeOf(m.next.root, '4'), Math.max(1, m.level)), make(degreeOf(m.next.root, 'b7'), m.level < 2 ? '7' : '9')];
       return [
-        ...option('side-door', 'Side door', `${names(two)}: home to ${formatChord(m.next)} by a softer way.`, two, endWith(m, two)),
+        ...option('side-door', 'Side door', `${names(two)}: into ${formatChord(m.next)} by a softer way.`, two, endWith(m, two)),
         ...option('side-door-one', 'Side door, short', `Only ${formatChord(two[1]!)}, then ${formatChord(m.next)}.`, [two[1]!], endWith(m, [two[1]!])),
       ];
     },
@@ -212,7 +234,7 @@ export const CHORD_MOVES: ChordMove[] = [
     adventure: 2,
     why: {
       why: 'The bass fills the gap between two chords with the note in between. The chord on it is built to go on.',
-      when: 'Between two chords a whole tone apart. You hear it in swing, older songs and gospel.',
+      when: 'Between two chords a whole tone apart. You hear it in swing and older songs.',
       careful: 'Short: one or two beats.',
     },
     options: (m) => {
@@ -246,7 +268,7 @@ export const CHORD_MOVES: ChordMove[] = [
       const colours = [m.at.chord, make(on('b3'), 'maj7'), make(on('b6'), 'maj7'), make(on('b2'), 'maj7')];
       return [
         ...option('turn', 'Keep it turning', 'The usual turnaround: round and back to the start.', usual.slice(1), split(m, usual)),
-        ...option('turn-colours', 'Turning in colours', 'Four major chords that each come as a surprise, the last one sliding home. Pianist Tadd Dameron’s way round.', colours.slice(1), split(m, colours)),
+        ...option('turn-colours', 'Turning in colours', 'Three major chords that each come as a surprise, the last one sliding home. Pianist Tadd Dameron’s way round.', colours.slice(1), split(m, colours)),
       ];
     },
   },
@@ -256,7 +278,7 @@ export const CHORD_MOVES: ChordMove[] = [
     id: 'make-pull', // H2 in place
     family: 'swap',
     name: 'Make it pull',
-    needs: 'Needs a next chord a fifth lower, as from Am7 to Dm7.',
+    needs: 'Needs a next chord a fifth lower, as from Am7 to Dm7, and a chord that doesn’t pull yet.',
     adventure: 2,
     why: {
       why: 'The same root, but as a chord that pulls. Because the next chord is a fifth lower, it falls right into it.',
@@ -280,7 +302,7 @@ export const CHORD_MOVES: ChordMove[] = [
       careful: 'The new chord is outside the key. Notes in your melody can change from plain to spicy, so listen to both.',
     },
     options: (m) => {
-      if (!leads(m.at.chord, m.next)) return [];
+      if (!leads(m.at.chord, m.next, m.key)) return [];
       const root = degreeOf(m.next.root, 'b2');
       const plain = make(root, '7');
       const bright = make(root, '7#11');
@@ -288,7 +310,7 @@ export const CHORD_MOVES: ChordMove[] = [
       return [
         ...option('slide-swap', 'Slide instead', `${formatChord(plain)} slides down a semitone into ${formatChord(m.next)}.`, [plain], instead(m, plain)),
         ...option('slide-swap-11', 'Slide, brighter', `The same slide, with the old root as a bright extra note.`, [bright], instead(m, bright)),
-        ...(isMajor(m.next) ? option('slide-swap-maj7', 'Slide, softer', `A major chord slides home. It doesn’t pull, it sinks.`, [soft], instead(m, soft)) : []),
+        ...(isMajor(m.next) ? option('slide-swap-maj7', 'Slide, softer', `A soft major chord a semitone above home.`, [soft], instead(m, soft)).map((o) => ({ ...o, why: SOFT_WHY })) : []),
       ];
     },
   },
@@ -296,14 +318,14 @@ export const CHORD_MOVES: ChordMove[] = [
     id: 'prepare', // H3 in place
     family: 'swap',
     name: 'Prepare it',
-    needs: 'Needs a chord that leads a fifth down, like G or G7 before C.',
+    needs: 'Needs a chord that leads a fifth down, like G7 before C, and isn’t prepared yet.',
     adventure: 2,
     why: {
       why: 'The chord that pulls gives half its time to one that prepares it. The bass then falls two steps in a row.',
       when: 'To make one chord into a small journey without making anything longer.',
     },
     options: (m) => {
-      if (!leads(m.at.chord, m.next)) return [];
+      if (!leads(m.at.chord, m.next, m.key)) return [];
       const root = degreeOf(m.next.root, '2');
       const ii = isMinor(m.next) ? make(root, 'm7b5') : minor(root, Math.max(1, m.level));
       return same(ii, m.previous) ? [] : option('prepare', 'Prepare it', `${formatChord(ii)} first, then ${formatChord(m.at.chord)}.`, [ii, m.at.chord], split(m, [ii, m.at.chord]));
@@ -317,7 +339,7 @@ export const CHORD_MOVES: ChordMove[] = [
     adventure: 2,
     why: { why: 'One note of the chord moves up a step, and the sharp pull turns into floating. It still leads on.', when: 'When this chord sounds too much like “the end”.' },
     options: (m) => {
-      if (!isDominant(m.at.chord) && !leads(m.at.chord, m.next)) return [];
+      if (!isDominant(m.at.chord) && !leads(m.at.chord, m.next, m.key)) return [];
       const sus = make(m.at.chord.root, m.at.chord.quality.id === 'maj' ? 'sus4' : m.level < 2 ? '7sus4' : '9sus4');
       return [
         ...option('take-edge-off', 'Take the edge off', `${formatChord(sus)} floats where ${formatChord(m.at.chord)} pulls.`, [sus], instead(m, sus)),
@@ -337,12 +359,12 @@ export const CHORD_MOVES: ChordMove[] = [
       careful: 'It only surprises if you hear the real ending too. In a loop, use it every second time: clone the pattern.',
     },
     options: (m) => {
-      if (!leads(m.previous, m.at.chord)) return [];
+      if (!leads(m.previous, m.at.chord, m.key)) return [];
       const on = (d: string) => degreeOf(m.at.chord.root, d);
       const to: [string, Chord][] = isMinor(m.at.chord)
-        ? [['b6', major(on('b6'), m.level)], ['4', minor(on('4'), m.level)]]
-        : [['6', minor(on('6'), m.level)], ['3', minor(on('3'), m.level)], ['b6', major(on('b6'), m.level)]];
-      return to.flatMap(([d, chord]) => option(`dodge-${d}`, 'Dodge home', `${formatChord(m.previous)} promises ${formatChord(m.at.chord)}, and you get ${formatChord(chord)}.`, [chord], instead(m, chord)));
+        ? [['b6', major(on('b6'), m.level)], ['4', minorIn(on('4'), m.level, m.key)]]
+        : [['6', minorIn(on('6'), m.level, m.key)], ['3', minorIn(on('3'), m.level, m.key)], ['b6', major(on('b6'), m.level)]];
+      return to.filter(([, chord]) => !same(chord, m.next)).flatMap(([d, chord]) => option(`dodge-${d}`, 'Dodge home', `${formatChord(m.previous)} promises ${formatChord(m.at.chord)}, and you get ${formatChord(chord)}.`, [chord], instead(m, chord)));
     },
   },
   {
@@ -357,7 +379,7 @@ export const CHORD_MOVES: ChordMove[] = [
     },
     options: (m) => {
       const on = (d: string) => degreeOf(m.at.chord.root, d);
-      const relatives = isMinor(m.at.chord) && !isHalfDiminished(m.at.chord) ? [major(on('b3'), m.level), major(on('b6'), m.level)] : isMajor(m.at.chord) ? [minor(on('6'), m.level), minor(on('3'), m.level)] : [];
+      const relatives = isMinor(m.at.chord) && !isHalfDiminished(m.at.chord) && !isDiminished(m.at.chord) ? [majorIn(on('b3'), m.level, m.key), majorIn(on('b6'), m.level, m.key)] : isMajor(m.at.chord) ? [minorIn(on('6'), m.level, m.key), minorIn(on('3'), m.level, m.key)] : [];
       const scale = m.key && new Set(scaleOf(m.key));
       const inKey = (c: Chord) => !scale || [0, isMinor(c) ? 3 : 4, 7].every((i) => scale.has(mod12(pitchClassOf(c.root) + i)));
       return relatives.flatMap((chord, i) =>
@@ -372,7 +394,7 @@ export const CHORD_MOVES: ChordMove[] = [
     needs: 'Needs the major chord on the fourth note of a major key, like F in C.',
     adventure: 2,
     why: {
-      why: 'One note drops a semitone and wants to fall on, into a note of home. It sounds like a sudden shade, or a little sadness.',
+      why: 'The 3rd drops a semitone and wants to fall on, into a note of home. It sounds like a sudden shade, or a little sadness.',
       when: 'Just before home, often after the normal major one.',
       careful: 'A well-known gesture, so once is enough. The old note in your melody will rub against it.',
     },
@@ -393,7 +415,7 @@ export const CHORD_MOVES: ChordMove[] = [
     needs: 'Needs a major or minor chord.',
     adventure: 3,
     why: {
-      why: 'The same root, with one note moved by the smallest step. Minor becomes major, or the other way round.',
+      why: 'The same root, with the 3rd moved by the smallest step. A 7th usually moves along. Minor becomes major, or the other way round.',
       when: 'For one bright or dark moment. A minor loop that ends on the major chord is an old trick in classical music.',
       careful: 'The melody may have the note that just changed.',
     },
@@ -402,7 +424,7 @@ export const CHORD_MOVES: ChordMove[] = [
       if (!isMinor(c) && !isMajor(c)) return [];
       if (isHalfDiminished(c) || isDiminished(c)) return [];
       const other = isMinor(c) ? major(c.root, m.level) : minor(c.root, m.level);
-      return option('other-kind', isMinor(c) ? 'Turn it major' : 'Turn it minor', `${formatChord(other)} instead of ${formatChord(c)}: the 3rd moves by one semitone.`, [other], instead(m, other));
+      return option('other-kind', isMinor(c) ? 'Turn it major' : 'Turn it minor', `${formatChord(other)} instead of ${formatChord(c)}: the 3rd moves by one semitone${c.quality.degrees.length > 3 ? ', and the colour with it' : ''}.`, [other], instead(m, other));
     },
   },
   {
@@ -414,7 +436,7 @@ export const CHORD_MOVES: ChordMove[] = [
     why: {
       why: 'The chord stays, and one note in it walks down by the smallest steps. You hear a small melody inside it.',
       when: 'When a minor chord stays for a bar or more and nothing happens.',
-      careful: 'It’s known from many old songs and spy films, so it can sound like one.',
+      careful: 'It’s known from many old songs, so it can sound like one.',
     },
     options: (m) => {
       if (!isMinor(m.at.chord) || isHalfDiminished(m.at.chord) || isDiminished(m.at.chord)) return [];
@@ -457,7 +479,7 @@ export function waysTo(next: Chord, from: Tick, to: Tick, level: 0 | 1 | 2): (Ch
     ['slide', 'Slide in at the end', `The last chord slides down a semitone into ${target}.`, [ii, make(on('b2'), '7')], whyOf('slide-in')],
     ['float', 'Float there', `No push at all until ${target} arrives.`, [minor(on('2'), l), make(on('5'), level === 0 ? '7sus4' : '9sus4')], whyOf('float')],
     ...(isMajor(next) ? ([['side', 'By the side door', `Softer, and a little wistful.`, [minor(on('4'), l), make(on('b7'), '7')], whyOf('side-door')]] as [string, string, string, Chord[], Why][]) : []),
-    ['chain', 'A longer chain', `Four chords, each falling into the next.`, [minor(on('3'), l), make(on('6'), '7'), ii, v], whyOf('two-five')],
+    ['chain', 'A longer chain', `Four chords, each falling into the next.`, [isMinor(next) ? make(on('3'), 'm7b5') : minor(on('3'), l), make(on('6'), '7'), ii, v], whyOf('two-five')],
   ];
   return ways.flatMap(([id, name, hint, chords, why]) => {
     const m = { at: { start: from, end: to, chord: next } } as MoveContext;
