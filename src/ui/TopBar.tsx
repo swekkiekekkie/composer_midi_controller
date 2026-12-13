@@ -1,6 +1,6 @@
 /**
  * The top bar (07): transport and view switch on the left, the song's settings in the middle,
- * the sound output on the right. Each setting is a labelled field, separated from its
+ * the sound output and view options on the right. Each setting is a labelled field, separated from its
  * neighbours, so they read as distinct controls.
  *
  * The view switch lives here rather than on its own row: there are only two views (F4, F14),
@@ -13,6 +13,7 @@ import { LENSES } from '../engine/lenses/lenses';
 import { parseNoteName } from '../engine/theory/pitch';
 import type { Mode } from '../engine/theory/key';
 import { getAppStore, useApp } from '../state/store';
+import { MoreMenu } from './MoreMenu';
 import { SongMenu } from './SongMenu';
 import type { ReactNode } from 'react';
 
@@ -59,10 +60,39 @@ function OutputField() {
   );
 }
 
+/** How you like to look at things. Note colours explain themselves here, and nowhere else. */
+function ViewMenu() {
+  const on = useApp((s) => s.noteColours);
+  return (
+    <MoreMenu label="View options" title="View options" align="right">
+      {() => (
+        <div className="view-menu">
+          <label>
+            <input type="checkbox" checked={on} onChange={(e) => getAppStore().getState().setNoteColours(e.target.checked)} />
+            Note colours
+          </label>
+          <p>Colours each note by how it fits the chord sounding under it:</p>
+          <ul className={on ? '' : 'off'}>
+            <li>
+              <i className="swatch tone" /> in the chord
+            </li>
+            <li>
+              <i className="swatch colour" /> not in it, but sits well on it
+            </li>
+            <li>
+              <i className="swatch clash" /> rubs against it, which can be what you want, especially when it’s short
+            </li>
+          </ul>
+          <p>Select one note to read what it is to its chord.</p>
+        </div>
+      )}
+    </MoreMenu>
+  );
+}
+
 export function TopBar() {
   const playing = useTransport((s) => s.playing);
   const song = useApp((s) => s.song);
-  const showAnalysis = useApp((s) => s.showAnalysis);
   const actions = getAppStore().getState();
 
   return (
@@ -85,15 +115,6 @@ export function TopBar() {
             Scenes
           </button>
         </div>
-        <button
-          className={`analysis-toggle${showAnalysis ? ' on' : ''}`}
-          aria-pressed={showAnalysis}
-          aria-label="Show chord analysis"
-          title="Show what all lanes add up to as chords, and colour notes by how they fit"
-          onClick={() => getAppStore().getState().setShowAnalysis(!showAnalysis)}
-        >
-          Analysis
-        </button>
       </div>
 
       <div className="settings">
@@ -163,10 +184,14 @@ export function TopBar() {
             onChange={(e) => actions.setLens(e.target.value || null)}
           >
             <option value="">None</option>
-            {LENSES.map((l) => (
-              <option key={l.id} value={l.id}>
-                {l.name}
-              </option>
+            {[...new Set(LENSES.map((l) => l.group))].map((group) => (
+              <optgroup key={group} label={group}>
+                {LENSES.filter((l) => l.group === group).map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </Field>
@@ -174,6 +199,7 @@ export function TopBar() {
 
       <div className="bar-group">
         <OutputField />
+        <ViewMenu />
       </div>
     </header>
   );

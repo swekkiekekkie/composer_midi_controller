@@ -4,13 +4,19 @@
  *
  * Drag across beats to select a span, then type a chord in the action bar (Flow 2). Clicking an
  * existing chord selects exactly its span.
+ *
+ * Where a chord sounds like something else because of the other lanes, the block says so in small
+ * print (engine/analysis/marks.ts), and where you typed nothing, the chord the lanes add up to
+ * shows faintly in italics. The action bar says why. A previewed idea's chords show as outlines.
  */
 
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { stripMarks } from '../engine/analysis/marks';
 import { fromChordRef } from '../engine/model/chords';
 import { TICKS_PER_BAR, TICKS_PER_BEAT, type Tick } from '../engine/model/time';
 import { currentPattern, patternTicks, type ChordSpan, type Lane } from '../engine/model/types';
 import { formatChord } from '../engine/theory/chord';
+import { useHarmony } from '../state/harmony';
 import { getAppStore, useApp } from '../state/store';
 import { repeatOffsets, tickToX, useCycle, useWidth } from './grid';
 import './editors.css';
@@ -93,7 +99,13 @@ export function ChordStrip({ lane }: { lane: Lane }) {
     setDragging(true);
   }
 
-  const spans = currentPattern(lane).chordSpans;
+  const song = useApp((s) => s.song);
+  const harmony = useHarmony();
+  const preview = useApp((s) => (s.preview?.laneId === lane.id ? s.preview.idea.lane : null));
+  const ghost = preview !== null && currentPattern(preview).chordSpans !== currentPattern(lane).chordSpans;
+  const spans = currentPattern(preview ?? lane).chordSpans;
+  // While an idea previews, what the old notes sounded like doesn't matter.
+  const marks = preview ? [] : stripMarks(song, lane, harmony);
   const selected = selection?.kind === 'span' && selection.laneId === lane.id ? selection : null;
 
   const cells = [];
@@ -115,7 +127,7 @@ export function ChordStrip({ lane }: { lane: Lane }) {
   }
 
   return (
-    <div className="chord-strip" ref={boxRef}>
+    <div className="chord-strip" data-strip={lane.name} ref={boxRef}>
       {width > 0 && (
         <svg
           ref={svgRef}
@@ -126,6 +138,13 @@ export function ChordStrip({ lane }: { lane: Lane }) {
           aria-label={`${lane.name} chords`}
         >
           {cells}
+          {marks
+            .filter((m) => m.kind === 'implied' && xOf(m.end - m.start) > 24)
+            .map((m) => (
+              <text key={`implied-${m.start}`} className={`strip-implied${m.start >= loopLength ? ' repeat' : ''}`} x={xOf(m.start) + 6} y={HEIGHT / 2 + 4}>
+                {formatChord(m.chord)}
+              </text>
+            ))}
           {selected && (
             <rect className="strip-selection" x={xOf(selected.start)} y={1} width={xOf(selected.end - selected.start)} height={HEIGHT - 2} />
           )}
@@ -153,7 +172,7 @@ export function ChordStrip({ lane }: { lane: Lane }) {
             const w = xOf(Math.min(span.end, loopLength) - span.start);
             const label = formatChord(fromChordRef(span.chord));
             return (
-              <g key={span.id} className="strip-span" onMouseDown={(e) => onDown(e, span)}>
+              <g key={span.id} className={`strip-span${ghost ? ' ghost' : ''}`} onMouseDown={(e) => onDown(e, span)}>
                 <rect x={x + 1} y={3} width={Math.max(2, w - 2)} height={HEIGHT - 6} rx={3} />
                 {w > 18 && (
                   <text x={x + 6} y={HEIGHT / 2 + 4}>
@@ -163,6 +182,30 @@ export function ChordStrip({ lane }: { lane: Lane }) {
               </g>
             );
           })}
+          {marks
+            .filter((m) => m.kind === 'differs')
+            .map((m) => {
+              const right = xOf(m.end) - 6;
+              const label = `sounds like ${formatChord(m.chord)}`;
+              const typedWidth = formatChord(m.typed!).length * 8 + 14;
+              const room = xOf(m.end - m.start) - typedWidth;
+              return (
+                <g key={`mark-${m.start}`} className={`strip-mark${m.start >= loopLength ? ' repeat' : ''}`} aria-label={label}>
+                  <title>{m.why}</title>
+                  {room > label.length * 6 ? (
+                    <text x={right} y={HEIGHT / 2 + 4} textAnchor="end">
+                      {label}
+                    </text>
+                  ) : room > formatChord(m.chord).length * 6 + 14 ? (
+                    <text x={right} y={HEIGHT / 2 + 4} textAnchor="end">
+                      → {formatChord(m.chord)}
+                    </text>
+                  ) : (
+                    <circle cx={right} cy={8} r={3} />
+                  )}
+                </g>
+              );
+            })}
         </svg>
       )}
     </div>

@@ -1,17 +1,20 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const url = `http://localhost:${process.env.PORT ?? 5310}`;
+
 // Scenario tests (04, last section): one test per scenario, a screenshot per step.
+// Run with PORT=5320 to test next to a server you're using.
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:5310',
+    baseURL: url,
   },
   projects: [{ name: 'firefox', use: { ...devices['Desktop Firefox'] } }],
   webServer: {
     command: 'pnpm dev',
-    url: 'http://localhost:5310',
+    url,
     reuseExistingServer: true,
   },
 });

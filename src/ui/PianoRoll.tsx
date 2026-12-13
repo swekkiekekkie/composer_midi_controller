@@ -13,7 +13,10 @@
  * notes, or on the lane function's home register when there are none (engine/model/registers).
  *
  * While dragging, the change is only previewed locally; one store change is made on release,
- * so a drag is a single undo step. Other lanes' onsets show faintly above the roll (P2).
+ * so a drag is a single undo step.
+ *
+ * A previewed idea (R1 in the redesign) shows as outlined ghost notes, and your notes it would
+ * take away fade. When it's built against another lane, that lane's hits show as faint columns.
  * The mouse position is reported to the clipboard, so Ctrl+V pastes where you point.
  */
 
@@ -28,6 +31,7 @@ import { setPasteTarget } from '../state/clipboard';
 import { useHarmony } from '../state/harmony';
 import { getAppStore, useApp } from '../state/store';
 import { repeatOffsets, tickToX, useCycle, usePlayhead, useWidth, xToStep } from './grid';
+import { usePreviewed } from './previewed';
 import './editors.css';
 
 const ROW_HEIGHT = 10;
@@ -46,7 +50,6 @@ type Drag =
   | { kind: 'erase'; ids: Id[] };
 
 export function PianoRoll({ lane }: { lane: Lane }) {
-  const song = useApp((s) => s.song);
   const selection = useApp((s) => s.selection);
   const playhead = usePlayhead();
   const [boxRef, width] = useWidth<HTMLDivElement>();
@@ -64,16 +67,12 @@ export function PianoRoll({ lane }: { lane: Lane }) {
   const loopLength = patternTicks(pattern);
   const stepWidth = width / (cycle / TICKS_PER_STEP);
   const selectedIds = new Set(selection?.kind === 'notes' && selection.laneId === lane.id ? selection.noteIds : []);
-  // Note colours by fit with the harmony (FR-A6), and notes marked as clashes after an edit
-  // through the analysed chords lane (FR-A5).
-  const showFit = useApp((s) => s.showFit && s.showAnalysis);
-  const rhythmSource = useApp((s) => s.rhythmSources[lane.id]);
-  // The other lanes' hits and locks belong to the rhythm tools: shown only while they're open.
-  const tools = useApp((s) => s.toolsOpen[lane.id] ?? false);
+  const selectedSpan = selection?.kind === 'span' && selection.laneId === lane.id ? selection : null;
+  // Note colours by fit with the harmony (FR-A6).
+  const showFit = useApp((s) => s.noteColours);
   const harmony = useHarmony();
   const fits = showFit ? laneFits(lane, harmony, cycle) : new Map();
-  const pending = useApp((s) => s.pendingClashes);
-  const markedIds = new Set(pending?.clashes.filter((c) => c.laneId === lane.id).flatMap((c) => c.noteIds) ?? []);
+  const previewed = usePreviewed(lane);
 
   const yOf = (pitch: number) => (high - pitch) * ROW_HEIGHT;
   const xOf = (tick: Tick) => tickToX(tick, width, cycle);
@@ -93,9 +92,9 @@ export function PianoRoll({ lane }: { lane: Lane }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lane.id, width > 0]);
 
-  // When notes appear outside the visible part (say, a chord was just entered), bring them into
-  // view. Only reacts to the lowest and highest pitch changing, so it doesn't fight scrolling.
-  const pitches = pattern.notes.map((n) => n.pitch);
+  // When notes appear outside the visible part (say, a chord was just entered, or an idea puts its
+  // notes elsewhere), bring them into view. Only reacts to the lowest and highest pitch changing, so it doesn't fight scrolling.
+  const pitches = (previewed?.added.length ? previewed.added : pattern.notes).map((n) => n.pitch);
   const lowest = pitches.length ? Math.min(...pitches) : null;
   const highest = pitches.length ? Math.max(...pitches) : null;
   useLayoutEffect(() => {
@@ -285,23 +284,6 @@ export function PianoRoll({ lane }: { lane: Lane }) {
     });
   const marqueeIds = new Set(drag?.kind === 'marquee' ? notesInBox(drag) : []);
 
-  // Onsets of the other lanes, faintly, for context (FR-T4). The lane this one builds against
-  // shows stronger.
-  const otherOnsets = new Set<Tick>();
-  const referenceOnsets = new Set<Tick>();
-  for (const other of song.lanes) {
-    if (other.id === lane.id || other.muted) continue;
-    const otherPattern = currentPattern(other);
-    const otherLength = patternTicks(otherPattern);
-    const isReference = rhythmSource?.kind === 'against' && rhythmSource.laneId === other.id;
-    for (const at of repeatOffsets(otherLength, cycle))
-      for (const n of otherPattern.notes) {
-        if (n.start >= otherLength) continue;
-        otherOnsets.add(at + n.start);
-        if (isReference) referenceOnsets.add(at + n.start);
-      }
-  }
-
   const rows = [];
   for (let pitch = high; pitch >= low; pitch--) {
     const black = BLACK_KEYS.has(pitch % 12);
@@ -328,20 +310,6 @@ export function PianoRoll({ lane }: { lane: Lane }) {
 
   return (
     <div className="piano-roll" ref={boxRef}>
-      {tools && (
-        <svg className="roll-context" width={width} height={8} aria-hidden="true">
-          {[...otherOnsets].map((tick) => (
-            <rect
-              key={tick}
-              className={referenceOnsets.has(tick) ? 'ref' : ''}
-              x={xOf(tick)}
-              y={0}
-              width={Math.max(2, stepWidth * 0.4)}
-              height={8}
-            />
-          ))}
-        </svg>
-      )}
       <div className="roll-scroll" ref={scrollRef} style={{ height: VIEW_HEIGHT }}>
         {width > 0 && (
           <svg
@@ -361,6 +329,10 @@ export function PianoRoll({ lane }: { lane: Lane }) {
           >
             {rows}
             {columns}
+            {selectedSpan && <rect className="roll-span-selection" x={xOf(selectedSpan.start)} y={0} width={xOf(selectedSpan.end - selectedSpan.start)} height={height} />}
+            {previewed?.idea.against?.onsets.map((tick) => (
+              <rect key={`against-${tick}`} className="roll-against" x={xOf(tick)} y={0} width={stepWidth} height={height} />
+            ))}
             {loopLength < cycle && (
               <>
                 <rect className="beyond-pattern" x={xOf(loopLength)} y={0} width={xOf(cycle - loopLength)} height={height} />
@@ -400,8 +372,7 @@ export function PianoRoll({ lane }: { lane: Lane }) {
                   className={[
                     'roll-note',
                     fits.has(n.id) ? `fit-${fits.get(n.id)}` : '',
-                    markedIds.has(n.id) ? 'marked' : '',
-                    tools && n.locked ? 'locked' : '',
+                    previewed?.removed.has(n.id) ? 'removing' : '',
                     selected ? 'selected' : '',
                   ].join(' ')}
                   data-note-id={n.id}
@@ -419,6 +390,19 @@ export function PianoRoll({ lane }: { lane: Lane }) {
                 />
               );
             })}
+            {previewed?.added.map((n) => (
+              <rect
+                key={`ghost-${n.id}`}
+                className="roll-ghost"
+                data-start={n.start}
+                data-pitch={n.pitch}
+                x={xOf(n.start) + 1}
+                y={yOf(n.pitch) + 1}
+                width={Math.max(3, xOf(Math.min(n.duration, loopLength - n.start)) - 2)}
+                height={ROW_HEIGHT - 2}
+                rx={2}
+              />
+            ))}
             {drag?.kind === 'marquee' && (
               <rect
                 className="roll-marquee"

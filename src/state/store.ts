@@ -1,9 +1,14 @@
 /**
- * The app's state: the song, which lane is focused, what's selected, and undo history.
+ * The app's state: the song, which lane is focused, what's selected, undo history, and the idea
+ * being previewed.
  *
  * Built on Zustand's vanilla store so the audio transport can read the song without React.
  * Every change to a lane goes through `changeLane`, which records it for undo. Song-wide
  * settings (name, tempo, swing, key, lens) and mute aren't part of any lane's history.
+ *
+ * A previewed idea (R1 in the redesign) lives next to the song, never in it: it's drawn as ghost
+ * notes and played, but not saved or undone, until you keep it. Editing anything drops it, since
+ * it was worked out from the song as it was. `heardSong` is what playback plays.
  *
  * `songId` is the open song's place in the library (library.ts). Loading another song resets
  * the focus, selection and undo history: undo doesn't carry across songs.
@@ -11,32 +16,21 @@
 
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
+import { notesScope, wholeLane } from '../engine/ideas/scope';
+import type { Idea, OpenVariations, Scope } from '../engine/ideas/types';
 import { createLane, createSong } from '../engine/model/song';
 import type { Tick } from '../engine/model/time';
-import type { Clash } from '../engine/analysis/apply';
-import { currentPattern, type ChordRef, type Id, type Lane, type Note, type LaneFunction, type Song, type SongKey, type Swing } from '../engine/model/types';
-import { LENS_SOURCE, rollLane, sameNotes, skeleton, type RhythmSource } from '../engine/generators/generate';
-import { newSeed, seeded } from '../engine/generators/random';
-import { withPattern } from '../engine/model/notes';
+import { currentPattern, type Id, type Lane, type LaneFunction, type Song, type SongKey, type Swing } from '../engine/model/types';
+import type { Midi } from '../engine/theory/pitch';
 import { record, redo, undo, type History } from './history';
-import { addRoll, type Rolls } from './rolls';
 
 export type Selection =
   | { kind: 'notes'; laneId: Id; noteIds: Id[] }
-  | { kind: 'span'; laneId: Id; start: Tick; end: Tick }
-  /** A span of the analysed chords lane, in ticks of the song cycle (Flow 4). */
-  | { kind: 'analysis'; start: Tick; end: Tick };
+  /** Some beats of a lane's pattern, and for drums optionally only some rows. */
+  | { kind: 'span'; laneId: Id; start: Tick; end: Tick; rows?: Midi[] };
 
-/**
- * Notes marked after an edit through the analysed chords lane, waiting for you to choose:
- * nearest chord tone, keep, or redo the span (FR-A5).
- */
-export interface PendingClashes {
-  chord: ChordRef;
-  start: Tick;
-  end: Tick;
-  clashes: Clash[];
-}
+/** The song's tempo and swing before you tried a genre's usual ones, to put back. */
+export type FeelBefore = Pick<Song, 'tempo' | 'swing'>;
 
 export interface AppState {
   /** The open song's id in the library. */
@@ -45,20 +39,17 @@ export interface AppState {
   focusedLaneId: Id | null;
   selection: Selection | null;
   history: History;
-  pendingClashes: PendingClashes | null;
-  /** Colour notes by how they fit the harmony (FR-A6). A view setting: not saved, not undone. */
-  showFit: boolean;
   /**
-   * Whether the analysed chords lane (and note colours) are shown. Off by default: the analysis
-   * is a tool you open, not something always in view. Remembered in this browser.
+   * Colour notes by how they fit the chords (FR-A6). Off by default and remembered in this
+   * browser: it's about how you like to look at notes, not about the song.
    */
-  showAnalysis: boolean;
-  /** Lanes whose rhythm tools are open (M3). Closed by default, so a lane is just its notes. */
-  toolsOpen: Record<Id, boolean>;
-  /** Where each pitched lane's re-rolls take their rhythm from (M3). Not saved. */
-  rhythmSources: Record<Id, RhythmSource>;
-  /** Each lane's recent rolls (FR-T3). */
-  rolls: Rolls;
+  noteColours: boolean;
+  /** The lane the Ideas panel is open for, and what it's about. */
+  ideas: { laneId: Id; scope: Scope } | null;
+  preview: { laneId: Id; idea: Idea } | null;
+  /** The variations opened with "More like this", per lane, so they stay in the list. */
+  variations: Record<Id, OpenVariations>;
+  feelBefore: FeelBefore | null;
 
   loadSong: (song: Song, songId: string) => void;
   renameSong: (name: string) => void;
@@ -66,6 +57,9 @@ export interface AppState {
   setSwing: (swing: Swing) => void;
   setKey: (key: SongKey | null) => void;
   setLens: (lensId: string | null) => void;
+  /** Set a genre's usual tempo and swing, remembering yours. */
+  tryFeel: (feel: FeelBefore) => void;
+  restoreFeel: () => void;
 
   addLane: (fn: LaneFunction) => void;
   /** Mute or unmute a lane. Not recorded for undo: it changes what you hear, not the music. */
@@ -78,45 +72,44 @@ export interface AppState {
   redoLane: (laneId: Id) => void;
 
   select: (selection: Selection | null) => void;
-  setPendingClashes: (pending: PendingClashes | null) => void;
-  setShowFit: (show: boolean) => void;
+  setNoteColours: (on: boolean) => void;
 
-  setShowAnalysis: (show: boolean) => void;
-  setToolsOpen: (laneId: Id, open: boolean) => void;
-  setRhythmSource: (laneId: Id, source: RhythmSource) => void;
-  /** Re-roll a lane (R9): new notes straight away, undoable, and added to its rolls. */
-  reroll: (laneId: Id) => void;
-  /** Go back to one of the lane's recent rolls. Undoable like any edit. */
-  pickRoll: (laneId: Id, index: number) => void;
-  /** A skeleton from the chords for a lead or bass lane (FR-T5). */
-  makeSkeleton: (laneId: Id) => void;
+  /** Open the Ideas panel for what's selected in the lane, or the whole lane. */
+  openIdeas: (laneId: Id) => void;
+  /** Close it, dropping the preview. */
+  closeIdeas: () => void;
+  /** Preview an idea, or none to go back to how it is. */
+  setPreview: (idea: Idea | null) => void;
+  /** Put the previewed idea in the song: one undo step. Closes the panel. */
+  keepPreview: () => void;
+  openVariations: (laneId: Id, ideaId: string, count: number) => void;
 }
 
-/**
- * A roll that sounds different from what's there and from the lane's recent rolls, if one
- * turns up within a few tries.
- */
-function freshRoll(song: Song, laneId: Id, source: RhythmSource, recent: Note[][]): Lane {
-  const avoid = [currentPattern(song.lanes.find((l) => l.id === laneId)!).notes, ...recent];
-  const seen = (lane: Lane) => avoid.some((notes) => sameNotes(currentPattern(lane).notes, notes));
-  let rolled = rollLane(song, laneId, source, seeded(newSeed()));
-  for (let i = 0; i < 16 && seen(rolled); i++) rolled = rollLane(song, laneId, source, seeded(newSeed()));
-  return rolled;
-}
+const COLOURS_KEY = 'composer.view.noteColours';
 
-const ANALYSIS_KEY = 'composer.view.analysis';
-
-function savedShowAnalysis(): boolean {
+function savedNoteColours(): boolean {
   try {
-    return globalThis.localStorage?.getItem(ANALYSIS_KEY) === '1';
+    return globalThis.localStorage?.getItem(COLOURS_KEY) === '1';
   } catch {
     return false;
   }
 }
 
-/** The lane a selection belongs to, or null for a span of the analysed chords lane. */
-export function selectionLane(selection: Selection | null): Id | null {
-  return selection && selection.kind !== 'analysis' ? selection.laneId : null;
+/** What an idea would be about: what you selected in this lane, or all of it. */
+function scopeOf(lane: Lane, selection: Selection | null): Scope {
+  if (selection?.laneId !== lane.id) return wholeLane(lane);
+  if (selection.kind === 'notes') return notesScope(lane, selection.noteIds) ?? wholeLane(lane);
+  const { start, end } = wholeLane(lane);
+  const scope: Scope = { start: Math.max(start, selection.start), end: Math.min(end, selection.end) };
+  if (selection.rows) scope.rows = selection.rows;
+  return scope.end > scope.start ? scope : wholeLane(lane);
+}
+
+/** The song as it sounds: with the previewed idea in place. */
+export function heardSong(state: Pick<AppState, 'song' | 'preview'>): Song {
+  const { song, preview } = state;
+  if (!preview) return song;
+  return { ...song, lanes: song.lanes.map((l) => (l.id === preview.laneId ? { ...l, patterns: preview.idea.lane.patterns } : l)) };
 }
 
 function replaceLane(song: Song, lane: Lane): Song {
@@ -130,12 +123,11 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     focusedLaneId: initial.lanes[0]?.id ?? null,
     selection: null,
     history: {},
-    pendingClashes: null,
-    showFit: true,
-    showAnalysis: savedShowAnalysis(),
-    toolsOpen: {},
-    rhythmSources: {},
-    rolls: {},
+    noteColours: savedNoteColours(),
+    ideas: null,
+    preview: null,
+    variations: {},
+    feelBefore: null,
 
     loadSong: (song, songId) =>
       set({
@@ -144,10 +136,10 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
         focusedLaneId: song.lanes[0]?.id ?? null,
         selection: null,
         history: {},
-        pendingClashes: null,
-        toolsOpen: {},
-        rhythmSources: {},
-        rolls: {},
+        ideas: null,
+        preview: null,
+        variations: {},
+        feelBefore: null,
       }),
     renameSong: (name) => {
       const trimmed = name.trim();
@@ -155,13 +147,16 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     },
     setTempo: (tempo) => set((s) => ({ song: { ...s.song, tempo: Math.min(300, Math.max(30, tempo)) } })),
     setSwing: (swing) => set((s) => ({ song: { ...s.song, swing } })),
-    setKey: (key) => set((s) => ({ song: { ...s.song, key } })),
-    setLens: (lensId) => set((s) => ({ song: { ...s.song, lensId } })),
+    setKey: (key) => set((s) => ({ song: { ...s.song, key }, preview: null })),
+    setLens: (lensId) => set((s) => ({ song: { ...s.song, lensId }, preview: null, variations: {} })),
+    tryFeel: ({ tempo, swing }) =>
+      set((s) => ({ song: { ...s.song, tempo, swing }, feelBefore: s.feelBefore ?? { tempo: s.song.tempo, swing: s.song.swing } })),
+    restoreFeel: () => set((s) => (s.feelBefore ? { song: { ...s.song, ...s.feelBefore }, feelBefore: null } : {})),
 
     addLane: (fn) =>
       set((s) => {
         const lane = createLane(s.song, fn);
-        return { song: { ...s.song, lanes: [...s.song.lanes, lane] }, focusedLaneId: lane.id, selection: null };
+        return { song: { ...s.song, lanes: [...s.song.lanes, lane] }, focusedLaneId: lane.id, selection: null, ideas: null, preview: null };
       }),
 
     setLaneMuted: (laneId, muted) =>
@@ -172,77 +167,88 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
         const lanes = s.song.lanes.filter((l) => l.id !== laneId);
         const history = { ...s.history };
         delete history[laneId];
-        const rolls = { ...s.rolls };
-        delete rolls[laneId];
         return {
           song: { ...s.song, lanes },
           history,
-          rolls,
           focusedLaneId: s.focusedLaneId === laneId ? (lanes[0]?.id ?? null) : s.focusedLaneId,
-          selection: selectionLane(s.selection) === laneId ? null : s.selection,
+          selection: s.selection?.laneId === laneId ? null : s.selection,
+          ideas: s.ideas?.laneId === laneId ? null : s.ideas,
+          preview: null,
         };
       }),
 
     focusLane: (laneId) =>
-      set((s) => ({ focusedLaneId: laneId, selection: selectionLane(s.selection) === laneId ? s.selection : null })),
+      set((s) => ({
+        focusedLaneId: laneId,
+        selection: s.selection?.laneId === laneId ? s.selection : null,
+        ...(s.ideas && s.ideas.laneId !== laneId ? { ideas: null, preview: null } : {}),
+      })),
 
     changeLane: (laneId, edit) => {
       const before = get().song.lanes.find((l) => l.id === laneId);
       if (!before) return;
       const after = edit(before);
       if (after === before) return;
-      set((s) => ({ song: replaceLane(s.song, after), history: record(s.history, before) }));
+      set((s) => ({ song: replaceLane(s.song, after), history: record(s.history, before), preview: null }));
     },
 
     undoLane: (laneId) => {
       const current = get().song.lanes.find((l) => l.id === laneId);
       const result = current && undo(get().history, current);
-      if (result) set((s) => ({ song: replaceLane(s.song, result.lane), history: result.history, selection: null }));
+      if (result) set((s) => ({ song: replaceLane(s.song, result.lane), history: result.history, selection: null, preview: null, ...wholeScope(s.ideas, result.lane) }));
     },
 
     redoLane: (laneId) => {
       const current = get().song.lanes.find((l) => l.id === laneId);
       const result = current && redo(get().history, current);
-      if (result) set((s) => ({ song: replaceLane(s.song, result.lane), history: result.history, selection: null }));
+      if (result) set((s) => ({ song: replaceLane(s.song, result.lane), history: result.history, selection: null, preview: null, ...wholeScope(s.ideas, result.lane) }));
     },
 
-    select: (selection) => set({ selection }),
-    setPendingClashes: (pendingClashes) => set({ pendingClashes }),
-    setShowFit: (showFit) => set({ showFit }),
-
-    setShowAnalysis: (showAnalysis) => {
+    select: (selection) =>
+      set((s) => {
+        const lane = s.ideas && s.song.lanes.find((l) => l.id === s.ideas!.laneId);
+        if (!lane) return { selection };
+        // With the panel open, it follows what you select in its lane.
+        if (selection && selection.laneId !== lane.id) return { selection, ideas: null, preview: null };
+        return { selection, ideas: { laneId: lane.id, scope: scopeOf(lane, selection) }, preview: null };
+      }),
+    setNoteColours: (noteColours) => {
       try {
-        globalThis.localStorage?.setItem(ANALYSIS_KEY, showAnalysis ? '1' : '0');
+        globalThis.localStorage?.setItem(COLOURS_KEY, noteColours ? '1' : '0');
       } catch {
         // Not remembered; it still switches for this session.
       }
-      set({ showAnalysis, selection: !showAnalysis && get().selection?.kind === 'analysis' ? null : get().selection });
-    },
-    setToolsOpen: (laneId, open) => set((s) => ({ toolsOpen: { ...s.toolsOpen, [laneId]: open } })),
-
-    setRhythmSource: (laneId, source) => set((s) => ({ rhythmSources: { ...s.rhythmSources, [laneId]: source } })),
-
-    reroll: (laneId) => {
-      const { song, rhythmSources, rolls } = get();
-      if (!song.lanes.some((l) => l.id === laneId)) return;
-      const rolled = freshRoll(song, laneId, rhythmSources[laneId] ?? LENS_SOURCE, rolls[laneId] ?? []);
-      get().changeLane(laneId, () => rolled);
-      set((s) => ({ rolls: addRoll(s.rolls, laneId, currentPattern(rolled).notes) }));
+      set({ noteColours });
     },
 
-    pickRoll: (laneId, index) => {
-      const notes = get().rolls[laneId]?.[index];
-      if (notes) get().changeLane(laneId, (l) => withPattern(l, (p) => ({ ...p, notes })));
+    openIdeas: (laneId) => {
+      const lane = get().song.lanes.find((l) => l.id === laneId);
+      if (!lane) return;
+      get().focusLane(laneId);
+      set((s) => ({ ideas: { laneId, scope: scopeOf(lane, s.selection) }, preview: null }));
     },
-
-    makeSkeleton: (laneId) => {
-      const { song } = get();
-      if (!song.lanes.some((l) => l.id === laneId)) return;
-      const built = skeleton(song, laneId, null);
-      get().changeLane(laneId, () => built);
-      set((s) => ({ rolls: addRoll(s.rolls, laneId, currentPattern(built).notes) }));
+    closeIdeas: () => set({ ideas: null, preview: null }),
+    setPreview: (idea) => set((s) => ({ preview: s.ideas && idea && !idea.unavailable ? { laneId: s.ideas.laneId, idea } : null })),
+    keepPreview: () => {
+      const { preview, selection, song } = get();
+      if (!preview) return;
+      const before = song.lanes.find((l) => l.id === preview.laneId);
+      if (!before) return;
+      if (!preview.idea.current) get().changeLane(preview.laneId, (l) => ({ ...l, patterns: preview.idea.lane.patterns }));
+      // Selected notes were replaced: select the ones that took their place.
+      const old = new Set(currentPattern(before).notes.map((n) => n.id));
+      const noteIds = currentPattern(preview.idea.lane).notes.filter((n) => !old.has(n.id)).map((n) => n.id);
+      const replaced = selection?.kind === 'notes' && selection.laneId === preview.laneId && noteIds.length > 0;
+      set({ ideas: null, preview: null, ...(replaced ? { selection: { kind: 'notes', laneId: preview.laneId, noteIds } } : {}) });
     },
+    openVariations: (laneId, ideaId, count) =>
+      set((s) => ({ variations: { ...s.variations, [laneId]: { ...s.variations[laneId], [ideaId]: count } } })),
   }));
+}
+
+/** After an undo, the selection is gone, so an open Ideas panel is about the whole lane. */
+function wholeScope(ideas: AppState['ideas'], lane: Lane): Partial<AppState> {
+  return ideas?.laneId === lane.id ? { ideas: { laneId: lane.id, scope: wholeLane(lane) } } : {};
 }
 
 export type AppStore = ReturnType<typeof createAppStore>;

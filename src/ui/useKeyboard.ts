@@ -2,29 +2,27 @@
  * App-wide keyboard shortcuts. Every one of them also has a visible button (D7); these are
  * only accelerators. Ignored while typing in a field.
  *
- * Space: play or stop. Delete/Backspace: delete the selection. Escape: clear the selection.
+ * Space: play or stop. Delete/Backspace: delete the selection. Escape: close the Ideas panel,
+ * dropping the preview, or clear the selection.
+ * I: Ideas for the selection, or the focused lane. The panel's own keys (arrows, Enter) are in
+ * IdeasPanel.tsx.
  * Ctrl+Z / Ctrl+Shift+Z (or Ctrl+Y): undo and redo in the focused lane.
  * Ctrl+C / Ctrl+X / Ctrl+V: copy, cut and paste notes (see state/clipboard.ts).
- * Ctrl+A: select every note in the focused lane. While a lane's rhythm tools are open: L locks
- * or unlocks the selected notes, R re-rolls the lane.
+ * Ctrl+A: select every note in the focused lane.
  * Ctrl+S: save the song to a file. Ctrl+O: open a song from the library. (Ctrl+N can't be
  * used: the browser keeps it for a new window.)
  */
 
 import { useEffect } from 'react';
 import { togglePlay } from '../audio/transport';
-import { clearSpan } from '../engine/model/chords';
-import { toggleLock, deleteNotes } from '../engine/model/notes';
+import { deleteNotes } from '../engine/model/notes';
 import { currentPattern } from '../engine/model/types';
 import { copySelection, cutSelection, paste } from '../state/clipboard';
 import { saveToFile } from '../state/songs';
 import { getAppStore } from '../state/store';
+import { clearSelected } from './ActionBar';
 import { showSongList } from './songList';
-
-function isTyping(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName);
-}
+import { isTyping } from './typing';
 
 export function useKeyboard(): void {
   useEffect(() => {
@@ -45,7 +43,8 @@ export function useKeyboard(): void {
       }
 
       if (e.key === 'Escape') {
-        state.select(null);
+        if (state.ideas) state.closeIdeas();
+        else state.select(null);
         if (isTyping(e.target)) (e.target as HTMLElement).blur();
         return;
       }
@@ -59,14 +58,12 @@ export function useKeyboard(): void {
         if (!sel) return;
         e.preventDefault();
         if (sel.kind === 'notes') state.changeLane(sel.laneId, (l) => deleteNotes(l, sel.noteIds));
-        else if (sel.kind === 'span') state.changeLane(sel.laneId, (l) => clearSpan(l, sel.start, sel.end));
-        else return; // the analysed chords lane has nothing to delete
+        else state.changeLane(sel.laneId, (l) => clearSelected(l, sel));
         state.select(null);
-      } else if (!mod && e.key.toLowerCase() === 'l' && state.selection?.kind === 'notes' && state.toolsOpen[state.selection.laneId]) {
-        const sel = state.selection;
-        state.changeLane(sel.laneId, (l) => toggleLock(l, sel.noteIds));
-      } else if (!mod && e.key.toLowerCase() === 'r' && state.focusedLaneId && state.toolsOpen[state.focusedLaneId]) {
-        state.reroll(state.focusedLaneId);
+      } else if (!mod && e.key.toLowerCase() === 'i') {
+        if (state.ideas) state.closeIdeas();
+        else if (state.selection) state.openIdeas(state.selection.laneId);
+        else if (state.focusedLaneId) state.openIdeas(state.focusedLaneId);
       } else if (mod && e.key.toLowerCase() === 'z' && state.focusedLaneId) {
         e.preventDefault();
         if (e.shiftKey) state.redoLane(state.focusedLaneId);

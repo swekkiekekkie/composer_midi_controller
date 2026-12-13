@@ -79,29 +79,25 @@
 /* Steps past a shorter pattern's end: its repeat, shown faintly and not clickable. */
 .drum-cell.repeat { opacity: 0.35; cursor: default; }
 
-/* The other lanes' hits, above the cells (FR-T4). */
-.context-label { font-size: 10px; line-height: 10px; opacity: 0.7; }
-.with-tools .drum-labels { grid-template-rows: 10px; }
-.with-tools .drum-cells { grid-template-rows: 10px; }
-.drum-context { position: relative; }
-.drum-context.on::after, .drum-context.ref::after {
-  content: '';
-  position: absolute;
-  left: 30%;
-  right: 30%;
-  top: 2px;
-  bottom: 2px;
-  border-radius: 1px;
-  background: var(--muted);
-  opacity: 0.45;
-}
-.drum-context.ref::after { background: var(--accent); opacity: 0.7; }
+/* Row names select their row. */
+button.drum-label { text-align: left; background: none; border: none; border-radius: 0; }
+button.drum-label:hover { color: var(--text); }
+button.drum-label.on { color: var(--text); background: var(--accent-soft); }
+.ruler-gap, .bar-ruler { height: 14px; }
+.drum-labels { grid-template-rows: 14px; }
+.drum-cell.selected { background: var(--accent-soft); }
 
-/* Locks (FR-T2). */
-.drum-label { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-.drum-label span { overflow: hidden; text-overflow: ellipsis; }
-.row-lock { border: none; background: none; padding: 0 2px; font-size: 11px; line-height: 1; opacity: 0.35; cursor: pointer; }
-.row-lock:hover, .row-lock.on { opacity: 1; }
-.drum-label.locked span { color: var(--text); }
-.drum-cell.row-locked { background: color-mix(in srgb, var(--text) 5%, transparent); }
-.drum-cell.locked .drum-mark { outline: 1px solid var(--text); outline-offset: 1px; }
+/* How loud: accented hits are tall, quiet ones small. */
+.drum-cell.hit.ghost .drum-mark { width: 36%; height: 20%; }
+
+/* A previewed idea: outlines where it adds hits, and what it would take away fades. */
+.drum-cell.adding .drum-mark { background: transparent !important; outline: 1.5px dashed var(--text); outline-offset: -1px; }
+.drum-cell.removing .drum-mark { opacity: 0.25; }
+
+/* The ruler above bass, lead and drum editors: drag to select beats. */
+.bar-ruler { position: relative; overflow: hidden; background: var(--bg); cursor: pointer; user-select: none; }
+.ruler-beat { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line); font-size: 9px; line-height: 14px; padding-left: 4px; color: var(--muted); pointer-events: none; }
+.ruler-beat.bar { border-left-color: var(--muted); }
+.ruler-beat.beyond { opacity: 0.4; }
+.bar-ruler:hover { background: var(--panel-raised); }
+.ruler-selection { position: absolute; top: 0; bottom: 0; background: var(--accent-soft); border: 1px solid var(--accent); pointer-events: none; }

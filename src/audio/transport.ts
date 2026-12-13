@@ -3,8 +3,9 @@
  *
  * A short timer runs every 25 ms and schedules everything due in the next 120 ms, using the
  * Web Audio clock for browser sounds and timestamps for MIDI. It reads the song from the
- * store on every run, so edits are heard within a fraction of a second while it keeps
- * playing (J1). A tempo change re-anchors the clock at the current position, so the loop
+ * store on every run, so edits and previewed ideas are heard within a fraction of a second
+ * while it keeps playing (J1). Nothing starts it but Play: choosing an idea while it's stopped
+ * stays silent (D41). A tempo change re-anchors the clock at the current position, so the loop
  * doesn't jump.
  */
 
@@ -12,7 +13,7 @@ import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import { TICKS_PER_QUARTER } from '../engine/model/time';
 import { eventsInWindow } from '../engine/playback/events';
-import { getAppStore } from '../state/store';
+import { getAppStore, heardSong } from '../state/store';
 import { audioContext } from './context';
 import { allNotesOff, isMidiActive, sendNote } from './midi';
 import { playSound, type Voice } from './sounds';
@@ -49,7 +50,7 @@ function timeAt(tick: number): number {
 
 function run(): void {
   const ctx = audioContext();
-  const song = getAppStore().getState().song;
+  const song = heardSong(getAppStore().getState()); // with the previewed idea, if any
 
   if (song.tempo !== tempo) {
     // Keep the current position and continue at the new speed.

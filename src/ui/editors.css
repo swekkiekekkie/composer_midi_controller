@@ -1,9 +1,6 @@
 /* Piano roll and chord strip. Colours come from the variables in styles.css. */
 
 .piano-roll { width: 100%; user-select: none; }
-.roll-context { display: block; }
-.roll-context rect { fill: var(--muted); opacity: 0.45; }
-.roll-context rect.ref { fill: var(--accent); opacity: 0.75; }
 .roll-scroll { overflow-y: auto; overflow-x: hidden; border-top: 1px solid var(--line); }
 /* White-key rows are the lighter background; black-key rows are darker, like a keyboard. */
 .roll-svg { display: block; cursor: crosshair; background: var(--panel); }
@@ -20,7 +17,11 @@
 .roll-note { fill: var(--accent); fill-opacity: 0.75; stroke: none; }
 .roll-note:hover { fill-opacity: 0.9; }
 .roll-note.selected { fill: #ffd27a; fill-opacity: 1; stroke: var(--text); stroke-width: 1; }
-.roll-note.preview { fill-opacity: 0.5; pointer-events: none; }
+/* A previewed idea: outlined ghosts, and your notes it would take away fade. */
+.roll-ghost { fill: var(--text); fill-opacity: 0.12; stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 3 2; pointer-events: none; }
+.roll-note.removing { fill-opacity: 0.18; }
+.roll-against { fill: var(--text); opacity: 0.07; pointer-events: none; }
+.roll-span-selection { fill: var(--accent); fill-opacity: 0.08; pointer-events: none; }
 
 .chord-strip { width: 100%; user-select: none; }
 .chord-strip svg { display: block; cursor: pointer; }
@@ -47,11 +48,13 @@
 .strip-cell.beyond { opacity: 0.4; }
 .strip-span.repeat { opacity: 0.35; pointer-events: none; }
 
-/* Fit with the harmony (FR-A6): chord tones in the accent colour, colour tones teal, clashes red.
-   Marked clashes (after an edit through the analysed chords lane) get a bright outline. */
-.roll-note.fit-colour { fill: #4fc3b0; }
-.roll-note.fit-clash { fill: #f0605a; }
-.roll-note.locked { stroke: var(--text); stroke-width: 1.5; }
-.roll-note.marked { stroke: #fff; stroke-width: 2; stroke-dasharray: 3 2; }
-.strip-note.fit-colour { fill: #4fc3b0; }
-.strip-note.fit-clash { fill: #f0605a; }
+/* What the chords sound like with everything else (marks.ts). */
+.strip-implied { fill: var(--muted); font-size: 12px; font-style: italic; pointer-events: none; }
+.strip-mark text { fill: var(--muted); font-size: 11px; pointer-events: none; }
+.strip-mark circle { fill: var(--muted); }
+.strip-mark.repeat, .strip-implied.repeat { opacity: 0.4; }
+.strip-span.ghost rect { fill: none; stroke: var(--text); stroke-dasharray: 3 2; }
+
+/* Fit with the chords (FR-A6): chord tones in the accent colour. */
+.roll-note.fit-colour, .strip-note.fit-colour { fill: var(--fit-colour); }
+.roll-note.fit-clash, .strip-note.fit-clash { fill: var(--fit-clash); }

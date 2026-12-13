@@ -1,0 +1,195 @@
+/**
+ * The Ideas panel (R2 and R3 in the redesign): named options for what you selected, in the action
+ * bar's place. It's the one place the app proposes anything.
+ *
+ * Click an option, or walk through them with the arrow keys, to preview it: ghost notes in the
+ * editor, and what you hear if the song is playing. Nothing starts playing by itself. "As it is"
+ * goes back for comparison. Enter or Keep puts it in the song; Escape or × drops it. "More like
+ * this" adds close variations below the option, where they stay.
+ */
+
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { VARIATIONS_PER_PRESS } from '../engine/ideas/build';
+import { ideasFor } from '../engine/ideas/ideas';
+import type { Idea, IdeaFamily, Scope } from '../engine/ideas/types';
+import { DRUM_ROW_BY_PITCH } from '../engine/lenses/drums';
+import { getLens } from '../engine/lenses/lenses';
+import { currentPattern, patternTicks, type Id, type Lane } from '../engine/model/types';
+import { getAppStore, useApp } from '../state/store';
+import { isTyping } from './typing';
+import { beatsLabel } from './positions';
+
+function scopeLabel(lane: Lane, scope: Scope): string {
+  const parts = [];
+  if (scope.noteIds) parts.push(`${scope.noteIds.length} selected ${scope.noteIds.length === 1 ? 'note' : 'notes'}`);
+  else if (scope.start === 0 && scope.end === patternTicks(currentPattern(lane))) parts.push('whole pattern');
+  else parts.push(beatsLabel(scope.start, scope.end));
+  if (scope.rows) parts.push(scope.rows.map((p) => DRUM_ROW_BY_PITCH.get(p)?.label ?? p).join(', '));
+  return parts.join(' · ');
+}
+
+/** The idea a variation belongs to. */
+const baseId = (id: string) => id.split('~')[0]!;
+
+function moreLikeThis(laneId: Id, scope: Scope, families: IdeaFamily[], active: Idea): void {
+  const store = getAppStore().getState();
+  const base = baseId(active.id);
+  const open = store.variations[laneId] ?? {};
+  const next = { ...open, [base]: (open[base] ?? 0) + VARIATIONS_PER_PRESS };
+  const known = new Set(families.flatMap((f) => f.ideas.map((i) => i.id)));
+  const fresh = ideasFor(store.song, laneId, scope, next).flatMap((f) => f.ideas).find((i) => !known.has(i.id));
+  store.openVariations(laneId, base, next[base]!);
+  if (fresh) store.setPreview(fresh);
+}
+
+export function IdeasPanel() {
+  const open = useApp((s) => s.ideas);
+  const lane = useApp((s) => s.song.lanes.find((l) => l.id === open?.laneId));
+  if (!open || !lane) return null;
+  return <Panel key={lane.id} lane={lane} scope={open.scope} />;
+}
+
+function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
+  const song = useApp((s) => s.song);
+  const preview = useApp((s) => s.preview);
+  const variations = useApp((s) => s.variations[lane.id]);
+  const families = useMemo(() => ideasFor(song, lane.id, scope, variations), [song, lane.id, scope, variations]);
+  const actions = getAppStore().getState();
+  const active = preview?.idea ?? null;
+  const all = families.flatMap((f) => f.ideas);
+  const activeBase = active && all.find((i) => i.id === baseId(active.id));
+  const canMore = !!activeBase && activeBase.more > (variations?.[activeBase.id] ?? 0);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  // The page gets room for the panel below the lanes, and the lane it's about stays in view.
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const room = () => document.documentElement.style.setProperty('--dock', `${box.offsetHeight}px`);
+    room();
+    const observer = new ResizeObserver(room);
+    observer.observe(box);
+    document.querySelector('.lane-row.focused')?.scrollIntoView({ block: 'nearest' });
+    return () => {
+      observer.disconnect();
+      document.documentElement.style.removeProperty('--dock');
+    };
+  }, []);
+
+  useEffect(() => {
+    if (active) boxRef.current?.querySelector(`[data-idea="${CSS.escape(active.id)}"]`)?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+      const store = getAppStore().getState();
+      const usable = families.map((f) => f.ideas.filter((i) => !i.unavailable)).filter((f) => f.length > 0);
+      const flat = usable.flat();
+      const at = flat.findIndex((i) => i.id === store.preview?.idea.id);
+      const column = usable.findIndex((f) => f.some((i) => i.id === store.preview?.idea.id));
+      const go = (idea: Idea | null | undefined) => store.setPreview(idea ?? null);
+      if (e.key === 'ArrowDown') go(flat[Math.min(at + 1, flat.length - 1)]);
+      else if (e.key === 'ArrowUp') go(at > 0 ? flat[at - 1] : null); // above the first one: as it is
+      else if (e.key === 'ArrowRight') go(usable[Math.min(column + 1, usable.length - 1)]?.[0]);
+      else if (e.key === 'ArrowLeft') go(column > 0 ? usable[column - 1]![0] : null);
+      else if (e.key === 'Enter' && store.preview && !(e.target instanceof HTMLButtonElement && !boxRef.current?.contains(e.target))) store.keepPreview();
+      else return;
+      e.preventDefault();
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [families]);
+
+  const lens = getLens(song.lensId);
+  return (
+    <section className="ideas-panel" ref={boxRef} aria-label="Ideas" onMouseDown={(e) => e.target instanceof Element && e.target.closest('button') && e.preventDefault()}>
+      <header className="ideas-head">
+        <strong>Ideas for {lane.name}</strong>
+        <span className="ideas-scope">{scopeLabel(lane, scope)}</span>
+        <button className={`idea as-is${active ? '' : ' active'}`} aria-pressed={!active} title="Go back to your own notes, to compare" onClick={() => actions.setPreview(null)}>
+          As it is
+        </button>
+        <span className="ideas-space" />
+        <button
+          disabled={!canMore}
+          title={active ? 'Add close variations of this one' : 'Pick an idea first'}
+          onClick={() => active && moreLikeThis(lane.id, scope, families, active)}
+        >
+          More like this
+        </button>
+        <button className="keep" disabled={!active} title="Put this in the song (Enter)" onClick={() => actions.keepPreview()}>
+          Keep
+        </button>
+        <button className="quiet close" aria-label="Close ideas" title="Close without changing anything (Escape)" onClick={() => actions.closeIdeas()}>
+          ×
+        </button>
+      </header>
+      <div className="ideas-families">
+        {families.map((family) => (
+          <div key={family.id} className="idea-family" role="group" aria-label={family.name}>
+            <h3>{family.name}</h3>
+            {family.ideas.map((idea) => (
+              <button
+                key={idea.id}
+                data-idea={idea.id}
+                className={`idea${idea.id === active?.id ? ' active' : ''}${idea.variation ? ' variation' : ''}`}
+                aria-pressed={idea.id === active?.id}
+                disabled={!!idea.unavailable}
+                title={idea.unavailable ?? idea.hint}
+                onClick={() => actions.setPreview(idea)}
+              >
+                <span>{idea.name}</span>
+                {idea.current && <span className="idea-tag">now</span>}
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+      <footer className="ideas-foot" role="status">
+        {active ? (
+          <>
+            <span>{active.hint}</span>
+            {active.from && <span className="ideas-from">From {active.from}.</span>}
+            {active.heard && <span className="ideas-from">Hear it in {active.heard}.</span>}
+          </>
+        ) : (
+          <span>
+            <b>{lens.name}.</b> {lens.about}
+          </span>
+        )}
+      </footer>
+      {lane.function === 'drums' && <FeelLine />}
+    </section>
+  );
+}
+
+/** How the genre usually moves, to use if you like. The lens never sets it by itself. */
+function FeelLine() {
+  const song = useApp((s) => s.song);
+  const before = useApp((s) => s.feelBefore);
+  const { feel } = getLens(song.lensId);
+  const actions = getAppStore().getState();
+  if (!feel) return null;
+  const percent = (amount: number) => `${Math.round(amount * 100)}%`;
+  return (
+    <div className="feel-line" role="group" aria-label="Tempo and swing">
+      <span>{feel.text}</span>
+      {feel.presets.map((p) => (
+        <button
+          key={p.name}
+          aria-pressed={song.tempo === p.tempo && song.swing.amount === p.swing && song.swing.grid === p.grid}
+          title="Set the song's tempo and swing"
+          onClick={() => actions.tryFeel({ tempo: p.tempo, swing: { amount: p.swing, grid: p.grid } })}
+        >
+          {p.name}: {p.tempo} bpm, {percent(p.swing)} swing
+        </button>
+      ))}
+      {before && (
+        <button className="quiet" onClick={() => actions.restoreFeel()}>
+          Put back {before.tempo} bpm, {percent(before.swing.amount)} swing
+        </button>
+      )}
+    </div>
+  );
+}
