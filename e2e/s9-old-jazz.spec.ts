@@ -7,7 +7,7 @@ import { stepRecorder } from './steps.ts';
  * S9, old jazz: a melody built on the chords (04). Covers step 1 (with held chords: comping is
  * there to ask for in Ideas), step 2 (a skeleton for the lead: E | C♯ | F | B), step 4 with the
  * tritone sub typed, and step 5: another chord in bar 3, the clash it leaves in the lead, moving
- * that note, or redoing only that bar. Step 3's decoration comes with M4, so its notes are entered
+ * that note, or redoing only that bar. Step 3's decoration comes with M5, so its notes are entered
  * by hand.
  */
 

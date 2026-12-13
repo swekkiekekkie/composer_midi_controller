@@ -15,6 +15,14 @@ right, and it's listed under [Gaps](#gaps-mechanisms-the-scenarios-use-that-no-d
 
 ---
 
+**Since the redesign (D40)** the app works differently from some steps below. The steps are updated to
+it; the findings stay as they were, because they're why it changed. Three things to know: re-rolls and
+locks became **Ideas** (named options for what you select, previewed before you keep them), the
+analysed chords lane became marks in the chord strip, and milestones M4 and M5 swapped places (clones
+before moves).
+
+---
+
 ## S1. Deep house stab loop
 
 *Tests: stasis as a valid goal, sound-led work, how little of the app gets used.*
@@ -27,12 +35,10 @@ right, and it's listed under [Gaps](#gaps-mechanisms-the-scenarios-use-that-no-d
    sounds come later, on the OP-XY.
 2. **Choose a chord.** You select the stab lane and enter Am9, so the notes belong to the stabs.
    The lens suggests a four-note rootless voicing (P5): **C E G B**. With no bass underneath, that's
-   literally Cmaj7. The analysed chords lane shows both readings: i9 in A minor first, because you asked for
-   Am9, and I in C as the alternative.
-3. **Shape the rhythm.** The lane knows it plays chord stabs, so it already plays a stab rhythm
-   from the lens (gap). You audition a few, keep an offbeat one (R2), and then drag one stab late
-   in bar 2 (a double-click selects the whole chord, so it moves together, D29). Density and syncopation (R6) are available as
-   tweaks, but you didn't need them.
+   literally Cmaj7. The strip says Am9, because you asked for it, and adds nothing.
+3. **Shape the rhythm.** The chord is held until you ask. You press Ideas, walk through the stab
+   rhythms (R2) with the arrow keys, ask for more like one of them, and keep it. Then you drag one stab
+   late in bar 2 (a double-click selects the whole chord, so it moves together, D29).
 4. **Add a second chord?** You open the "parallel stab" move (H20), which moves the same
    voicing as a block, and you try moving it by different intervals:
 
@@ -45,9 +51,9 @@ right, and it's listed under [Gaps](#gaps-mechanisms-the-scenarios-use-that-no-d
    You keep Gm9, placed in bar 2.
 5. **Push it.** The app offers "push the arrival" (R1). The stab before bar 2 moves a sixteenth
    early and takes the Gm9 notes. The chord span stays on the bar line (P2).
-6. **Add bass.** You add a lane with the bass function. The stab hits show faintly, and suggested
-   rhythms are built against them (R10). You choose one that fills the gaps, on the roots. Now the stab reads firmly as Am9,
-   and later suggestions take that into account, though no note changed.
+6. **Add bass.** You add a lane with the bass function. Its Ideas include rhythms built against the
+   stabs (R10), and their hits show faintly while one previews. You keep the one that fills the gaps, on
+   the roots. Now the stab reads firmly as Am9, though no note changed.
 7. **Print.** Chords to track 3, pattern 1. Bass to track 4, pattern 1.
 
 **Result:** three chords' worth of theory and one good loop. The app stayed quiet and didn't
@@ -186,16 +192,15 @@ when they come back.
 1. **Lens.** Breakbeat on rhythm, nothing on harmony yet (P6).
 2. **Draw the curve.** Over 2 bars you draw low-to-high, with a peak just before the end of bar 2
    (R8). You set density medium-high and syncopation high (R6).
-3. **Re-roll.** Patterns arrive while it plays (R9). Several have a kick where the snare should be,
-   and they don't feel like breakbeat at all, even though they match the curve.
-4. **Lock.** You anchor the snare on 2 and 4, and re-roll only the kick and hats (R9's
-   locks). Now it works.
-   You also lock one kick you like.
+3. **Ideas.** You walk through the breakbeat grooves while it plays, and ask for more like one of them.
+   Variations leave the backbeat alone, so the kick never lands where the snare should be.
+4. **Only the kick.** You like the rest, so you select the kick row and look at Ideas for that row. What
+   you didn't select stays.
 5. **Ghost notes.** Quiet snare hits (R5) add most of the feel, but the curve didn't ask for them,
    because it only describes where hits are, not how loud.
 6. **Fill.** Every fourth bar gets a variation at the end (R4, now part of R11). That's "repetition" with a position.
-7. **Add a chord-stab lane.** The drum hits show faintly in its rhythm view, and suggested stab rhythms
-   are built against them (R10). You choose one that answers the snare. There are no chords yet, so it plays
+7. **Add a chord-stab lane.** Its Ideas include stab rhythms built against the drums (R10), whose hits
+   show faintly while one previews. You choose one that answers the snare. There are no chords yet, so it plays
    a placeholder chord.
 8. **Print.** Drums need mapping to the OP-XY's kit notes.
 
@@ -302,12 +307,12 @@ to a 4-bar loop.
 5. **Variation.** Chords 3b is a clone of 3 with Em7 in bar 4 in place of G.
 6. **Lead.** Lead 1 is sparse, holding an F across bar 4. No notes change anywhere, but over G
    that F makes G7. The loop back to Am now reads as a deceptive resolution, and it's what the
-   app explains if you ask. The analysed chords lane shows G7 in bar 4 for this combination, and suggestions
-   in every lane now take it into account.
+   app explains if you ask. The chord strip says "sounds like G7" in bar 4 for this combination, and
+   suggestions in every lane now take it into account.
 7. **Clash.** You try Chords 3b with Lead 1. The F is now a ♭9 over Em7. Nothing changes
    automatically. The note is coloured as tense, and you judge it by ear. You could clone the lead
-   and change it, or leave it. Or you could set Em7 in the analysed chords lane and choose to apply it to the
-   lead only, which moves the F to a chord tone (F15).
+   and change it, or leave it. Or you click "Lead: 1 note clashes now" and keep the first idea, which
+   moves the F to a chord tone.
 8. **Compose scenes.**
 
    ```
@@ -351,10 +356,10 @@ to a 4-bar loop.
 2. **Try an ending.** You select the G in bar 4 and audition two ghosts (P1). One is D♭7 (H1), a
    chord that slides into the C at the top of the loop by a half step. The other replaces bars 3–4
    with Fm7 B♭7 (H4), a softer, darker way back to C. You keep D♭7.
-3. **Re-roll the drums.** You re-roll the drums six times (R9). The second roll was the best, and
-   you want it back.
-4. **Undo.** You press undo. Which change does it take back: the last drum roll, or the D♭7 from
-   before that? You expected the drum roll, because that's the lane you're in.
+3. **Five drum grooves.** You walk through five grooves in Ideas (R9). The second was the best, and you
+   want it back. It's still in the list, under the same name.
+4. **Undo.** You press undo. Which change does it take back: the groove, or the D♭7 from before that? You
+   expected the groove, because that's the lane you're in.
 5. **Regret.** Ten minutes later you want the Fm7 B♭7 version after all, but D♭7 has been under a
    lot of other edits since.
 6. **Save points.** From now on you clone before anything risky (P4). Chords 1 keeps D♭7, and
@@ -386,8 +391,8 @@ to a 4-bar loop.
    | C6 | A7 | Dm7 | G7 |
    ```
 
-   The chords lane comps in a swing rhythm from the lens (gap, same as S2).
-2. **Skeleton.** You select the lead lane and ask for a skeleton (M9). You get one long note per
+   They're held. Comping rhythms are in Ideas if you want them.
+2. **Skeleton.** In the lead lane's Ideas you pick the skeleton on the 3rds (M9). You get one long note per
    bar, each the note that best defines its chord: **E | C♯ | F | B**. It sounds plain but already
    fits.
 3. **Decorate.** You select all four bars and add passing tones (M1) in one action, so the gaps
@@ -396,10 +401,9 @@ to a 4-bar loop.
 4. **Change a chord.** In the chords lane, you swap A7 for E♭7 (H1). The lead doesn't change (01,
    keep the pitch). The C♯ is now the same pitch as D♭, which belongs to E♭7, so its colour stays
    "fits". You hear a new chord under an unchanged line, and it works.
-5. **Edit through the analysed chords lane.** In the analysed chords lane you set bar 3 to Fm7,
-   and you choose to apply it to the chords and the lead (F15). The chords lane takes Fm7. In the
-   lead, the E from the enclosure now clashes with the E♭ in Fm7. The app marks it and offers:
-   move it to E♭, keep it, or redo the decoration in bar 3. You move it to E♭.
+5. **Another chord in bar 3.** In the chord strip you set bar 3 to Fm7. The E from the enclosure in the
+   lead now clashes with the E♭ in Fm7, and the app says so: "Lead: 1 note clashes now". You click it, and the
+   first idea moves it to E♭. You could also leave it, or pick another idea for that bar.
 6. **Ask.** You ask on the A7 why it's there. The short answer: "it borrows the pull of a dominant
    to lead into Dm7". You don't open the longer explanation.
 
@@ -599,7 +603,8 @@ stay as tests for when we do. What we know: at x4, 48 steps give 12 bars, with a
 per step (a chord counts as one, and it can sit anywhere inside its step). Still open: whether a passage
 across multiple patterns behaves as one unit, and the OP-XY's other scale values.
 
-**F9. Not every change needs a preview.**
+**F9. Not every change needs a preview.** *(Overtaken by D40: everything the app proposes previews, and keeping
+it is one click.)*
 A tritone sub is previewed as a ghost, and you keep it or discard it. A re-roll or a dial just changes
 the notes, and undo takes you back. That's the whole practical implication: no confirming every roll.
 There's no jam mode. If something doesn't suit live playing, you don't use it then (P1, P7).
@@ -625,7 +630,7 @@ fix, and never applies one by itself.
 **F14. The scene grid is a primary view.**
 It's where arrangement happens, so it needs a real place in the UI alongside the lane editor.
 
-**F15. The analysed chords get their own lane.**
+**F15. The analysed chords get their own lane.** *(Overtaken by D40: marks in the chord strip.)*
 An analysed chords lane shows the harmony the app reads from all the other lanes together. You can edit it, and
 when you do, you choose which lanes the change reaches. That's a cascade, but you trigger it for each
 edit and pick the lanes, so nothing spreads behind your back.
@@ -715,15 +720,20 @@ Each scenario becomes a Playwright test in `e2e/`, with one screenshot per step 
 `e2e/screenshots/<scenario>/` (D25), so you can look through a scenario step by step. A test starts
 as soon as some of its steps work, and grows as milestones land. The table says when.
 
-**Now (M3):** partial tests for S1 (steps 1–3 and 6), S3 (the melody entered by hand, its reading
-and colours), S4 (steps 1, 3, 4 and 7), S7 (steps 1, 2, 6 and 7, one pattern per lane), S8 (steps 1,
-3 and 4, with step 2's D♭7 typed), S9 (steps 1, 2, 4 and 5, with step 3's notes entered by hand)
-and S10 (steps 1–3); a full one for S13.
+**Now (M3b):** partial tests for S1 (steps 1–3 and 6), S3 (the melody entered by hand, the chords it
+implies and the colours), S4 (steps 1, 3, 4 and 7), S7 (steps 1, 2, 6 and 7, one pattern per lane), S8
+(steps 1, 3 and 4, with step 2's D♭7 typed), S9 (steps 1, 2, 4 and 5, with step 3's notes entered by
+hand) and S10 (steps 1–3); a full one for S13. They were rewritten for the Ideas panel.
 
-**After the M3 try-out (D37, D38):** a typed chord is a held block again, so S1 asks for its
-stab rhythm in the rhythm tools (step 3), and S9's chords no longer comp by themselves. Tests switch Analysis on and open a lane's rhythm tools before
-using them, since both are hidden by default. S4 now rolls on until the hats leave room for the
-stabs' answers; with 16th hats, answers land on top of the drums rather than not at all.
+**What the M3b tests and screenshots found, and what changed:**
+
+- After one click on a chord in the strip, typing did nothing: the field had lost its focus. Now it's
+  ready, with the old chord selected.
+- Enter did nothing in the Ideas panel, because the Ideas button you'd just clicked took it.
+- The view menu opened off-screen, because long lens names made the top bar wrap.
+- The Ideas list broke a family over two columns, leaving options without a heading, and left half the
+  width empty next to a long family. It now spreads families evenly.
+- A chord that came in early got a mark saying it sounds like itself.
 
 **What the M3 tests found, and what changed:**
 
@@ -749,20 +759,22 @@ stabs' answers; with 16th hats, answers land on top of the drums rather than not
   part of the chord. Now notes are coloured against the chord you typed where there is one.
 - S3's last C♯ stands alone in its bar, so it has no chord under it and no colour until you add one.
 
+Milestones are in the order since the redesign: M4 is clones and scenes, M5 is moves.
+
 | Scenario | Partial test after | Full test after | Steps that wait, and why | Device-only steps |
 |---|---|---|---|---|
-| S1 Deep house stab loop | M1 (1–2). M2 adds the readings in 2 and the bass reading in 6. M3 adds 3 and 6 | M6 | 4–5 need moves H20, R1 (M4). 7 needs printing (FR-R1, Core, M6). Step 2 wants Am9 first "because you asked for it": M2 does that, since typed chords count as base chords, with Cmaj7 as the alternative | 7: mocked MIDI output |
-| S2 Modern jazz reharmonisation | M4: a 4-bar version (1, 2, 3 short answer, 5, 7, 8 swing and comping) | Not within M0–M6 | It's 8 to 12 bars, and long passages are deferred (F7, D19). Walking bass is Later (FR-T13). The pairing toggle (FR-M7) and "hear with and without" (FR-X4) are Core, so M6. The detour planner (FR-T6) is Proto but not yet in a milestone; assumed M4 | None |
+| S1 Deep house stab loop | M1 (1–2). M2 adds the readings in 2 and the bass reading in 6. M3 adds 3 and 6 | M6 | 4–5 need moves H20, R1 (M5). 7 needs printing (FR-R1, Core, M6). Step 2 wants Am9 first "because you asked for it": M2 does that, since typed chords count as base chords, with Cmaj7 as the alternative | 7: mocked MIDI output |
+| S2 Modern jazz reharmonisation | M5: a 4-bar version (1, 2, 3 short answer, 5, 7, 8 swing and comping) | Not within M0–M6 | It's 8 to 12 bars, and long passages are deferred (F7, D19). Walking bass is Later (FR-T13). The pairing toggle (FR-M7) and "hear with and without" (FR-X4) are Core, so M6. The detour planner (FR-T6) is Proto but not yet in a milestone; assumed M5 | None |
 | S3 Melody first | M2: the melody entered by hand, the reading from the melody alone, note colours (6) | M6 | Capture and partial quantise (FR-E7, Core), key from a melody (FR-A7, Core), harmonise (FR-T8, Core) and the chord list for one note all come with M6 | 1: mocked MIDI input, or enter the melody by hand |
-| S4 Groove-first breakbeat | M3 (1, 3, 4, 7, with one breakbeat lens for the song) | Not within M0–M6 | 2 needs the tension curve (FR-T14, Later). 5–6 need moves R5, R11 (M4). A lens on rhythm only needs lenses per lane (FR-L8, Core, M6). 8 needs printing (M6) | 8: mocked MIDI output |
+| S4 Groove-first breakbeat | M3 (1, 3, 4, 7, with one breakbeat lens for the song) | Not within M0–M6 | 2 needs the tension curve (FR-T14, Later). 5–6 need moves R5, R11 (M5). A lens on rhythm only needs lenses per lane (FR-L8, Core, M6). 8 needs printing (M6) | 8: mocked MIDI output |
 | S5 Free jam | M6 (1, 4–5: "keep that" from capture) | Not within M0–M6 | Chord pads are Later (FR-T12). Capture is Core (FR-E8, M6). Following the device clock is Core (FR-S5, M6) | 3–4: mocked MIDI input. 6: mocked MIDI clock |
 | S6 Printing a long progression | M6: a 4-bar print | Not within M0–M6 | 12 bars need long passages and fitting with the device's scale (FR-R4, Later) | 3–5: mocked MIDI output and clock. 6 (listening back on the device) is left out |
-| S7 Clone and elaborate, scenes | M2 (1, 2, 6 and 7, with one pattern per lane: the lead's F turning G into G7, the F coloured as tense over Em7) | M6 | Clones (FR-P1) and scenes (FR-P2) come with M5. Building against drums is M3. Ghost notes and fills (R5, R11) are M4; colour H23 isn't in the first catalogue (M6). Latin on rhythm needs lenses per lane (FR-L8, Core, M6). 9 needs printing (M6) | 9: mocked MIDI output |
-| S8 Changing your mind | M1 (1, and 4 with hand edits). M3 adds 3, and 4 with a drum roll | M5 | 2 needs moves H1, H4 (M4). 6 needs clones and scenes (M5). Step 5 is the problem that clones answer; it needs nothing more | None |
-| S9 Old jazz melody | M2 (1, 4 with the chord typed, 5). M3 adds comping in 1, the skeleton in 2 and redo in 5 | M4 | The enclosure in 3, the tritone sub in 4 and "why?" in 6 need M4 | None |
-| S10 Techno, one chord | M2 (1–2). M3 adds 3 (three hits over eight steps, R3) | M6 | Periodic variation (R11) is M4; offering it as a clone (FR-T10) and "can't do that with notes" (FR-T11) are Core, M6. Step 5 happens on the device and has nothing to test | None |
-| S11 Building backward | M4 (3–4, with the chord typed instead of captured) | M6 | Chord capture and keeping a played voicing (FR-E9, FR-E10) are Core, M6. The planner is assumed M4 | 1: mocked MIDI input |
-| S12 The next evening | M1 (1, reopening the song) | M6 | 2 needs the no-device notice and app/device lanes (FR-S4, FR-L9, Core). 3 needs the to-do list (FR-H3, Core). 4 needs clones (M5) and R11 (M4). 5 needs print state (FR-R3, Core) and the scene grid (M5) | 6: mocked MIDI output |
+| S7 Clone and elaborate, scenes | M2 (1, 2, 6 and 7, with one pattern per lane: the lead's F turning G into G7, the F coloured as tense over Em7) | M6 | Clones (FR-P1) and scenes (FR-P2) come with M4. Building against drums is M3. Ghost notes and fills (R5, R11) are M5; colour H23 isn't in the first catalogue (M6). Latin on rhythm needs lenses per lane (FR-L8, Core, M6). 9 needs printing (M6) | 9: mocked MIDI output |
+| S8 Changing your mind | M1 (1, and 4 with hand edits). M3 adds 3, and 4 with a drum change | M5 | 2 needs moves H1, H4 (M5). 6 needs clones and scenes (M4). Step 5 is the problem that clones answer; it needs nothing more | None |
+| S9 Old jazz melody | M2 (1, 4 with the chord typed, 5). M3 adds comping in 1, the skeleton in 2 and redo in 5 | M5 | The enclosure in 3, the tritone sub in 4 and "why?" in 6 need M5 | None |
+| S10 Techno, one chord | M2 (1–2). M3 adds 3 (three hits over eight steps, R3) | M6 | Periodic variation (R11) is M5; offering it as a clone (FR-T10) and "can't do that with notes" (FR-T11) are Core, M6. Step 5 happens on the device and has nothing to test | None |
+| S11 Building backward | M5 (3–4, with the chord typed instead of captured) | M6 | Chord capture and keeping a played voicing (FR-E9, FR-E10) are Core, M6. The planner is assumed M5 | 1: mocked MIDI input |
+| S12 The next evening | M1 (1, reopening the song) | M6 | 2 needs the no-device notice and app/device lanes (FR-S4, FR-L9, Core). 3 needs the to-do list (FR-H3, Core). 4 needs clones (M4) and R11 (M5). 5 needs print state (FR-R3, Core) and the scene grid (M4) | 6: mocked MIDI output |
 | S13 Starting over | – | Done (song library, during M1 try-out) | – | None |
 
 **The device in tests.** The tests run in Firefox with no OP-XY. Steps that send to the device use

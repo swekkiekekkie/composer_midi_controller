@@ -3,6 +3,7 @@
 A web app for composing chords, melodies and grooves in a guided way, and printing them to the
 Teenage Engineering OP-XY. The design lives in [docs/](docs/), starting with
 [the brief](docs/00-brief.md). [The build plan](docs/08-build-plan.md) says where the code stands.
+What we found out about each genre, with sources, is in [genre research](docs/09-genre-research/README.md).
 
 ## Running it
 
@@ -28,3 +29,9 @@ pnpm e2e
 
 `pnpm test` runs the engine's unit tests. `pnpm e2e` runs the scenario tests in Firefox and saves a
 screenshot per step in `e2e/screenshots/`.
+
+The app and the scenario tests use port 5310. To run the scenario tests next to a server you're using:
+
+```bash
+PORT=5320 pnpm e2e
+```

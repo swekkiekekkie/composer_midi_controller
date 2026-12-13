@@ -33,7 +33,7 @@ only path given mouse-only use (D7). Browsing by intent has to carry a lot of th
 
 **After M3:** this was never settled, and the app got cluttered. The redesign proposes a rule:
 nothing helpful is on screen permanently; help comes from one Ideas panel, for what's selected
-(R2, R4 in [the redesign](03-design-problems.md#redesign-after-m3-proposal-d39)).
+(R2, R4 in [the redesign](03-design-problems.md#redesign-after-m3-d39-d40)).
 
 ### T3. Relevant vs. comprehensive (RU3 vs. RU4 vs. RU6)
 
@@ -57,7 +57,9 @@ The redesign makes families of named options the way all help is offered (R3).
 **Leaning:** on-request depth, no modes.
 
 **You:** good to have identified. Modes could be good too. Will become clearer in
-detailed UI design.
+detailed UI design. Later: the app has to teach someone who doesn't know the concepts, and that
+needs careful planning (D43). A first outline is in
+[P9](03-design-problems.md#p9-teaching-someone-who-doesnt-know-the-concepts).
 
 ### T5. Theory-driven or sound-driven representation
 
@@ -232,6 +234,11 @@ lenses could also produce meaningless averages.
 *Mitigations:* start with a few well-researched lenses, using internet research. Combine
 rhythm lenses by role and not by averaging (P6). We work out subgenres together, with your
 ear as the test.
+*After the house research (D41):* a second agent checked the app's content against the sources and
+found 13 real mistakes, most of them in descriptions and in what was called "sourced". So a separate
+check is now part of [the method](09-genre-research/README.md#how-to-research-a-genre). What's left of
+the risk: nobody has listened yet, most transcriptions are of one producer, and the lenses outside
+house aren't researched.
 
 **A12. Coupling and pairing features add hidden automation. New.**
 Pairing suggestions could feel like the app has opinions on everything, and could crowd
@@ -246,7 +253,9 @@ suggestions and teaching (A1).
 *Mitigations:* test on real examples early, show multiple readings, let you override.
 *After M3: happening.* Readings felt clunky and syncopated changes broke them (fixed in D37). The
 redesign adds a reading test set of real examples, makes the override part of the first version,
-and shows the analysis only where it differs from what you typed.
+and shows the analysis only where it differs from what you typed. *Built in M3b:* about 40 examples, each
+with the reading a musician would give, all pass. I wrote those readings, so a wrong one is still
+possible.
 
 ---
 

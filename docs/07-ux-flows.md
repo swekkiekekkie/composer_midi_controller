@@ -6,10 +6,8 @@ scenarios in [04](04-scenarios.md). Wireframes are text. We skipped the clickabl
 throwaway prototype and are building the real app in slices ([the build plan](08-build-plan.md)),
 so this doc is updated whenever your feedback on the app changes a flow.
 
-**Redesign pending (D39).** After M3, [the redesign](03-design-problems.md#redesign-after-m3-proposal-d39)
-proposes one Ideas panel for all help, previews for everything the app proposes, and markers in the
-chord strip instead of the analysed chords lane. Flows 3, 4 and 5 and the Lanes view sketch below
-will be rewritten once you've reviewed it. Until then they describe what's built.
+The flows follow [the redesign](03-design-problems.md#redesign-after-m3-d39-d40): one Ideas panel for
+all help, previews for everything the app proposes, and marks in the chord strip.
 
 ---
 
@@ -20,7 +18,7 @@ Collected from the earlier docs. Each screen below should be checked against the
 1. **Your selection is the query** (01 §7). What the app offers is about what you've selected.
 2. **Nothing appears unless you ask** (D21). These two pull against each other, and I'd resolve
    them like this: selecting something shows a **small action bar** with a few buttons. Panels,
-   lists and explanations only open when you click one of them.
+   lists and explanations only open when you click one of them. All help is in one panel, **Ideas**.
 3. **One focused lane at a time** (01 §7). Other lanes shrink to thin strips that still show their
    hits faintly, so you keep the context (P2).
 4. **No single main view** (F4, F14). There are two equal views: **Lanes**, for editing, and
@@ -42,19 +40,19 @@ Collected from the earlier docs. Each screen below should be checked against the
 │ MAIN AREA    the Lanes view or the Scenes view                                    │
 │                                                                                   │
 ├───────────────────────────────────────────────────────────────────────────────────┤
-│ ACTION BAR   appears when something is selected                                   │
-├───────────────────────────────────────────────────────────────────────────────────┤
-│ PANEL        opens from the action bar: moves, rhythm, why, planner               │
+│ ACTION BAR   appears when something is selected, or                               │
+│ IDEAS PANEL  takes its place when you press Ideas                                 │
 └───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 The view switch lives in the top bar, next to play: it's only two choices, so it doesn't need its
 own row. The song settings in the top bar are labelled fields with clear separation between them.
 There's no loop length in the top bar: length belongs to each lane's pattern (D28). The song's
-name sits next to play; click it to rename, and ▾ opens the song menu (Flow 11).
+name sits next to play; click it to rename, and ▾ opens the song menu (Flow 11). The **⋯** next to
+Lanes/Scenes holds view options: for now note colours, with what each colour means.
 
 The panel sits at the bottom so the music stays visible above it while a ghost plays. It closes
-when you keep or discard, or when you press its close button.
+when you keep something, or with Escape or its close button, which drop the preview. The focused lane stays in view above it.
 
 ---
 
@@ -62,53 +60,46 @@ when you keep or discard, or when you press its close button.
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ ▶ [Lanes|Scenes] │ Tempo 122 │ Swing 0% │ Key A minor │ Lens deep house ▾ │ OP-XY ▾ │
+│ ▶ Song ▾ [Lanes|Scenes] ⋯ │ Tempo 122 │ Swing 30% │ Key │ Lens deep house ▾ │ Output │
 ├────────────────────┬──────────────────────────────────────────────────────────────┤
-│                    │ 1              2              3              4               │
-│ Analysed chords    │ Am9            │ Am9          │ Gm9          │ Gm9           │
-│                    │ (or Cmaj7)                                                   │
-├────────────────────┼──────────────────────────────────────────────────────────────┤
-│ Drums [M]   pat 1  │ ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ ┆ ░ · ░ · ░ · ░ · ░ · ░ · ░ · ░ │
+│ Drums [M]          │ ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ ┆ ░ · ░ · ░ · ░ · ░ · ░ · ░ · ░ │
 │                    │   (a 2-bar pattern: bars 3–4 repeat it faintly)              │
 ├────────────────────┼──────────────────────────────────────────────────────────────┤
-│ Stabs [M]      [×] │  B ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
-│   chords · app     │  G ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
-│   pat 1 ▾  [Clone] │  E ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
-│   Length [1|2|4]   │                                                              │
-│   Sound ▾  Ch 1    │                                                              │
-│   [↶ Undo][↷ Redo] │                                                              │
-│   Rhythm lens ▾    │                                                              │
-│   [⟳ Re-roll]      │                                                              │
-│   Rolls 1 2 [3]    │  C ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
-│                    │      faint drum hits shown under the roll                    │
+│ Stabs [M]      [⋯] │ │ Am9         │ Am9          │ Gm9  sounds like Gm9/A │ Gm9  │ │
+│   [    Ideas    ]  │  B ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
+│   Bars [1|2|4] ×2  │  G ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
+│   [↶ Undo][↷ Redo] │  E ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
+│                    │  C ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
 ├────────────────────┼──────────────────────────────────────────────────────────────┤
-│ Bass [M]    pat 1  │ ─   ─     ─   ─       ─   ─     ─   ─                        │
+│ Bass [M]           │ ─   ─     ─   ─       ─   ─     ─   ─                        │
 ├────────────────────┼──────────────────────────────────────────────────────────────┤
 │ + Add lane         │                                                              │
 └────────────────────┴──────────────────────────────────────────────────────────────┘
 ```
 
-- **Lane header:** name, mute, pattern picker, function, who plays it (app or device), and a Clone
-  button. Click a header to focus that lane.
+- **Lane header:** name and mute. Click a header to focus that lane. The pattern picker and Clone
+  come in M4, and who plays it (app or device) later.
   - **Name:** double-click to rename. The function is shown under the name only when the name
     doesn't already say it, so a new chords lane reads "Chords" once, not twice. The function is
     fixed once the lane exists (D26).
   - **Mute [M]:** always visible, lit when on. A listening switch, not an edit, so undo doesn't
     touch it (D27).
-  - **Remove [×]:** small, at the top right of the header, red on hover, and it asks first. It's
-    kept away from undo and redo because it's far heavier (D30).
-  - **Focused lane only:** pattern length (1, 2 or 4 bars, undoable, D28; picking a longer one leaves the new bars empty,
-    while ×2 next to it doubles the pattern and repeats what's in it, D33), sound (only sounds that
-    suit the function, D31), MIDI channel, that lane's undo and redo, and what the lane plays
-    (Flow 5) behind a **▸ Rhythm** button, closed by default (D37): the rhythm source, Skeleton,
-    Re-roll and the recent rolls.
+  - **Focused lane only:** **Ideas** (for what's selected in the lane, or all of it), pattern length
+    (1, 2 or 4 bars, undoable, D28; picking a longer one leaves the new bars empty, while ×2 doubles
+    the pattern and repeats what's in it, D33), and that lane's undo and redo.
+  - **⋯:** what you rarely change: the preview sound (only those that suit the function, D31), the
+    MIDI channel, and **Remove**, red and asking first, far from undo and redo (D30).
 - **Lengths:** lanes loop independently. Every editor spans the longest pattern that's playing, so
   bars line up across lanes, and a shorter pattern repeats faintly in the rest. You edit only the
   real bars, not the faint repeats.
-- **Analysed chords lane:** at the top while **Analysis** in the top bar is on (off by default, remembered in the browser, D37), one row, with alternative readings in small text.
-  Click a chord to edit it (Flow 4). A switch in its header colours notes by how they fit the
-  harmony: chord tones in the accent colour, colour tones (tensions that sit well) teal, clashes
-  red (FR-A6). Notes are measured against the chord you typed where there is one.
+- **Chord strip:** above every chords lane, also when it isn't focused, so you can see the chords
+  while you work on the bass. Where the other lanes make a chord sound like something else, it says
+  so in small print. Where you typed nothing, the chord your lanes imply shows faintly in italics.
+  Extra colour isn't worth a mark (a 9th in the melody over Am7 is still Am7), and neither is a chord
+  that comes in a little early.
+- **Ruler:** bass, lead and drums lanes have a thin ruler instead. Drag across it to select beats.
+- **Note colours** (view ⋯, off by default, FR-A6): in the chord, not in it but sits well, or rubs
+  against it. While they're on, selecting one note says what it is to its chord.
 - **Focused lane:** a piano roll for chords, bass and lead lanes, and a step grid for drums. The
   piano roll covers the whole piano range and opens on the lane function's home register (D31).
 - **Thin strips:** the other lanes, so you can see how they line up.
@@ -154,88 +145,64 @@ become the end-to-end tests later (04, last section).
 ### Flow 2. Enter chords (FR-E1, FR-E2, FR-A1–A3)
 
 1. **Select.** Focus a chords lane and drag over bars 1–2 in it.
-2. **Type.** Type `Am9` and press Enter, or click **Chord…** in the action bar and pick from a list.
-3. **See.** The notes appear, voiced by the lens and played in the lane's rhythm (FR-T1). The
-   analysed chords lane shows the reading, with alternatives.
+2. **Type.** Type `Am9` and press Enter, or click Set. The field is ready as soon as you select, and typing replaces the old chord.
+3. **See.** The notes appear, voiced by the lens, as one held chord (D38). The strip only adds
+   something if your other lanes make it sound like another chord.
 4. **Over notes already there:** each stab keeps its number of notes, its timing, and the way the
    top notes move (up, down or staying); only the pitches change to fit the new chord (D35).
 
-### Flow 3. Try a move (FR-M2–M5, FR-M11)
+### Flow 3. Try ideas (FR-T1–T5, FR-M3, later FR-M2)
 
-1. **Select** a chord, a span or some notes.
-2. **Action bar:** `Bar 4 · G · Chords   [Moves] [Rhythm] [Why?] [Clone]`.
-3. **Moves.** Click Moves, and the panel opens:
-
-   ```
-   ┌─ Moves for bar 4, G (Chords) ───────────────────────────────── [×] ┐
-   │ [Substitute] [Approach] [Colour] [Push]                            │
-   │                                                                     │
-   │  ◉ D♭7    slides in by a half step               (H1)               │
-   │  ○ Fm7 B♭7  a softer way home                    (H4)               │
-   │                                                                     │
-   │  ▶ ghost looping    [Original ⇄ Ghost]    [Keep]  [Discard]         │
-   └─────────────────────────────────────────────────────────────────────┘
-   ```
-
-4. **Audition.** Clicking an option makes it the ghost straight away, drawn faintly over the lane
-   and heard in the loop. The toggle switches between the original and the ghost.
-5. **Keep or discard.** Keep turns the ghost into ordinary notes (FR-M4). Discard restores the
-   original. Either way, the panel closes.
-
-### Flow 4. Edit through the analysed chords lane (FR-A4, FR-A5)
-
-1. **Click** bar 3 in the analysed chords lane and type `Fm7`.
-2. **Choose lanes:**
+1. **Select** beats, notes or drum rows (click a row's name), or nothing for the whole lane.
+2. **Ideas,** in the lane header or the action bar, or press I:
 
    ```
-   ┌─ Bar 3: Dm7 → Fm7 ──────────────────────────┐
-   │ Apply to:  [✓] Chords   [✓] Lead   [ ] Bass  │
-   │                    [Preview]  [Apply]  [×]   │
-   └──────────────────────────────────────────────┘
+   ┌─ Ideas for Chords   whole pattern   [As it is]      [More like this] [Keep] [×] ┐
+   │ Stabs                 Long chords           Push into the next chord  Simplify  │
+   │  Threes, an 8th late   Electric piano        A 16th early              Held  now │
+   │   Threes, an 8th late 2  Held, then two short  An 8th early                       │
+   │  Around one chord                                                                │
+   ├──────────────────────────────────────────────────────────────────────────────────┤
+   │ A chord every three 16ths, starting halfway between beats 1 and 2.                │
+   └──────────────────────────────────────────────────────────────────────────────────┘
    ```
 
-3. **Apply.** Chosen chords lanes take the chord. Other chosen lanes keep their pitches (01): if a
-   note now clashes, it's marked in its lane, and the action bar offers
-   `1 clash with Fm7 in Lead, bar 3   [Nearest chord tone] [Keep] [Redo bar 3]`.
+3. **Preview.** Click an option, or walk through them with the arrow keys. It shows as ghost notes over
+   your own, and your notes it would replace fade. If the song is playing, you hear it; if not, it
+   stays quiet (D42). Hovering does nothing. The line below says what it does, where it's borrowed from
+   and which record to hear it in.
+4. **Compare** with **As it is**.
+5. **More like this** adds close variations below the option. They stay there.
+6. **Keep** (or Enter) puts it in the song as one undo step and closes the panel. Escape or × drops it.
 
-As built in M2: chords and lead lanes are ticked by default and bass lanes aren't, since the bass
-usually decides the chord rather than following it. Preview comes with ghosts in M4. Redo came in
-M3: a bass keeps its rhythm and moves to the new root, a lead gets one guide tone of the new chord
-for the span.
+What's offered depends on the lane:
 
-### Flow 5. Shape a rhythm (FR-T1–T4, FR-E4)
+| Lane | Families |
+|---|---|
+| Drums | Grooves, each drum row, at the end, every few bars. Also the genre's usual tempo and swing |
+| Chords | Chords to start from (empty bars only), stabs, long chords, piano riffs, with the other lanes, push into the next chord, simplify |
+| Bass | On the roots, then lines by how they treat the kick, with the other lanes, spread evenly |
+| Lead | A skeleton from the chords |
+| Bass or lead with a clash | Fix the clash, first in the list |
 
-1. **Focus** the lane. As built, it plays what you entered (a typed chord is a held block, D38)
-   until you open its rhythm tools and re-roll.
-2. **Rhythm** in the action bar opens the panel: other rhythms from the lens, **Re-roll**, the
-   re-roll history (the last few rolls, each one clickable), and "build against: Drums ▾".
-3. **Lock** hits or chord stabs by clicking their lock icon. Re-roll keeps them.
-4. **Edit directly** at any time (Flow 10): click a note to move it alone, or double-click it to
-   select its whole stab and drag that.
+A chords rhythm keeps your notes and changes only when they play (P2). With no chords yet, it plays a
+placeholder chord and says so. Moves join as families in M5.
 
-As built in M3:
+### Flow 4. Read and correct a chord (FR-A3–A5, FR-A9)
 
-- **Where it lives:** in the focused lane's header, behind a **▸ Rhythm** button under undo and
-  redo. It starts closed (D37): a lane is just its notes until you ask for help. While it's
-  closed, the padlocks, the faint hits of other lanes, Lock in the action bar, and the L and R
-  shortcuts are hidden too.
-- **Entering a chord** in an empty span gives one held block (D38). The lens's stab and comping
-  rhythms come only when you re-roll.
-- **Rhythm ▾** (chords and bass): `lens`, `against <lane>` with
-  `[double|sparser|fill gaps|answer]`, or `spread` with `3 hits over 8 steps` (R3).
-- **[⟳ Re-roll]** (or R) changes the notes straight away (F9). It keeps the chords: each new stab
-  takes the pitches of the stab before it in the same chord span. Drums keep their anchors, such as
-  the backbeat.
-- **Rolls 1 2 3…:** the last 8 rolls, the current one lit. Click one to go back to it; undo also
-  steps back through rolls, one at a time.
-- **Locks:** a padlock on each drum row; Alt-click a drum hit; select notes and press Lock in the
-  action bar (or L). Locked notes are outlined.
-- **Faint hits:** the other lanes' hits show as small marks just above the editor (piano roll and
-  drum grid). The lane you build against is picked out in the accent colour.
-- **Skeleton** (lead and bass): one long note per chord. For a lead, a re-roll gives a skeleton
-  variation.
-- **No chords yet:** a chords lane plays a placeholder chord and says so in its header, until you
-  type a chord over the notes.
+1. **Click** a chord that says "sounds like G7". The action bar says why:
+   `You typed G. Lead plays F, so it sounds like G7.   [Call it G7] [That's not it]`
+2. **Call it G7** renames your chord and changes no notes. **That's not it** makes the app use yours,
+   for as long as the music there stays the same.
+3. **After changing a chord,** lanes that now clash are named: `Lead: 1 note clashes now`. Click it to open
+   Ideas for that lane and bar, with the fix first. Or leave it.
+
+### Flow 5. Shape a rhythm by hand (FR-E4, FR-E5)
+
+1. **Chords, bass, lead:** edit in the piano roll (Flow 10). Double-click a note to select its whole stab
+   and drag that.
+2. **Drums:** click a cell for a hit. Shift-click changes how loud it is: accented, quiet, normal. Click a
+   row's name to select the row, for Ideas that leave the others alone or to delete its hits.
 
 ### Flow 6. Clone and elaborate (FR-P1)
 
@@ -314,9 +281,7 @@ In the focused lane's piano roll:
   live there anyway.
 - **Where do patterns get picked?** Both in the lane header and in the scene grid. Is that one too
   many places?
-- **How much does the analysed chords lane show?** Always visible, or only when the reading differs
-  from what the chords lane plays (P3)?
-- **Harmonic rhythm** (FR-E11) has no control yet. Maybe spans you can drag in the analysed chords lane.
+- **Harmonic rhythm** (FR-E11) has no control yet. Maybe spans you can drag in the chord strip.
 - **Where the to-do list lives.** A counter in the top bar that opens a list is my first guess.
 
 ---

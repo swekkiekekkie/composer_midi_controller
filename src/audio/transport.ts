@@ -5,7 +5,7 @@
  * Web Audio clock for browser sounds and timestamps for MIDI. It reads the song from the
  * store on every run, so edits and previewed ideas are heard within a fraction of a second
  * while it keeps playing (J1). Nothing starts it but Play: choosing an idea while it's stopped
- * stays silent (D41). A tempo change re-anchors the clock at the current position, so the loop
+ * stays silent (D42). A tempo change re-anchors the clock at the current position, so the loop
  * doesn't jump.
  */
 

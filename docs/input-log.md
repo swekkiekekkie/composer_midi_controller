@@ -467,3 +467,39 @@ I am still not really that happy with it. I want you to briefly reflect on @docs
 
 Yes, redesign first
 no impleentation, only design
+
+## Turn 13: the redesign goes ahead (M3b), house, and the research in docs/
+
+On the branch `m3b-ideas`. Your words while I was working are in the same turn.
+
+**Commits:**
+
+- `b25fca4` the analysis rewritten against a reading test set; "that's not it"
+- `c6ddba7` the engine behind Ideas, the house lenses, marks for the chord strip
+- `edfc746` the Ideas panel, previews and marks in the app
+- `7c4a910` corrections from the genre check; early stabs play the next chord; tests for the new flow
+- `becca90` even columns in the Ideas panel; a typed chord counts from where its notes come in early
+- `0f318d5` the house research kept in full under docs/09
+- `HASH` all other docs brought up to date, with the teaching outline (P9)
+
+Currently we are developing the application, and after M3 we had to take a step back and reflect because things were not in a great state. This produced the new section at the top of docs/03-design-problems.md, which I now want you to act upon. While you do so, I will be testing the app in its current state to see if there are any yet unnamed problems that should be fixed before we proceed to M4. When you are done, present me with a list of items to check on the current application state before we proceed.
+
+As for the open questions:
+
+* Button's name: "Ideas" is fine.
+* First genre: House in general, not specifically deep house. We should go deep into it and try to produce multiple genres. It can be a little jazzy and soulful, it can also be more quick and upbeat and more garage-y. But it is one of the broad genres that I like, most, plus most of its subgenres, so it will be good for figuring out how to do multiple lenses. Perhaps a good design for the multiple lens stuff is that can define subgenres as consisting of subsets of other genres, i.e. jazzy house can be a subgenre that is defined by some house characteristic (and therefore "moves", etc. whatever the application provides for the genre house"), + some jazz characteristics (in the same way). Again I have to say, I am not the most knowledgeable on different genres, and correctness of such theory is very important as that is also one of the main risks, careful research by agents is therefore needed, but I think this idea has a lot of potential (though likely needs refinement of course).
+* Previews should not autoplay on stopping, as this makes it hard for the user to quiet the application at will in such scenarios.
+* I liked the note colours. Should be toggleable, but also should have better explanation. (should not just be dumped into the UI somewhere though)
+* skeleton and bass on the roots - not sure what is the best choice here
+
+----------
+
+make sure to read all relevant documentation
+
+----------
+
+Check out your branch in the working copy, I want to read along with your work
+
+----------
+
+ok so you did a lot of research, using three subagents, but that produced nothing under docs/ ? I think all of that research should persists under docs/, so it can always be referred back to. It will also likely serve as the basis for the educational part of the application, which will need a lot of writing, and careful planning of how this app can be useful and educational to someone who does not know about all the concepts that are involved (which includes me). Also, in the future similar research will need to be done for other genres.

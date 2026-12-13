@@ -74,7 +74,7 @@ export function voicingBefore(pattern: Pattern, tick: Tick): Midi[] {
 /**
  * Set the chord for [start, end). Existing stabs are re-voiced (D35). An empty span gets one
  * held chord, voiced by the lens and led from the voicing before it. Rhythms are for you to ask
- * for, in the lane's rhythm tools (D38).
+ * for, in the Ideas panel (D38, D40).
  */
 export function enterChord(lane: Lane, start: Tick, end: Tick, chord: Chord, texture: Texture): Lane {
   return withPattern(lane, (pattern) => {

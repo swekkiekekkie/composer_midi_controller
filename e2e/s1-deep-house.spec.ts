@@ -7,7 +7,7 @@ import { stepRecorder } from './steps.ts';
  * S1, deep house stab loop (04). Covers steps 1–3 (lens, lanes, Am9 as a rootless voicing and
  * its strip staying quiet, then stab rhythms previewed and kept in the Ideas panel, and a stab
  * dragged late) and step 6 (a bass that fills the gaps of the stabs, on the roots). Steps 4–5 join
- * with M4.
+ * with the moves (M5).
  */
 test('S1: deep house stab loop', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's1-deep-house');

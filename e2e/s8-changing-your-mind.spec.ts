@@ -6,7 +6,7 @@ import { stepRecorder } from './steps.ts';
  * S8, changing your mind all evening (04). Covers steps 1, 3 and 4: a house loop, walking through
  * drum ideas and going back to the second one (it's still in the list, under the same name), and
  * undo in the drums taking back the drum change, not the chord typed before it (F17). Step 2's
- * ghosts come with M4, so D♭7 is typed here; steps 5–6 (clones) come with M5.
+ * moves come with M5, so D♭7 is typed here; steps 5–6 (clones) come with M4.
  */
 test('S8: changing your mind all evening (steps 1, 3, 4)', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's8-changing-your-mind');

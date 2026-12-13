@@ -25,7 +25,7 @@ tests them before anything else is built.
 |---|---|---|---|
 | V1 | Lanes with a function produce fitting material by themselves (D15, D22) | Generated material may sound generic or wrong for the genre | A stab lane and a drum lane sound like house without touching a dial |
 | V2 | Moves on a selection, auditioned as a looping ghost (P1) | The browse-audition-keep loop may feel slow or confusing | You can try three options on a chord in under a minute, by ear |
-| V3 | Effective harmony read across lanes, shown in the analysed chords lane (P3, D17) | The most ambitious engine job (A13) | A bass note changes the reading, and the reading makes sense to your ear |
+| V3 | Effective harmony read across lanes, shown in the chord strip (P3, D40) | The most ambitious engine job (A13) | A bass note changes the reading, and the reading makes sense to your ear |
 | V4 | Clone and elaborate, then compose scenes (D10) | May feel heavier in an app than on the device | You build the S7 arrangement without friction |
 | V5 | Built-in explanations teach without getting in the way (H5, H7) | Too much text, or too little to be useful | The one-line answers are enough most of the time (S9) |
 
@@ -43,9 +43,10 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-L3 | You add lanes with a function: chords, bass, lead, drums | D15 | Proto |
 | FR-L4 | More functions, such as pad or arpeggio | F1 | Later |
 | FR-L5 | You select a lane, and anything you enter goes into it | D15 | Proto |
-| FR-L6 | A lane's notes change only when you change that lane, or through an analysed chords edit you sent there | D9, D17 | Proto |
+| FR-L6 | A lane's notes change only when you change that lane, or keep an idea for it | D9, D40 | Proto |
 | FR-L7 | One lens for the whole song | P6 | Proto |
-| FR-L8 | Lenses per lane, several at once, combined by role for rhythm | D13, P6 | Core |
+| FR-L8 | Lenses per lane, several at once, combined by role for rhythm: one is the base and keeps the time (P6) | D13, P6, D41 | Core |
+| FR-L16 | Subgenres are built from a base genre, named parts of others, and things of their own | D41, P6 | Proto |
 | FR-L9 | Each lane is played by the app or by the device, with an obvious toggle | F11 | Core |
 | FR-L10 | A lane's function is chosen when you add it and can't be changed afterwards | D26 | Proto |
 | FR-L11 | Mute per lane. Muting is a listening switch, not an edit: it isn't undone with the lane's notes, but it's saved with the song | D27 | Proto |
@@ -82,21 +83,21 @@ throwaway timing test first (02, part 3) and joins at Core.
 |---|---|---|---|
 | FR-A1 | Read the effective harmony from all sounding lanes, summarised per span | P3 | Proto |
 | FR-A2 | Show multiple readings where the harmony is ambiguous, most likely first | S1, A1 | Proto |
-| FR-A3 | An analysed chords lane shows the reading. It's hidden until you switch Analysis on | D17, F15, D37 | Proto |
-| FR-A4 | You can edit the analysed chords lane and pick which lanes the change reaches | D17 | Proto |
-| FR-A5 | After such an edit, clashes in the affected lanes are marked, with options: nearest chord tone, keep, redo that span | D17, S9 | Proto |
-| FR-A6 | Notes are coloured by how they fit the effective harmony (measured against the chord you typed in a chords lane where there is one, so a held melody note can still show as tense), and colouring can be switched off. Colours show only while Analysis is on | 01, F13, D37 | Proto |
+| FR-A3 | The chord strip marks a typed chord where the music makes it sound like something else ("sounds like G7"), and shows faintly the chords your other lanes imply where you typed nothing. A chord that comes in early isn't marked | D40 (was D17, F15) | Proto |
+| FR-A4 | Click a mark to read why. "Call it G7" renames your chord without changing notes | D40 (was the analysed chords lane, D17) | Proto |
+| FR-A5 | After you change a chord, the app says which lanes now clash with it. Clicking that opens Ideas for that lane with the fix first: to the nearest chord tone. Leaving it is fine, and any other idea redoes the bar | D17, S9, D40 | Proto |
+| FR-A6 | Notes are coloured by how they fit the harmony (measured against the chord you typed where there is one, so a held melody note can still show as tense). Off until you switch it on in the ⋯ menu next to Lanes/Scenes, which also explains the colours. While on, selecting one note says what it is to its chord | 01, F13, D40 | Proto |
 | FR-A7 | Read a key from a melody alone, with weaker alternatives listed | S3 | Core |
 | FR-A8 | The reading follows the scene you're hearing | F12 | Core |
-| FR-A9 | Mark which notes are structural, to correct the reading | P3, S3 | Later |
+| FR-A9 | Correct a reading: "That's not it" makes the app use your chord, or the next reading, for as long as the music there stays the same. Marking single notes as structural may follow later | P3, S3, D40 | Proto |
 
 ## Moves and previews
 
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
 | FR-M1 | Moves are data, written to the template in 05 | 05, A7 | Proto |
-| FR-M2 | Asking for moves on a selection lists the ones that apply, grouped by family | P1, T3 | Proto |
-| FR-M3 | A move plays as a ghost, looping in context. You compare it with the original, then keep or discard it | 01, P1 | Proto |
+| FR-M2 | Moves that apply to a selection are listed in the Ideas panel, as families | P1, T3, D40 | Proto |
+| FR-M3 | Everything the app proposes plays as a preview in the loop, drawn as ghost notes. "As it is" compares with the original; Keep puts it in the song. A preview never starts the sound by itself | 01, P1, D40, D42 | Proto |
 | FR-M4 | Kept moves become ordinary notes straight away | D3, S2 | Proto |
 | FR-M5 | Decoration moves act on the whole selection in one action | F18 | Proto |
 | FR-M6 | A first catalogue of about 12 moves: H1, H2, H4, H5, H20, R1, R2, R5, M1, M4, M9, R11 | 05 | Proto |
@@ -110,11 +111,13 @@ throwaway timing test first (02, part 3) and joins at Core.
 
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
-| FR-T1 | A lane plays fitting material from its function and lens, from tools behind a Rhythm button in its header, closed by default (D37): stab rhythms, drum patterns, comping. Built in M3: re-rolls draw on the lens's grooves and rhythms. A typed chord is a held block (D38) | D22, D36 | Proto |
-| FR-T2 | Re-roll, with locks on parts you want to keep: notes, drum hits and drum rows. Anchors from the lens stay too | R9, S4, F6, D36 | Proto |
-| FR-T3 | Re-rolls have their own short history: the last 8, one click each | F17 | Proto |
-| FR-T4 | Build against another lane (double, sparser, fill gaps, answer), with other lanes' hits shown faintly | R10, P2 | Proto |
-| FR-T5 | Skeleton from chords for a lead or bass lane: guide tones for a lead, roots for a bass | M9 | Proto |
+| FR-T1 | **Ideas** (button or I) lists named options for what you selected, or for the whole focused lane, grouped in families, from the lens: grooves, drum rows, stab rhythms, bass lines, chords to start from. The same situation always gives the same list. A typed chord is a held block (D38) | D22, D40 | Proto |
+| FR-T2 | What you didn't select never changes: beats, notes or drum rows. This replaces locks. Variations leave the rows alone that define the genre, such as the kick | S4, F6, D40 | Proto |
+| FR-T3 | "More like this" adds close variations below an option. They stay in the list, so you can always go back to one. This replaces re-rolls and their history | F17, D40 | Proto |
+| FR-T4 | Options built against another lane name it ("Fill the gaps of Chords"). Its hits show faintly while one previews | R10, P2, D40 | Proto |
+| FR-T5 | Skeleton from chords for a lead (guide tones), and roots for a bass: first in their Ideas list | M9, D40 | Proto |
+| FR-T15 | Each option says in one plain sentence what you'll hear, which genre it was borrowed from, and the record it was transcribed from, if any | D41, A1 | Proto |
+| FR-T16 | A genre's usual tempo and swing are offered in the drums' Ideas, with yours one click away. A lens never sets them by itself | D41, D21 | Proto |
 | FR-T6 | Detour planner with a fixed start and end, routes grouped by strategy, within one loop | H24, S11 | Proto |
 | FR-T7 | Density and syncopation as tweaks on a lane's rhythm | R6 | Core |
 | FR-T8 | Harmonise a selected melody, reusing the planner's routes | S3 | Core |
@@ -162,6 +165,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-X2 | A one-line answer first, with a longer one only on request | E1, S9 | Proto |
 | FR-X3 | Nothing explains itself unless you ask | D21, H7 | Proto |
 | FR-X4 | Hear your bars with and without a change | 01 §6 | Core |
+| FR-X5 | Every term the app shows can be looked up where you see it, in words for someone who doesn't know the concepts. Form still to be designed (P9) | D43, E5 | Core |
 
 ## History and saving
 
@@ -183,7 +187,7 @@ Not features, but every feature has to respect them.
 - **Firefox** is the main browser (D5).
 - **Usable by mouse alone**, with the keyboard as acceleration (D7).
 - **No LLM.** The engine is deterministic, with a curated catalogue (D1).
-- **No cascades** apart from analysed chords edits you send yourself (D9, D17).
+- **No cascades** (D9). Since D40 there's no exception left: a chord edit changes its own lane, and the rest is offered.
 - **No meters.** Limits appear only when you run into them (D11).
 - **Nothing appears unasked** (D21).
 - **Timing** must be tight enough that the OP-XY records what you heard (A9).

@@ -111,7 +111,7 @@ export function TopBar() {
           <button role="tab" aria-selected="true" className="active">
             Lanes
           </button>
-          <button role="tab" aria-selected="false" disabled title="Scenes come in M5">
+          <button role="tab" aria-selected="false" disabled title="Scenes come in M4">
             Scenes
           </button>
         </div>

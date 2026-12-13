@@ -4,7 +4,7 @@ import { stepRecorder } from './steps.ts';
 
 /**
  * S7, clone and elaborate (04), as far as M2 goes: one pattern per lane (clones and scenes are
- * M5). Steps 1, 2, 6 and 7: simple chords and drums, a lead's held F turning G into G7 with no
+ * M4). Steps 1, 2, 6 and 7: simple chords and drums, a lead's held F turning G into G7 with no
  * note changing, and the same F clashing with Em7, which the app points out and offers to fix.
  */
 test('S7: a lead over simple chords (steps 1, 2, 6, 7)', async ({ page }, testInfo) => {
@@ -43,7 +43,7 @@ test('S7: a lead over simple chords (steps 1, 2, 6, 7)', async ({ page }, testIn
   await expect(page.locator('.piano-roll .roll-note.fit-colour')).toHaveCount(1);
   await step('lead-makes-g7');
 
-  // Step 7: Em7 in bar 4 in place of G (a clone would hold it, in M5). The F is now a ♭9 over
+  // Step 7: Em7 in bar 4 in place of G (a clone would hold it, in M4). The F is now a ♭9 over
   // Em7: coloured as a clash, and nothing changes automatically.
   await focusLane(page, 'Chords');
   const box = (await page.locator('[data-strip="Chords"]').boundingBox())!;

@@ -79,7 +79,7 @@ export interface Lane {
   channel: number;
   /** Silent in playback. A listening switch, not an edit, so it isn't part of undo. */
   muted: boolean;
-  /** Patterns arrive in M5. Until then each lane has exactly one. */
+  /** Patterns arrive in M4. Until then each lane has exactly one. */
   patterns: Pattern[];
   currentPatternId: Id;
 }

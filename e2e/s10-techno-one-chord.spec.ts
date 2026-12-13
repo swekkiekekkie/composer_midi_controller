@@ -4,7 +4,7 @@ import { stepRecorder } from './steps.ts';
 
 /**
  * S10, techno: one chord and a lot of patience (04), steps 1–3: three lanes from the techno lens,
- * one Fm7 for all 4 bars with nothing to say about it, and a bass of 3 hits spread over 8 steps, all on F (R3). Steps 4 and 6 come with M5 and M4.
+ * one Fm7 for all 4 bars with nothing to say about it, and a bass of 3 hits spread over 8 steps, all on F (R3). Steps 4 and 6 come later.
  */
 test('S10: techno, one chord (steps 1–3)', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's10-techno-one-chord');

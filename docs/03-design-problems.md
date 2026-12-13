@@ -21,14 +21,14 @@ it changes how the song plays, not anyone's notes.
 
 ---
 
-## Redesign after M3 (proposal, D39)
+## Redesign after M3 (D39, D40)
 
 After trying M3 you weren't happy with where the app was going. It felt cluttered, the rhythm
 tools were unintuitive and unpredictable, and the analysis didn't add much. Comparing this doc and
 [02](02-tradeoffs-and-risks.md) with what was built turned up seven problems that the planned
-milestones wouldn't fix on their own. This section is the redesign. Nothing is built yet: you
-asked for design only. Once you've reviewed it, the requirements (06), flows (07) and build plan
-(08) follow.
+milestones wouldn't fix on their own. This section is the redesign. **You approved it, and it's
+built** (milestone M3b), waiting for your try-out. Your answers to its open questions, and where the
+build differs from the proposal, are [at the end](#your-answers-and-what-was-built-d40d42).
 
 ### The seven problems
 
@@ -130,15 +130,27 @@ Each milestone ends with a **listening list**: three or four short loops made wi
 features, which you play and judge. Scenario tests and screenshots stay, but a milestone is done
 when the listening list sounds right to you, not when the tests pass.
 
-### Open, for you
+### Your answers, and what was built (D40–D42)
 
-- **The button's name.** "Ideas" (or I) is my pick. Others: "Suggest", "Try", "✦".
-- **The first genre** to go deep on: deep house, techno, or old jazz?
-- **Previews while stopped:** should an option play a short audition when the loop isn't playing,
-  or only preview in the loop?
-- **Note colours:** keep them as an option, or drop them?
-- **The skeleton and the bass on the roots:** these gave fixed results that seemed to work. Should
-  they stay one click (as previews), or sit in the panel like the rest?
+| Question | Answer |
+|---|---|
+| The button's name | **Ideas** |
+| The first genre | **House in general**, with subgenres built from parts of other genres (P6, D41) |
+| Previews while stopped | **Silent.** Nothing but Play starts sound (D42) |
+| Note colours | **Kept**, off until you switch them on, with the explanation next to the switch |
+| The skeleton and the bass on the roots | You weren't sure. **My pick:** in the panel like the rest, first in the list, so there's still only one place to look |
+
+**Where it differs from the proposal above:**
+
+- **No preview on hovering.** With the loop playing, moving the mouse to the Keep button would play
+  everything on the way there. A click or the arrow keys preview.
+- **Moves aren't in the panel yet.** They come as families later (M5).
+- **"Redo this bar"** after a clash isn't a button of its own: select the bar and pick any idea.
+- **"On a clone"** waits for clones (M4).
+- **"That's not it"** remembers the reading you rejected. If the music changes so that the app
+  would read something else, your correction no longer applies.
+- **A chord may come in early.** In many house rhythms the stab just before the bar line is already
+  the next chord. Rhythms say so per hit, and the analysis counts the typed chord from there.
 
 ---
 
@@ -447,14 +459,31 @@ So a rhythm lens would provide things per **role**, and combining means choosing
 role, or letting them both. Harmony is different: there, lenses combine as a union of vocabularies, with
 weights for ordering. The combination rule isn't uniform across domains either, which matches P1.
 
-**Hierarchy** handles niche subgenres: a child lens, such as *jazz → modal* or *house → deep*, states only what
-it changes.
+**Building a subgenre from parts (your idea, D41).** "Jazzy house is some of house plus some of jazz."
+Research into house supports it, refined like this, and it's how the app does it:
+
+1. **One genre is the base.** It keeps the time: tempo, swing, kick, backbeat and offbeat hat. The parts
+   aren't equal: when two house producers let jazz drumming replace the kick, they said themselves
+   that it was no longer house.
+2. **Others add named parts,** chosen by hand per role (grooves, drum rows, chord rhythms, bass lines,
+   chord loops). Jazzy house takes jazz's chords and some of its phrasing, not its walking bass.
+3. **A part may need changing first.** Jazz swings 8ths and house swings 16ths, so jazz phrasing is
+   borrowed at twice the speed.
+4. **It has things of its own, and leaves things out.** Garage's shuffle comes from neither parent,
+   and deep house drops the big fills.
+5. **You can see where a part came from.** The Ideas panel says "From Deep house".
+
+The app only offers combinations that exist and that we researched. It doesn't invent genres.
+Sources and the full reasoning are in [genre research](09-genre-research/house/README.md).
 
 **Limitation:** I'm better placed on jazz harmony, since it's a well-documented tradition, than on club music,
-which is defined more by sound, arrangement and culture. Lens content will need research when we get to it,
-and your ear to check it.
+which is defined more by sound, arrangement and culture. House is researched now, though on paper only: your ear
+still has to check it. The other lenses hold what I know without sources.
 
-**Open:** whether a combined lens needs conflict handling, like two lenses that want different kicks.
+**Settled:** two lenses that want different kicks. The base wins. The other kick can be offered by name,
+saying what it does to the genre, but they're never blended.
+
+**Open:** combining lenses yourself, per lane or per role (FR-L8).
 
 ---
 
@@ -466,11 +495,11 @@ The rule is that nothing in the app *requires* stopping:
 
 - The loop can keep playing while you browse.
 - Previews and swaps come in at the next bar or loop boundary, as on the OP-XY.
-- Re-rolling, dials and the groove pad take effect while it plays.
+- Browsing ideas, dials and the groove pad take effect while it plays.
 - Chord pads play over the loop, and what you play can be captured.
 
 Play and stop remain ordinary controls, and stopping loses nothing. You might well stop to read an
-explanation or to think, so nothing auto-starts or forces playback.
+explanation or to think, so nothing auto-starts or forces playback. Previews stay silent while stopped (D42).
 
 **No jam mode (you).** Jamming isn't a main use case. If something doesn't work well mid-jam, you
 just don't use it then, and the app doesn't need special handling for it. Pausing and jumping around in
@@ -493,3 +522,51 @@ Assistance depends only on what's present:
 | Fragments | Analysis of what's there, and moves for the selection |
 
 This is the same principle as effective harmony (P3): suggestions read whatever currently exists.
+
+---
+
+## P9. Teaching someone who doesn't know the concepts
+
+**You:** the house research will likely be the basis for the educational part. That needs a lot of
+writing, and careful planning of how the app can be useful and educational to someone who doesn't know
+all the concepts involved, which includes you (D43, E5).
+
+This is a first outline to react to, not a plan. Nothing of it is built beyond the one-line
+descriptions in the Ideas panel.
+
+**The problem.** The app uses words like backbeat, ghost note, push, rootless and minor 9th. If you
+don't know them, a list of well-named options is still a list of unknown words. But explaining
+everything on screen is the clutter you disliked (H7, D21).
+
+**What's decided already:** nothing explains itself unless you ask (D21), one line first and more on
+request (FR-X2), and hearing it in your own song beats any abstract example (01 §6).
+
+**What the house research adds:**
+
+- **Material.** What each style is, where each trait comes from, which record shows it, and what people
+  often get wrong.
+- **Honesty.** Each claim says how sure it is. The teaching should too: "this is how one record does it"
+  isn't "this is the rule".
+- **A gap.** It says what's true, not how to teach it. What to learn first, and in which order, needs its
+  own work.
+
+**Outline:**
+
+1. **A list of concepts.** Every term the app shows, each with a plain sentence, what you need to know
+   before it, how you can hear it in the app, and its source. It can start from
+   [the house overview](09-genre-research/house/README.md), which already explains some. About 40–60
+   for house is my guess.
+2. **One text per concept, used everywhere.** "Ghost note" is written once, and shows up wherever the
+   term does: in an idea's description, in "why?", and in the lens's own page.
+3. **Three depths, all on request:** the sentence, then a short explanation with something to hear, then
+   the background with records and sources.
+4. **A page per genre:** what makes it this genre, what to listen for, and records to start with.
+5. **You're the test reader.** If you have to look something up elsewhere, the text failed.
+
+**Open, for you, when we get to it:**
+
+- Do you want to look things up while you work, or also sit down and read, like a short course per
+  genre (E4)?
+- Is knowing the *names* useful to you, or mostly hearing what something does?
+- When? It could grow with each milestone, or be a milestone of its own. My pick is both: the concept list
+  grows from M4 on, and the pages come with "why?" in M5.
