@@ -84,6 +84,12 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 
 | `roles.ts` | Which key a few chords are in, and what each chord does there: the answer to "Why?" for a chord (FR-X1). Also asks a chord what kind it is, for the moves (`roles.test.ts`). |
 
+**Engine: sound** (`src/engine/sound/`, M7)
+
+| File | What it does |
+|---|---|
+| `families.ts` | The instrument families (P10): name, the lane roles they suit, a one-line hint, own controls and defaults; the seven shared controls; filling in and clamping settings; which settings mean rendering again; old sound names as families (`families.test.ts`). |
+
 **Engine: export** (`src/engine/export/`, D58)
 
 | File | What it does |
@@ -195,6 +201,11 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 |---|---|
 | `context.ts` | The shared Web Audio context, created on first play, with a master gain and a gentle compressor. |
 | `sounds.ts` | The browser preview sounds (D23): keys, stab, pad, pluck and bass as small synth voices, plus a synthesised drum kit (kick, rim, snare, clap, hats, ride, tambourine, shaker). |
+| `sounds.ts` | The synth patches behind the families, built in any audio context so they can be rendered ahead or played live; Width scales their detune. |
+| `render.ts` | Rendering ahead (FR-SN7): each family into recordings with `OfflineAudioContext`, one every three semitones (drums per row), one at a time in the background, cached by family, Width and root; what's ready, and preparing what a lane will play. |
+| `buses.ts` | A chain per lane (Brightness as a filter and shelf, Warmth as drive, Space and Echo as sends), one shared reverb (a generated tail) and one delay (a dotted 8th at the song's tempo). |
+| `voice.ts` | One note of a lane: its recording re-pitched, looped seamlessly for long notes, shaped by Attack and Length, into the lane's chain; the live patch while the recording isn't ready. |
+| `benchmark.ts` | `soundBenchmark()` in the console: how long rendering takes, and how many voices fit, live against recordings. |
 | `audition.ts` | Hearing notes as you place them (D32), drums through the kit map on an OP-XY: a short preview of one or more pitches on a lane's sound, through the browser sounds or the lane's MIDI channel, whether or not the loop plays, and also in muted lanes, since you're editing them. |
 | `midi.ts` | Web MIDI out and in. Access is requested only when you choose "Connect MIDI…" (D21), and an OP-XY is picked automatically if it's found. The chosen output is opened at once, and every send is guarded: if the device won't take it (on Windows a port usually can't be shared with another program or tab), the reason is kept for the output chip's warning. The connection's edge cases (D56): an unplugged port (Firefox keeps it in the list, marked disconnected) means browser sounds, a notice, and dialogs that need it closing; the output you chose last is remembered by name, taken again when it's plugged back in, and connected to again after a reload if the browser's MIDI permission is still granted; the device you switch away from gets all notes off and Stop. Sends timestamped notes per lane channel, all-notes-off on stop, and one-byte real-time messages (clock, Start, Stop). The Sync switch (D50), on unless you switch it off, remembered in the browser. Listens to the input with the same name as the chosen output for Start, Continue and Stop, only while sync is on. While a MIDI output is chosen, the browser sounds stay silent, so nothing is doubled. |
 | `transport.ts` | Play, stop and the loop clock. Every 25 ms it schedules the next 120 ms of events, reading the song fresh each time, with the preview in it, so edits and previews are heard while it plays. Only Play, or Start from the device, starts the sound (D42). Time runs on `performance.now()`, the clock of MIDI timestamps, and browser sounds go through a smoothed offset to the audio clock. With sync on (D50) it sends MIDI clock all the time, also while stopped; Play sends Start just before a pulse on that grid and the loop begins on it; Stop sends Stop. Start and Stop from the device play and stop without being sent back, and an echo of our own within 300 ms is ignored. Solo (only one lane heard, not saved) and one pass for recording into the OP-XY (D53): it schedules up to the pattern's end, sends Stop just before the pulse that would start a second pass, and stops itself once that's passed. While a lane is soloed for recording, a Start from the device is ignored. Tells the screen which lanes and scene are waiting for the loop to end. Re-anchors on tempo changes so the loop doesn't jump. In a hidden tab it schedules 1.5 s ahead instead of 0.12 s, because Firefox slows timers there; more than half a second behind (after sleep), it carries on from now rather than playing what it missed (D56). A change to this file (or `midi.ts`) while the dev server runs reloads the page, since swapping it in place left two copies of the playback state: Space played one while the buttons watched the other. Exposes the play position in ticks since play started; each editor wraps it to what it shows. |
@@ -227,6 +238,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `DrumGrid.tsx` | The step grid for drums lanes, with row labels in the shared gutter. With an OP-XY as output, an icon before each row name: ⊘ unmapped, ◉ mapped, ◌ while its key is being picked; click for the kit dialog, right-click to unmap (D54). Click toggles a hit, Shift-click changes how loud it is. Click a row's name to select the row (Shift for more), for Ideas or Delete. A new hit plays. A previewed idea shows outlines where it adds a hit and fades what it removes. Cells are labelled buttons, so tests can click them. Steps past a shorter pattern's end show its repeat faintly and are disabled. |
 | `LaneStrip.tsx` | The thin view of an unfocused lane: its notes in miniature, with bar lines and the playhead, and a shorter pattern's repeats drawn faintly. Notes are coloured by fit when colours are on. Click to focus. |
 | `ActionBar.tsx` | Appears at the bottom when something is selected. For beats in a chords lane: the chord field (Flow 2), Clear and Ideas, why the chord sounds like something else with "Call it …" and "That's not it" (Flow 4), and which lanes clash after a change. For notes and drum rows: Delete and Ideas, "Why?" for one chord or one note. The Ideas panel takes its place while open. |
+| `SoundPanel.tsx` | The Sound panel (Flow 15): the lane's families with ★ on the genre's, the controls as sliders (one undo step per drag), *Genre's sound*, and a short chord when you let go while stopped. |
 | `IdeasPanel.tsx` | The Ideas panel (Flow 3): families in columns, two halves with a switch, previews by click or arrow keys, As it is, More like this, Keep, one line about the option, "Why?", only what changes something in the selection (with the rest one click away), and for drums the genre's tempo and swing. |
 | `columns.ts` | Spreads the families over the panel's columns as evenly as possible, without breaking one (`columns.test.ts`). |
 | `previewed.ts` | Which notes a preview adds and takes away in a lane, for drawing ghosts. |
@@ -272,6 +284,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `e2e/s15-house-breaks.spec.ts` | S15 in full: the House breaks lens, a famous break with its own swing and your own tempo kept, chords and a rhythm from house, and a long, low bass. Then Space plays and stops, with the button and the playhead following, right after choosing a lens and touching swing. |
 | `e2e/s16-look-it-up.spec.ts` | S16 in full: a word in a description, another from its card, the page of the genre, and finding a word, with the idea you were trying still selected. |
 | `e2e/s1-deep-house.spec.ts` | S1 steps 1–6: lens, drums, Am9 as four held notes (C E G B), each placed note heard (counted by wrapping the audio context), note editing, undo, mute, a reload, a 1-bar pattern repeating and doubled with ×2. Then stab rhythms previewed, "More like this", kept, and one stab dragged late; the shape moved down to Gm9 in bar 2, with "Why?", and the stab before it already on Gm9; a bass that fills the gaps of the stabs; and Dm9 entered over the stabs, keeping their note counts. |
+| `e2e/s22-shape-a-sound.spec.ts` | S22 in full: the sound chip, the panel with the genre's ★, another instrument with its own defaults, shaping while playing, undo of one change, the genre's sound, Escape, and the sound kept after a reload. |
 | `e2e/s21-into-fl-studio.spec.ts` | S21 in full: Save as MIDI file (a real file, a track per drum), Export to FL Studio downloading at once with your recording and where to drag it, and one kit downloaded again as one track. |
 | `e2e/s20-device-comes-and-goes.spec.ts` | S20 in full: the OP-XY unplugged while playing (browser sounds, the notice, nothing more sent), plugged back in and taken again, the record dialog closing when it's unplugged, all notes off and Stop when switching away while playing, the browser sounds kept after a reload, and the OP-XY connected again by itself after one. |
 | `e2e/s19-drums-on-the-kit.spec.ts` | S19 in full: no icons with browser sounds; every row unmapped and the drums silent on the OP-XY; the kick's keyboard with 24 keys, a key heard on track 2, the last one clicked counting, the kick's icon on it, and only the kick heard, on that note; *Map kit* with the kick on its key, a key and Next, a note from the device mapping the next row, and skipping the rest; another key, unmapping, Escape; the record dialog naming what isn't mapped; the map kept after a reload. |
@@ -296,7 +309,7 @@ the riskiest, so it comes right after the basics.
 | M3b (done) | Rework (D40) | Select something and press Ideas: named options, previewed in the loop, kept with one click. The chord strip says where the music sounds different from what you typed. House and four subgenres, researched | FR-A3–A6, A9, T1–T5, T15, T16, L16, M3 | V1, V3 again |
 | M4 (done) | Patterns and clones | Clone a pattern and elaborate the clone with Ideas, switch patterns, build scenes | FR-P1–P3 | V4 |
 | M5 (done) | Moves | Moves as families in the Ideas panel, previewed, and ask why | FR-M1–M6, M8, M11, T6, X1–X3 | V2, V5 |
-| M7 (started) | Sounds | A few instrument families per lane, each shaped with a handful of controls, the genre setting the start (P10, D64). In batches: the benchmark and rendering with the Sound panel on today's sounds; chords; bass with acid and reese; the drum kit; leads; each lens's starting sounds | FR-SN1–SN8 | – |
+| M7 (batch 1 built) | Sounds | A few instrument families per lane, each shaped with a handful of controls, the genre setting the start (P10, D64). In batches: the benchmark and rendering with the Sound panel on today's sounds; chords; bass with acid and reese; the drum kit; leads; each lens's starting sounds | FR-SN1–SN8 | – |
 | M6 (done) | The OP-XY and export | Sync with the OP-XY, recording a lane into it, drums mapped to its kit, the connection's edge cases, MIDI export and Export to FL Studio. The rest of Core moves to later milestones, to be split (D65) | FR-S4, S6–S12, R5, R6, K1–K8, D2–D4, H1 (global) | – |
 
 Clones come before moves since [the redesign](03-design-problems.md#redesign-after-m3-d39-d40), because
@@ -373,6 +386,21 @@ committed.
 **MIDI export and Export to FL Studio are built (D58–D60).** Save as MIDI file in a lane's ⋯ works everywhere; Export to FL Studio…
 downloads the file and shows your recording of dragging it into FL, which works in Firefox and Chrome. Drums go out as a track per drum, or
 as one kit. Still to try: how the drums land in FL.
+
+**M7 batch 1 is built (D66):** rendering ahead, each lane's chain with a shared reverb and delay, the Sound panel, and the benchmark, on today's six
+sounds as families. You can:
+
+- click the sound under a lane's Ideas button and pick another instrument
+- shape it with Brightness, Length, Attack, Warmth, Width, Space and Echo, also while it plays
+- undo a drag in one go, and go back to the genre's sound
+- run `await soundBenchmark()` in the browser's console to see your machine's headroom
+
+**Try it like this.** Deep house: chords, Am9 for two bars, a stab rhythm. Play, open the sound, and move Length and Space. Then Strings and pads with
+Brightness low. Listen for clicks or gaps when the sound changes, and for the first notes after picking an instrument (they play live while
+the recordings are made).
+
+**Genres to come (D66):** two surveys, of [hardgroove](09-genre-research/survey-hardgroove.md) and [drum and bass](09-genre-research/survey-drum-and-bass.md),
+and a [proposed order](09-genre-research/README.md#roadmap-genres-to-come-d66-proposal): techno with hardgroove first, then drum and bass, then jungle in breakbeat.
 
 **Sounds are designed (D64):** [P10](03-design-problems.md#p10-sounds-a-few-instruments-you-shape-d62d64) and Flow 15, as milestone M7, built in
 batches you can hear as they land:

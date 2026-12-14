@@ -767,6 +767,28 @@ From [the browser research](11-browser-sound-research.md):
 before keep sounding much the same: keys becomes Electric piano, stab Synth stab, pad Strings and pads, pluck Pluck, bass Synth
 bass, and the kit 909.
 
+### For the genres to come (D66)
+
+The surveys of [hardgroove](09-genre-research/survey-hardgroove.md) and [drum and bass](09-genre-research/survey-drum-and-bass.md) ask
+the families for a little more, which later batches add rather than new families:
+
+- **Drum characters:** *Hardgroove* (a pitched, driven kick, tight and gritty percussion) and *DnB* (a tight kick, a snappy, bright
+  snare, crisp hats).
+- **Drum rows:** toms, congas, bongos, cowbell and a crash, beyond today's nine.
+- **Sub:** a *Glide* control. **Reese:** *Movement* already covers the rolling bass.
+- **Later:** a *Growl* for neurofunk basses, and a *Wobble* rate for wobble bass.
+
+### As built, batch 1 (D66)
+
+- Today's six sounds are families: Electric piano, Synth stab, Strings and pads, Pluck, Synth bass, the drum kit. All seven shared
+  controls work; the families' own controls come with the next batches.
+- Rendered ahead into recordings every three semitones (drums per row), in the background, cached for the session. Width renders
+  again; the other controls act at once through each lane's chain (filter, drive, envelope) and the shared reverb and delay.
+- **Measured** with `soundBenchmark()` in headless Firefox here: the recordings today's sounds need take about half a second;
+  recordings cost about a sixth of a live patch; 600 notes at once still render 9 times faster than real time from recordings (1.5
+  times live). Offline rendering stands in for the audio thread, so it's a guide, not a promise.
+- Deep house starts its chords on the electric piano now (sourced); the other lenses' starting sounds come in batch 6.
+
 ### Open
 
 - **Sound ideas in Ideas:** the genre's other typical sounds as a family in the Ideas panel, previewed like any idea. Part of

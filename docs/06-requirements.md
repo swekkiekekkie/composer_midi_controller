@@ -183,7 +183,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-K7 | A drums lane moved onto a channel another drums lane has mapped takes that map, if it has none (same track, same kit). New lanes get a free channel, so they start empty | D54 | Proto |
 | FR-K8 | Recording into the OP-XY (FR-R5) names the rows the pattern uses that aren't mapped, since they won't be recorded | D54 | Proto |
 
-## Sounds (P10, D62–D64, designed, not built)
+## Sounds (P10, D62–D64, D66; batch 1 built)
 
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
@@ -195,6 +195,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-SN6 | **Heard at once:** a moved control is heard while playing; while stopped, letting go plays a short chord or note on the lane, never the loop (D32, D42) | SO3, D63 | Core |
 | FR-SN7 | **No lag:** families are rendered ahead into short recordings, cached, re-pitched between roots; live voices while rendering; live filter, drive and envelopes per lane, one shared reverb and delay; acid live | SO3, 11 | Core |
 | FR-SN8 | Songs from before keep sounding much the same: keys becomes electric piano, stab synth stab, pad strings and pads, pluck pluck, bass synth bass, the kit 909 | D63 | Core |
+| FR-SN10 | For the genres to come (D66): drum characters *Hardgroove* and *DnB*; drum rows for toms, congas, bongos, cowbell and crash; a *Glide* on the sub | D66 | Core |
 | FR-SN9 | Acoustic instruments (piano, upright bass, brushed drums) as small sample sets with a clear licence, with a jazz lens | SO5, 11 | Later |
 
 ## Sharing and other apps

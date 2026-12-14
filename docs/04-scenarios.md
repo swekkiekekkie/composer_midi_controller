@@ -699,6 +699,22 @@ nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
 
 ---
 
+## S22. Shaping a lane's sound
+
+*Tests: the Sound panel (FR-SN1, SN2, SN5, SN6, SN8, Flow 15).*
+
+**Goal:** chords that sound right for deep house, then a little different.
+
+1. **The chip.** The chords lane's header says *Electric piano*, deep house's own. A click opens the Sound panel: the instruments,
+   with ★ on the genre's, and seven sliders.
+2. **Another instrument.** *Strings and pads*: it swells in (Attack 45).
+3. **Shape it while it plays.** Darker (Brightness 20), more room (Space 80).
+4. **Undo,** in the top bar: the Space comes back, the Brightness stays.
+5. **The genre's sound** brings the electric piano back.
+6. **Escape** closes the panel. After a reload, the sound you chose is still there.
+
+---
+
 ## Combined findings
 
 ### New problems
@@ -951,6 +967,7 @@ Milestones are in the order since the redesign: M4 is clones and scenes, M5 is m
 | S14 One idea in several places | – | Done (M3b try-out) | – | None |
 | S15 A broken beat under house chords | – | Done (D45) | – | None |
 | S16 Looking something up while you work | – | Done (D46) | – | None |
+| S22 Shaping a lane's sound | – | Done (M7 batch 1) | – | None. How it sounds is for your ears |
 | S21 A pattern into FL Studio | – | Done (D58, M6) | – | None. Dropping into FL itself is for someone with FL |
 | S20 The OP-XY comes and goes | – | Done (D56, M6) | – | All: the pretend OP-XY, unplugged and plugged in, and a remembered permission |
 | S19 Drums that land on the right sounds | – | Done (D54, M6) | – | All: the pretend OP-XY sending a key |

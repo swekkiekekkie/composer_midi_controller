@@ -792,6 +792,13 @@ Yes, design it fully
 
 **Commits:**
 
-- (added in a follow-up commit)
+- `3419bd5` M6 closed (D65)
+- `741e916` M7 batch 1: rendering ahead, lane chains, shared reverb and delay, the Sound panel, a benchmark
+- (docs and the genre surveys: added in a follow-up commit)
 
 ok i have read everything in full. It sounds very good. I think this is a reasonable time to close M6 (stop me if you disagree) and move on to your proposed M7? While you work on it, I'll think about and yap about the Ideas screen.
+
+----------
+
+Also maybe before all of this, we could do some further planning ahead to see what genres we additionally want to support in the future? I also very much like hardgroove, drum and bass and related genres
+this can be delegated to subagents

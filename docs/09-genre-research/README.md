@@ -18,6 +18,8 @@ always be looked up, corrected and added to. It has three uses:
 | Breakbeat, with the famous breaks and twelve styles | Researched and checked. Best on old funk, thin on modern styles. In the app as Breakbeat and House breaks | [breakbeat/](breakbeat/README.md) |
 | Jazz, from swing to modal | Researched and checked, with numbers from large collections. Jazz-funk, bossa and recent jazz are thin. Not in the app yet | [jazz/](jazz/README.md) |
 | UK garage, Latin house, Afro house, piano house | Only as far as the house research touched them. Each needs its own before it becomes a lens | [house/subgenres.md](house/subgenres.md) |
+| Hardgroove, with tribal techno, schranz and others | Surveyed (D66): what it is and what the app would need. Patterns from lessons only, no record transcribed. Not checked | [survey-hardgroove.md](survey-hardgroove.md) |
+| Drum and bass, with liquid, rollers, halftime, jungle and neighbours | Surveyed (D66), as above. Patterns from lessons only. Not checked | [survey-drum-and-bass.md](survey-drum-and-bass.md) |
 
 "Not in the app yet" means that the app's techno and jazz lenses still have what I made up in M3. Nothing in any
 genre has been checked by ear.
@@ -30,6 +32,20 @@ each role usually gets, the machines and records behind them, and which OP-XY en
 the app can suggest from. Not checked by a second agent yet, and nothing checked by ear. Jazz has none, on purpose. How the
 browser can play richer sounds is in [11](../11-browser-sound-research.md). What you wanted most from it (D63) is what the typical
 instruments sound like; the OP-XY engine suggestions stay but won't drive anything, and chopping breaks is out of scope.
+
+## Roadmap: genres to come (D66, proposal)
+
+You like hardgroove and drum and bass a lot (D66), so two surveys looked at what each needs. Mine, from them, for you to decide:
+
+| Order | Lens | Built from | What the app needs first | Effort |
+|---|---|---|---|---|
+| 1 | **Techno**, rebuilt from its research, with **hardgroove** as its first subgenre; tribal techno folded in as hardgroove's percussion, schranz as a faster, grittier setting | techno/, survey-hardgroove | Drum rows for toms, congas, bongos, cowbell and crash; a *Hardgroove* kit character (a pitched, driven kick, gritty percussion) | Medium |
+| 2 | **Drum and bass**, built on liquid and rollers, with halftime as a feel inside it (the *Half as fast* move already makes it) | survey-drum-and-bass | A *DnB* kit character and a crash; a sub that glides; tempo around 172 already works | Small to medium |
+| 3 | **Jungle** as a style of the breakbeat lens, programmed (no chopped breaks, D63) | breakbeat/, survey-drum-and-bass | Nothing new beyond 2 | Small |
+| Later | UK garage (next to house), neurofunk, jump up and early dubstep (beats first, sounds when they exist), 8-bar lanes | survey-drum-and-bass | Longer patterns; a growl and a wobble for basses | Medium to large |
+| Not | Footwork (it lives on triplets), breakcore (break chopping), Birmingham and Swedish loop techno (too little to go on) | both surveys | – | – |
+
+Before a lens is built, its genre gets the full research (drums, harmony, styles, sounds) and the check, as the four before it.
 
 ## What the four genres share
 
