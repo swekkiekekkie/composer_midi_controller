@@ -758,3 +758,7 @@ it looks good on all three browsers now. My next question is: the undo/redo butt
 **Commit:** `917f334`
 
 Global, in top bar
+
+----------
+
+ok in the meantime I am going to have you launch some subagents: I want research done into sound selection (for applicable genres, of course for something like jazz it does not make much sense) so that the app can do suggestions on sound selection / instrumentation. That goes well with my other requested change, which is a greater selection of sounds in the browser, and/or customizability of the sounds. I do not really know for sure how we are currently doing things, whether or not we generate the sounds on the fly, or if we precompute the sounds that are displayed. But I certainly hope the latter, because I can imagine that if we up the sound generation game, the app might get real laggy from it if we do it in real time.

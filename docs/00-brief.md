@@ -93,6 +93,7 @@ isn't your area of knowledge.
 | D33 | **Making a pattern longer can clone what's in it into the new bars.** Presented as a ×2 button next to the length switch (D28), which you chose to keep over asking on every lengthen. |
 | D34 | **New, save and load:** every song lives in a library in the browser and saves itself. New starts a blank song and keeps the old one; Open switches songs. "Save" means a file, for backup and moving songs; loading a file adds it as a new song and never overwrites one. You approved this design. |
 | D35 | **Setting a chord over notes that are already there keeps their number and their top-note contour.** It shouldn't turn every stab into the same full chord. Built after M2. |
+| D62 | **Sounds next** (research started, not decided): research into **sound selection and instrumentation per genre** (not for jazz, where it makes little sense), so the app can **suggest sounds**. Together with **more browser sounds, and/or sounds you can adjust**. You hope sounds are **precomputed** rather than made while playing, fearing lag with richer sounds. Today they're made while playing, from small Web Audio voices. Research: [house](09-genre-research/house/sounds.md), [breakbeat](09-genre-research/breakbeat/sounds.md), [techno](09-genre-research/techno/sounds.md), and [the browser's options](11-browser-sound-research.md). |
 | D61 | **Undo is global,** with Undo and Redo in the top bar (your choice, after asking whether undo was per lane and hoping it was global). One history for the song: Ctrl+Z or Undo takes back the last edit wherever it was, and shows that lane and pattern. The lane header has no undo buttons any more. This replaces undo per pattern (D47, F17); keeping a drum experiment apart from your chords is what clones are for. |
 | D60 | **The drag tile goes:** with the file in a `data:` address FL still refuses it. Every browser gets the same Export to FL Studio: the file downloads, and your recording shows dragging it from the downloads into FL. |
 | D59 | **Tried in FL Studio:** download and drag works, in Firefox and in Chrome. **The virtual file dragged out of Chrome or Edge doesn't land in FL,** though dragged onto the desktop it does become a `.mid` file, so FL is what refuses it. Your recording of downloading and dragging (a GIF) replaces the screenshot. You asked to try once more with the file in the address itself (`data:`) instead of an in-memory one; mine: unlikely to help, since FL still gets the same kind of virtual file, but cheap to try. *If it still fails, the tile goes and every browser gets download and drag.* |
@@ -232,6 +233,12 @@ isn't your area of knowledge.
   the device; mapped rows show as outline icons on their keys (D54, D55). The OP-XY can't send its own keys (D55).
 - **DM4** Map the whole kit in one go, at least the rows the pattern uses (D54).
 - **DM5** Remap a row. Less important than the first mapping (D54).
+
+### Sounds
+
+- **SO1** The app suggests sounds and instrumentation per genre, where that makes sense (not jazz) (D62).
+- **SO2** More browser sounds, and/or sounds you can adjust (D62).
+- **SO3** Richer sounds must not make the app lag; precomputing them is your hope (D62).
 
 ### Sharing
 
