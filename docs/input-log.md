@@ -784,6 +784,6 @@ I went on a really long rant here, even though my initial idea was to rant about
 
 ## Turn 35: the sound design in full
 
-**Commit:** (added in a follow-up commit)
+**Commit:** `36d0b91`
 
 Yes, design it fully
