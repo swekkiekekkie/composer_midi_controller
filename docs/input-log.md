@@ -577,7 +577,8 @@ Did I accidentely stop you? Please continue, you were doing well! I am already a
 
 **Commits:**
 
-- (added in a follow-up commit)
+- `ef2b8f6` MIDI sync with the OP-XY: clock, Start and Stop both ways (D50)
+- `b3b0e73` docs for sync, printing and sharing with FL Studio users (D50, D51), with the research in docs/10
 
 Hi, today we are continuing work on this application. Lets start out with some additional requirements, which I would like you to work out in detail and then add to all relevant documents. While I write those up, please read relevant documentation and current application state to get yourself up to speed.
 
