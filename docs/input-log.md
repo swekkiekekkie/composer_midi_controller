@@ -746,3 +746,9 @@ yes, a .mid file appears on the desktop. maybe try data: or a real address, mayb
 - `a4c7740` the rest of its docs
 
 No, remove the tile
+
+## Turn 32: is undo global or per lane?
+
+**Commit:** (added in a follow-up commit)
+
+it looks good on all three browsers now. My next question is: the undo/redo buttons are put in the lane header. but is there a undo-redo history per lane? or is it global? because if the latter (which i hope is the case), we should place the undo/redo buttons elsewhere, not in a lane-specific spot

@@ -232,7 +232,7 @@ Not features, but every feature has to respect them.
 ## Open questions
 
 - **The name for a lane's "function".** Role, function or intent?
-- **Undo per lane** is my reading of S8. Does it match how you'd expect undo to work?
+- **Undo per lane** is my reading of S8 (per pattern since D47). You'd hoped it was global, with the buttons out of the lane header (turn 32): global, per pattern, or both?
 - **How the detour planner fits in 4 bars.** Within one loop it only fills gaps, which is enough
   for S11 but not for H3's "2 extra bars". That waits for long passages (D19).
 - **Which moves are still missing** is for your list of complaints (D48).
