@@ -25,6 +25,11 @@ genre has been checked by ear.
 Each genre gets a folder: a `README.md` in plain language to read first, the research reports in
 full, and the check.
 
+**Sounds and instrumentation** (D62): house, breakbeat and techno each have a `sounds.md`, on which instruments and sounds
+each role usually gets, the machines and records behind them, and which OP-XY engine suits them, ending in a table per style
+the app can suggest from. Not checked by a second agent yet, and nothing checked by ear. Jazz has none, on purpose. How the
+browser can play richer sounds is in [11](../11-browser-sound-research.md).
+
 ## What the four genres share
 
 Worth knowing for the app and for teaching, because you meet them everywhere:
