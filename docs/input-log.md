@@ -810,7 +810,7 @@ this can be delegated to subagents
 - `b6e67eb` the genre order stands
 - `5025b0d` your feedback logged
 - `1817aa7` each family its own controls, each genre its own named sounds, the panel with choices left and Shape right (D67)
-- (docs: added in a follow-up commit)
+- `9c97227` its docs
 
 Ok great! I dont really care about the order of genres, as I will not be concerned with it at the present moment. I was busy typing up my ideas about how to handle the "Ideas section not accessible/findable enough"-situation, but instead let me now focus on this, and try what you have built, and the Ideas stuff will come later.
 
