@@ -805,6 +805,6 @@ this can be delegated to subagents
 
 ## Turn 37: trying M7 batch 1, Ideas later
 
-**Commit:** (added in a follow-up commit)
+**Commit:** `b6e67eb`
 
 Ok great! I dont really care about the order of genres, as I will not be concerned with it at the present moment. I was busy typing up my ideas about how to handle the "Ideas section not accessible/findable enough"-situation, but instead let me now focus on this, and try what you have built, and the Ideas stuff will come later.
