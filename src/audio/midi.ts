@@ -174,3 +174,9 @@ export function allNotesOff(channels: Iterable<number>): void {
     out.send([0xb0 | ch, 123, 0]); // all notes off
   }
 }
+
+
+// This module holds playback state that the screen subscribes to. Swapping it in place while the
+// dev server runs would leave two copies (Space playing one, the buttons watching the other), so a
+// change to it reloads the page instead.
+import.meta.hot?.accept(() => location.reload());

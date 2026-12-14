@@ -624,3 +624,11 @@ more on that later
 ----------
 
 Can you make the tests silent? I get that they need to exercise the engine and all that but it creates some really annoying and ugly noise for me as the computer user.
+
+## Turn 20: Space played without the screen showing it
+
+**Commits:**
+
+- (added in a follow-up commit)
+
+Okay I have decided on the printing stuff. I'll write it out now. In the meanwhile look at this bug: using space for play/stop does not trigger any ui changes (play button topleft, the scrolling thingy which indicates where in the pattern you are, etc.)

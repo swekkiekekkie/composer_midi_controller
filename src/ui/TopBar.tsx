@@ -27,14 +27,21 @@ function ChipSelect({ label, title, value, onChange, children }: { label: string
   const ref = useRef<HTMLSelectElement>(null);
   const [shown, setShown] = useState('');
   useLayoutEffect(() => {
-    const select = ref.current;
-    setShown(select?.selectedOptions[0]?.text ?? '');
-  });
+    setShown(ref.current?.selectedOptions[0]?.text ?? '');
+  }, [value, children]);
   return (
     <span className="chip chip-select" title={title}>
       <span aria-hidden="true">{shown}</span>
       <span className="chip-caret" aria-hidden="true">▾</span>
-      <select ref={ref} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
+      <select
+        ref={ref}
+        aria-label={label}
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+          e.target.blur(); // so Space plays again, instead of opening the list
+        }}
+      >
         {children}
       </select>
     </span>
@@ -88,7 +95,15 @@ function SyncSwitch() {
     : 'Notes only: the device keeps its own tempo and transport.';
   return (
     <label className={`chip chip-toggle${sync ? ' on' : ''}`} title={title}>
-      <input type="checkbox" aria-label="Sync" checked={sync} onChange={(e) => setSync(e.target.checked)} />
+      <input
+        type="checkbox"
+        aria-label="Sync"
+        checked={sync}
+        onChange={(e) => {
+          setSync(e.target.checked);
+          e.target.blur(); // so Space plays, instead of switching Sync back
+        }}
+      />
       Sync
     </label>
   );

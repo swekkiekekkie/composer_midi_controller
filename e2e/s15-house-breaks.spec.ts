@@ -51,4 +51,15 @@ test('S15: a broken beat under house chords', async ({ page }, testInfo) => {
   await expect(rollNotes(page)).not.toHaveCount(0);
   await focusLane(page, 'Drums');
   await step('all-together');
+
+  // Space plays and stops, and the screen shows it, also right after choosing a lens or touching swing.
+  await page.getByLabel('Lens').selectOption({ label: 'House breaks' });
+  await page.getByLabel('Swing amount').focus();
+  await page.keyboard.press(' ');
+  await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+  await expect(page.locator('.drum-playhead')).toBeVisible();
+  await step('playing-with-space');
+  await page.keyboard.press(' ');
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+  await expect(page.locator('.drum-playhead')).toHaveCount(0);
 });

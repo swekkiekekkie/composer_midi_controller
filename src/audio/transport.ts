@@ -250,3 +250,9 @@ export function playPosition(): number | null {
   const tick = Math.max(0, tickAt(now()));
   return tick - (origins.filter((o) => o.since <= tick).at(-1)?.origin ?? 0);
 }
+
+
+// This module holds playback state that the screen subscribes to. Swapping it in place while the
+// dev server runs would leave two copies (Space playing one, the buttons watching the other), so a
+// change to it reloads the page instead.
+import.meta.hot?.accept(() => location.reload());
