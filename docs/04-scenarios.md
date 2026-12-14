@@ -716,6 +716,19 @@ nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
 
 ---
 
+## S23. Finding Ideas
+
+*Tests: the ask bar (P11, D70).*
+
+**Goal:** someone new finds the app's main tool without being told.
+
+1. **No lane yet.** The bottom bar says: *Pick a lane, some beats, or a few notes. Ideas shows what it could become.*
+2. **A chords lane.** The bar says *Chords · whole pattern*, **All ideas 48**, and three to try. The lane itself has no Ideas button.
+3. **Try one.** Clicking a name opens Ideas with that idea playing as a preview.
+4. **Another lane, some bars.** The bar follows: *Drums · bars 3–4*, with that lane's ideas.
+
+---
+
 ## Combined findings
 
 ### New problems
@@ -968,6 +981,7 @@ Milestones are in the order since the redesign: M4 is clones and scenes, M5 is m
 | S14 One idea in several places | – | Done (M3b try-out) | – | None |
 | S15 A broken beat under house chords | – | Done (D45) | – | None |
 | S16 Looking something up while you work | – | Done (D46) | – | None |
+| S23 Finding Ideas | – | Done (D70) | – | None |
 | S22 Shaping a lane's sound | – | Done (M7 batch 1) | – | None. How it sounds is for your ears |
 | S21 A pattern into FL Studio | – | Done (D58, M6) | – | None. Dropping into FL itself is for someone with FL |
 | S20 The OP-XY comes and goes | – | Done (D56, M6) | – | All: the pretend OP-XY, unplugged and plugged in, and a remembered permission |

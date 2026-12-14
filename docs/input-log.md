@@ -825,7 +825,20 @@ Everything sounds pretty great! However
 
 **Commits:**
 
-- (added in a follow-up commit)
+- `0ccabfc` plug-in files for instruments, genre sounds and lenses, and extra percussion rows (D68)
+- `54fd783` plan for batch 2 onwards and the new genres, in the docs (D68)
+- `d7c987e` organ, Piano and Brass stab families with their patches (D68)
+- `7454495` merge branch 'worktree-agent-a3258df25ee2c8351' into m3b-ideas
+- `9dd23e5` basses: Sub, Organ bass, FM bass, Acid and Reese families with their patches (D68)
+- `062d0a4` merge branch 'worktree-agent-a4220f75c13c7578c' into m3b-ideas
+- `c305896` accented notes get their own recording on families with Accent, so Acid's Accent is heard
+- `228ba09` leads and drum kits: Synth lead, Bell, Hoover and eight kits (808, 707, Dusty, Funk, Minimal, Hardgroove, DnB, Schranz) (D68)
+- `807cedb` ideas access: your thoughts, a self-review against the risks, and a proposal (P11, D69)
+- `e307f56` merge branch 'worktree-agent-a02e49d0b01a6389f' into m3b-ideas
+- `1f2598d` merge leads and kits; the drums test expects the 909 kit first among several
+- `9a34c73` genre sounds use the real organ, piano, sub, brass, synth lead, acid, reese and kits instead of stand-ins
+- `9324904` the ask bar: always at the bottom, All ideas with how many, three to try; no Ideas button in the lane (P11, D70)
+- (docs: added in a follow-up commit)
 
 I like it!!! I played with the controls on every instrument you named and they all sound like they really make a difference. This is great. It makes me feel like I have real influence of the sound. I want you to broaden the sound selection using subagents, and also start work on the hardgroove and dnb genres and related such as schranz. Very curious to hear if you can figure out schranz sound selection in-browser
 

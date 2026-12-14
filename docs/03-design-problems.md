@@ -831,7 +831,7 @@ the families for a little more, which later batches add rather than new families
 
 ---
 
-## P11. Ideas: easier to find (D63, D69, proposal)
+## P11. Ideas: easier to find (D63, D69, D70)
 
 **You:** Ideas, the most fun part of the app, isn't easy enough to find. A button in the focused lane and another in the bottom line
 once you've selected something is weak and confusing: the lane's button distracts from the bottom one. Having Ideas open all the
@@ -863,4 +863,9 @@ several lanes for ideas is new and promising, with the risk of too little variat
    locked to the kick". Its own small design, with a listening test for variation.
 
 **Open:** the "Try:" names appear unasked (D21) — one line replacing a button, nothing changes until you click.
+
+**Built (D70):** steps 1–3, with your addition: **All ideas (N)**, in the accent colour, with the number of ideas that change
+something in what you're on, so it's clear there's more than the three to try. The bar has a 2 px accent edge. You still find it not
+very visible for something so central; next: step 4 (the open panel with its description column on the right), and then see.
+Multi-lane ideas (step 5) are postponed.
 

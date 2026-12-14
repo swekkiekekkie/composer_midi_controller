@@ -89,7 +89,7 @@ when you keep something, or with Escape or its close button, which drop the prev
     fixed once the lane exists (D26).
   - **Mute [M]:** always visible, lit when on. A listening switch, not an edit, so undo doesn't
     touch it (D27).
-  - **Focused lane only:** **Ideas** (for what's selected in the lane, or all of it), its patterns with **Clone**, pattern length
+  - **Focused lane only:** its patterns with **Clone**, its **Sound**, pattern length
     (1, 2 or 4 bars, undoable, D28; picking a longer one leaves the new bars empty, while ×2 doubles
     the pattern and repeats what's in it, D33). Undo and redo are in the top bar, for the whole song (D61).
   - **●** (red, only with an OP-XY as output): record this lane into it (Flow 9, D53).
@@ -162,7 +162,15 @@ become the end-to-end tests later (04, last section).
 
 1. **Select** beats, notes or drum rows (click a row's name), or nothing for the whole lane. Hold Shift to
    add more beats, anywhere in the pattern, or to take them out again. Ctrl works too.
-2. **Ideas,** in the lane header or the action bar, or press I:
+2. **Ideas,** from the bottom bar, or press I. The bar is always there (P11, D70): what Ideas would act on ("Chords · bars 3–4", or
+   the focused lane's whole pattern), **All ideas (N)**, and three ideas to try by name; a name opens Ideas with it previewing:
+
+   ```
+   Chords · whole pattern   [ All ideas 48 ▸ ]   Try: Threes · Two, two, two · Held      | (the selection's actions)
+   ```
+
+   With nothing focused it says: *Pick a lane, some beats, or a few notes. Ideas shows what it could become.* The lane header has no
+   Ideas button any more. The open panel:
 
    ```
    ┌─ Ideas for Chords  whole pattern  [Chords|Rhythm] [As it is] [More like this] [Keep] [×] ┐
