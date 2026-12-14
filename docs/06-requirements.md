@@ -160,7 +160,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
 | FR-R1 | ~~Print a pattern to a track and pattern, with a device checklist~~. Replaced by FR-R5: printing for MIDI devices in general can't be designed without other devices | S6, D50, D53 | – |
-| FR-R5 | **Record into the OP-XY**, only offered when the output's name says OP-XY: a red ● on the focused lane solos it and opens a dialog with the track to select (the one that plays the lane's channel), the pattern length in steps, and how to arm (record ● then play ▶, together). **Record** plays exactly one pass of that lane, with clock, Start and Stop (turning Sync on if it was off), and says when it's done. Closing it unsolos the lane | D53 | Proto |
+| FR-R5 | **Record into the OP-XY**, only offered when the output's name says OP-XY: a red ● on the focused lane solos it and opens a dialog with the track to select (the one that plays the lane's channel), the pattern length in steps, and how to arm (record ● then play ▶, together). **Record** plays exactly one pass of that lane, with clock, Start and Stop (turning Sync on if it was off), and says when it's done. While it's open, Space records too, and a Start from the device is ignored, so nothing loops into the device. Closing it unsolos the lane | D53 | Proto |
 | FR-R6 | A new lane's MIDI channel follows the OP-XY's tracks: drums 2 then 1, bass 3, chords 4 then 8, 6, 7, lead 5 then 6, 7, then any free one. Existing songs keep their channels | D53 | Proto |
 | FR-R2 | Notes crossing the loop point end at it, as in playback (decided with FR-R5) | S6, D53 | Proto |
 | FR-R3 | Print state per pattern, with "changed since print" markers | F22 | Core |

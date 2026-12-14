@@ -642,3 +642,11 @@ Okay I have decided on the printing stuff. I'll write it out now. In the meanwhi
 
 About printing: It's good, I guess I like it, but we do not really need it that much for the OP-XY. If we want to support midi devices more generally, we need a better workflow. but honestly I do not have any other devices, nor can we design something that works universally. So maybe we should have this functionality conditional on the fact that you have an OP-XY connected (we can look at the midi device name). We just need a really simple: record (maybe a red [O] button on the currently selected lane), which then mutes everything but this track. The OP-XY maps midi channels 1-8 to tracks 1-8, but midi channel 1 also oftentimes gets mapped to the currently selected track, so I'm not really sure how to target track 1 specifically. Also, quoting the OP-XY guide section 4: "by default, instrument tracks 1 and 2 will have drums, 3 will have a bass, 4 a pluck, 5 a lead, 6 a soft pluck, 7 some strings and 8 a pad.", so we should hold that convention by default, at least when an OP-XY is connected. Also, if you select browser sounds, all of the midi channel stuff, can be hidden (i think only UI wise). Also we will be expanding browser sound selection in a minute but I digress. About recording:
 selected lane -> rec button -> solo's lane -> allows user to arm recording on OP-XY (maybe display on screen a modal which says: "Arm OP-XY recording now" (in the future a graphic of the op xy with the right buttosn would be cool) record [o] -> play [>] (press together in that order)), and then display a record button, which plays the pattern once. If the tempo is synced that would do the whole trick. And yeah as you mentioned we need to instruct the user on the pattern length. Ignore patterns that are too long for now. Our app does not support them anyways
+
+## Turn 22: Space records once in the record dialog
+
+**Commits:**
+
+- (added in a follow-up commit)
+
+It seems to work fine on initial testing. Deal with the known wrinkle please

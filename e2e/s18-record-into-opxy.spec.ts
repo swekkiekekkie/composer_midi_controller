@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { addLane, enterChord, focusLane, freshStart, mockOpxy, sentWith } from './helpers.ts';
+import { addLane, enterChord, focusLane, freshStart, mockOpxy, press, sentWith } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 const START = 0xfa;
@@ -55,7 +55,19 @@ test('S18: recording a lane into the OP-XY', async ({ page }, testInfo) => {
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
   await step('done');
 
-  // Step 5: closing brings the other lanes back.
+  // Step 5: while the dialog is open, a Start from the device doesn't loop the lane, and Space records one pass again.
+  await press(page, START);
+  await page.waitForTimeout(300);
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+  await page.evaluate(() => ((window as unknown as { opxy: { sent: unknown[] } }).opxy.sent.length = 0));
+  await page.keyboard.press(' ');
+  await expect(dialog).toContainText('Recording one pass');
+  await expect(dialog).toContainText('Done', { timeout: 5000 });
+  expect(await sentWith(page, START)).toHaveLength(1);
+  expect(await sentWith(page, STOP)).toHaveLength(1);
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+
+  // Step 6: closing brings the other lanes back.
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await page.getByRole('button', { name: 'Play' }).click();

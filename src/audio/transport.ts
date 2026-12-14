@@ -129,7 +129,9 @@ setInterval(idleClock, INTERVAL_MS);
 /** Start and Stop from the device. */
 function fromDevice(message: TransportMessage): void {
   if (performance.now() - sentTransportMs < 300) return; // our own, coming back
-  if (message === 'start' && !timer) play({ fromDevice: true });
+  // While a lane is soloed for recording, only Record plays it, once: a Start from the device
+  // (arming it, say) mustn't loop the lane into it.
+  if (message === 'start' && !timer && !transportStore.getState().solo) play({ fromDevice: true });
   if (message === 'stop' && timer) stop({ fromDevice: true });
 }
 

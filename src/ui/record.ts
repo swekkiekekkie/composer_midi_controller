@@ -2,7 +2,8 @@
 
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
-import { setSolo, stop } from '../audio/transport';
+import { midiStore, setSync } from '../audio/midi';
+import { playOnce, setSolo, stop, transportStore } from '../audio/transport';
 import type { Id } from '../engine/model/types';
 
 interface RecordState {
@@ -32,4 +33,24 @@ export function closeRecord(): void {
 
 export function setRecorded(recorded: boolean): void {
   recordStore.setState({ recorded });
+}
+
+export function isRecordOpen(): boolean {
+  return recordStore.getState().laneId !== null;
+}
+
+/**
+ * Record one pass of the open lane, or stop the pass that's playing. The dialog's button and Space
+ * both do this while the dialog is open, so nothing can loop the lane into an armed OP-XY.
+ */
+export function recordOrStop(): void {
+  const { laneId } = recordStore.getState();
+  if (!laneId) return;
+  if (transportStore.getState().playing) {
+    stop();
+    return;
+  }
+  if (!midiStore.getState().sync) setSync(true);
+  recordStore.setState({ recorded: false });
+  playOnce(laneId);
 }

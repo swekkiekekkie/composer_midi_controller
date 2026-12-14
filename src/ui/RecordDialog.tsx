@@ -8,12 +8,12 @@
  */
 
 import { useEffect, useState } from 'react';
-import { setSync, useMidi } from '../audio/midi';
-import { playOnce, stop, useTransport } from '../audio/transport';
+import { useMidi } from '../audio/midi';
+import { useTransport } from '../audio/transport';
 import { STEPS_PER_BAR } from '../engine/model/time';
 import { currentPattern } from '../engine/model/types';
 import { useApp } from '../state/store';
-import { closeRecord, setRecorded, useRecord } from './record';
+import { closeRecord, recordOrStop, setRecorded, useRecord } from './record';
 
 /** What the OP-XY's tracks 1–8 have out of the box (its guide, section 4). */
 const OPXY_TRACKS = ['drums', 'drums', 'a bass', 'a pluck', 'a lead', 'a soft pluck', 'strings', 'a pad'];
@@ -85,7 +85,7 @@ export function RecordDialog() {
           {once ? (
             <>
               <span className="record-status">Recording one pass…</span>
-              <button onClick={() => stop()}>Stop</button>
+              <button onClick={recordOrStop}>Stop</button>
             </>
           ) : (
             <>
@@ -93,11 +93,7 @@ export function RecordDialog() {
               <button
                 className="record-button"
                 disabled={!track}
-                onClick={() => {
-                  if (!sync) setSync(true);
-                  setRecorded(false);
-                  playOnce(lane.id);
-                }}
+                onClick={recordOrStop}
               >
                 ● {recorded ? 'Record again' : 'Record'}
               </button>

@@ -15,6 +15,7 @@
 
 import { useEffect } from 'react';
 import { togglePlay } from '../audio/transport';
+import { isRecordOpen, recordOrStop } from './record';
 import { clearRanges } from '../engine/model/chords';
 import { clearRows, deleteNotes } from '../engine/model/notes';
 import { currentPattern } from '../engine/model/types';
@@ -52,7 +53,8 @@ export function useKeyboard(): void {
 
       if (e.key === ' ') {
         e.preventDefault();
-        togglePlay();
+        if (isRecordOpen()) recordOrStop(); // one pass, never a loop into an armed OP-XY
+        else togglePlay();
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         const sel = state.selection;
         if (!sel) return;

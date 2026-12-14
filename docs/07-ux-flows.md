@@ -283,6 +283,9 @@ going records its notes again on every pass. So there's a simple Record, only wh
    stops at its end. "Recording one pass…", then "Done", with *Record again* and *Close*.
 4. **Close** (or Escape) and all lanes are heard again.
 
+While the dialog is open, **Space** does what its button does: Record one pass, or Stop. A Start from the device is ignored then,
+so the lane is never looped into an armed OP-XY.
+
 Which track: MIDI channels 1–8 play tracks 1–8, and new lanes take the channel of the OP-XY track with the right sound (drums 2,
 bass 3, chords 4, lead 5). A lane on channel 9–16 can't be recorded until you move it to 1–8.
 

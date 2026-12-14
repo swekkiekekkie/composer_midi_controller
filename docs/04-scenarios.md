@@ -626,7 +626,8 @@ nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
 3. **●.** On the drums lane. The dialog says: select track 2, set the pattern to 16 steps, press record then play.
 4. **Record.** One pass: the drums alone, Start, and Stop exactly one bar later, with no clock pulse of a second pass.
    "Done".
-5. **Close.** All lanes are heard again.
+5. **Space.** A Start from the device does nothing. Space records one more pass, and stops by itself.
+6. **Close.** All lanes are heard again.
 
 **Findings:**
 
