@@ -695,6 +695,6 @@ Playing the sounds on the OP-XY is now not working at all. I have no clue why. A
 
 **Commits:**
 
-- (added in a follow-up commit)
+- `2e4692a` unplugged, back, reconnected after a reload, cleaned up when switching, steady in a background tab (D56)
 
 oh right it works again. Good job. Yes there are some edge cases for the midi connection that our application does not cover: if I disconnect the OP-XY while the application has it selected as the sound source: this is never detected, and therefore not acted on accordingly. It should of course go back to using browser sounds. You can probably come up with more edge cases like these
