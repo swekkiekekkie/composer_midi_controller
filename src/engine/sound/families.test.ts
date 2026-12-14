@@ -7,7 +7,7 @@ describe('instrument families (P10)', () => {
   it('offers the families that suit a lane, those most at home first', () => {
     expect(familiesFor('chords')[0]!.id).toBe('epiano');
     expect(familiesFor('bass')[0]!.id).toBe('synthBass');
-    expect(familiesFor('drums').map((f) => f.id)).toEqual(['kit']);
+    expect(familiesFor('drums')[0]!.id).toBe('kit'); // the 909 kit first, then the other kits (D68)
     expect(familiesFor('lead')[0]!.id).toBe('pluck');
   });
 
