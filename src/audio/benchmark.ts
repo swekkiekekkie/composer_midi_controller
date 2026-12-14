@@ -12,6 +12,8 @@ import { REGISTERS } from '../engine/model/registers';
 import { FAMILIES } from '../engine/sound/families';
 import { buildDrum, buildTone, TONES } from './sounds';
 import { prepare, renderedSoFar, rootOf, whenRendered } from './render';
+import { patchOf } from './patches';
+import { DRUM_ROWS } from '../engine/lenses/drums';
 
 const SECONDS = 4;
 const RATE = 44100;
@@ -48,7 +50,7 @@ export async function soundBenchmark(): Promise<BenchmarkResult> {
   for (const f of FAMILIES) {
     const fn = f.roles[0]!;
     const { low, high } = REGISTERS[fn];
-    const pitches = f.id === 'kit' ? [36, 37, 38, 39, 42, 46, 51, 54, 82] : Array.from({ length: high - low + 1 }, (_, i) => rootOf(low + i));
+    const pitches = patchOf(f.id).drum ? DRUM_ROWS.map((r) => r.pitch) : Array.from({ length: high - low + 1 }, (_, i) => rootOf(low + i));
     prepare(f.id, undefined, pitches);
   }
   await whenRendered();

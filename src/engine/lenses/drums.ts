@@ -10,6 +10,11 @@ export interface DrumRow {
   id: string;
   label: string;
   pitch: Midi;
+  /**
+   * Percussion beyond the basic kit (FR-SN10, D68): shown in the grid only when the genre uses it,
+   * the pattern has hits on it, or you ask for more rows.
+   */
+  extra?: true;
 }
 
 export const DRUM_ROWS: DrumRow[] = [
@@ -22,7 +27,19 @@ export const DRUM_ROWS: DrumRow[] = [
   { id: 'ride', label: 'Ride', pitch: 51 },
   { id: 'tambourine', label: 'Tambourine', pitch: 54 },
   { id: 'shaker', label: 'Shaker', pitch: 82 },
+  { id: 'lowTom', label: 'Low tom', pitch: 45, extra: true },
+  { id: 'midTom', label: 'Mid tom', pitch: 47, extra: true },
+  { id: 'highTom', label: 'High tom', pitch: 50, extra: true },
+  { id: 'lowConga', label: 'Low conga', pitch: 64, extra: true },
+  { id: 'highConga', label: 'High conga', pitch: 63, extra: true },
+  { id: 'lowBongo', label: 'Low bongo', pitch: 61, extra: true },
+  { id: 'highBongo', label: 'High bongo', pitch: 60, extra: true },
+  { id: 'cowbell', label: 'Cowbell', pitch: 56, extra: true },
+  { id: 'crash', label: 'Crash', pitch: 49, extra: true },
 ];
+
+/** The basic kit, always shown. */
+export const BASIC_ROWS = DRUM_ROWS.filter((r) => !r.extra);
 
 export const DRUM_ROW_BY_PITCH = new Map(DRUM_ROWS.map((r) => [r.pitch, r]));
 

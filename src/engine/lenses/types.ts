@@ -109,6 +109,8 @@ export interface Lens extends Roles {
   stabSteps: number;
   /** Drum rows that define the genre (F6): "More like this" never changes them. */
   anchors: string[];
+  /** Extra percussion rows the genre uses (toms, congas, cowbell…), shown in its drum grid (D68). */
+  drumRows?: string[];
   feel: Feel | null;
 }
 

@@ -111,3 +111,7 @@ button.drum-label.on { color: var(--text); background: var(--accent-soft); }
 .kit-icon.waiting { color: var(--text); animation: kit-wait 0.9s ease-in-out infinite; }
 .kit-icon:hover { opacity: 1; }
 @keyframes kit-wait { 50% { opacity: 0.25; } }
+
+/* Extra percussion rows (D68), shown on request. */
+button.drum-more { text-align: left; background: none; border: none; border-radius: 0; font-size: 11px; color: var(--muted); padding: 0 8px; line-height: 22px; }
+button.drum-more:hover { color: var(--text); }

@@ -8,8 +8,9 @@ import { settingsOf } from '../engine/sound/families';
 import type { Lane } from '../engine/model/types';
 import { laneInput } from './buses';
 import { audioContext } from './context';
-import { RENDER_VELOCITY, recordingFor, toneShape } from './render';
-import { buildDrum, buildTone, gritInto, releaseOf, TONES, type Voice } from './sounds';
+import { RENDER_VELOCITY, recordingFor } from './render';
+import { patchOf } from './patches';
+import type { Voice } from './sounds';
 
 /** Attack 0–100 as seconds: 0 is the patch's own, 100 a slow swell of 1.5 s. */
 export function attackOf(attack: number): number {
@@ -32,27 +33,26 @@ export function playLaneNote(lane: PlayableLane, pitch: number, time: number, du
   const ctx = audioContext();
   const settings = settingsOf(lane.sound, lane.soundSettings);
   const dest = laneInput(lane.id, lane.sound, lane.soundSettings);
+  const patch = patchOf(lane.sound);
+  const drum = !!patch.drum;
 
   // The note's own envelope: Attack, the fade below Length 50, and the release scaled by Length.
   const env = ctx.createGain();
-  const gain = Math.min(1.3, velocity / (lane.sound === 'kit' ? 127 : RENDER_VELOCITY));
+  const gain = Math.min(1.3, velocity / (drum ? 127 : RENDER_VELOCITY));
   const attack = attackOf(settings.attack ?? 0);
   env.gain.setValueAtTime(attack > 0.005 ? 0 : gain, time);
   if (attack > 0.005) env.gain.linearRampToValueAtTime(gain, time + Math.min(attack, Math.max(duration, 0.02)));
   const fade = fadeOf(settings.length ?? 50);
   if (fade !== null) env.gain.setTargetAtTime(0, time + Math.min(attack, duration), fade);
-  const release = releaseOf(lane.sound) * releaseFactor(settings.length ?? 50);
+  const release = patch.release * releaseFactor(settings.length ?? 50);
   const end = time + duration;
-  if (lane.sound !== 'kit') env.gain.setTargetAtTime(0, end, Math.max(0.01, release / 4));
+  if (!drum) env.gain.setTargetAtTime(0, end, Math.max(0.01, release / 4));
   env.connect(dest);
 
   const recording = recordingFor(lane.sound, lane.soundSettings, pitch);
   if (!recording) {
     // Not ready yet: the patch, live, through the same envelope and chain.
-    const live =
-      lane.sound === 'kit'
-        ? buildDrum(ctx, gritInto(ctx, env, settings.grit), pitch, time, RENDER_VELOCITY) // the envelope already scales by velocity
-        : buildTone(ctx, env, TONES[lane.sound], pitch, time, duration, RENDER_VELOCITY, toneShape(lane.sound, lane.soundSettings));
+    const live = patch.build(ctx, env, pitch, time, duration, RENDER_VELOCITY, settings); // the envelope scales by velocity
     setTimeout(() => env.disconnect(), (end - ctx.currentTime + release * 2 + 2) * 1000);
     return live;
   }
@@ -60,10 +60,10 @@ export function playLaneNote(lane: PlayableLane, pitch: number, time: number, du
   const source = ctx.createBufferSource();
   source.buffer = recording.buffer;
   // Re-pitched from its root; a kit's Tune moves every drum up or down, an octave each way at most.
-  const tune = lane.sound === 'kit' ? 2 ** (((settings.tune ?? 50) - 50) / 50) : 1;
+  const tune = drum && settings.tune !== undefined ? 2 ** ((settings.tune - 50) / 50) : 1;
   source.playbackRate.value = 2 ** ((pitch - recording.root) / 12) * tune;
   const rate = source.playbackRate.value;
-  if (lane.sound !== 'kit' && duration * rate > recording.heldUntil - 0.05) {
+  if (!drum && duration * rate > recording.heldUntil - 0.05) {
     // Longer than the recording holds the note: loop a stretch of the held part, a whole number of
     // waves long at the root, so the seam doesn't click.
     const period = 1 / (440 * 2 ** ((recording.root - 69) / 12));
@@ -75,7 +75,7 @@ export function playLaneNote(lane: PlayableLane, pitch: number, time: number, du
   }
   source.connect(env);
   source.start(time);
-  const stopAt = lane.sound === 'kit' ? time + recording.buffer.duration / rate : end + release * 3 + 0.05;
+  const stopAt = drum ? time + recording.buffer.duration / rate : end + release * 3 + 0.05;
   source.stop(stopAt);
   source.onended = () => env.disconnect();
 

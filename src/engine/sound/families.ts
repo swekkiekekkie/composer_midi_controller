@@ -9,8 +9,12 @@
  */
 
 import type { LaneFunction } from '../model/types';
+import { FAMILIES as BASSES } from './catalog/basses';
+import { FAMILIES as KEYS } from './catalog/keys';
+import { FAMILIES as LEADS_AND_DRUMS } from './catalog/leadsAndDrums';
 
-export type FamilyId = 'epiano' | 'stab' | 'pads' | 'pluck' | 'synthBass' | 'kit';
+/** A family's id: 'epiano', 'organ', 'kit808'… The families are listed below and in catalog/. */
+export type FamilyId = string;
 
 /** Settings by control id, each 0–100. */
 export type SoundSettings = Record<string, number>;
@@ -55,6 +59,8 @@ export interface Family {
   hint: string;
   /** Its controls, in order: its own first, then the shared ones that make sense for it. */
   controls: string[];
+  /** Controls only this family has, defined here rather than in the shared list. */
+  ownControls?: Control[];
   /** Other names for shared controls on this family. */
   names?: Record<string, string>;
   /** Where each control starts, where it differs from the shared defaults. */
@@ -67,7 +73,7 @@ const DEFAULTS: SoundSettings = {
   bark: 40, tremolo: 0, snap: 50, grit: 0, air: 20, pluck: 50, shape: 25, tune: 50,
 };
 
-export const FAMILIES: Family[] = [
+const CORE: Family[] = [
   {
     id: 'epiano', name: 'Electric piano', roles: ['chords', 'lead', 'bass'],
     hint: 'A soft tine with a little bite, ringing for about a second',
@@ -108,6 +114,9 @@ export const FAMILIES: Family[] = [
   },
 ];
 
+/** Every family: the first six, then those in catalog/ (D68). */
+export const FAMILIES: Family[] = [...CORE, ...KEYS, ...BASSES, ...LEADS_AND_DRUMS];
+
 export const FAMILY_BY_ID = new Map(FAMILIES.map((f) => [f.id, f]));
 
 export function family(id: FamilyId): Family {
@@ -122,7 +131,10 @@ export function familiesFor(fn: LaneFunction): Family[] {
 /** A family's controls, in order, under the names they have on it. */
 export function controlsOf(id: FamilyId): Control[] {
   const f = family(id);
-  return f.controls.map((c) => ({ ...CONTROLS[c]!, name: f.names?.[c] ?? CONTROLS[c]!.name }));
+  return f.controls.map((c) => {
+    const control = f.ownControls?.find((o) => o.id === c) ?? CONTROLS[c] ?? { id: c, name: c, hint: '' };
+    return { ...control, name: f.names?.[c] ?? control.name };
+  });
 }
 
 /** A family's settings, filled in from its defaults and kept within 0–100. Only its own controls. */

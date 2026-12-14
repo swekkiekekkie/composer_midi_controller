@@ -9,9 +9,10 @@
  * A previewed idea shows as outlines where it adds a hit, and fades the hits it would remove.
  */
 
-import { useMemo, type MouseEvent } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
 import { audition } from '../audio/audition';
 import { ACCENT_VELOCITY, DRUM_ROWS, hitLevel, NORMAL_VELOCITY } from '../engine/lenses/drums';
+import { getLens } from '../engine/lenses/lenses';
 import { nextLevel, toggleHit } from '../engine/model/notes';
 import { rangeAt, sameRanges } from '../engine/model/ranges';
 import { TICKS_PER_STEP } from '../engine/model/time';
@@ -49,6 +50,12 @@ export function DrumGrid({ lane }: { lane: Lane }) {
   const selection = useApp((s) => s.selection);
   const selected = beatsIn(selection, lane.id);
   const opxy = isOpxyName(useOutputName() ?? undefined);
+  // The basic kit, plus extra percussion the genre uses, the pattern plays, a preview adds, or you asked for.
+  const lensRows = getLens(useApp((s) => s.song.lensId)).drumRows ?? [];
+  const [allRows, setAllRows] = useState(false);
+  const used = new Set([...currentPattern(lane).notes, ...(previewed?.added ?? [])].map((n) => n.pitch));
+  const rows = DRUM_ROWS.filter((r) => !r.extra || allRows || lensRows.includes(r.id) || used.has(r.pitch));
+  const hidden = DRUM_ROWS.length - rows.length;
   const waiting = useMapping((s) => (s.laneId === lane.id ? s.rows[0] : undefined));
 
   /** Select a row over the selected beats, or the whole pattern. Again: let go of it. */
@@ -81,7 +88,7 @@ export function DrumGrid({ lane }: { lane: Lane }) {
     <div className="drum-grid" role="grid" aria-label={`${lane.name} steps`}>
       <div className="drum-labels">
         <div className="ruler-gap" />
-        {DRUM_ROWS.map((row) => {
+        {rows.map((row) => {
           const on = selected?.rows?.includes(row.pitch) ?? false;
           const label = (
             <button key={row.id} type="button" className={`drum-label${on ? ' on' : ''}`} aria-pressed={on} aria-label={`Select ${row.label} row`} title="Select this row (Shift for more than one)" onClick={(e) => selectRow(e, row.pitch)}>
@@ -118,11 +125,16 @@ export function DrumGrid({ lane }: { lane: Lane }) {
             </div>
           );
         })}
+        {(hidden > 0 || allRows) && (
+          <button type="button" className="drum-more" title="Toms, congas, bongos, cowbell, crash" onClick={() => setAllRows(!allRows)}>
+            {allRows ? 'Fewer rows' : `+ ${hidden} more`}
+          </button>
+        )}
       </div>
       <div>
         <BarRuler lane={lane} />
         <div className="drum-cells" ref={cellsRef} style={{ gridTemplateColumns: `repeat(${cycleSteps}, 1fr)` }}>
-          {DRUM_ROWS.map((row) =>
+          {rows.map((row) =>
             Array.from({ length: cycleSteps }, (_, step) => {
               const repeat = step >= steps;
               const at = `${row.pitch}:${step % steps}`;

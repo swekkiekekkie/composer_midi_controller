@@ -11,7 +11,8 @@ export interface Voice {
   stop: (when?: number) => void;
 }
 
-const frequency = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+/** A MIDI note's frequency in Hz. */
+export const frequency = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
 interface ToneSpec {
   oscillators: { type: OscillatorType; detune: number; octave: number; level: number }[];
@@ -202,7 +203,8 @@ export function buildTone(ctx: BaseAudioContext, dest: AudioNode, spec: ToneSpec
 
 const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>();
 
-function noise(ctx: BaseAudioContext): AudioBufferSourceNode {
+/** A second of white noise, as a source to start and stop. Made once per context. */
+export function noise(ctx: BaseAudioContext): AudioBufferSourceNode {
   let buffer = noiseBuffers.get(ctx);
   if (!buffer) {
     buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -294,9 +296,4 @@ export function buildDrum(ctx: BaseAudioContext, dest: AudioNode, pitch: number,
       }
     },
   };
-}
-
-/** How long each family's notes ring after they end, in seconds, as written: for rendering and playback. */
-export function releaseOf(id: FamilyId): number {
-  return id === 'kit' ? 0 : TONES[id].release;
 }

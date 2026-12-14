@@ -20,7 +20,7 @@ export type Take =
   | { from: Lens; role: ListRole; ids: string[]; adapt?: 'double time'; hints?: Record<string, string>; family?: string }
   | { from: Lens; role: 'rows'; row: string; ids: string[]; adapt?: 'double time'; hints?: Record<string, string>; family?: string };
 
-export interface Recipe extends Partial<Pick<Lens, 'texture' | 'sounds' | 'stabSteps' | 'anchors'>> {
+export interface Recipe extends Partial<Pick<Lens, 'texture' | 'sounds' | 'stabSteps' | 'anchors' | 'drumRows'>> {
   id: string;
   name: string;
   about: string;
@@ -91,6 +91,7 @@ export function compose(recipe: Recipe): Lens {
     sounds: recipe.sounds ?? base.sounds,
     stabSteps: recipe.stabSteps ?? base.stabSteps,
     anchors: recipe.anchors ?? base.anchors,
+    ...(recipe.drumRows ?? base.drumRows ? { drumRows: recipe.drumRows ?? base.drumRows } : {}),
     feel: recipe.feel,
     grooves: list('grooves'),
     fills: list('fills'),

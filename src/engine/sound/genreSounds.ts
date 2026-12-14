@@ -10,7 +10,9 @@
 
 import type { Evidence } from '../lenses/types';
 import type { LaneFunction } from '../model/types';
-import { familiesFor, settingsOf, type FamilyId, type SoundSettings } from './families';
+import { FAMILY_BY_ID, familiesFor, settingsOf, type FamilyId, type SoundSettings } from './families';
+import { SOUNDS as DNB } from './genres/dnb';
+import { SOUNDS as HARDGROOVE } from './genres/hardgroove';
 
 export interface GenreSound {
   id: string;
@@ -25,6 +27,9 @@ export interface GenreSound {
 }
 
 type Sounds = Partial<Record<LaneFunction, GenreSound[]>>;
+
+/** Named sounds per lens id, as the files in genres/ give them. */
+export type GenreSoundsByLens = Record<string, Sounds>;
 
 const s = (id: string, name: string, family: FamilyId, settings: SoundSettings, hint: string, evidence: Evidence, standIn?: string): GenreSound => ({
   id,
@@ -120,13 +125,15 @@ const GENRES: Record<string, Sounds> = {
   },
 };
 GENRES['jazz-modern'] = GENRES['jazz-old']!;
+Object.assign(GENRES, HARDGROOVE, DNB);
 
 /**
  * The sounds a genre offers a lane, its own first. A genre without its own has one: the lane's
  * family as it comes.
  */
 export function genreSounds(lensId: string | null, fn: LaneFunction): GenreSound[] {
-  const own = (lensId && GENRES[lensId]?.[fn]) || [];
+  // A sound of a family that doesn't exist (yet) is left out.
+  const own = ((lensId && GENRES[lensId]?.[fn]) || []).filter((g) => FAMILY_BY_ID.has(g.family));
   if (own.length) return own;
   const family = familiesFor(fn)[0]!;
   return [s(family.id, family.name, family.id, {}, family.hint, 'mine')];

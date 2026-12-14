@@ -5,7 +5,7 @@
  * With an OP-XY as output an unmapped row sends nothing; any other output gets the row's own note.
  */
 
-import { DRUM_ROWS } from '../lenses/drums';
+import { BASIC_ROWS, DRUM_ROWS } from '../lenses/drums';
 import { defaultSpelling, formatNote, mod12, type Midi } from '../theory/pitch';
 import { currentPattern, type Lane } from './types';
 
@@ -49,7 +49,7 @@ export function unmappedUsed(lane: Lane): Midi[] {
  */
 export function kitOrder(lane: Lane): Midi[] {
   const used = rowsUsed(lane);
-  const rows = used.length ? used : DRUM_ROWS.map((r) => r.pitch);
+  const rows = used.length ? used : BASIC_ROWS.map((r) => r.pitch);
   return [...rows.filter((p) => mappedNote(lane, p) === undefined), ...rows.filter((p) => mappedNote(lane, p) !== undefined)];
 }
 
