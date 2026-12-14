@@ -70,16 +70,53 @@ export const TONES: Record<Exclude<FamilyId, 'kit'>, ToneSpec> = {
 };
 
 /**
- * Build one note of a patch in `ctx`, into `dest`. `width` (0–100) scales the detune between the
- * oscillators: 50 is the patch as written.
+ * How a family's own controls change its patch, each 0–100 with 50 (or absent) as written (D67).
+ * Width scales the detune; Snap and Pluck the filter's sweep; Shape mixes saw into square; Bark adds
+ * a bright, fast-fading bite; Air a breathy top; Grit reduces the bits, like an old sampler.
  */
-export function buildTone(ctx: BaseAudioContext, dest: AudioNode, spec: ToneSpec, midi: number, time: number, duration: number, velocity: number, width = 50): Voice {
+export interface ToneShape {
+  width?: number;
+  snap?: number;
+  pluck?: number;
+  shape?: number;
+  bark?: number;
+  air?: number;
+  grit?: number;
+}
+
+/** A staircase curve: fewer steps is crunchier. 0 grit is clean (no shaper at all). */
+export function gritCurve(grit: number): Float32Array<ArrayBuffer> {
+  const steps = 2 ** (14 - (grit / 100) * 10); // 16384 down to 16 levels
+  const curve = new Float32Array(2048);
+  for (let i = 0; i < curve.length; i++) {
+    const x = (i / (curve.length - 1)) * 2 - 1;
+    curve[i] = Math.round(x * steps) / steps;
+  }
+  return curve;
+}
+
+/** Where a patch's notes go first: through Grit when there is any. */
+export function gritInto(ctx: BaseAudioContext, dest: AudioNode, grit = 0): AudioNode {
+  if (grit <= 0) return dest;
+  const shaper = ctx.createWaveShaper();
+  shaper.curve = gritCurve(grit);
+  shaper.connect(dest);
+  return shaper;
+}
+
+/** Build one note of a patch in `ctx`, into `dest`, shaped by the family's own controls. */
+export function buildTone(ctx: BaseAudioContext, dest: AudioNode, spec: ToneSpec, midi: number, time: number, duration: number, velocity: number, shape: ToneShape = {}): Voice {
   const peak = (velocity / 127) * 0.5;
+  const snap = shape.snap ?? 50;
+  const pluck = shape.pluck ?? 50;
+  const sweepTime = spec.filterTime * 2 ** ((50 - snap) / 25) * 2 ** ((50 - pluck) / 40);
+  const sweepTo = Math.max(60, spec.filterTo * 2 ** ((50 - snap) / 35));
+  const sweepFrom = spec.filterFrom * 2 ** ((pluck - 50) / 30);
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
   filter.Q.value = spec.q;
-  filter.frequency.setValueAtTime(spec.filterFrom, time);
-  filter.frequency.exponentialRampToValueAtTime(spec.filterTo, time + spec.filterTime);
+  filter.frequency.setValueAtTime(Math.min(18000, sweepFrom), time);
+  filter.frequency.exponentialRampToValueAtTime(sweepTo, time + sweepTime);
 
   const env = ctx.createGain();
   const release = time + duration;
@@ -90,11 +127,21 @@ export function buildTone(ctx: BaseAudioContext, dest: AudioNode, spec: ToneSpec
   env.gain.linearRampToValueAtTime(peak, time + attack);
   env.gain.setTargetAtTime(peak * spec.sustain, time + attack, spec.decay / 3);
   env.gain.setTargetAtTime(0, release, spec.release / 4);
-  filter.connect(env).connect(dest);
+  filter.connect(env).connect(gritInto(ctx, dest, shape.grit));
 
+  const width = shape.width ?? 50;
   const spread = width <= 50 ? width / 50 : 1 + ((width - 50) / 50) * 1.5;
   const end = release + spec.release * 2;
-  const oscs = spec.oscillators.map((o) => {
+  const square = shape.shape === undefined ? 0 : shape.shape / 100;
+  const parts = spec.oscillators.flatMap((o) =>
+    o.type === 'sawtooth' && square > 0
+      ? [
+          { ...o, level: o.level * (1 - square) },
+          { ...o, type: 'square' as OscillatorType, level: o.level * square * 0.8 },
+        ]
+      : [o],
+  );
+  const oscs: AudioScheduledSourceNode[] = parts.map((o) => {
     const osc = ctx.createOscillator();
     osc.type = o.type;
     osc.frequency.value = frequency(midi + 12 * o.octave);
@@ -106,6 +153,37 @@ export function buildTone(ctx: BaseAudioContext, dest: AudioNode, spec: ToneSpec
     osc.stop(end);
     return osc;
   });
+
+  // Bark: a sine two octaves and a fifth up that fades within a tenth of a second, as a tine's bite.
+  const bark = (shape.bark ?? 0) / 100;
+  if (bark > 0) {
+    const tine = ctx.createOscillator();
+    tine.frequency.value = frequency(midi + 31);
+    const bite = ctx.createGain();
+    bite.gain.setValueAtTime(peak * bark * 0.6, time);
+    bite.gain.exponentialRampToValueAtTime(0.0001, time + 0.12);
+    tine.connect(bite).connect(gritInto(ctx, dest, shape.grit));
+    tine.start(time);
+    tine.stop(time + 0.15);
+    oscs.push(tine);
+  }
+
+  // Air: filtered noise that follows the note's envelope, a breathy top.
+  const air = (shape.air ?? 0) / 100;
+  if (air > 0) {
+    const hiss = noise(ctx);
+    hiss.loop = true;
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = Math.min(12000, frequency(midi) * 8);
+    band.Q.value = 0.7;
+    const level = ctx.createGain();
+    level.gain.value = air * 0.5;
+    hiss.connect(band).connect(level).connect(env);
+    hiss.start(time);
+    hiss.stop(end);
+    oscs.push(hiss);
+  }
 
   return {
     stop: (when = ctx.currentTime) => {

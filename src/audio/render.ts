@@ -12,7 +12,7 @@
  */
 
 import { renderKey, settingsOf, type FamilyId, type SoundSettings } from '../engine/sound/families';
-import { buildDrum, buildTone, releaseOf, TONES } from './sounds';
+import { buildDrum, buildTone, gritInto, releaseOf, TONES, type ToneShape } from './sounds';
 
 /** How long a tone recording is: long enough for a long chord, ringing out at the end. */
 export const RENDER_S: Record<Exclude<FamilyId, 'kit'>, number> = { epiano: 4, stab: 3, pads: 8, pluck: 3, synthBass: 4 };
@@ -39,6 +39,12 @@ export function rootOf(pitch: number): number {
   return pitch - (((pitch % 3) + 3) % 3);
 }
 
+/** A family's settings as what its patch takes: only the controls it has. */
+export function toneShape(id: FamilyId, settings: SoundSettings | undefined): ToneShape {
+  const s = settingsOf(id, settings);
+  return { width: s.width, snap: s.snap, pluck: s.pluck, shape: s.shape, bark: s.bark, air: s.air, grit: s.grit };
+}
+
 /** When a tone recording stops holding the note, so it can ring out before the end. */
 export function heldUntil(id: Exclude<FamilyId, 'kit'>): number {
   return RENDER_S[id] - Math.max(0.3, releaseOf(id) * 3);
@@ -51,13 +57,13 @@ function keyOf(id: FamilyId, settings: SoundSettings | undefined, pitch: number)
 async function render(id: FamilyId, settings: SoundSettings | undefined, pitch: number): Promise<Recording> {
   if (id === 'kit') {
     const ctx = new OfflineAudioContext(1, Math.ceil(DRUM_S * SAMPLE_RATE), SAMPLE_RATE);
-    buildDrum(ctx, ctx.destination, pitch, 0, RENDER_VELOCITY);
+    buildDrum(ctx, gritInto(ctx, ctx.destination, settingsOf(id, settings).grit), pitch, 0, RENDER_VELOCITY);
     return { buffer: await ctx.startRendering(), root: pitch, heldUntil: 0 };
   }
   const root = rootOf(pitch);
   const held = heldUntil(id);
   const ctx = new OfflineAudioContext(1, Math.ceil(RENDER_S[id] * SAMPLE_RATE), SAMPLE_RATE);
-  buildTone(ctx, ctx.destination, TONES[id], root, 0, held, RENDER_VELOCITY, settingsOf(id, settings).width);
+  buildTone(ctx, ctx.destination, TONES[id], root, 0, held, RENDER_VELOCITY, toneShape(id, settings));
   return { buffer: await ctx.startRendering(), root, heldUntil: held };
 }
 

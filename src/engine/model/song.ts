@@ -3,6 +3,7 @@
 import { hitsOf, tile } from '../generators/rhythm';
 import { DRUM_ROWS, NORMAL_VELOCITY, velocityOf } from '../lenses/drums';
 import { getLens, type Lens } from '../lenses/lenses';
+import { startingSound } from '../sound/genreSounds';
 import { newId } from './ids';
 import { TICKS_PER_BAR, TICKS_PER_STEP, STEPS_PER_BAR, type LoopBars } from './time';
 import { songCycleTicks, type Lane, type LaneFunction, type Note, type Song } from './types';
@@ -94,7 +95,7 @@ export function createLane(song: Song, fn: LaneFunction, lengthBars: LoopBars = 
     id: newId('l'),
     name: uniqueName(song, fn),
     function: fn,
-    sound: lens.sounds[fn],
+    ...startingSound(song.lensId, fn), // the genre's first sound for this role (D67)
     channel: freeChannel(song, fn),
     muted: false,
     patterns: [

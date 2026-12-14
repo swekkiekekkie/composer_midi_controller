@@ -11,12 +11,21 @@ describe('instrument families (P10)', () => {
     expect(familiesFor('lead')[0]!.id).toBe('pluck');
   });
 
-  it('every family has the seven shared controls', () => {
-    expect(controlsOf('pads').map((c) => c.id)).toEqual(['brightness', 'length', 'attack', 'warmth', 'width', 'space', 'echo']);
+  it('each family has its own controls first, then the shared ones that make sense for it (D67)', () => {
+    expect(controlsOf('epiano').map((c) => c.id)).toEqual(['bark', 'tremolo', 'brightness', 'length', 'warmth', 'space', 'echo']);
+    expect(controlsOf('synthBass').map((c) => c.id)).toEqual(['pluck', 'shape', 'brightness', 'length', 'warmth']);
+    // A kit's Length is its Decay, Space its Room.
+    expect(controlsOf('kit').map((c) => c.name)).toEqual(['Tune', 'Grit', 'Brightness', 'Decay', 'Drive', 'Room']);
+    expect(controlsOf('pads').find((c) => c.id === 'width')!.name).toBe('Ensemble');
+  });
+
+  it('only keeps the controls a family has', () => {
+    expect(Object.keys(settingsOf('synthBass', { space: 80, tremolo: 50 }))).not.toContain('space');
   });
 
   it('fills in defaults and keeps settings within 0–100', () => {
     const s = settingsOf('pads', { brightness: 140, space: -3 });
+    expect(s.air).toBe(20);
     expect(s.brightness).toBe(100);
     expect(s.space).toBe(0);
     expect(s.attack).toBe(45); // the pad's own default: it swells in
@@ -26,6 +35,8 @@ describe('instrument families (P10)', () => {
   it('renders again only for what changes how a sound is made', () => {
     expect(renderKey('stab', { brightness: 10 })).toBe(renderKey('stab', { brightness: 90 }));
     expect(renderKey('stab', { width: 10 })).not.toBe(renderKey('stab', { width: 90 }));
+    expect(renderKey('stab', { snap: 10 })).not.toBe(renderKey('stab', { snap: 90 }));
+    expect(renderKey('epiano', { tremolo: 10 })).toBe(renderKey('epiano', { tremolo: 90 })); // tremolo is live
   });
 
   it('carries songs from before M7 over to families (FR-SN8)', () => {

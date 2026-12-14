@@ -21,6 +21,8 @@ interface LaneBus {
   out: GainNode;
   reverbSend: GainNode;
   delaySend: GainNode;
+  /** Tremolo: a slow wave moving the lane's level (only on families that have it). */
+  tremoloDepth: GainNode;
   /** What it was last set to, so unchanged settings cost nothing. */
   key: string;
 }
@@ -101,7 +103,7 @@ function driveCurve(warmth: number): Float32Array<ArrayBuffer> {
 }
 
 function apply(bus: LaneBus, settings: SoundSettings): void {
-  const key = `${settings.brightness}|${settings.warmth}|${settings.space}|${settings.echo}`;
+  const key = `${settings.brightness}|${settings.warmth}|${settings.space}|${settings.echo}|${settings.tremolo ?? 0}`;
   if (bus.key === key) return;
   const at = audioContext().currentTime;
   const brightness = settings.brightness ?? 60;
@@ -112,6 +114,7 @@ function apply(bus: LaneBus, settings: SoundSettings): void {
   bus.out.gain.setTargetAtTime(1 / (1 + (warmth / 100) * 0.6), at, 0.03); // driven sounds louder; even it out
   bus.reverbSend.gain.setTargetAtTime(((settings.space ?? 0) / 100) ** 1.5 * 0.9, at, 0.03);
   bus.delaySend.gain.setTargetAtTime(((settings.echo ?? 0) / 100) * 0.6, at, 0.03);
+  bus.tremoloDepth.gain.setTargetAtTime(((settings.tremolo ?? 0) / 100) * 0.45, at, 0.03);
   bus.key = key;
 }
 
@@ -134,10 +137,18 @@ export function laneInput(laneId: Id, sound: FamilyId, settings: SoundSettings |
     const out = ctx.createGain();
     const reverbSend = ctx.createGain();
     const delaySend = ctx.createGain();
-    input.connect(filter).connect(shelf).connect(drive).connect(out).connect(masterOutput());
+    // The level the tremolo moves: 1, plus a slow sine scaled by the depth.
+    const level = ctx.createGain();
+    const tremolo = ctx.createOscillator();
+    tremolo.frequency.value = 4.5;
+    const tremoloDepth = ctx.createGain();
+    tremoloDepth.gain.value = 0;
+    tremolo.connect(tremoloDepth).connect(level.gain);
+    tremolo.start();
+    input.connect(filter).connect(shelf).connect(drive).connect(level).connect(out).connect(masterOutput());
     out.connect(reverbSend).connect(fx.reverb);
     out.connect(delaySend).connect(fx.delay);
-    bus = { input, filter, shelf, drive, out, reverbSend, delaySend, key: '' };
+    bus = { input, filter, shelf, drive, out, reverbSend, delaySend, tremoloDepth, key: '' };
     buses.set(laneId, bus);
   }
   apply(bus, all);

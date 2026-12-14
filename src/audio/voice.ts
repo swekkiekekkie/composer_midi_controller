@@ -8,8 +8,8 @@ import { settingsOf } from '../engine/sound/families';
 import type { Lane } from '../engine/model/types';
 import { laneInput } from './buses';
 import { audioContext } from './context';
-import { RENDER_VELOCITY, recordingFor } from './render';
-import { buildDrum, buildTone, releaseOf, TONES, type Voice } from './sounds';
+import { RENDER_VELOCITY, recordingFor, toneShape } from './render';
+import { buildDrum, buildTone, gritInto, releaseOf, TONES, type Voice } from './sounds';
 
 /** Attack 0–100 as seconds: 0 is the patch's own, 100 a slow swell of 1.5 s. */
 export function attackOf(attack: number): number {
@@ -50,14 +50,18 @@ export function playLaneNote(lane: PlayableLane, pitch: number, time: number, du
   if (!recording) {
     // Not ready yet: the patch, live, through the same envelope and chain.
     const live =
-      lane.sound === 'kit' ? buildDrum(ctx, env, pitch, time, velocity) : buildTone(ctx, env, TONES[lane.sound], pitch, time, duration, RENDER_VELOCITY, settings.width);
+      lane.sound === 'kit'
+        ? buildDrum(ctx, gritInto(ctx, env, settings.grit), pitch, time, RENDER_VELOCITY) // the envelope already scales by velocity
+        : buildTone(ctx, env, TONES[lane.sound], pitch, time, duration, RENDER_VELOCITY, toneShape(lane.sound, lane.soundSettings));
     setTimeout(() => env.disconnect(), (end - ctx.currentTime + release * 2 + 2) * 1000);
     return live;
   }
 
   const source = ctx.createBufferSource();
   source.buffer = recording.buffer;
-  source.playbackRate.value = 2 ** ((pitch - recording.root) / 12);
+  // Re-pitched from its root; a kit's Tune moves every drum up or down, an octave each way at most.
+  const tune = lane.sound === 'kit' ? 2 ** (((settings.tune ?? 50) - 50) / 50) : 1;
+  source.playbackRate.value = 2 ** ((pitch - recording.root) / 12) * tune;
   const rate = source.playbackRate.value;
   if (lane.sound !== 'kit' && duration * rate > recording.heldUntil - 0.05) {
     // Longer than the recording holds the note: loop a stretch of the held part, a whole number of

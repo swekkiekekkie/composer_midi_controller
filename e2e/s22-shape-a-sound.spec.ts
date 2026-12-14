@@ -13,19 +13,22 @@ test('S22: shaping a lane’s sound', async ({ page }, testInfo) => {
 
   // Step 1: the lane's sound is a chip in its header; it opens the Sound panel.
   const chip = page.getByRole('button', { name: /^Sound for Chords: / });
-  await expect(chip).toHaveText('Electric piano ▾');
+  await expect(chip).toHaveText('Warm Rhodes ▾'); // deep house's own
   await chip.click();
   const panel = page.getByRole('region', { name: 'Sound for Chords' });
   await expect(panel).toBeVisible();
-  await expect(panel.getByRole('radio', { name: /Electric piano/ })).toHaveAttribute('aria-checked', 'true');
-  await expect(panel.getByRole('radio', { name: /Electric piano/ })).toContainText('★'); // the genre's own
-  await expect(panel.getByRole('slider')).toHaveCount(7);
+  const genre = panel.getByRole('radiogroup', { name: 'Deep house sounds' });
+  await expect(genre.getByRole('radio')).toHaveText(['★Warm Rhodes', 'Soft pad', 'Mellow stab']);
+  await expect(genre.getByRole('radio', { name: /Warm Rhodes/ })).toHaveAttribute('aria-checked', 'true');
+  // The electric piano's own controls first: Bark and Tremolo.
+  await expect(panel.locator('.sound-control-name')).toHaveText(['Bark', 'Tremolo', 'Brightness', 'Length', 'Warmth', 'Space', 'Echo']);
   await step('sound-panel');
 
-  // Step 2: another instrument.
+  // Step 2: another instrument, with its own controls.
   await panel.getByRole('radio', { name: /Strings and pads/ }).click();
   await expect(chip).toHaveText('Strings and pads ▾');
   await expect(panel.getByRole('slider', { name: 'Attack' })).toHaveValue('45'); // pads swell in
+  await expect(panel.locator('.sound-control-name').first()).toHaveText('Air');
 
   // Step 3: shape it, and play it while doing so.
   await page.getByRole('button', { name: 'Play' }).click();
@@ -42,10 +45,17 @@ test('S22: shaping a lane’s sound', async ({ page }, testInfo) => {
 
   // Step 5: the genre's sound puts back what deep house starts chords with.
   await panel.getByRole('button', { name: 'Genre’s sound' }).click();
-  await expect(chip).toHaveText('Electric piano ▾');
+  await expect(chip).toHaveText('Warm Rhodes ▾');
   await expect(panel.getByRole('button', { name: 'Genre’s sound' })).toBeDisabled();
 
-  // Step 6: Escape closes it; the sound is kept with the song.
+  // Step 6: the panel follows the genre: techno offers its own sounds. The lane keeps the one it has (D9).
+  await page.getByLabel('Lens').selectOption({ label: 'Techno' });
+  await expect(panel.getByRole('radiogroup', { name: 'Techno sounds' }).getByRole('radio')).toHaveText(['★Short minor stab', 'Dub chord']);
+  await expect(chip).toHaveText('Electric piano ▾'); // its sound, no longer one of the genre's
+  await step('techno-sounds');
+  await page.getByLabel('Lens').selectOption({ label: 'Deep house' });
+
+  // Step 7: Escape closes it; the sound is kept with the song.
   await page.getByRole('radio', { name: /Synth stab/ }).click();
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);

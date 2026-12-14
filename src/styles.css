@@ -443,22 +443,32 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
 .undo-buttons button { width: 26px; height: 28px; padding: 0; font-size: 16px; background: none; border-color: transparent; color: var(--text); }
 .undo-buttons button:hover:not(:disabled) { border-color: var(--line-strong); }
 
-/* The Sound panel (Flow 15, P10), docked where Ideas opens. */
+/* The Sound panel (Flow 15, P10, D67), docked where Ideas opens: choices on the left, Shape on the right, a quarter wide. */
 .sound-chip { padding: 2px 8px; font-size: 12px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sound-chip.on { border-color: var(--accent); }
 .sound-panel {
   position: fixed; left: 0; right: var(--reader, 0px); bottom: 0; z-index: 15; background: var(--panel);
-  border-top: 2px solid var(--accent); padding: 10px 16px 14px; display: flex; flex-direction: column; gap: 10px;
+  border-top: 2px solid var(--accent); display: grid; grid-template-columns: 3fr 1fr; max-height: 46vh;
 }
-.sound-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.sound-hint { color: var(--muted); font-size: 13px; }
-.sound-head-actions { margin-left: auto; display: flex; gap: 8px; }
-.sound-families { display: flex; gap: 6px; flex-wrap: wrap; }
-.sound-family { padding: 4px 12px; }
-.sound-family.on { border-color: var(--accent); background: var(--accent-soft); }
+.sound-choose { padding: 10px 16px 14px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.sound-head { display: flex; align-items: baseline; gap: 12px; }
+.sound-close { margin-left: auto; }
+.sound-hint { color: var(--muted); font-size: 13px; line-height: 1.4; margin: 0; }
+.sound-group { display: flex; flex-direction: column; gap: 6px; }
+.sound-group-name { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.sound-choices { display: flex; gap: 6px; flex-wrap: wrap; }
+.sound-choice, .sound-family { padding: 4px 12px; }
+.sound-choice.on, .sound-family.on { border-color: var(--accent); background: var(--accent-soft); }
+.sound-family.on:not([aria-checked='true']) { background: none; } /* the instrument under a genre sound */
 .sound-star { color: var(--accent); margin-right: 5px; }
-.sound-controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 22px; }
-.sound-control { display: grid; grid-template-columns: 82px 1fr 28px; align-items: center; gap: 8px; font-size: 13px; }
+.sound-shape {
+  border-left: 1px solid var(--line); background: var(--panel-raised); padding: 10px 16px 14px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.sound-shape-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sound-shape-head button { font-size: 12px; padding: 2px 8px; }
+.sound-controls { display: flex; flex-direction: column; gap: 4px; }
+.sound-control { display: grid; grid-template-columns: 76px 1fr 26px; align-items: center; gap: 8px; font-size: 13px; }
 .sound-control input[type='range'] { width: 100%; }
 .sound-control-name { color: var(--muted); }
 .sound-control-value { text-align: right; font-variant-numeric: tabular-nums; }

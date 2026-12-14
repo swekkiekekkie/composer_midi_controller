@@ -18,6 +18,7 @@ import { doublePattern, setPatternLength } from '../engine/model/notes';
 import { LOOP_BAR_OPTIONS } from '../engine/model/time';
 import { currentPattern, type Lane } from '../engine/model/types';
 import { family } from '../engine/sound/families';
+import { genreSounds, isSound } from '../engine/sound/genreSounds';
 import { getAppStore, useApp } from '../state/store';
 import { useTransport } from '../audio/transport';
 import { isOpxyName, useOutputName } from '../audio/midi';
@@ -102,18 +103,21 @@ function LaneName({ lane }: { lane: Lane }) {
 /** The lane's sound, as a chip that opens the Sound panel (Flow 15). */
 function SoundChip({ lane }: { lane: Lane }) {
   const open = useApp((s) => s.soundPanel === lane.id);
+  const lensId = useApp((s) => s.song.lensId);
   const actions = getAppStore().getState();
+  // The genre sound's name when the lane sounds just like one, else the instrument's.
+  const name = genreSounds(lensId, lane.function).find((g) => isSound(g, lane.sound, lane.soundSettings))?.name ?? family(lane.sound).name;
   return (
     <div className="mini-field">
       <span>Sound</span>
       <button
         className={`sound-chip${open ? ' on' : ''}`}
-        aria-label={`Sound for ${lane.name}: ${family(lane.sound).name}`}
+        aria-label={`Sound for ${lane.name}: ${name}`}
         aria-expanded={open}
         title="Choose and shape the instrument this lane plays in the browser"
         onClick={() => (open ? actions.closeSound() : actions.openSound(lane.id))}
       >
-        {family(lane.sound).name} ▾
+        {name} ▾
       </button>
     </div>
   );
