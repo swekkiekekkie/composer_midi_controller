@@ -228,6 +228,7 @@ describe('patterns and undo', () => {
 
   it('a changed sound isn’t brought back by undoing a note in another pattern', () => {
     const { store, id, lane, add } = withClone();
+    const before = lane().channel;
     add(24);
     store.getState().cloneLanePattern(id);
     store.getState().changeLane(id, (l) => ({ ...l, channel: 9 }));
@@ -236,7 +237,7 @@ describe('patterns and undo', () => {
     expect(lane().channel).toBe(9);
     store.getState().choosePattern(id, lane().patterns[1]!.id);
     store.getState().undoLane(id);
-    expect(lane().channel).toBe(1);
+    expect(lane().channel).toBe(before);
   });
 
   it('an idea kept on a clone leaves the original as it was', () => {

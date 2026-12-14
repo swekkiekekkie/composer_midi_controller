@@ -164,3 +164,43 @@ export async function selectBeats(page: Page, from: number, to: number, beats: n
   await page.mouse.up();
   if (add) await page.keyboard.up('Shift');
 }
+
+/**
+ * A pretend OP-XY: an output that records every message with its timestamp, and an input the test
+ * can send Start and Stop from (the device in tests, 08).
+ */
+export async function mockOpxy(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    type Sent = { data: number[]; at: number };
+    const sent: Sent[] = [];
+    const input = { id: 'in-1', name: 'OP-XY', onmidimessage: null as null | ((e: { data: Uint8Array }) => void) };
+    const output = {
+      id: 'out-1',
+      name: 'OP-XY',
+      send(data: number[], at?: number) {
+        sent.push({ data: [...data], at: at ?? performance.now() });
+      },
+      clear() {},
+    };
+    const access = {
+      inputs: new Map([[input.id, input]]),
+      outputs: new Map([[output.id, output]]),
+      onstatechange: null,
+    };
+    Object.defineProperty(navigator, 'requestMIDIAccess', { value: async () => access, configurable: true });
+    (window as unknown as { opxy: unknown }).opxy = {
+      sent,
+      press(byte: number) {
+        input.onmidimessage?.({ data: new Uint8Array([byte]) });
+      },
+    };
+  });
+}
+
+type Opxy = { sent: { data: number[]; at: number }[]; press(byte: number): void };
+
+/** Messages the app sent with this first byte, by timestamp. */
+export const sentWith = (page: Page, byte: number) =>
+  page.evaluate((b) => (window as unknown as { opxy: Opxy }).opxy.sent.filter((m) => m.data[0] === b).map((m) => m.at), byte);
+export const press = (page: Page, byte: number) => page.evaluate((b) => (window as unknown as { opxy: Opxy }).opxy.press(b), byte);
+export const forget = (page: Page) => page.evaluate(() => ((window as unknown as { opxy: Opxy }).opxy.sent.length = 0));

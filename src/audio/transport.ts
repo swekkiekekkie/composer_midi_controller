@@ -21,7 +21,7 @@
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import { TICKS_PER_QUARTER } from '../engine/model/time';
-import type { Id, Song } from '../engine/model/types';
+import { currentPattern, patternTicks, type Id, type Song } from '../engine/model/types';
 import { eventsInWindow } from '../engine/playback/events';
 import { pulseMs, pulsesInWindow, nextOnGrid, CLOCK, START, STOP, type TransportMessage } from '../engine/playback/clock';
 import { partsOf, startSounding, waitingLanes, type Sounding } from '../engine/playback/switching';
@@ -35,13 +35,32 @@ const LOOKAHEAD_S = 0.12;
 
 interface TransportState {
   playing: boolean;
+  /** Only this lane is heard: while recording it into the OP-XY (FR-R5). Not saved, not undone. */
+  solo: Id | null;
+  /** Playing one pass to record, which stops by itself at the end. */
+  once: boolean;
   /** Lanes whose other pattern comes in at the end of the loop. */
   waiting: Id[];
   /** The scene you hear, while the one you chose is waiting for the loop to end. */
   leaving: Id | null;
 }
 
-export const transportStore = createStore<TransportState>()(() => ({ playing: false, waiting: [], leaving: null }));
+export const transportStore = createStore<TransportState>()(() => ({ playing: false, solo: null, once: false, waiting: [], leaving: null }));
+
+/** Hear only this lane, or all of them again. */
+export function setSolo(laneId: Id | null): void {
+  transportStore.setState({ solo: laneId });
+}
+
+/** The song as heard with a lane soloed: every other lane muted. */
+function soloed(song: Song): Song {
+  const solo = transportStore.getState().solo;
+  if (!solo || !song.lanes.some((l) => l.id === solo)) return song;
+  return { ...song, lanes: song.lanes.map((l) => (l.id === solo ? { ...l, muted: false } : { ...l, muted: true })) };
+}
+
+/** While playing one pass: where it ends, and whether Stop is already on its way. */
+let once: { end: number; stopping: boolean } | null = null;
 
 export function useTransport<T>(selector: (s: TransportState) => T): T {
   return useStore(transportStore, selector);
@@ -125,7 +144,7 @@ function timeAt(tick: number): number {
 }
 
 function run(): void {
-  const song = heardSong(getAppStore().getState()); // with the previewed idea, if any
+  const song = soloed(heardSong(getAppStore().getState())); // with the previewed idea, if any
   const t = now();
 
   if (song.tempo !== tempo) {
@@ -135,7 +154,8 @@ function run(): void {
     tempo = song.tempo;
   }
 
-  const until = tickAt(t + LOOKAHEAD_S);
+  const until = once ? Math.min(tickAt(t + LOOKAHEAD_S), once.end) : tickAt(t + LOOKAHEAD_S);
+  if (once && !once.stopping && until >= once.end) endOnce(once);
   if (until <= scheduledUntil) return;
   if (isSyncActive()) {
     for (const tick of pulsesInWindow(scheduledUntil, until)) {
@@ -172,6 +192,39 @@ function run(): void {
       setTimeout(() => voices.delete(voice), (start - ctx.currentTime + duration + 2) * 1000);
     }
   }
+}
+
+/**
+ * The pass is scheduled up to its end: Stop goes out just before the pulse that would begin the
+ * next pass, so the device records exactly one, and the app stops once that moment has passed.
+ */
+function endOnce(pass: { end: number; stopping: boolean }): void {
+  pass.stopping = true;
+  const endMs = timeAt(pass.end) * 1000;
+  if (isSyncActive()) {
+    sendRealtime(STOP, endMs - 1);
+    sentTransportMs = endMs;
+  }
+  setTimeout(() => {
+    if (once !== pass) return;
+    once = null;
+    stop({ fromDevice: true }); // Stop is already out
+    transportStore.setState({ once: false });
+  }, Math.max(0, endMs - performance.now()) + 80);
+}
+
+/**
+ * Record a lane's pattern into the OP-XY (FR-R5): from the top, Start, one pass of that lane alone,
+ * and Stop at its end. The lane is soloed while it plays.
+ */
+export function playOnce(laneId: Id): void {
+  const lane = getAppStore().getState().song.lanes.find((l) => l.id === laneId);
+  if (!lane) return;
+  if (timer) stop();
+  setSolo(laneId);
+  once = { end: patternTicks(currentPattern(lane)), stopping: false };
+  transportStore.setState({ once: true });
+  play();
 }
 
 /** Tell the screen what's waiting, only when it changes. */
@@ -219,6 +272,10 @@ export function play(options: { fromDevice?: boolean } = {}): void {
 
 export function stop(options: { fromDevice?: boolean } = {}): void {
   if (!timer) return;
+  if (once) {
+    once = null; // stopped by hand during the pass
+    transportStore.setState({ once: false });
+  }
   clearInterval(timer);
   timer = null;
   if (voices.size > 0) {

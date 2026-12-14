@@ -258,25 +258,33 @@ own notes. The original idea (S6) had the OP-XY lead and the app follow; since D
 5. **The other way:** play and stop on the OP-XY start and stop the app, if the device sends them (to try, [10](10-device-and-daw-research.md)).
 6. **Sync off:** notes only, as before. Hovering the switch says what it does.
 
-**Print, next (Core).** Plain recording has two snags: every lane plays into the device, and a loop that keeps going records
-its notes again on every pass. Print sends one lane, one pass:
+**Record into the OP-XY, built (D53).** Plain recording has two snags: every lane plays into the device, and a loop that keeps
+going records its notes again on every pass. So there's a simple Record, only while the output is an OP-XY:
 
-1. **Print…** in a lane's ⋯ opens a short checklist:
+1. **●** in the focused lane's header (red, next to M). Playback stops, and only this lane is heard.
+2. **A dialog** says what to do on the device:
 
    ```
-   ┌─ Print Drums 2 ─────────────────────────────────────────────────┐
-   │ On the OP-XY:                                                    │
-   │  [ ] select the track and pattern to record into                 │
-   │  [ ] length 4 bars (64 steps)                                    │
-   │  [ ] clear old notes                                             │
-   │  [ ] quantise 0, so the groove stays as it is                    │
-   │  [ ] arm recording: rec + play                                   │
-   │                                              [Print] [Cancel]    │
+   ┌─ Record Drums into the OP-XY ─────────────────────────────── × ┐
+   │ 1. Select track 2, which plays MIDI channel 2. Out of the box   │
+   │    it has drums.                                                 │
+   │ 2. Set the pattern to 16 steps (1 bar), and quantise to 0 if    │
+   │    you want the groove kept exactly.                             │
+   │ 3. Arm recording: press ● record, then ▶ play, together, in     │
+   │    that order. It waits for the app.                             │
+   │ Only Drums plays while this is open.                             │
+   │                                                     [● Record]   │
    └──────────────────────────────────────────────────────────────────┘
    ```
 
-2. **Print** sends Start, exactly one pass of that lane alone, and Stop. Notes that cross the loop point end at it.
-3. **Done.** The pattern remembers it was printed, and shows when it changes after that (FR-R3).
+3. **● Record** plays exactly one pass of the lane, with clock, Start and Stop, so the OP-XY records it at the app's tempo and
+   stops at its end. "Recording one pass…", then "Done", with *Record again* and *Close*.
+4. **Close** (or Escape) and all lanes are heard again.
+
+Which track: MIDI channels 1–8 play tracks 1–8, and new lanes take the channel of the OP-XY track with the right sound (drums 2,
+bass 3, chords 4, lead 5). A lane on channel 9–16 can't be recorded until you move it to 1–8.
+
+**A future idea (yours):** a picture of the OP-XY with the buttons to press.
 
 ### Flow 10. Edit notes by hand (FR-E3, FR-E4, FR-E12–E15, D29)
 

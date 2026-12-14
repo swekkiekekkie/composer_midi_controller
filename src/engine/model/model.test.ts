@@ -6,7 +6,7 @@ import { addNote, copyNotes, doublePattern, moveNotes, pasteNotes, stabGroup, to
 import { parseSong, serializeSong } from './serialize';
 import { createLane, createSong } from './song';
 import { TICKS_PER_BAR, TICKS_PER_STEP } from './time';
-import { currentPattern, type Lane } from './types';
+import { currentPattern, type Lane, type LaneFunction } from './types';
 
 const chord = (s: string) => parseChordSymbol(s)!;
 const texture = getLens('deep-house').texture;
@@ -23,6 +23,17 @@ describe('creating lanes', () => {
     const second = createLane({ ...song, lanes: [first] }, 'chords');
     expect([first.name, second.name]).toEqual(['Chords', 'Chords 2']);
     expect(second.channel).not.toBe(first.channel);
+  });
+
+  it("takes the OP-XY's tracks for channels: drums on 2 then 1, bass 3, chords 4 then 8, lead 5", () => {
+    let song = createSong();
+    const add = (fn: LaneFunction) => {
+      const lane = createLane(song, fn);
+      song = { ...song, lanes: [...song.lanes, lane] };
+      return lane.channel;
+    };
+    expect([add('drums'), add('bass'), add('chords'), add('lead'), add('chords'), add('drums'), add('lead')]).toEqual([2, 3, 4, 5, 8, 1, 6]);
+    expect(add('bass')).toBe(7); // the first free one, once its own are taken
   });
 
   it('gives a drum lane the lens pattern (Flow 1)', () => {

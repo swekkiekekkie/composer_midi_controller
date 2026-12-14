@@ -1,47 +1,7 @@
 /// <reference lib="dom" />
-import { expect, test, type Page } from '@playwright/test';
-import { addLane, enterChord, freshStart } from './helpers.ts';
+import { expect, test } from '@playwright/test';
+import { addLane, enterChord, forget, freshStart, mockOpxy, press, sentWith } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
-
-/**
- * A pretend OP-XY: an output that records every message with its timestamp, and an input the test
- * can send Start and Stop from (the device in tests, 08).
- */
-async function mockOpxy(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    type Sent = { data: number[]; at: number };
-    const sent: Sent[] = [];
-    const input = { id: 'in-1', name: 'OP-XY', onmidimessage: null as null | ((e: { data: Uint8Array }) => void) };
-    const output = {
-      id: 'out-1',
-      name: 'OP-XY',
-      send(data: number[], at?: number) {
-        sent.push({ data: [...data], at: at ?? performance.now() });
-      },
-      clear() {},
-    };
-    const access = {
-      inputs: new Map([[input.id, input]]),
-      outputs: new Map([[output.id, output]]),
-      onstatechange: null,
-    };
-    Object.defineProperty(navigator, 'requestMIDIAccess', { value: async () => access, configurable: true });
-    (window as unknown as { opxy: unknown }).opxy = {
-      sent,
-      press(byte: number) {
-        input.onmidimessage?.({ data: new Uint8Array([byte]) });
-      },
-    };
-  });
-}
-
-type Opxy = { sent: { data: number[]; at: number }[]; press(byte: number): void };
-
-/** Messages the app sent with this first byte, by timestamp. */
-const sentWith = (page: Page, byte: number) =>
-  page.evaluate((b) => (window as unknown as { opxy: Opxy }).opxy.sent.filter((m) => m.data[0] === b).map((m) => m.at), byte);
-const press = (page: Page, byte: number) => page.evaluate((b) => (window as unknown as { opxy: Opxy }).opxy.press(b), byte);
-const forget = (page: Page) => page.evaluate(() => ((window as unknown as { opxy: Opxy }).opxy.sent.length = 0));
 
 const CLOCK = 0xf8;
 const START = 0xfa;
@@ -77,7 +37,7 @@ test('S17: recording into the OP-XY in sync', async ({ page }, testInfo) => {
   const pulses = await sentWith(page, CLOCK);
   const firstAfter = pulses.find((t) => t > starts[0])!;
   expect(firstAfter - starts[0]).toBeLessThan(2);
-  const noteOns = await sentWith(page, 0x90);
+  const noteOns = await sentWith(page, 0x93); // chords, on channel 4 (the OP-XY's track 4)
   expect(noteOns.length).toBeGreaterThan(0);
   expect(Math.abs(noteOns[0] - firstAfter)).toBeLessThan(1);
   await step('playing');

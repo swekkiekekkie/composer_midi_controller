@@ -152,14 +152,17 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-S4 | Without the device, everything plays through browser sounds, with one notice | S12 | Core |
 | FR-S5 | Follow the OP-XY's clock, for when the device leads. Since D50 the app leads; this is for later, if leading from the app turns out not to be enough | S6, D50 | Later |
 | FR-S6 | **Sync** (D50): with a MIDI output chosen, the app sends MIDI clock (24 pulses per quarter, straight; swing is in the notes), also while stopped, so the device shows the app's tempo. Play sends Start just before a pulse, and the loop begins on that pulse; Stop sends Stop. One switch next to the output, on unless you switch it off, remembered in the browser | J2, J3, D50 | Proto |
+| FR-S8 | With browser sounds, MIDI settings (a lane's channel) are hidden. They're kept in the song | D53 | Proto |
 | FR-S7 | Start and Stop from the device (the MIDI input with the same name as the output) start and stop the app, and aren't sent back. Start and Continue both start from the top | J3, D50 | Proto |
 
 ## Printing to the OP-XY
 
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
-| FR-R1 | Print a pattern to a track and pattern: show the device checklist, then send Start, exactly one pass of that lane only, and Stop, ending notes cleanly. Uses sync (FR-S6), so the device runs at the app's tempo | S6, D50 | Core |
-| FR-R2 | Decide how notes crossing the loop point are handled | S6 | Core |
+| FR-R1 | ~~Print a pattern to a track and pattern, with a device checklist~~. Replaced by FR-R5: printing for MIDI devices in general can't be designed without other devices | S6, D50, D53 | – |
+| FR-R5 | **Record into the OP-XY**, only offered when the output's name says OP-XY: a red ● on the focused lane solos it and opens a dialog with the track to select (the one that plays the lane's channel), the pattern length in steps, and how to arm (record ● then play ▶, together). **Record** plays exactly one pass of that lane, with clock, Start and Stop (turning Sync on if it was off), and says when it's done. Closing it unsolos the lane | D53 | Proto |
+| FR-R6 | A new lane's MIDI channel follows the OP-XY's tracks: drums 2 then 1, bass 3, chords 4 then 8, 6, 7, lead 5 then 6, 7, then any free one. Existing songs keep their channels | D53 | Proto |
+| FR-R2 | Notes crossing the loop point end at it, as in playback (decided with FR-R5) | S6, D53 | Proto |
 | FR-R3 | Print state per pattern, with "changed since print" markers | F22 | Core |
 | FR-R4 | Fit longer passages using the device's scale, with a density check while you edit | S6, F7 | Later |
 

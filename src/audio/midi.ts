@@ -111,7 +111,7 @@ export async function requestMidi(): Promise<void> {
     midiStore.setState({ status: 'ready' });
     refreshOutputs();
     // Pick the OP-XY automatically if it's there and nothing is chosen yet.
-    const opxy = midiStore.getState().outputs.find((o) => /op-?xy/i.test(o.name));
+    const opxy = midiStore.getState().outputs.find((o) => isOpxyName(o.name));
     if (opxy && !midiStore.getState().selectedOutputId) selectOutput(opxy.id);
   } catch {
     midiStore.setState({ status: 'denied' });
@@ -130,6 +130,16 @@ export function setSync(on: boolean): void {
   } catch {
     // Not remembered, but it still works for this session.
   }
+}
+
+/** Whether this output is an OP-XY, by its name. Recording into it is only offered then (D53). */
+export function isOpxyName(name: string | undefined): boolean {
+  return !!name && /op-?xy/i.test(name);
+}
+
+/** The chosen output's name, or null for browser sounds. */
+export function useOutputName(): string | null {
+  return useMidi((s) => s.outputs.find((o) => o.id === s.selectedOutputId)?.name ?? null);
 }
 
 /** Whether clock, Start and Stop go out now. */

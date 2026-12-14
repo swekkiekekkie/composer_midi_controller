@@ -21,6 +21,8 @@ import { currentPattern, type Lane, type SoundId } from '../engine/model/types';
 import { canRedo, canUndo } from '../state/history';
 import { getAppStore, useApp } from '../state/store';
 import { useTransport } from '../audio/transport';
+import { isOpxyName, useOutputName } from '../audio/midi';
+import { openRecord } from './record';
 import { scenesPlaying } from '../engine/model/scenes';
 import { MoreMenu } from './MoreMenu';
 import { PatternPicker } from './PatternPicker';
@@ -80,10 +82,11 @@ function LaneName({ lane }: { lane: Lane }) {
 /** What you rarely change about a lane. */
 function LaneMenu({ lane }: { lane: Lane }) {
   const song = useApp((s) => s.song);
+  const midi = useOutputName() !== null;
   const actions = getAppStore().getState();
   const pattern = currentPattern(lane);
   return (
-    <MoreMenu label={`More for ${lane.name}`} title="Sound, MIDI channel, patterns, remove">
+    <MoreMenu label={`More for ${lane.name}`} title={midi ? 'Sound, MIDI channel, patterns, remove' : 'Sound, patterns, remove'}>
       {(close) => (
         <>
           <label className="mini-field">
@@ -101,6 +104,7 @@ function LaneMenu({ lane }: { lane: Lane }) {
               ))}
             </select>
           </label>
+          {midi && (
           <label className="mini-field">
             <span>Ch</span>
             <select
@@ -115,6 +119,7 @@ function LaneMenu({ lane }: { lane: Lane }) {
               ))}
             </select>
           </label>
+          )}
           <label className="mini-field">
             <span>Pattern name</span>
             <input
@@ -169,6 +174,7 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
   const history = useApp((s) => s.history);
   const ideasOpen = useApp((s) => s.ideas?.laneId === lane.id);
   const waiting = useTransport((s) => s.waiting.includes(lane.id) || s.leaving !== null);
+  const opxy = isOpxyName(useOutputName() ?? undefined);
   const actions = getAppStore().getState();
 
   return (
@@ -189,6 +195,16 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
         >
           M
         </button>
+        {focused && opxy && (
+          <button
+            className="lane-record"
+            aria-label={`Record ${lane.name} into the OP-XY`}
+            title="Record this pattern into the OP-XY: one pass, this lane alone, at the app's tempo"
+            onClick={() => openRecord(lane.id)}
+          >
+            ●
+          </button>
+        )}
         {focused && <LaneMenu lane={lane} />}
         {!focused && (lane.patterns.length > 1 || lane.resting) && <span className="lane-pattern" title={lane.resting ? 'Rests in this scene' : `Plays pattern ${currentPattern(lane).name}`}>{lane.resting ? 'rests' : currentPattern(lane).name}</span>}
       </div>
