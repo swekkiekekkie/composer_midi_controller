@@ -886,7 +886,7 @@ that is the last task for today, you'll need to complete it in max 15 mins from 
 
 ## Turn 41: "Lens" becomes "Genre"
 
-**Commit:** (added in a follow-up commit)
+**Commit:** `d99450b`
 
 okay the term "Lens" needs to be "Genre". So "No lens" -> "No genre" and "Pick a lens if you like, then add a lane." -> "Pick a genre if you like, then add a lane.". 
 
