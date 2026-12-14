@@ -27,7 +27,7 @@ pnpm test
 pnpm e2e
 ```
 
-`pnpm test` runs the engine's unit tests. `pnpm e2e` runs the scenario tests in Firefox and saves a
+`pnpm test` runs the engine's unit tests. `pnpm e2e` runs the scenario tests in Firefox, silently, and saves a
 screenshot per step in `e2e/screenshots/`.
 
 The app and the scenario tests use port 5310. To run the scenario tests next to a server you're using:

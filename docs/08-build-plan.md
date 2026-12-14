@@ -197,7 +197,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 |---|---|
 | `main.tsx` | Opens the last song from the library, creates the store, starts autosave and renders the app. |
 | `App.tsx` | The page: top bar, the Lanes or Scenes view, action bar, the reader and the word card, keyboard shortcuts. |
-| `TopBar.tsx` | One row: play, the song menu, the Lanes/Scenes switch and the view's ⋯ menu (note colours, with what they mean) and **?** (words and genres) on the left, the song's settings as labelled fields in the middle (tempo, swing and its grid, key, lens; no loop length, which is per pattern, D28), and the sound output on the right, with the Sync switch in its label while a MIDI output is chosen; hovering it says what it does and where the OP-XY's setting is. |
+| `TopBar.tsx` | One slim row (D52): play, the song menu, the Lanes/Scenes switch and the view's ⋯ menu (note colours, with what they mean) and **?** (words and genres) on the left; in the middle, tempo and swing as live controls with a short label beside them, swing's grid as an 8ths/16ths switch, then key and lens as chips (no loop length, which is per pattern, D28); on the right the output chip, and a Sync chip while a MIDI output is chosen, whose tooltip says what it does and where the OP-XY's setting is. A chip shows the chosen option as text, with the real list laid over it unseen, so it's only as wide as its value. |
 | `LanesView.tsx` | One row per lane, and "+ Add lane". The focused lane shows its editor; the others show a thin strip, chords lanes with their chords above it. |
 | `ScenesView.tsx` | The scene grid (Flow 7), and the row of scenes above the lanes once there are two. |
 | `PatternPicker.tsx` | A lane's patterns as small buttons, for the lane header and the grid. One that's waiting for the end of the loop blinks. |
@@ -259,7 +259,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `e2e/s1-deep-house.spec.ts` | S1 steps 1–6: lens, drums, Am9 as four held notes (C E G B), each placed note heard (counted by wrapping the audio context), note editing, undo, mute, a reload, a 1-bar pattern repeating and doubled with ×2. Then stab rhythms previewed, "More like this", kept, and one stab dragged late; the shape moved down to Gm9 in bar 2, with "Why?", and the stab before it already on Gm9; a bass that fills the gaps of the stabs; and Dm9 entered over the stabs, keeping their note counts. |
 | `e2e/s17-in-sync.spec.ts` | S17 in full, with a pretend OP-XY that records every message with its time: clock while stopped at the right spacing, Start just before the pulse the first notes fall on, Stop, Start and Stop from the device not sent back, and nothing with Sync off. |
 | `vite.config.ts` | Vite and Vitest settings. The dev server is on port 5310, or on `PORT` if that's set, so tests can run next to a server you're using. |
-| `playwright.config.ts` | Runs the scenario tests in Firefox against the dev server, on the same port. |
+| `playwright.config.ts` | Runs the scenario tests in Firefox against the dev server, on the same port, with Firefox's volume at zero so they make no sound (D52). |
 
 ---
 

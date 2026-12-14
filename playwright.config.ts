@@ -11,7 +11,16 @@ export default defineConfig({
   use: {
     baseURL: url,
   },
-  projects: [{ name: 'firefox', use: { ...devices['Desktop Firefox'] } }],
+  projects: [
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        // Silent: the tests still play everything, but at zero volume, so you hear nothing.
+        launchOptions: { firefoxUserPrefs: { 'media.volume_scale': '0.0' } },
+      },
+    },
+  ],
   webServer: {
     command: 'pnpm dev',
     url,

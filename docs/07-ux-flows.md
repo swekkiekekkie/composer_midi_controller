@@ -34,7 +34,7 @@ Collected from the earlier docs. Each screen below should be checked against the
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
 │ TOP BAR   transport · song name ▾ · [Lanes|Scenes] · tempo · swing · key · lens · │
-│           device · to-do · print                                                  │
+│           output · to-do                                                          │
 ├───────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                   │
 │ MAIN AREA    the Lanes view or the Scenes view                                    │
@@ -46,12 +46,15 @@ Collected from the earlier docs. Each screen below should be checked against the
 ```
 
 The view switch lives in the top bar, next to play: it's only two choices, so it doesn't need its
-own row. The song settings in the top bar are labelled fields with clear separation between them.
+own row. The song settings sit in one slim row with no boxes (D52): what you change while listening,
+tempo and swing (with its **8ths/16ths** switch), stays a live control with a short grey label beside
+it; what you set once, key, lens and output, is a quiet chip showing its value, which opens its list
+on a click.
 There's no loop length in the top bar: length belongs to each lane's pattern (D28). The song's
 name sits next to play; click it to rename, and ▾ opens the song menu (Flow 11). The **⋯** next to
 Lanes/Scenes holds view options: for now note colours, with what each colour means. The **?** next to it opens the pages about genres and words
-(Flow 12). At the right, **Output** chooses browser sounds or a MIDI device; with a device chosen, a small **Sync** switch sits in the
-field's label (Flow 9, D50).
+(Flow 12). At the right, the **output** chip chooses browser sounds or a MIDI device; with a device chosen, a small **Sync** chip sits
+next to it (Flow 9, D50).
 
 The panel sits at the bottom so the music stays visible above it while a ghost plays. It closes
 when you keep something, or with Escape or its close button, which drop the preview. The focused lane stays in view above it.
@@ -62,7 +65,7 @@ when you keep something, or with Escape or its close button, which drop the prev
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ ▶ Song ▾ [Lanes|Scenes] ⋯ │ Tempo 122 │ Swing 30% │ Key │ Lens deep house ▾ │ Output │
+│ ▶ Song ▾ [Lanes|Scenes] ⋯ ?  122 BPM │ Swing ━○ 30% [8ths|16ths] │ No key ▾  Deep house ▾  Browser sounds ▾ │
 ├────────────────────┬──────────────────────────────────────────────────────────────┤
 │ Drums [M]          │ ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ · ▪ ┆ ░ · ░ · ░ · ░ · ░ · ░ · ░ · ░ │
 │                    │   (a 2-bar pattern: bars 3–4 repeat it faintly)              │
@@ -332,6 +335,8 @@ Not built, and the way depends on three tests in FL ([10](10-device-and-daw-rese
   with the bar and see. Right-click in the piano roll now deletes notes (D29), so a menu couldn't
   live there anyway.
 - **Harmonic rhythm** (FR-E11) has no control yet. Maybe spans you can drag in the chord strip.
+- **The lens near Ideas** (D52): it mostly decides what Ideas offers, so it might sit in the Ideas panel instead of, or
+  as well as, the top bar. You'll come back to it.
 - **Print from where:** a lane's ⋯ (my pick, since it's one lane at a time), or a ⎙ in the top bar listing what changed since its last print.
 - **Where the to-do list lives.** A counter in the top bar that opens a list is my first guess.
 

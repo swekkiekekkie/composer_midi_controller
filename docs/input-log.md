@@ -595,3 +595,32 @@ Get started on this, I'll continue writing in the meantime
 ----------
 
 Ok then other features which I had not thought about before: I will be sharing this app with a couple of my friends (actually I think I'll publish the whole thing to github pages). Some of them use FL Studio, so I want the app to interface with it, preferably you would be able to click to copy a pattern's notes, and be able to ctrl-v them into FL studio directly. Set a subagent on researching feasibility for that right now please. Having to export to a midi file and the opening that in fl studio is a fallback option but that is not a nice workflow
+
+## Turn 19: printing explained, and a slimmer top bar
+
+**Commits:**
+
+- (added in a follow-up commit)
+
+[Screenshot of the top bar.] Explain the printing idea to me before doing anything. As for the FL Studio stuff, the research has been recorded, we'll discuss this later and I'll decide then.
+
+Then next up, some little UI annoyances:
+
+* first screenshot shows the current application header. For the middle section, I dislike how everything is put into its own seperate boxes. I also dislike how the describing text is on top. Makes it all take up a lot of space. Need redesign ideas
+* [i'll continue writing in a second]
+
+----------
+
+I like C best, however it misses the option to switch between 8th or 16ths swing. Work on that while I read the printing explanation
+
+----------
+
+It might be good to not only have the lens selection in the top header, since it mostly concerns the idea generation stuff, so might be good to instead, or also present it near the Ideas.
+
+----------
+
+more on that later
+
+----------
+
+Can you make the tests silent? I get that they need to exercise the engine and all that but it creates some really annoying and ugly noise for me as the computer user.

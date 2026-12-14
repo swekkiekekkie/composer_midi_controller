@@ -1,7 +1,8 @@
 /**
  * The top bar (07): transport, view switch and view options on the left, the song's settings in the middle,
- * the sound output on the right. Each setting is a labelled field, separated from its
- * neighbours, so they read as distinct controls.
+ * the sound output on the right. One slim row: what you change while listening (tempo, swing) stays
+ * a live control with a short label beside it; what you set once (key, lens, output) is a quiet chip
+ * that opens its list on a click.
  *
  * The view switch lives here rather than on its own row: there are only two views (F4, F14),
  * and the bar has room for the to-do counter and print button that come later.
@@ -15,56 +16,59 @@ import type { Mode } from '../engine/theory/key';
 import { getAppStore, useApp } from '../state/store';
 import { closeReader, openReader, useLookup } from './lookup';
 import { MoreMenu } from './MoreMenu';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { SongMenu } from './SongMenu';
-import type { ReactNode } from 'react';
 
-const TONICS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
+/**
+ * A chip that opens a list: it shows the chosen option as text, with the real list laid over it,
+ * unseen, so the chip is as wide as its value and not as its longest option (Firefox).
+ */
+function ChipSelect({ label, title, value, onChange, children }: { label: string; title: string; value: string; onChange: (value: string) => void; children: ReactNode }) {
+  const ref = useRef<HTMLSelectElement>(null);
+  const [shown, setShown] = useState('');
+  useLayoutEffect(() => {
+    const select = ref.current;
+    setShown(select?.selectedOptions[0]?.text ?? '');
+  });
   return (
-    <label className="field">
-      <span className="field-label">{label}</span>
-      <span className="field-control">{children}</span>
-    </label>
+    <span className="chip chip-select" title={title}>
+      <span aria-hidden="true">{shown}</span>
+      <span className="chip-caret" aria-hidden="true">▾</span>
+      <select ref={ref} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
+        {children}
+      </select>
+    </span>
   );
 }
 
-function OutputField() {
+const TONICS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+
+function OutputChip() {
   const status = useMidi((s) => s.status);
   const outputs = useMidi((s) => s.outputs);
   const selected = useMidi((s) => s.selectedOutputId);
 
   const note =
-    status === 'denied' ? 'MIDI access was refused' : status === 'unsupported' ? 'No Web MIDI in this browser' : undefined;
+    status === 'denied' ? 'MIDI access was refused' : status === 'unsupported' ? 'No Web MIDI in this browser' : 'Where the sound goes';
 
   return (
-    <div className="field">
-      <span className="field-label output-label">
-        Output
-        <SyncSwitch />
-      </span>
-      <span className="field-control">
-      <select
-        aria-label="Output"
-        className="output-select"
-        value={selected ?? 'browser'}
-        title={note}
-        onChange={(e) => {
-          const value = e.target.value;
-          if (value === 'connect') void requestMidi();
-          else selectOutput(value === 'browser' ? null : value);
-        }}
-      >
-        <option value="browser">Browser sounds</option>
-        {outputs.map((o) => (
-          <option key={o.id} value={o.id}>
-            MIDI: {o.name}
-          </option>
-        ))}
-        {status !== 'ready' && <option value="connect">{status === 'requesting' ? 'Connecting…' : 'Connect MIDI…'}</option>}
-      </select>
-      </span>
-    </div>
+    <ChipSelect
+      label="Output"
+      value={selected ?? 'browser'}
+      title={note}
+      onChange={(value) => {
+        if (value === 'connect') void requestMidi();
+        else selectOutput(value === 'browser' ? null : value);
+      }}
+    >
+      <option value="browser">Browser sounds</option>
+      {outputs.map((o) => (
+        <option key={o.id} value={o.id}>
+          MIDI: {o.name}
+        </option>
+      ))}
+      {status !== 'ready' && <option value="connect">{status === 'requesting' ? 'Connecting…' : 'Connect MIDI…'}</option>}
+    </ChipSelect>
   );
 }
 
@@ -83,10 +87,43 @@ function SyncSwitch() {
       } On the OP-XY, clock in comes from COM, then M1, the MIDI settings.`
     : 'Notes only: the device keeps its own tempo and transport.';
   return (
-    <span className="sync-switch" title={title}>
-      <input type="checkbox" id="sync-switch" aria-label="Sync" checked={sync} onChange={(e) => setSync(e.target.checked)} />
-      <label htmlFor="sync-switch">Sync</label>
-    </span>
+    <label className={`chip chip-toggle${sync ? ' on' : ''}`} title={title}>
+      <input type="checkbox" aria-label="Sync" checked={sync} onChange={(e) => setSync(e.target.checked)} />
+      Sync
+    </label>
+  );
+}
+
+/** The key as one choice: "No key", or a tonic with major or minor. */
+function KeyChip() {
+  const key = useApp((s) => s.song.key);
+  const tonic = key ? TONICS.find((t) => {
+    const parsed = parseNoteName(t)?.note;
+    return parsed?.letter === key.tonic.letter && parsed?.accidental === key.tonic.accidental;
+  }) : undefined;
+  const value = key && tonic ? `${tonic} ${key.mode}` : '';
+  return (
+    <ChipSelect
+      label="Key"
+      title="The song’s key. With none, the app reads it from the chords"
+      value={value}
+      onChange={(chosen) => {
+        const [t, mode] = chosen.split(' ');
+        const parsed = t ? parseNoteName(t) : null;
+        getAppStore().getState().setKey(parsed ? { tonic: parsed.note, mode: mode as Mode } : null);
+      }}
+    >
+      <option value="">No key</option>
+      {(['major', 'minor'] as Mode[]).map((mode) => (
+        <optgroup key={mode} label={mode === 'major' ? 'Major' : 'Minor'}>
+          {TONICS.map((t) => (
+            <option key={t} value={`${t} ${mode}`}>
+              {t} {mode}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </ChipSelect>
   );
 }
 
@@ -154,7 +191,7 @@ export function TopBar() {
       </div>
 
       <div className="settings">
-        <Field label="Tempo">
+        <label className="setting" title="Tempo in beats per minute">
           <input
             aria-label="Tempo"
             type="number"
@@ -166,9 +203,11 @@ export function TopBar() {
               if (Number.isFinite(value) && value > 0) actions.setTempo(value);
             }}
           />
-          <span className="unit">BPM</span>
-        </Field>
-        <Field label="Swing">
+          <span className="setting-label">BPM</span>
+        </label>
+        <span className="setting-divider" />
+        <div className="setting">
+          <span className="setting-label">Swing</span>
           <input
             aria-label="Swing amount"
             type="range"
@@ -177,65 +216,34 @@ export function TopBar() {
             value={Math.round(song.swing.amount * 100)}
             onChange={(e) => actions.setSwing({ ...song.swing, amount: Number(e.target.value) / 100 })}
           />
-          <span className="unit value">{Math.round(song.swing.amount * 100)}%</span>
-          <select
-            aria-label="Swing grid"
-            value={song.swing.grid}
-            onChange={(e) => actions.setSwing({ ...song.swing, grid: Number(e.target.value) as 8 | 16 })}
-          >
-            <option value={16}>16ths</option>
-            <option value={8}>8ths</option>
-          </select>
-        </Field>
-        <Field label="Key">
-          <select
-            aria-label="Key tonic"
-            value={song.key ? TONICS.find((t) => parseNoteName(t)?.note.letter === song.key!.tonic.letter && parseNoteName(t)?.note.accidental === song.key!.tonic.accidental) ?? '' : ''}
-            onChange={(e) => {
-              const parsed = parseNoteName(e.target.value);
-              actions.setKey(parsed ? { tonic: parsed.note, mode: song.key?.mode ?? 'major' } : null);
-            }}
-          >
-            <option value="">–</option>
-            {TONICS.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
+          <span className="setting-value">{Math.round(song.swing.amount * 100)}%</span>
+          <div className="segmented small" role="group" aria-label="Swing grid" title="Which notes swing: the 8ths or the 16ths between them">
+            {([8, 16] as const).map((grid) => (
+              <button key={grid} aria-pressed={song.swing.grid === grid} className={song.swing.grid === grid ? 'active' : ''} onClick={() => actions.setSwing({ ...song.swing, grid })}>
+                {grid}ths
+              </button>
             ))}
-          </select>
-          <select
-            aria-label="Key mode"
-            value={song.key?.mode ?? 'major'}
-            disabled={!song.key}
-            onChange={(e) => song.key && actions.setKey({ ...song.key, mode: e.target.value as Mode })}
-          >
-            <option value="major">major</option>
-            <option value="minor">minor</option>
-          </select>
-        </Field>
-        <Field label="Lens">
-          <select
-            aria-label="Lens"
-            className="lens-select"
-            value={song.lensId ?? ''}
-            onChange={(e) => actions.setLens(e.target.value || null)}
-          >
-            <option value="">None</option>
-            {[...new Set(LENSES.map((l) => l.group))].map((group) => (
-              <optgroup key={group} label={group}>
-                {LENSES.filter((l) => l.group === group).map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </Field>
+          </div>
+        </div>
+        <span className="setting-divider" />
+        <KeyChip />
+        <ChipSelect label="Lens" title="The genre: what Ideas offers, and how" value={song.lensId ?? ''} onChange={(value) => actions.setLens(value || null)}>
+          <option value="">No lens</option>
+          {[...new Set(LENSES.map((l) => l.group))].map((group) => (
+            <optgroup key={group} label={group}>
+              {LENSES.filter((l) => l.group === group).map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </ChipSelect>
       </div>
 
       <div className="bar-group">
-        <OutputField />
+        <SyncSwitch />
+        <OutputChip />
       </div>
     </header>
   );
