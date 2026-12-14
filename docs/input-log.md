@@ -868,7 +868,7 @@ I'm going to be stopping working due to a lack of time in about ~10-15 minutes f
 
 ## Turn 40: on GitHub Pages
 
-**Commit:** (added in a follow-up commit)
+**Commit:** `1ccc1f6`
 
 Ok i'll leave it at that.
 
