@@ -3,8 +3,8 @@
  * with settings, taken from the research's tables (docs/09-genre-research/<genre>/sounds.md). The
  * first per role is what a new lane starts with, and what *Genre's sound* puts back.
  *
- * Only the families that exist so far are used. Where the research names one that comes later (an
- * organ, a piano, a sub, brass), the nearest stands in, and `standIn` says which. Evidence as in the
+ * Where the research names an instrument the app doesn't have (an upright bass, brushes), the nearest
+ * stands in, and `standIn` says which. Evidence as in the
  * lenses: sourced, derived, or mine.
  */
 
@@ -46,12 +46,17 @@ const ROUND_BASS = s('round-bass', 'Round bass', 'synthBass', { pluck: 35, shape
 const GENRES: Record<string, Sounds> = {
   house: {
     chords: [
-      s('house-stab', 'Short house stab', 'stab', { snap: 65, length: 30, brightness: 70 }, 'A short, bright chord stab, as the organ and piano stabs of Chicago house.', 'derived', 'an organ or a piano'),
-      s('bright-keys', 'Bright keys', 'epiano', { bark: 70, brightness: 75, length: 35, space: 15 }, 'Hard, bright keys, close to the 90s house piano.', 'derived', 'a piano'),
+      s('house-piano', 'House piano', 'piano', { hardness: 80, brightness: 75, length: 35, space: 15 }, 'The bright, hard 90s house piano (M1 style), short on chords.', 'sourced'),
+      s('organ-stab', 'Organ stab', 'organ', { drawbars: 70, click: 60, length: 30 }, 'A short organ chord, as in Chicago house.', 'sourced'),
+      s('house-stab', 'Short house stab', 'stab', { snap: 65, length: 30, brightness: 70 }, 'A short, bright synth chord stab.', 'derived'),
     ],
     bass: [s('short-bass', 'Short analogue bass', 'synthBass', { pluck: 60, length: 35, brightness: 50 }, 'A short, plucked analogue bass under the kick.', 'derived')],
     lead: [s('arp', 'Arpeggio', 'pluck', { snap: 60, length: 30 }, 'A short synth note for riffs and arpeggios, as in Your Love.', 'sourced')],
-    drums: [s('dry-909', 'Dry machine', 'kit', { space: 0, length: 50 }, 'A drum machine, dry, as 808, 707 and 909 were used.', 'sourced')],
+    drums: [
+      s('dry-909', 'Dry 909', 'kit', { space: 0, length: 50 }, 'A 909, dry, as Chicago used it.', 'sourced'),
+      s('808', '808', 'kit808', { space: 0 }, 'The 808 of the first house record, On and On.', 'sourced'),
+      s('707', '707', 'kit707', { space: 0 }, 'The lighter 707 of early Chicago.', 'sourced'),
+    ],
   },
   'deep-house': {
     chords: [
@@ -59,27 +64,28 @@ const GENRES: Record<string, Sounds> = {
       s('soft-pad', 'Soft pad', 'pads', { attack: 50, brightness: 40, width: 70, space: 45, air: 25 }, 'A warm, detuned pad with chorus, under or instead of the keys.', 'mine'),
       s('mellow-stab', 'Mellow stab', 'stab', { snap: 30, brightness: 45, length: 45, space: 35 }, 'A rounded chord stab, as a resampled Rhodes or synth chord.', 'sourced'),
     ],
-    bass: [ROUND_BASS, s('low-held', 'Low and held', 'synthBass', { pluck: 10, shape: 0, brightness: 20, length: 80 }, 'One low note held long, almost a sub.', 'sourced', 'a sub')],
+    bass: [ROUND_BASS, s('low-held', 'Low and held', 'sub', { click: 15, length: 70 }, 'One low note held long, a sub.', 'sourced')],
     lead: [s('rhodes-line', 'Rhodes line', 'epiano', { bark: 35, length: 50, space: 35 }, 'A sparse electric piano line.', 'mine')],
-    drums: [s('soft-kit', 'Soft kit', 'kit', { brightness: 45, length: 45, space: 15 }, 'A drum machine with softer hats.', 'sourced')],
+    drums: [s('soft-kit', 'Soft kit', 'kit', { brightness: 45, length: 45, space: 15 }, 'A drum machine with softer hats.', 'sourced'), s('dusty', 'Dusty kit', 'dusty', {}, 'Drums as if sampled from records, soft and a little lo-fi.', 'sourced')],
   },
   'garage-house': {
     chords: [
       s('keys-echo', 'Keys with echo', 'epiano', { bark: 50, length: 40, echo: 45, space: 20 }, 'An electric piano with an echo on the off-beat, as in Checkmate.', 'sourced'),
-      s('organ-stab', 'Organ-like stab', 'stab', { snap: 55, width: 20, length: 35, brightness: 60 }, 'A short, narrow stab in place of the M1 organ.', 'derived', 'an organ'),
+      s('m1-organ', 'M1 organ', 'organ', { drawbars: 65, click: 55, length: 40 }, 'The M1-style house organ, syncopated chords.', 'sourced'),
     ],
-    bass: [s('organ-bass', 'Deep square bass', 'synthBass', { shape: 70, pluck: 30, length: 60, brightness: 40 }, 'A hollow, held bass in place of the M1 organ bass.', 'mine', 'an organ bass')],
-    lead: [s('bright-keys', 'Bright keys', 'epiano', { bark: 65, brightness: 70, length: 40 }, 'Bright keys for a riff.', 'mine', 'an organ or a piano')],
-    drums: [s('gritty-kit', 'Gritty kit', 'kit', { grit: 45, warmth: 40, brightness: 55, space: 10 }, 'Sampled drums, gritty and swung, as Masters at Work had them.', 'sourced')],
+    bass: [s('organ-bass', 'Organ bass', 'organBass', {}, 'The M1 organ bass of early-90s garage, C1–C2.', 'sourced')],
+    lead: [s('organ-riff', 'Organ riff', 'organ', { drawbars: 60, click: 50 }, 'An organ riff, as on Inspiration.', 'sourced'), s('piano-riff', 'Piano riff', 'piano', { hardness: 70 }, 'A piano riff.', 'mine')],
+    drums: [s('gritty-kit', 'Gritty sampled kit', 'dusty', { grit: 35, warmth: 35, space: 10 }, 'Sampled drums, gritty and swung, as Masters at Work had them.', 'sourced')],
   },
   'soulful-house': {
     chords: [
       s('strings', 'Strings', 'pads', { air: 30, attack: 40, brightness: 55, space: 45 }, 'Held strings, swelling in.', 'sourced'),
-      s('gospel-keys', 'Gospel keys', 'epiano', { bark: 45, length: 55, space: 30 }, 'Full chords on keys, gospel-style.', 'mine', 'a piano'),
+      s('gospel-piano', 'Gospel piano', 'piano', { hardness: 50, length: 55, space: 30 }, 'Full piano chords, gospel-style.', 'mine'),
+      s('gospel-organ', 'Gospel organ', 'organ', { drawbars: 80, click: 30, space: 30 }, 'A full organ, held, gospel-style.', 'mine'),
     ],
     bass: [ROUND_BASS],
-    lead: [s('bright-keys', 'Bright keys', 'epiano', { bark: 60, brightness: 70, length: 45 }, 'A bright line, in place of a horn or sax.', 'mine', 'brass')],
-    drums: [s('dusty-kit', 'Dusty kit', 'kit', { grit: 30, brightness: 50, space: 18, warmth: 30 }, 'A 70s-style sampled kit with some grit.', 'sourced')],
+    lead: [s('horn-stab', 'Horn stab', 'brass', { blare: 60, length: 40 }, 'A short horn stab or line, as the M1 sax and horns.', 'sourced')],
+    drums: [s('dusty-kit', 'Dusty kit', 'dusty', { space: 18 }, 'A 70s-style sampled kit with some grit.', 'sourced')],
   },
   'jazzy-house': {
     chords: [
@@ -92,15 +98,15 @@ const GENRES: Record<string, Sounds> = {
   },
   'house-breaks': {
     chords: [s('dark-pad', 'Soft dark pad', 'pads', { brightness: 35, attack: 55, length: 75, space: 50, air: 20 }, 'A soft, held pad with its top filtered off, as in Glue.', 'sourced')],
-    bass: [s('long-sub', 'Long sub', 'synthBass', { pluck: 10, shape: 0, brightness: 15, length: 85, warmth: 10 }, 'Long, low notes, almost a sub, as a long 808 kick would be.', 'sourced', 'a sub')],
-    lead: [s('gated-lead', 'Held lead', 'pluck', { snap: 30, length: 65, space: 35 }, 'A held synth line.', 'sourced', 'a synth lead')],
-    drums: [s('deep-kit', 'Deep kit', 'kit', { tune: 42, length: 60, space: 12 }, 'Kicks tuned down and long, closer to an 808.', 'derived')],
+    bass: [s('long-sub', 'Long sub', 'sub', { click: 10, length: 85 }, 'Long, low notes, as a long 808 kick would be.', 'sourced')],
+    lead: [s('held-lead', 'Held lead', 'synthLead', { shape: 30, length: 65, space: 35 }, 'A held synth line.', 'sourced')],
+    drums: [s('808', '808 kit', 'kit808', { space: 10 }, 'The 808: boomy kick, snappy snare.', 'sourced'), s('deep-kit', 'Deep 909', 'kit', { tune: 42, length: 60, space: 12 }, 'A 909 tuned down and long.', 'derived')],
   },
   breakbeat: {
-    chords: [s('organ-stab', 'Short organ-like stab', 'stab', { snap: 60, width: 20, length: 30, brightness: 60 }, 'A short stab, as the organ on Amen, Brother.', 'derived', 'an organ')],
+    chords: [s('organ-stab', 'Short organ stab', 'organ', { drawbars: 60, click: 55, length: 30 }, 'A short organ stab, as the organ on Amen, Brother.', 'sourced')],
     bass: [s('short-round', 'Short round bass', 'synthBass', { pluck: 45, length: 35, brightness: 45 }, 'Short, round bass notes, like an electric bass.', 'mine')],
     lead: [s('riff', 'Riff', 'pluck', { snap: 55, length: 35 }, 'A short synth riff.', 'mine')],
-    drums: [s('dry-natural', 'Dry, natural kit', 'kit', { space: 5, brightness: 55, warmth: 25 }, 'A dry kit, as the famous breaks were played (the records themselves are sampled).', 'sourced')],
+    drums: [s('funk', 'Funk kit', 'funk', { space: 5 }, 'A dry, natural kit, as the famous breaks were played (the records themselves are sampled).', 'sourced'), s('808', '808 kit', 'kit808', { space: 5 }, 'Clean 808 drums in a broken pattern.', 'sourced')],
   },
   techno: {
     chords: [
@@ -108,20 +114,22 @@ const GENRES: Record<string, Sounds> = {
       s('dub-chord', 'Dub chord', 'stab', { snap: 40, brightness: 40, length: 35, echo: 55, space: 40 }, 'A short, filtered chord with a long echo, Basic Channel-style.', 'sourced'),
     ],
     bass: [
-      s('sub', 'Sub on one note', 'synthBass', { pluck: 15, shape: 0, brightness: 20, length: 60 }, 'A deep sub, often one note.', 'sourced', 'a sub'),
+      s('sub', 'Sub on one note', 'sub', { click: 20, length: 60 }, 'A deep sub, often one note.', 'sourced'),
       s('rolling', 'Rolling bass', 'synthBass', { pluck: 70, length: 25, warmth: 40, brightness: 50 }, 'A short, driven saw bass that rolls between the kicks.', 'sourced'),
+      s('acid', 'Acid', 'acid', { resonance: 65, accent: 55, warmth: 35 }, 'A 303 bass: saw, resonance, accents.', 'sourced'),
+      s('reese', 'Reese', 'reese', { detune: 55, movement: 35 }, 'Two detuned saws beating, dark and moving.', 'sourced'),
     ],
-    lead: [s('analogue-line', 'Analogue line', 'pluck', { snap: 40, length: 55, space: 35 }, 'A simple analogue synth line with reverb, as on No UFOs.', 'sourced', 'a synth lead')],
+    lead: [s('analogue-line', 'Analogue line', 'synthLead', { shape: 20, length: 55, space: 35 }, 'A simple analogue synth line with reverb, as on No UFOs.', 'sourced'), s('acid-line', 'Acid line', 'acid', { resonance: 70, accent: 60 }, 'A 303 line, squelchy, with accents.', 'sourced')],
     drums: [
       s('909', '909, little processing', 'kit', { space: 5 }, 'A 909 kit as it comes.', 'sourced'),
       s('driving', 'Driving kit', 'kit', { warmth: 50, tune: 45, length: 55 }, 'A harder, driven kit with a lower kick.', 'derived'),
     ],
   },
   'jazz-old': {
-    chords: [s('epiano', 'Electric piano', 'epiano', { bark: 30, space: 25 }, 'An electric piano, until there is a real one.', 'mine', 'a piano')],
+    chords: [s('piano', 'Piano', 'piano', { hardness: 40, space: 25 }, 'A soft piano.', 'mine'), s('epiano', 'Electric piano', 'epiano', { bark: 30, space: 25 }, 'An electric piano.', 'mine')],
     bass: [s('round', 'Round bass', 'synthBass', { pluck: 30, brightness: 35 }, 'A round bass, until there is an upright.', 'mine', 'an upright bass')],
     lead: [s('epiano', 'Electric piano', 'epiano', { bark: 40 }, 'An electric piano line.', 'mine')],
-    drums: [s('soft', 'Soft kit', 'kit', { brightness: 45, length: 40, space: 15 }, 'A soft kit, until there are brushes.', 'mine', 'brushes')],
+    drums: [s('soft', 'Soft kit', 'funk', { brightness: 45, length: 40, space: 15 }, 'A soft, natural kit, until there are brushes.', 'mine', 'brushes')],
   },
 };
 GENRES['jazz-modern'] = GENRES['jazz-old']!;

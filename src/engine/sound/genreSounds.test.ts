@@ -27,8 +27,8 @@ describe('each genre’s own sounds (D67)', () => {
 
   it('a new lane starts with the genre’s first sound, settings and all', () => {
     const lane = createLane({ ...createSong(), lensId: 'garage-house' }, 'drums');
-    expect(lane.sound).toBe('kit');
-    expect(lane.soundSettings).toMatchObject({ grit: 45 });
+    expect(lane.sound).toBe('dusty');
+    expect(lane.soundSettings).toMatchObject({ grit: 35 });
     expect(isSound(genreSounds('garage-house', 'drums')[0]!, lane.sound, lane.soundSettings)).toBe(true);
   });
 
