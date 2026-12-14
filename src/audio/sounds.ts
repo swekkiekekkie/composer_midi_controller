@@ -217,74 +217,141 @@ export function noise(ctx: BaseAudioContext): AudioBufferSourceNode {
   return source;
 }
 
-/** A decaying burst of filtered noise. */
-function noiseHit(ctx: BaseAudioContext, dest: AudioNode, time: number, level: number, decay: number, filterType: BiquadFilterType, freq: number, q = 1): AudioScheduledSourceNode {
-  const src = noise(ctx);
-  const filter = ctx.createBiquadFilter();
-  filter.type = filterType;
-  filter.frequency.value = freq;
-  filter.Q.value = q;
-  const env = ctx.createGain();
-  env.gain.setValueAtTime(level, time);
-  env.gain.exponentialRampToValueAtTime(0.0001, time + decay);
-  src.connect(filter).connect(env).connect(dest);
-  src.start(time);
-  src.stop(time + decay + 0.02);
-  return src;
-}
+/**
+ * Drum hits as layers (D68): each row of a kit is a few layers, each a decaying sound, so kits are
+ * plain data and share one way of being built. Levels are at full velocity; a hit scales them.
+ */
+export type DrumLayer =
+  /** An oscillator whose pitch falls from `from` to `to` within `drop` seconds (default 60% of decay). */
+  | { kind: 'tone'; from: number; to?: number; drop?: number; decay: number; level: number; wave?: OscillatorType; filter?: { type: BiquadFilterType; freq: number; q?: number }; at?: number }
+  /** Filtered white noise. `attack` fades it in, for shakers. */
+  | { kind: 'noise'; filter: BiquadFilterType; freq: number; q?: number; decay: number; level: number; attack?: number; at?: number }
+  /**
+   * Six square waves at the 808's cymbal ratios (times `scale`), band-passed at `freq` and with the
+   * lows cut: a metallic hat, ride or cymbal.
+   */
+  | { kind: 'metal'; freq: number; q?: number; scale?: number; decay: number; level: number; at?: number }
+  /**
+   * Its layers mixed and then driven (tanh), crushed and darkened: one distorted sound. The layers
+   * play at full level so the drive is the same at any velocity; `level` is what comes out.
+   */
+  | { kind: 'drive'; amount: number; level: number; crush?: number; lowpass?: number; layers: DrumLayer[] };
 
-/** A pitched sine with a falling pitch, for kick and the body of the snare. */
-function sineHit(ctx: BaseAudioContext, dest: AudioNode, time: number, level: number, from: number, to: number, decay: number): AudioScheduledSourceNode {
-  const osc = ctx.createOscillator();
-  osc.frequency.setValueAtTime(from, time);
-  osc.frequency.exponentialRampToValueAtTime(to, time + decay * 0.6);
-  const env = ctx.createGain();
-  env.gain.setValueAtTime(level, time);
-  env.gain.exponentialRampToValueAtTime(0.0001, time + decay);
-  osc.connect(env).connect(dest);
-  osc.start(time);
-  osc.stop(time + decay + 0.02);
-  return osc;
-}
+/** The 808's six cymbal oscillators, in Hz. */
+const METAL = [205.3, 304.4, 369.6, 522.7, 540, 800];
 
-/** Build one drum hit in `ctx`, into `dest`. */
-export function buildDrum(ctx: BaseAudioContext, dest: AudioNode, pitch: number, time: number, velocity: number): Voice {
-  const v = velocity / 127;
-  const sources: AudioScheduledSourceNode[] = [];
-  const sineHit_ = (t: number, level: number, from: number, to: number, decay: number) => sineHit(ctx, dest, t, level, from, to, decay);
-  const noiseHit_ = (t: number, level: number, decay: number, type: BiquadFilterType, freq: number, q = 1) => noiseHit(ctx, dest, t, level, decay, type, freq, q);
-  switch (pitch) {
-    case 36: // kick
-      sources.push(sineHit_(time, 1.0 * v, 160, 45, 0.45));
-      break;
-    case 37: // rim
-      sources.push(noiseHit_(time, 0.5 * v, 0.04, 'bandpass', 1800, 6));
-      break;
-    case 38: // snare
-      sources.push(sineHit_(time, 0.4 * v, 220, 160, 0.12), noiseHit_(time, 0.5 * v, 0.2, 'highpass', 1500));
-      break;
-    case 39: // clap: three quick bursts and a tail
-      for (const offset of [0, 0.012, 0.024]) sources.push(noiseHit_(time + offset, 0.4 * v, 0.03, 'bandpass', 1200, 2));
-      sources.push(noiseHit_(time + 0.03, 0.35 * v, 0.18, 'bandpass', 1100, 1.5));
-      break;
-    case 42: // closed hat
-      sources.push(noiseHit_(time, 0.25 * v, 0.05, 'highpass', 7500));
-      break;
-    case 46: // open hat
-      sources.push(noiseHit_(time, 0.22 * v, 0.35, 'highpass', 7000));
-      break;
-    case 51: // ride
-      sources.push(noiseHit_(time, 0.12 * v, 0.6, 'bandpass', 6000, 0.8));
-      break;
-    case 54: // tambourine: a short hit and the jingles after it
-      sources.push(noiseHit_(time, 0.16 * v, 0.03, 'bandpass', 5000, 3), noiseHit_(time + 0.01, 0.14 * v, 0.14, 'bandpass', 9000, 5));
-      break;
-    case 82: // shaker
-      sources.push(noiseHit_(time, 0.2 * v, 0.07, 'bandpass', 5500, 1.5));
-      break;
-    default:
-      sources.push(noiseHit_(time, 0.2 * v, 0.1, 'bandpass', 3000, 2));
+/** A soft-clipping curve: 0 is almost clean, 1 is a near square. Peaks stay at ±1. */
+export function driveCurve(amount: number): Float32Array<ArrayBuffer> {
+  const k = 1 + amount * 24;
+  const curve = new Float32Array(2048);
+  for (let i = 0; i < curve.length; i++) {
+    const x = (i / (curve.length - 1)) * 2 - 1;
+    curve[i] = Math.tanh(k * x) / Math.tanh(k);
   }
+  return curve;
+}
+
+function decayingGain(ctx: BaseAudioContext, time: number, level: number, decay: number, attack = 0): GainNode {
+  const env = ctx.createGain();
+  if (attack > 0) {
+    env.gain.setValueAtTime(0, time);
+    env.gain.linearRampToValueAtTime(level, time + attack);
+  } else {
+    env.gain.setValueAtTime(level, time);
+  }
+  env.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(decay, attack + 0.005));
+  return env;
+}
+
+function playLayer(ctx: BaseAudioContext, dest: AudioNode, layer: DrumLayer, time: number, v: number, sources: AudioScheduledSourceNode[]): void {
+  switch (layer.kind) {
+    case 'tone': {
+      const t = time + (layer.at ?? 0);
+      const osc = ctx.createOscillator();
+      osc.type = layer.wave ?? 'sine';
+      osc.frequency.setValueAtTime(layer.from, t);
+      const to = layer.to ?? layer.from;
+      if (to !== layer.from) osc.frequency.exponentialRampToValueAtTime(to, t + (layer.drop ?? layer.decay * 0.6));
+      const env = decayingGain(ctx, t, layer.level * v, layer.decay);
+      if (layer.filter) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = layer.filter.type;
+        filter.frequency.value = layer.filter.freq;
+        filter.Q.value = layer.filter.q ?? 1;
+        osc.connect(filter).connect(env);
+      } else {
+        osc.connect(env);
+      }
+      env.connect(dest);
+      osc.start(t);
+      osc.stop(t + layer.decay + 0.02);
+      sources.push(osc);
+      return;
+    }
+    case 'noise': {
+      const t = time + (layer.at ?? 0);
+      const src = noise(ctx);
+      src.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = layer.filter;
+      filter.frequency.value = layer.freq;
+      filter.Q.value = layer.q ?? 1;
+      const env = decayingGain(ctx, t, layer.level * v, layer.decay, layer.attack);
+      src.connect(filter).connect(env).connect(dest);
+      src.start(t, Math.random() * 0.5);
+      src.stop(t + layer.decay + 0.02);
+      sources.push(src);
+      return;
+    }
+    case 'metal': {
+      const t = time + (layer.at ?? 0);
+      const band = ctx.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.value = layer.freq;
+      band.Q.value = layer.q ?? 1;
+      const cut = ctx.createBiquadFilter();
+      cut.type = 'highpass';
+      cut.frequency.value = layer.freq * 0.7;
+      const env = decayingGain(ctx, t, layer.level * v, layer.decay);
+      band.connect(cut).connect(env).connect(dest);
+      for (const f of METAL) {
+        const osc = ctx.createOscillator();
+        osc.type = 'square';
+        osc.frequency.value = f * (layer.scale ?? 1);
+        osc.connect(band);
+        osc.start(t);
+        osc.stop(t + layer.decay + 0.02);
+        sources.push(osc);
+      }
+      return;
+    }
+    case 'drive': {
+      const out = ctx.createGain();
+      out.gain.value = layer.level * v;
+      let into: AudioNode = out;
+      if (layer.lowpass) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = layer.lowpass;
+        filter.connect(into);
+        into = filter;
+      }
+      if (layer.crush) into = gritInto(ctx, into, layer.crush);
+      const shaper = ctx.createWaveShaper();
+      shaper.curve = driveCurve(layer.amount);
+      shaper.oversample = '2x';
+      shaper.connect(into);
+      out.connect(dest);
+      for (const inner of layer.layers) playLayer(ctx, shaper, inner, time, 1, sources);
+      return;
+    }
+  }
+}
+
+/** Play one hit, its layers into `dest` at `time`, scaled by `velocity` (1–127). */
+export function playLayers(ctx: BaseAudioContext, dest: AudioNode, layers: DrumLayer[], time: number, velocity: number): Voice {
+  const sources: AudioScheduledSourceNode[] = [];
+  for (const layer of layers) playLayer(ctx, dest, layer, time, velocity / 127, sources);
   return {
     stop: (when) => {
       for (const s of sources) {
@@ -296,4 +363,69 @@ export function buildDrum(ctx: BaseAudioContext, dest: AudioNode, pitch: number,
       }
     },
   };
+}
+
+/** Layer shorthands, for kits. */
+export const tone = (from: number, to: number, decay: number, level: number, more: Partial<Extract<DrumLayer, { kind: 'tone' }>> = {}): DrumLayer => ({ kind: 'tone', from, to, decay, level, ...more });
+export const hiss = (filter: BiquadFilterType, freq: number, decay: number, level: number, more: Partial<Extract<DrumLayer, { kind: 'noise' }>> = {}): DrumLayer => ({ kind: 'noise', filter, freq, decay, level, ...more });
+export const metal = (freq: number, decay: number, level: number, more: Partial<Extract<DrumLayer, { kind: 'metal' }>> = {}): DrumLayer => ({ kind: 'metal', freq, decay, level, ...more });
+export const drive = (amount: number, level: number, layers: DrumLayer[], more: { crush?: number; lowpass?: number } = {}): DrumLayer => ({ kind: 'drive', amount, level, layers, ...more });
+
+/** A hand clap: quick bursts of band-passed noise, then a tail. */
+export function clap(freq: number, level: number, tail: number, more: { q?: number; spacing?: number; bursts?: number; tailLevel?: number } = {}): DrumLayer[] {
+  const { q = 2, spacing = 0.012, bursts = 3, tailLevel = level * 0.875 } = more;
+  const layers: DrumLayer[] = [];
+  for (let i = 0; i < bursts; i++) layers.push(hiss('bandpass', freq, 0.03, level, { q, at: i * spacing }));
+  layers.push(hiss('bandpass', freq * 0.92, tail, tailLevel, { q: q * 0.75, at: bursts * spacing }));
+  return layers;
+}
+
+/** A tom, conga or bongo: a skin whose pitch bends down into `freq`, with a little stick or slap. */
+export function skin(freq: number, bend: number, decay: number, level: number, slap: number, slapFreq = 2000): DrumLayer[] {
+  return [tone(freq * bend, freq, decay, level, { drop: Math.min(0.12, decay * 0.3) }), hiss('bandpass', slapFreq, 0.02, slap, { q: 1.5 })];
+}
+
+/** A cowbell: two square waves, band-passed. */
+export function cowbell(low: number, high: number, decay: number, level: number, band = 1000): DrumLayer[] {
+  const filter = { type: 'bandpass' as BiquadFilterType, freq: band, q: 1.2 };
+  return [
+    tone(low, low, decay, level, { wave: 'square', filter }),
+    tone(high, high, decay, level, { wave: 'square', filter }),
+    tone(high, high, 0.04, level, { wave: 'square', filter }),
+  ];
+}
+
+/** A kit: the layers of each row, by pitch (engine/lenses/drums.ts DRUM_ROWS). */
+export type DrumKit = Record<number, DrumLayer[]>;
+
+/** The 909-style kit, the first one. */
+export const KIT_909: DrumKit = {
+  36: [tone(160, 45, 0.45, 1.0)], // kick
+  37: [hiss('bandpass', 1800, 0.04, 0.5, { q: 6 })], // rim
+  38: [tone(220, 160, 0.12, 0.4), hiss('highpass', 1500, 0.2, 0.5)], // snare
+  39: clap(1200, 0.4, 0.18, { q: 2, tailLevel: 0.35 }), // clap: three quick bursts and a tail
+  42: [hiss('highpass', 7500, 0.05, 0.25)], // closed hat
+  46: [hiss('highpass', 7000, 0.35, 0.22)], // open hat
+  51: [hiss('bandpass', 6000, 0.6, 0.12, { q: 0.8 })], // ride
+  54: [hiss('bandpass', 5000, 0.03, 0.16, { q: 3 }), hiss('bandpass', 9000, 0.14, 0.14, { q: 5, at: 0.01 })], // tambourine
+  82: [hiss('bandpass', 5500, 0.07, 0.2, { q: 1.5 })], // shaker
+  45: [...skin(95, 1.5, 0.4, 0.75, 0.08), hiss('lowpass', 3000, 0.015, 0.12)], // low tom
+  47: [...skin(125, 1.5, 0.34, 0.72, 0.08), hiss('lowpass', 3000, 0.015, 0.12)], // mid tom
+  50: [...skin(165, 1.5, 0.28, 0.7, 0.08), hiss('lowpass', 3500, 0.015, 0.12)], // high tom
+  64: skin(200, 1.15, 0.22, 0.6, 0.12, 2200), // low conga
+  63: skin(290, 1.15, 0.18, 0.55, 0.12, 2500), // high conga
+  61: skin(380, 1.1, 0.12, 0.5, 0.12, 3500), // low bongo
+  60: skin(480, 1.1, 0.1, 0.48, 0.12, 4000), // high bongo
+  56: cowbell(540, 800, 0.3, 0.16, 1100), // cowbell
+  49: [hiss('highpass', 5000, 1.15, 0.2), hiss('bandpass', 8000, 0.7, 0.1, { q: 0.8 })], // crash
+};
+
+/** Build one hit of a kit; a pitch it doesn't have is a short noise burst. */
+export function buildKitHit(ctx: BaseAudioContext, dest: AudioNode, kit: DrumKit, pitch: number, time: number, velocity: number): Voice {
+  return playLayers(ctx, dest, kit[pitch] ?? [hiss('bandpass', 3000, 0.1, 0.2, { q: 2 })], time, velocity);
+}
+
+/** Build one drum hit of the 909-style kit in `ctx`, into `dest`. */
+export function buildDrum(ctx: BaseAudioContext, dest: AudioNode, pitch: number, time: number, velocity: number): Voice {
+  return buildKitHit(ctx, dest, KIT_909, pitch, time, velocity);
 }
