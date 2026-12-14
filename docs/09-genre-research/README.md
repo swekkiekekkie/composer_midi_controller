@@ -33,9 +33,9 @@ the app can suggest from. Not checked by a second agent yet, and nothing checked
 browser can play richer sounds is in [11](../11-browser-sound-research.md). What you wanted most from it (D63) is what the typical
 instruments sound like; the OP-XY engine suggestions stay but won't drive anything, and chopping breaks is out of scope.
 
-## Roadmap: genres to come (D66, proposal)
+## Roadmap: genres to come (D66)
 
-You like hardgroove and drum and bass a lot (D66), so two surveys looked at what each needs. Mine, from them, for you to decide:
+You like hardgroove and drum and bass a lot (D66), so two surveys looked at what each needs. Mine, from them; the order doesn't matter to you for now, so it stands:
 
 | Order | Lens | Built from | What the app needs first | Effort |
 |---|---|---|---|---|

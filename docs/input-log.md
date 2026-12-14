@@ -802,3 +802,9 @@ ok i have read everything in full. It sounds very good. I think this is a reason
 
 Also maybe before all of this, we could do some further planning ahead to see what genres we additionally want to support in the future? I also very much like hardgroove, drum and bass and related genres
 this can be delegated to subagents
+
+## Turn 37: trying M7 batch 1, Ideas later
+
+**Commit:** (added in a follow-up commit)
+
+Ok great! I dont really care about the order of genres, as I will not be concerned with it at the present moment. I was busy typing up my ideas about how to handle the "Ideas section not accessible/findable enough"-situation, but instead let me now focus on this, and try what you have built, and the Ideas stuff will come later.

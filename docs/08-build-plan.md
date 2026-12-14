@@ -400,7 +400,7 @@ Brightness low. Listen for clicks or gaps when the sound changes, and for the fi
 the recordings are made).
 
 **Genres to come (D66):** two surveys, of [hardgroove](09-genre-research/survey-hardgroove.md) and [drum and bass](09-genre-research/survey-drum-and-bass.md),
-and a [proposed order](09-genre-research/README.md#roadmap-genres-to-come-d66-proposal): techno with hardgroove first, then drum and bass, then jungle in breakbeat.
+and a [proposed order](09-genre-research/README.md#roadmap-genres-to-come-d66): techno with hardgroove first, then drum and bass, then jungle in breakbeat.
 
 **Sounds are designed (D64):** [P10](03-design-problems.md#p10-sounds-a-few-instruments-you-shape-d62d64) and Flow 15, as milestone M7, built in
 batches you can hear as they land:
@@ -410,7 +410,7 @@ batches you can hear as they land:
 2. The chord families. 3. The bass families, acid live. 4. The drum kit and its characters. 5. The leads. 6. Each lens's starting sounds, from the
    research, after its check.
 
-**Next, to discuss:** how to make Ideas easier to find (D63). Also: M6 has done the OP-XY part and exporting; the rest of Core is too much for one milestone, so it's to be split.
+**Next, to discuss:** how to make Ideas easier to find (D63), after your try-out of M7 batch 1. Also: M6 has done the OP-XY part and exporting; the rest of Core is too much for one milestone, so it's to be split.
 Playing in from a keyboard moved to Later (D57). Also publishing on GitHub Pages, your list of complaints (D48), and more browser sounds.
 
 **M5, moves, is approved (D50): you like it a lot.** Your list of complaints is still to come (D48). You can:
