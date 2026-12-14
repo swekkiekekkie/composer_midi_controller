@@ -653,7 +653,7 @@ It seems to work fine on initial testing. Deal with the known wrinkle please
 
 ## Turn 23: mapping the drums to the OP-XY's kit (design)
 
-**Commit:** (added in a follow-up commit)
+**Commit:** `edff3cc`
 
 Then next up I want to think about the drums, because these have a major issue when played on the OP-XY: the mapping between the drum instruments (kick, snare, ...) and those on the OP-XY is completely off, and worse, this is not something that we can universally solve. The OP-XY drumkits have a default layout, which mostly fixes the problem, but this cannot be relied on. instead i imagine the following workflow:
 
