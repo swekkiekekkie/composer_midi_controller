@@ -1,13 +1,19 @@
 /**
- * Web MIDI output to the OP-XY (FR-S2).
+ * Web MIDI to and from the OP-XY (FR-S2, FR-S6, FR-S7).
  *
  * Access is only requested when you ask for it (D21), because Firefox shows a permission
  * prompt. The chosen output is remembered for the session. When an output is chosen, lanes
  * play through MIDI instead of the browser sounds, so nothing is doubled (F11).
+ *
+ * Sync (D50): while an output is chosen and sync is on, the app sends MIDI clock, so the device
+ * plays at the app's tempo, and Start and Stop with play and stop. Start and Stop that come back
+ * from the device with the same name start and stop the app. Sync is on unless you switch it off,
+ * and the choice is remembered in the browser.
  */
 
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
+import { transportOf, type TransportMessage } from '../engine/playback/clock';
 
 export type MidiStatus = 'not-requested' | 'requesting' | 'unsupported' | 'denied' | 'ready';
 
@@ -21,12 +27,28 @@ interface MidiState {
   outputs: MidiOutputInfo[];
   /** Null means play through the browser sounds. */
   selectedOutputId: string | null;
+  /** Send clock, Start and Stop, and follow Start and Stop from the device. */
+  sync: boolean;
+  /** Whether the device we listen to for Start and Stop was found. */
+  listening: boolean;
+}
+
+const SYNC_KEY = 'composer.midiSync';
+
+function storedSync(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(SYNC_KEY) !== 'off';
+  } catch {
+    return true;
+  }
 }
 
 export const midiStore = createStore<MidiState>()(() => ({
   status: 'not-requested',
   outputs: [],
   selectedOutputId: null,
+  sync: storedSync(),
+  listening: false,
 }));
 
 export function useMidi<T>(selector: (state: MidiState) => T): T {
@@ -44,6 +66,37 @@ function refreshOutputs(): void {
     // If the chosen device was unplugged, fall back to the browser sounds.
     selectedOutputId: outputs.some((o) => o.id === selectedOutputId) ? selectedOutputId : null,
   });
+  listenToDevice();
+}
+
+type TransportListener = (message: TransportMessage) => void;
+let transportListener: TransportListener | null = null;
+
+/** Who hears Start and Stop from the device (the transport). One listener is enough. */
+export function onDeviceTransport(listener: TransportListener | null): void {
+  transportListener = listener;
+}
+
+/**
+ * Listen to the input with the same name as the chosen output, the device's other half. Only
+ * Start, Continue and Stop are read, and only while sync is on.
+ */
+function listenToDevice(): void {
+  if (!access) return;
+  const out = selectedOutput();
+  let found = false;
+  for (const input of access.inputs.values()) {
+    const ours = out !== null && input.name === out.name;
+    found ||= ours;
+    input.onmidimessage = ours
+      ? (e: MIDIMessageEvent) => {
+          if (!midiStore.getState().sync || !e.data) return;
+          const message = transportOf(e.data);
+          if (message) transportListener?.(message);
+        }
+      : null;
+  }
+  if (midiStore.getState().listening !== found) midiStore.setState({ listening: found });
 }
 
 export async function requestMidi(): Promise<void> {
@@ -59,7 +112,7 @@ export async function requestMidi(): Promise<void> {
     refreshOutputs();
     // Pick the OP-XY automatically if it's there and nothing is chosen yet.
     const opxy = midiStore.getState().outputs.find((o) => /op-?xy/i.test(o.name));
-    if (opxy && !midiStore.getState().selectedOutputId) midiStore.setState({ selectedOutputId: opxy.id });
+    if (opxy && !midiStore.getState().selectedOutputId) selectOutput(opxy.id);
   } catch {
     midiStore.setState({ status: 'denied' });
   }
@@ -67,6 +120,29 @@ export async function requestMidi(): Promise<void> {
 
 export function selectOutput(id: string | null): void {
   midiStore.setState({ selectedOutputId: id });
+  listenToDevice();
+}
+
+export function setSync(on: boolean): void {
+  midiStore.setState({ sync: on });
+  try {
+    globalThis.localStorage?.setItem(SYNC_KEY, on ? 'on' : 'off');
+  } catch {
+    // Not remembered, but it still works for this session.
+  }
+}
+
+/** Whether clock, Start and Stop go out now. */
+export function isSyncActive(): boolean {
+  return midiStore.getState().sync && selectedOutput() !== null;
+}
+
+/** A one-byte real-time message (clock, Start, Stop), at a time in the performance.now() clock or now. */
+export function sendRealtime(byte: number, atMs?: number): void {
+  const out = selectedOutput();
+  if (!out) return;
+  if (atMs === undefined) out.send([byte]);
+  else out.send([byte], atMs);
 }
 
 function selectedOutput(): MIDIOutput | null {

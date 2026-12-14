@@ -1,12 +1,21 @@
 /**
- * Play, stop and the loop clock (FR-S1).
+ * Play, stop and the loop clock (FR-S1), and MIDI sync (FR-S6, FR-S7, D50).
  *
- * A short timer runs every 25 ms and schedules everything due in the next 120 ms, using the
- * Web Audio clock for browser sounds and timestamps for MIDI. It reads the song from the
- * store on every run, so edits and previewed ideas are heard within a fraction of a second
- * while it keeps playing (J1). Nothing starts it but Play: choosing an idea while it's stopped
- * stays silent (D42). Another pattern or scene comes in at the end of the loop (switching.ts). A tempo change re-anchors the clock at the current position, so the loop
- * doesn't jump.
+ * A short timer runs every 25 ms and schedules everything due in the next 120 ms: timestamps for
+ * MIDI, and the Web Audio clock for browser sounds. It reads the song from the store on every run,
+ * so edits and previewed ideas are heard within a fraction of a second while it keeps playing (J1).
+ * Nothing starts it but Play, or Start from the device: choosing an idea while it's stopped stays
+ * silent (D42). Another pattern or scene comes in at the end of the loop (switching.ts). A tempo
+ * change re-anchors the clock at the current position, so the loop doesn't jump.
+ *
+ * Time runs on performance.now(), the clock Web MIDI timestamps use, so MIDI notes and clock pulses
+ * are exact, and a Start from the device works even before the browser has allowed audio. Browser
+ * sounds are scheduled on the audio clock through a smoothed offset between the two.
+ *
+ * With sync on, MIDI clock goes out all the time, also while stopped, so the device shows the
+ * app's tempo before you press play. Play sends Start just before a pulse and the loop begins on
+ * that pulse, on the grid of pulses already sent. Stop sends Stop. Start and Stop from the device
+ * start and stop the app without being sent back.
  */
 
 import { createStore } from 'zustand/vanilla';
@@ -14,10 +23,11 @@ import { useStore } from 'zustand';
 import { TICKS_PER_QUARTER } from '../engine/model/time';
 import type { Id, Song } from '../engine/model/types';
 import { eventsInWindow } from '../engine/playback/events';
+import { pulseMs, pulsesInWindow, nextOnGrid, CLOCK, START, STOP, type TransportMessage } from '../engine/playback/clock';
 import { partsOf, startSounding, waitingLanes, type Sounding } from '../engine/playback/switching';
 import { getAppStore, heardSong } from '../state/store';
 import { audioContext } from './context';
-import { allNotesOff, isMidiActive, sendNote } from './midi';
+import { allNotesOff, isMidiActive, isSyncActive, onDeviceTransport, sendNote, sendRealtime } from './midi';
 import { playSound, type Voice } from './sounds';
 
 const INTERVAL_MS = 25;
@@ -38,7 +48,7 @@ export function useTransport<T>(selector: (s: TransportState) => T): T {
 }
 
 let timer: ReturnType<typeof setInterval> | null = null;
-let anchorTime = 0; // audio clock time at anchorTick
+let anchorTime = 0; // seconds on the performance clock at anchorTick
 let anchorTick = 0;
 let tempo = 120;
 let scheduledUntil = 0; // absolute tick
@@ -49,6 +59,63 @@ const voices = new Set<Voice>();
 
 const secondsPerTick = (bpm: number) => 60 / (bpm * TICKS_PER_QUARTER);
 
+/** Seconds on the performance clock, the one Web MIDI timestamps use. */
+const now = () => performance.now() / 1000;
+
+/** Performance clock minus audio clock, in seconds, smoothed so browser sounds don't jitter. */
+let audioOffset: number | null = null;
+
+function measureAudioOffset(ctx: AudioContext): void {
+  const stamp = ctx.getOutputTimestamp?.();
+  const measured =
+    stamp?.performanceTime !== undefined && stamp.contextTime !== undefined && stamp.performanceTime > 0
+      ? stamp.performanceTime / 1000 - stamp.contextTime
+      : now() - ctx.currentTime;
+  audioOffset = audioOffset === null || Math.abs(measured - audioOffset) > 0.05 ? measured : audioOffset + (measured - audioOffset) * 0.05;
+}
+
+// ---- MIDI clock -------------------------------------------------------------------------
+
+const IDLE_LOOKAHEAD_MS = 30;
+/** The last pulse handed to the MIDI output, in performance ms. Null when no clock is going out. */
+let lastPulseMs: number | null = null;
+/** When we last sent Start or Stop, so the device echoing it back isn't taken as a request. */
+let sentTransportMs = -Infinity;
+
+/** While stopped: keep the pulses going at the song's tempo. */
+function idleClock(): void {
+  if (timer) return;
+  if (!isSyncActive()) {
+    lastPulseMs = null;
+    return;
+  }
+  let bpm: number;
+  try {
+    bpm = getAppStore().getState().song.tempo;
+  } catch {
+    return; // the app isn't up yet
+  }
+  const interval = pulseMs(bpm);
+  const nowMs = performance.now();
+  let next = lastPulseMs === null || lastPulseMs < nowMs - interval * 4 ? nowMs + 5 : lastPulseMs + interval;
+  while (next < nowMs + IDLE_LOOKAHEAD_MS) {
+    sendRealtime(CLOCK, next);
+    lastPulseMs = next;
+    next += interval;
+  }
+}
+
+setInterval(idleClock, INTERVAL_MS);
+
+/** Start and Stop from the device. */
+function fromDevice(message: TransportMessage): void {
+  if (performance.now() - sentTransportMs < 300) return; // our own, coming back
+  if (message === 'start' && !timer) play({ fromDevice: true });
+  if (message === 'stop' && timer) stop({ fromDevice: true });
+}
+
+onDeviceTransport(fromDevice);
+
 function tickAt(time: number): number {
   return anchorTick + (time - anchorTime) / secondsPerTick(tempo);
 }
@@ -58,18 +125,26 @@ function timeAt(tick: number): number {
 }
 
 function run(): void {
-  const ctx = audioContext();
   const song = heardSong(getAppStore().getState()); // with the previewed idea, if any
+  const t = now();
 
   if (song.tempo !== tempo) {
     // Keep the current position and continue at the new speed.
-    anchorTick = tickAt(ctx.currentTime);
-    anchorTime = ctx.currentTime;
+    anchorTick = tickAt(t);
+    anchorTime = t;
     tempo = song.tempo;
   }
 
-  const until = tickAt(ctx.currentTime + LOOKAHEAD_S);
+  const until = tickAt(t + LOOKAHEAD_S);
   if (until <= scheduledUntil) return;
+  if (isSyncActive()) {
+    for (const tick of pulsesInWindow(scheduledUntil, until)) {
+      const ms = timeAt(tick) * 1000;
+      if (lastPulseMs !== null && ms <= lastPulseMs + 0.5) continue; // already sent while stopped
+      sendRealtime(CLOCK, Math.max(ms, performance.now()));
+      lastPulseMs = ms;
+    }
+  } else lastPulseMs = null;
   const { parts, sounding: next } = partsOf(song, sounding ?? startSounding(song), scheduledUntil, until);
   sounding = next;
   scheduledUntil = until;
@@ -79,18 +154,19 @@ function run(): void {
   if (events.length === 0) return;
 
   const midi = isMidiActive();
-  // Offset from the audio clock to the performance clock, for MIDI timestamps.
-  const perfOffsetMs = performance.now() - ctx.currentTime * 1000;
+  const ctx = midi ? null : audioContext();
+  if (ctx) measureAudioOffset(ctx);
   const lanes = new Map(song.lanes.map((l) => [l.id, l]));
 
   for (const event of events) {
     const lane = lanes.get(event.laneId);
     if (!lane) continue;
-    const start = Math.max(ctx.currentTime, timeAt(event.tick));
     const duration = event.duration * secondsPerTick(tempo);
-    if (midi) {
-      sendNote(lane.channel, event.pitch, event.velocity, start * 1000 + perfOffsetMs, (start + duration) * 1000 + perfOffsetMs - 1);
+    if (!ctx) {
+      const start = Math.max(now(), timeAt(event.tick));
+      sendNote(lane.channel, event.pitch, event.velocity, start * 1000, (start + duration) * 1000 - 1);
     } else {
+      const start = Math.max(ctx.currentTime, timeAt(event.tick) - (audioOffset ?? 0));
       const voice = playSound(lane.sound, event.pitch, start, duration, event.velocity);
       voices.add(voice);
       setTimeout(() => voices.delete(voice), (start - ctx.currentTime + duration + 2) * 1000);
@@ -106,12 +182,33 @@ function tellWaiting(song: Song): void {
   if (before.leaving !== leaving || before.waiting.join() !== waiting.join()) transportStore.setState({ waiting, leaving });
 }
 
-export function play(): void {
+/**
+ * Play from the top. With sync on, the loop begins on a pulse of the clock already going out, and
+ * Start goes out just before it, unless the device sent Start itself: then the device begins on
+ * the next pulse it gets, so that's where the loop begins too.
+ */
+export function play(options: { fromDevice?: boolean } = {}): void {
   if (timer) return;
-  const ctx = audioContext();
+  if (!isMidiActive()) measureAudioOffset(audioContext()); // created here, by your click
   tempo = getAppStore().getState().song.tempo;
   anchorTick = 0;
-  anchorTime = ctx.currentTime + 0.05; // a tiny lead-in so the first beat isn't late
+  const nowMs = performance.now();
+  let startMs = nowMs + (options.fromDevice ? 5 : 50); // a tiny lead-in so the first beat isn't late
+  if (isSyncActive()) {
+    const interval = pulseMs(tempo);
+    if (lastPulseMs !== null && options.fromDevice && lastPulseMs > nowMs) {
+      // Pulses already on their way: the device counts its first step on the first of those.
+      // Those pulses stay as they are, on the same grid; run() sends only the ones after them.
+      startMs = lastPulseMs - Math.floor((lastPulseMs - nowMs) / interval) * interval;
+    } else if (lastPulseMs !== null) {
+      startMs = nextOnGrid(lastPulseMs, interval, startMs);
+    }
+    if (!options.fromDevice) {
+      sendRealtime(START, startMs - 1);
+      sentTransportMs = nowMs;
+    }
+  }
+  anchorTime = startMs / 1000;
   scheduledUntil = 0;
   sounding = startSounding(heardSong(getAppStore().getState()));
   origins = [{ since: 0, origin: 0 }];
@@ -120,14 +217,21 @@ export function play(): void {
   transportStore.setState({ playing: true });
 }
 
-export function stop(): void {
+export function stop(options: { fromDevice?: boolean } = {}): void {
   if (!timer) return;
   clearInterval(timer);
   timer = null;
-  const now = audioContext().currentTime;
-  for (const voice of voices) voice.stop(now);
+  if (voices.size > 0) {
+    const at = audioContext().currentTime;
+    for (const voice of voices) voice.stop(at);
+  }
   voices.clear();
-  allNotesOff(getAppStore().getState().song.lanes.map((l) => l.channel));
+  allNotesOff(getAppStore().getState().song.lanes.map((l) => l.channel)); // also drops pulses not yet sent
+  lastPulseMs = null;
+  if (isSyncActive() && !options.fromDevice) {
+    sendRealtime(STOP);
+    sentTransportMs = performance.now();
+  }
   sounding = null;
   transportStore.setState({ playing: false, waiting: [], leaving: null });
 }
@@ -143,6 +247,6 @@ export function togglePlay(): void {
  */
 export function playPosition(): number | null {
   if (!timer) return null;
-  const tick = Math.max(0, tickAt(audioContext().currentTime));
+  const tick = Math.max(0, tickAt(now()));
   return tick - (origins.filter((o) => o.since <= tick).at(-1)?.origin ?? 0);
 }

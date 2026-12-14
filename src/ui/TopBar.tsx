@@ -7,7 +7,7 @@
  * and the bar has room for the to-do counter and print button that come later.
  */
 
-import { requestMidi, selectOutput, useMidi } from '../audio/midi';
+import { requestMidi, selectOutput, setSync, useMidi } from '../audio/midi';
 import { togglePlay, useTransport } from '../audio/transport';
 import { LENSES } from '../engine/lenses/lenses';
 import { parseNoteName } from '../engine/theory/pitch';
@@ -38,9 +38,15 @@ function OutputField() {
     status === 'denied' ? 'MIDI access was refused' : status === 'unsupported' ? 'No Web MIDI in this browser' : undefined;
 
   return (
-    <Field label="Output">
+    <div className="field">
+      <span className="field-label output-label">
+        Output
+        <SyncSwitch />
+      </span>
+      <span className="field-control">
       <select
         aria-label="Output"
+        className="output-select"
         value={selected ?? 'browser'}
         title={note}
         onChange={(e) => {
@@ -57,7 +63,30 @@ function OutputField() {
         ))}
         {status !== 'ready' && <option value="connect">{status === 'requesting' ? 'Connecting…' : 'Connect MIDI…'}</option>}
       </select>
-    </Field>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Sync with the device (D50): only there while a MIDI output is chosen. On, the device plays at the
+ * app's tempo and starts and stops with it, and the other way round.
+ */
+function SyncSwitch() {
+  const selected = useMidi((s) => s.selectedOutputId);
+  const sync = useMidi((s) => s.sync);
+  const listening = useMidi((s) => s.listening);
+  if (!selected) return null;
+  const title = sync
+    ? `Sends MIDI clock, so the device plays at this tempo, and Start and Stop with play and stop.${
+        listening ? ' Start and Stop on the device start and stop the app too.' : ' Its Start and Stop can’t reach the app: no MIDI input with the same name.'
+      } On the OP-XY, clock in comes from COM, then M1, the MIDI settings.`
+    : 'Notes only: the device keeps its own tempo and transport.';
+  return (
+    <span className="sync-switch" title={title}>
+      <input type="checkbox" id="sync-switch" aria-label="Sync" checked={sync} onChange={(e) => setSync(e.target.checked)} />
+      <label htmlFor="sync-switch">Sync</label>
+    </span>
   );
 }
 
