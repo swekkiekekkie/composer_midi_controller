@@ -31,6 +31,8 @@ interface MidiState {
   sync: boolean;
   /** Whether the device we listen to for Start and Stop was found. */
   listening: boolean;
+  /** Why the chosen output doesn't take what we send, if it doesn't. Shown on the output chip. */
+  problem: string | null;
 }
 
 const SYNC_KEY = 'composer.midiSync';
@@ -49,7 +51,43 @@ export const midiStore = createStore<MidiState>()(() => ({
   selectedOutputId: null,
   sync: storedSync(),
   listening: false,
+  problem: null,
 }));
+
+const BUSY =
+  'The browser can’t send to this MIDI device. Another program or browser tab (a MIDI monitor, say) may be using it: close that, then choose the device again.';
+
+function report(problem: string | null): void {
+  if (midiStore.getState().problem !== problem) midiStore.setState({ problem });
+}
+
+/** Send, and if the device won't take it, say so instead of going quiet. */
+function trySend(out: MIDIOutput, data: number[], at?: number): void {
+  try {
+    if (at === undefined) out.send(data);
+    else out.send(data, at);
+  } catch {
+    report(BUSY);
+  }
+}
+
+/**
+ * Open the chosen output now rather than on the first note, so a device that's busy or gone is
+ * found out at once (on Windows a MIDI port usually can't be shared between programs).
+ */
+function openSelected(): void {
+  const out = selectedOutput();
+  report(null);
+  if (!out?.open) return;
+  out.open().then(
+    () => {
+      if (selectedOutput() === out) report(null);
+    },
+    () => {
+      if (selectedOutput() === out) report(BUSY);
+    },
+  );
+}
 
 export function useMidi<T>(selector: (state: MidiState) => T): T {
   return useStore(midiStore, selector);
@@ -132,6 +170,7 @@ export async function requestMidi(): Promise<void> {
 export function selectOutput(id: string | null): void {
   midiStore.setState({ selectedOutputId: id });
   listenToDevice();
+  openSelected();
 }
 
 export function setSync(on: boolean): void {
@@ -167,8 +206,7 @@ export function isSyncActive(): boolean {
 export function sendRealtime(byte: number, atMs?: number): void {
   const out = selectedOutput();
   if (!out) return;
-  if (atMs === undefined) out.send([byte]);
-  else out.send([byte], atMs);
+  trySend(out, [byte], atMs);
 }
 
 function selectedOutput(): MIDIOutput | null {
@@ -185,8 +223,8 @@ export function sendNote(channel: number, pitch: number, velocity: number, onMs:
   const out = selectedOutput();
   if (!out) return;
   const ch = (channel - 1) & 0x0f;
-  out.send([0x90 | ch, pitch & 0x7f, Math.max(1, Math.min(127, velocity))], onMs);
-  out.send([0x80 | ch, pitch & 0x7f, 0], offMs);
+  trySend(out, [0x90 | ch, pitch & 0x7f, Math.max(1, Math.min(127, velocity))], onMs);
+  trySend(out, [0x80 | ch, pitch & 0x7f, 0], offMs);
 }
 
 /** All notes off on the given channels, right now. Used on stop, so nothing hangs. */
@@ -194,10 +232,14 @@ export function allNotesOff(channels: Iterable<number>): void {
   const out = selectedOutput();
   if (!out) return;
   // Drop anything scheduled but not yet sent. Part of the spec, but not in every browser or type file.
-  (out as MIDIOutput & { clear?: () => void }).clear?.();
+  try {
+    (out as MIDIOutput & { clear?: () => void }).clear?.();
+  } catch {
+    // Nothing scheduled to drop, or a port that's gone: the notes-off below still go out if they can.
+  }
   for (const channel of new Set(channels)) {
     const ch = (channel - 1) & 0x0f;
-    out.send([0xb0 | ch, 123, 0]); // all notes off
+    trySend(out, [0xb0 | ch, 123, 0]); // all notes off
   }
 }
 

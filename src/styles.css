@@ -47,7 +47,7 @@ input, select {
   padding: 3px 6px;
 }
 input[type='number'] { width: 58px; }
-input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; border: none; background: none; }
+input[type='range'] { width: 80px; accent-color: var(--accent); padding: 0; border: none; background: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .app { display: flex; flex-direction: column; min-height: 100vh; }
@@ -61,13 +61,13 @@ input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; bord
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   padding: 8px 12px;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
   flex-wrap: wrap;
 }
-.bar-group { display: flex; align-items: center; gap: 12px; }
+.bar-group { display: flex; align-items: center; gap: 10px; }
 
 .play-button {
   width: 38px;
@@ -97,7 +97,7 @@ input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; bord
 
 /* The song settings: one slim row, no boxes. Live controls carry a short grey label beside them;
    what you set once is a chip that opens its list on a click. */
-.settings { display: flex; align-items: center; gap: 12px; }
+.settings { display: flex; align-items: center; gap: 10px; }
 .setting { display: flex; align-items: center; gap: 6px; }
 .setting-label { color: var(--muted); font-size: 13px; }
 .setting-value { min-width: 32px; font-variant-numeric: tabular-nums; }
@@ -425,3 +425,5 @@ input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; bord
 .kit-count { margin-right: auto; color: var(--muted); font-size: 13px; }
 .kit-done { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; }
 .record-warning { color: var(--danger); }
+.chip.warning { border-color: var(--danger); }
+.chip-warning { color: var(--danger); }

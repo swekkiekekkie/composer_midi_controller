@@ -23,14 +23,15 @@ import { SongMenu } from './SongMenu';
  * A chip that opens a list: it shows the chosen option as text, with the real list laid over it,
  * unseen, so the chip is as wide as its value and not as its longest option (Firefox).
  */
-function ChipSelect({ label, title, value, onChange, children }: { label: string; title: string; value: string; onChange: (value: string) => void; children: ReactNode }) {
+function ChipSelect({ label, title, value, onChange, children, warning = false }: { label: string; title: string; value: string; onChange: (value: string) => void; children: ReactNode; warning?: boolean }) {
   const ref = useRef<HTMLSelectElement>(null);
   const [shown, setShown] = useState('');
   useLayoutEffect(() => {
     setShown(ref.current?.selectedOptions[0]?.text ?? '');
   }, [value, children]);
   return (
-    <span className="chip chip-select" title={title}>
+    <span className={`chip chip-select${warning ? ' warning' : ''}`} title={title}>
+      {warning && <span className="chip-warning" aria-hidden="true">⚠</span>}
       <span aria-hidden="true">{shown}</span>
       <span className="chip-caret" aria-hidden="true">▾</span>
       <select
@@ -54,13 +55,15 @@ function OutputChip() {
   const status = useMidi((s) => s.status);
   const outputs = useMidi((s) => s.outputs);
   const selected = useMidi((s) => s.selectedOutputId);
+  const problem = useMidi((s) => s.problem);
 
   const note =
-    status === 'denied' ? 'MIDI access was refused' : status === 'unsupported' ? 'No Web MIDI in this browser' : 'Where the sound goes';
+    problem ?? (status === 'denied' ? 'MIDI access was refused' : status === 'unsupported' ? 'No Web MIDI in this browser' : 'Where the sound goes');
 
   return (
     <ChipSelect
       label="Output"
+      warning={!!problem}
       value={selected ?? 'browser'}
       title={note}
       onChange={(value) => {

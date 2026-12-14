@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { addLane, enterChord, forget, freshStart, mockOpxy, press, sentWith } from './helpers.ts';
+import { addLane, enterChord, forget, freshStart, makeBusy, mockOpxy, press, sentWith } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 const CLOCK = 0xf8;
@@ -68,4 +68,17 @@ test('S17: recording into the OP-XY in sync', async ({ page }, testInfo) => {
   await page.waitForTimeout(100);
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
   await step('sync-off');
+
+  // Step 7: a device that won't take what's sent (another program holding it) shows on the output chip.
+  await makeBusy(page, true);
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.locator('.chip.warning')).toBeVisible();
+  await expect(page.locator('.chip.warning')).toHaveAttribute('title', /Another program or browser tab/);
+  await page.getByRole('button', { name: 'Stop' }).click();
+  await step('device-busy');
+  await makeBusy(page, false);
+  await page.getByLabel('Output').selectOption('out-1'); // choosing it again clears the warning
+  await page.getByLabel('Output').selectOption('browser');
+  await page.getByLabel('Output').selectOption('out-1');
+  await expect(page.locator('.chip.warning')).toHaveCount(0);
 });

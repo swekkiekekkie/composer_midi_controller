@@ -152,6 +152,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-S4 | Without the device, everything plays through browser sounds, with one notice | S12 | Core |
 | FR-S5 | Follow the OP-XY's clock, for when the device leads. Since D50 the app leads; this is for later, if leading from the app turns out not to be enough | S6, D50 | Later |
 | FR-S6 | **Sync** (D50): with a MIDI output chosen, the app sends MIDI clock (24 pulses per quarter, straight; swing is in the notes), also while stopped, so the device shows the app's tempo. Play sends Start just before a pulse, and the loop begins on that pulse; Stop sends Stop. One switch next to the output, on unless you switch it off, remembered in the browser | J2, J3, D50 | Proto |
+| FR-S9 | When the MIDI device won't take what's sent (another program or tab holding it, say), the output chip shows a warning that says so, instead of the app going quiet. Choosing the device again tries again | J1 | Proto |
 | FR-S8 | With browser sounds, MIDI settings (a lane's channel) are hidden. They're kept in the song | D53 | Proto |
 | FR-S7 | Start and Stop from the device (the MIDI input with the same name as the output) start and stop the app, and aren't sent back. Start and Continue both start from the top | J3, D50 | Proto |
 

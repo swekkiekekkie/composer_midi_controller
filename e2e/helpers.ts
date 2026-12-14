@@ -173,11 +173,13 @@ export async function mockOpxy(page: Page): Promise<void> {
   await page.addInitScript(() => {
     type Sent = { data: number[]; at: number };
     const sent: Sent[] = [];
+    let busy = false;
     const input = { id: 'in-1', name: 'OP-XY', onmidimessage: null as null | ((e: { data: Uint8Array }) => void) };
     const output = {
       id: 'out-1',
       name: 'OP-XY',
       send(data: number[], at?: number) {
+        if (busy) throw new DOMException('Port is in use', 'InvalidAccessError');
         sent.push({ data: [...data], at: at ?? performance.now() });
       },
       clear() {},
@@ -190,6 +192,9 @@ export async function mockOpxy(page: Page): Promise<void> {
     Object.defineProperty(navigator, 'requestMIDIAccess', { value: async () => access, configurable: true });
     (window as unknown as { opxy: unknown }).opxy = {
       sent,
+      busy(on: boolean) {
+        busy = on;
+      },
       press(data: number | number[]) {
         input.onmidimessage?.({ data: new Uint8Array(typeof data === 'number' ? [data] : data) });
       },
@@ -197,7 +202,10 @@ export async function mockOpxy(page: Page): Promise<void> {
   });
 }
 
-type Opxy = { sent: { data: number[]; at: number }[]; press(data: number | number[]): void };
+type Opxy = { sent: { data: number[]; at: number }[]; press(data: number | number[]): void; busy(on: boolean): void };
+
+/** Make the pretend OP-XY refuse what it's sent, as a port another program holds does. */
+export const makeBusy = (page: Page, on: boolean) => page.evaluate((b) => (window as unknown as { opxy: Opxy }).opxy.busy(b), on);
 
 /** Messages the app sent with this first byte, by timestamp. */
 export const sentWith = (page: Page, byte: number) =>
