@@ -636,6 +636,26 @@ nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
 
 ---
 
+## S19. Drums that land on the right sounds
+
+*Tests: the kit map (FR-K1–K8, D54). Designed, not built: a test comes with it.*
+
+**Goal:** a house beat from the app played on the OP-XY's own kit.
+
+1. **Silent at first.** You connect the OP-XY and press play. Chords and bass play on it; the drums don't. Every row name has a ⊘.
+2. **Find a kick.** On the OP-XY's drum track you tap keys until you like a kick.
+3. **Map it.** You click ⊘ next to Kick, then press that key on the OP-XY. The kick comes in, on the beat.
+4. **The rest.** *Map kit* lights Closed hat, then Clap: one key each. Shaker you skip. The beat builds up while it plays.
+5. **A better snare.** Later you click ◉ next to Clap and press another key.
+6. **Record.** ● on the drums: the dialog says Shaker isn't mapped, so it won't be recorded.
+
+**Findings:**
+
+- **Learning needs the OP-XY to send notes** from its keys on a drum track. To try first.
+- **The map belongs to a lane,** not to the app: two drums lanes can play two kits.
+
+---
+
 ## Combined findings
 
 ### New problems
@@ -888,6 +908,7 @@ Milestones are in the order since the redesign: M4 is clones and scenes, M5 is m
 | S14 One idea in several places | – | Done (M3b try-out) | – | None |
 | S15 A broken beat under house chords | – | Done (D45) | – | None |
 | S16 Looking something up while you work | – | Done (D46) | – | None |
+| S19 Drums that land on the right sounds | – | With the kit map | Not built yet (D54) | All: the pretend OP-XY sending a key |
 | S18 Recording a lane into the OP-XY | – | Done (D53, M6) | – | All: the pretend OP-XY. Whether the real one records it well is for your ears |
 | S17 Recording into the OP-XY in sync | – | Done (D50, M6) | – | All: a pretend OP-XY that records every message with its time, and sends Start and Stop. Listening back on the real one is left out |
 

@@ -166,6 +166,19 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-R3 | Print state per pattern, with "changed since print" markers | F22 | Core |
 | FR-R4 | Fit longer passages using the device's scale, with a density check while you edit | S6, F7 | Later |
 
+## Drums on the OP-XY (D54, designed, not built)
+
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| FR-K1 | A drums lane holds a **kit map**: which OP-XY note each drum row plays. It's saved with the lane and only changes what goes out over MIDI; notes keep their rows (FR-E6), and browser sounds don't use it | DM1, D54 | Proto |
+| FR-K2 | With an OP-XY as output, an unmapped row sends nothing. With another MIDI device, rows send their General MIDI notes, as now | DM1, D54 | Proto |
+| FR-K3 | With an OP-XY as output, each row's name has a small icon: faint and crossed when unmapped, plain when mapped (hover: "Kick plays C3 on the OP-XY"). Nothing shows with browser sounds | DM2, D54 | Proto |
+| FR-K4 | **Map one row:** click its icon; it pulses while waiting, and the next note-on from the OP-XY becomes the row's note. Escape, or clicking it again, cancels | DM3, D54 | Proto |
+| FR-K5 | **Map the kit:** one button walks through the rows the pattern uses, unmapped first, one at a time, each waiting for a key, with Skip. If it's playing, each row joins in on the OP-XY as soon as it's mapped | DM4, D54 | Proto |
+| FR-K6 | **Remap** by clicking a mapped row's icon again; right-click unmaps | DM5, D54 | Core |
+| FR-K7 | A new drums lane on a channel another drums lane has mapped starts with that map (same track, same kit) | D54 | Core |
+| FR-K8 | Recording into the OP-XY (FR-R5) names the rows the pattern uses that aren't mapped, since they won't be recorded | D54 | Proto |
+
 ## Sharing and other apps
 
 | ID | Requirement | Source | Priority |
@@ -220,4 +233,6 @@ Not features, but every feature has to respect them.
 - **Which moves are still missing** is for your list of complaints (D48).
 - **Which way into FL Studio** (FR-D2). Three five-minute tests in FL decide it ([10](10-device-and-daw-research.md#three-tests-settle-it)).
   Do your friends use Windows or macOS, and Chrome or Firefox?
+- **The kit map** (FR-K1–K8): per drums lane, or one for the whole app? Should the OP-XY's default layout be offered as a quick start?
+  And does the OP-XY send the same note for a key on a drum track that it plays back when it receives it? Learning rests on that.
 - **Should the device be able to lead** (FR-S5)? Only if the app leading isn't enough in practice.

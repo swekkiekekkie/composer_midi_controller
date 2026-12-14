@@ -352,6 +352,8 @@ committed.
 | 3 | Press play on the OP-XY, then stop | Does the app start and stop with it? |
 | 4 | A new drums lane, 1 bar. ● on it, do what the dialog says on the OP-XY, Record | Is the pattern on track 2, once, on the steps? |
 
+**Designed, next to build:** mapping the drums to the OP-XY's kit (D54, Flow 14), once you've read it.
+
 **Next in M6, to discuss:** getting patterns into FL Studio (Flow 13, after three tests in FL), publishing on GitHub Pages, and more browser
 sounds.
 
@@ -447,6 +449,7 @@ Not tested yet: sync with the real OP-XY, and how the preview sounds feel.
 - Scenes can't be played one after another yet (FR-P6).
 - Shortening a pattern hides notes beyond it without deleting them. They come back when the pattern gets longer again.
 - **Sync sends every lane** to the device, each on its own channel, on every pass. For a clean copy of one lane, use ● (D53).
+- **Drums play General MIDI notes on the OP-XY,** which land on the wrong sounds of its kit. Mapping them is designed (D54) but not built.
 - **Songs from before D53 keep their channels** (1, 2, 3… in the order lanes were added), so on the OP-XY they may play the wrong tracks. Set them in the lane's ⋯.
 - **The OP-XY's Start and Stop** reach the app only if the device sends them while following the app's clock, which isn't documented.
 - Song-wide settings (tempo, swing, key, lens) and mute aren't undoable. Only edits in patterns, and a lane's name, sound and channel, are.

@@ -650,3 +650,16 @@ selected lane -> rec button -> solo's lane -> allows user to arm recording on OP
 - `95d27f4` Space records one pass in the record dialog; a Start from the device is ignored there
 
 It seems to work fine on initial testing. Deal with the known wrinkle please
+
+## Turn 23: mapping the drums to the OP-XY's kit (design)
+
+**Commit:** (added in a follow-up commit)
+
+Then next up I want to think about the drums, because these have a major issue when played on the OP-XY: the mapping between the drum instruments (kick, snare, ...) and those on the OP-XY is completely off, and worse, this is not something that we can universally solve. The OP-XY drumkits have a default layout, which mostly fixes the problem, but this cannot be relied on. instead i imagine the following workflow:
+
+1. by default all drum sounds are unmapped. this means that when the OP-XY is selected as a sound source, the drums do not play automatically.
+2. The UI indicates which instruments are unmapped. (not verbose, maybe we should have an icon. Mapping them will also be an icon. Or there will be a button to do this workflow for the entire drumkit (at least the drum sounds that are used by the current pattern)
+3. the user can then play around with the drumkit on the OP-XY, and once he finds a sound he thinks is good to use as a certain drum sound, he clicks a "map" button (should be some icon), and then the next key press made on the OP-XY is the note which that sound is mapped to.
+
+
+There should also be a procedure to remap sounds. But the initial mapping is most important

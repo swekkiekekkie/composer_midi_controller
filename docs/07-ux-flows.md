@@ -330,6 +330,36 @@ In the focused lane's piano roll:
 2. **?** in the top bar opens a panel on the right, on the page of the genre you're in. The lanes make room, and it keeps playing.
 3. **Words** in that panel lists them all, with a search field.
 
+### Flow 14. Map the drums to the OP-XY's kit (FR-K1–K8, D54, proposal)
+
+Not built. With an OP-XY as output, the drum rows start unmapped and don't play on it, since its kits can't be relied on to have
+a kick where the app sends one.
+
+```
+┌──────────────┬─────────────────────────────────────────────────────┐
+│ [Map kit]    │ 1                                                   │
+│ ⊘ Kick       │ ■ · · · ■ · · · ■ · · · ■ · · ·                     │   ⊘ unmapped: silent on the OP-XY
+│ ◉ Snare      │ · · · · ■ · · · · · · · ■ · · ·                     │   ◉ mapped (hover: "Snare plays D3")
+│ ◌ Closed hat │ · · ■ · · · ■ · · · ■ · · · ■ ·                     │   ◌ waiting for a key on the OP-XY
+└──────────────┴─────────────────────────────────────────────────────┘
+```
+
+1. **See it.** Each row name gets a small icon, only while the output is an OP-XY: ⊘ unmapped, ◉ mapped. The rows with ⊘ stay
+   silent on the device; with browser sounds nothing changes.
+2. **Map one.** Play around on the OP-XY's drum track until a sound fits. Click the row's ⊘: it turns ◌ and waits. Press that key
+   on the OP-XY. The row is mapped to it, and plays it from now on. Escape cancels.
+3. **Map the kit.** **Map kit** above the row names goes through the rows the pattern uses, unmapped first: the row being mapped
+   is lit, and the next key maps it, then the next row. *Skip* leaves one out, Escape stops. While it's playing, you hear the
+   beat build up on the OP-XY, row by row.
+4. **Remap.** Click a ◉ to map it again; right-click it to unmap.
+5. **Record** (Flow 9) says when rows the pattern uses aren't mapped: "Kick isn't mapped, so it won't be recorded."
+
+**Where it's kept (mine):** with the drums lane, in the song, because each drums lane goes to its own OP-XY track and kit. A new
+drums lane on a channel already mapped starts with that map. Notes keep their rows; the map only changes the note sent.
+
+**Open:** one map per lane or one for everything; offering the OP-XY's default layout as a quick start; and whether the OP-XY
+sends the note of a key you press on a drum track (learning needs it, so that's the first thing to try).
+
 ### Flow 13. A pattern into FL Studio (FR-D2, FR-D3, D51, proposal)
 
 Not built, and the way depends on three tests in FL ([10](10-device-and-daw-research.md#three-tests-settle-it)). The likely shape:
