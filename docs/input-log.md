@@ -668,7 +668,7 @@ There should also be a procedure to remap sounds. But the initial mapping is mos
 
 **Commits:**
 
-- (added in a follow-up commit)
+- `4b70ca1` the kit map: one per drums lane, learned from a key on the OP-XY, with Map kit (D54)
 
 1 yes i think so
 2. one map per drums lane
