@@ -781,3 +781,9 @@ Also, I don't reallyyy care that much about the suggestions for how to achieve a
 I don't think I'm going to be reviewing a lot of the sounds... It is fine by me if we just dump them into the application, as long as we have sensible defaults. We should probably strive to have not tooo much choice as that is overwhelming, but being able to shape the sound in various ways is always good.
 
 I went on a really long rant here, even though my initial idea was to rant about the ideas tab not being accessible enough. Since all three subagents finished, lets talk about sound selection first
+
+## Turn 35: the sound design in full
+
+**Commit:** (added in a follow-up commit)
+
+Yes, design it fully

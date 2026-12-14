@@ -624,3 +624,151 @@ request (FR-X2), and hearing it in your own song beats any abstract example (01 
 - Is clicking a word enough, or do you want to sit down and read, like a short course per genre?
 - Do the pages say enough? They're much shorter than the overviews in the research.
 - Which word did you still have to look up somewhere else? That's the test.
+
+---
+
+## P10. Sounds: a few instruments you shape (D62–D64)
+
+**You:** sounds should be shaped with parameters, not only chosen. Not too much choice, which overwhelms, but sensible defaults
+and many ways to shape. You won't review every sound. It has to suit current and future genres, not only be feasible. No break
+chopping. What you wanted from the research is what each genre's typical instruments sound like (D63).
+
+**The research:** [house](09-genre-research/house/sounds.md), [breakbeat](09-genre-research/breakbeat/sounds.md),
+[techno](09-genre-research/techno/sounds.md), and [how the browser can play richer sounds](11-browser-sound-research.md).
+Not yet checked by a second agent; the defaults below get corrected when it is.
+
+### Five rules
+
+1. **Instruments, not genres.** A sound is an *instrument family* (electric piano, organ, sub bass…) with settings. A genre
+   only picks the family and the settings to start from. Jazz, later, reuses the same families with other defaults.
+2. **Few choices, much shaping.** A lane offers the families that suit its role, the genre's own first. Each family has the
+   same few shared controls and one or two of its own, named for what you hear.
+3. **The genre sets the start, never the present.** A new lane gets the lens's sound for its role. Changing lens changes no
+   lane's sound (D9, P6); the panel offers the lens's sound with one click.
+4. **Shaping is heard at once.** Moving a control while it plays is heard within a moment. While stopped, letting go of a
+   control plays a short chord or note on the lane, as placing a note does (D32); it never starts the loop (D42).
+5. **Nothing changes on the device.** Browser sounds are for hearing here. MIDI out sends notes as now, and the OP-XY plays
+   its own sounds (D4, D23).
+
+### The families
+
+What each sounds like comes from the research; the controls are how you move around in that.
+
+**Chords**
+
+| Family | What makes it sound right | Its own controls |
+|---|---|---|
+| **Electric piano** | A soft tine with a bell-like bite when played hard, about a second of decay, often chorus or tremolo. Deep, jazzy house; Detroit; trip-hop | *Bark* (how much the attack bites), *Tremolo* |
+| **Organ** | Steady tone from drawbars, a key click, no decay while held; short and stabbed in house, the M1-style organ | *Drawbars* (soft pipe ↔ bright and full), *Click* |
+| **Piano** | The bright, hard 90s house piano (M1 style), short stabs, chords in the upper middle | *Hardness* |
+| **Synth stab** | Detuned saws or a sampled-sounding minor chord, a fast filter closing, no sustain. House stabs, rave stabs, techno stabs, dub chords (with *Echo*) | *Snap* (how fast and far the filter closes), *Grit* (bit-reduced, as sampled in the 90s) |
+| **Strings and pads** | A string machine or a warm detuned pad, slow attack, chorus, held. Soulful house strings, rave strings, Detroit strings (short), house breaks pads | *Ensemble* (chorus depth), *Air* (a breathy top) |
+| **Brass stab** | A short horn or brassy synth stab. Soulful house, Detroit | *Blare* |
+
+**Bass**
+
+| Family | What makes it sound right | Its own controls |
+|---|---|---|
+| **Sub** | A near-sine wave, felt more than heard, often one note; ducked by the kick in techno | *Click* (a little attack so it's heard on small speakers) |
+| **Synth bass** | A round analogue bass (Juno-type): saw or square through a low-pass, a short pluck. House, deep house | *Pluck* (filter envelope), *Shape* (square ↔ saw) |
+| **Organ bass** | The M1 "Organ 2" bass, C1–C2. Garage house, early 90s | *Body* |
+| **FM bass** | The DX100-type bass of early Detroit: a clean attack with a metallic edge | *Metal* (FM depth) |
+| **Acid** | The 303: saw, high resonance, accents and slides, often distorted. Played live, since its slides depend on the next note | *Resonance*, *Accent*, *Slide* |
+| **Reese** | Two detuned saws beating against each other, dark and moving. Darker breaks, techno | *Detune*, *Movement* |
+
+**Lead**
+
+| Family | What makes it sound right | Its own controls |
+|---|---|---|
+| **Pluck** | A short, bright synth note for arpeggios and riffs | *Snap* |
+| **Synth lead** | A mono saw or square line with glide, often with reverb (Detroit, minimal riffs) | *Glide*, *Shape* |
+| **Bell** | An FM bell, glassy, for Detroit and jazzy touches | *Metal* |
+| **Hoover** | The rave hoover: detuned, chorused, pitch dipping into each note | *Dive* |
+
+**Drums:** one kit, with a *Character* and each row shaped on its own.
+
+| Character | What it is |
+|---|---|
+| **808** | Boomy kick, snappy snare, clean hats. Early house, house breaks |
+| **909** | Punchy kick, noisy snare, bright hats. House, techno, acid |
+| **707** | Lighter, thinner. Early Chicago |
+| **Dusty** | Sampled from records: soft, gritty, swung. Garage, soulful house, deep house |
+| **Funk** | A dry natural kit, as the famous breaks were played. Breakbeat |
+| **Minimal** | Few, dry, short sounds. Minimal and dub techno |
+
+Each row (kick, snare, hats…) has *Tune*, *Decay* and *Level*. The kit has *Grit* (drive and bit reduction, for rave and big
+beat) and *Room*.
+
+That's six families for chords, six for bass, four for lead, and one kit with six characters. A lane shows its genre's two or
+three first; the rest are one click further.
+
+**Left out:** acoustic instruments (a real piano, upright bass, brushed drums). Synthesis does them badly; they want small sample
+sets, which come with a jazz lens. Until then jazz uses Electric piano, Organ and the Funk kit.
+
+### Shared controls
+
+Every family has these, from 0 to 100, with a default per family and genre:
+
+| Control | What you hear | How |
+|---|---|---|
+| **Brightness** | Dull ↔ bright | A filter on the lane, at once |
+| **Length** | Short stab ↔ long ring | How long notes ring after they start or end, at once |
+| **Attack** | Hits ↔ swells in | At once |
+| **Warmth** | Clean ↔ driven, thicker | Saturation on the lane, at once |
+| **Width** | Narrow ↔ wide, detuned | The sound is made again in the background |
+| **Space** | Dry ↔ in a room or hall | A reverb send, shared by all lanes |
+| **Echo** | None ↔ echoes on the beat | A delay send, its time in note values (a dotted 8th by default) |
+
+The family's own controls are made again in the background as well. Until a new version is ready, the old one keeps playing.
+
+### What each genre starts with
+
+From the research tables (S sourced, D derived, M mine). Shorthand: settings that differ from the family's default.
+
+| Lens | Chords | Bass | Lead | Drums |
+|---|---|---|---|---|
+| House | Piano, short, bright (S) | Synth bass, short (D) | Pluck (S) | 909, dry (S) |
+| Deep house | Electric piano, Length ~1 s, Space (S) | Synth bass, round; or Sub (S) | Electric piano (M) | Dusty, soft hats (S) |
+| Garage house | Organ, short (S) | Organ bass (S, M) | Organ (M) | Dusty, gritty (S) |
+| Soulful house | Strings and pads, or Piano (S, M) | Synth bass, round (M) | Brass stab (S) | Dusty (S) |
+| Jazzy house | Electric piano, Tremolo, Space (D) | Synth bass, round (D) | Electric piano (M) | 909 with a soft ride (D) |
+| House breaks | Strings and pads, soft, dark (S) | Sub, long (S) | Synth lead (S) | 808 (S) |
+| Breakbeat | Organ, short (S) | Synth bass, short round (M) | Synth lead (M) | Funk (S) |
+| Techno | Synth stab, short (S) | Sub (S) | Synth lead (S) | 909 (S) |
+| Jazz (old, modern) | Electric piano (M, until a piano) | Synth bass, round (M, until an upright) | Electric piano (M) | Funk (M, until brushes) |
+
+When the techno lens gets its subgenres, they start from the research too: dub (Synth stab with Echo, Sub, Minimal kit), acid
+(Acid bass, 909), Detroit (Strings and pads, short; FM bass; Bell), minimal (no chords, Synth lead, Minimal kit). Rave breaks
+would get the Hoover and Synth stab with Grit.
+
+### Where you shape it: the Sound panel
+
+See [Flow 15](07-ux-flows.md). In short: the lane header shows the lane's sound as a chip ("Electric piano ▾"). A click opens the
+**Sound panel** at the bottom, where Ideas opens, with the families as chips (the genre's first, marked) and the controls as
+sliders. *Genre's sound* puts back what the lens starts with. One panel at a time, like Ideas.
+
+### How it's built
+
+From [the browser research](11-browser-sound-research.md):
+
+- **A family is a small synth patch,** written once. It's rendered in the browser with `OfflineAudioContext` into short
+  recordings: one every three semitones over the lane's range, the others re-pitched from the nearest. Playing a note then
+  plays a recording, which costs almost nothing.
+- **Rendered when first needed and cached,** keyed by family, its render settings and pitch. While a sound renders, today's live
+  voice plays instead, so there's never silence.
+- **Live per lane:** a filter (Brightness), saturation (Warmth), envelopes (Length, Attack). **Shared:** one reverb (Space) and
+  one delay (Echo).
+- **Acid stays live,** one voice per lane.
+- **Drums** are rendered per row from the kit's character, tune and decay.
+- **First, measure:** the benchmark in the research (render speed, how many voices Firefox takes, a long run for leaks), so we
+  know the limits before the families come.
+
+**Saved with the lane:** the family and its settings, as part of the lane like its name and channel, and undoable. Songs from
+before keep sounding much the same: keys becomes Electric piano, stab Synth stab, pad Strings and pads, pluck Pluck, bass Synth
+bass, and the kit 909.
+
+### Open
+
+- **Sound ideas in Ideas:** the genre's other typical sounds as a family in the Ideas panel, previewed like any idea. Part of
+  how Ideas gets easier to find, which is the next thing to discuss (D63).
+- **Acoustic instruments** come with a jazz lens, as small sample sets with a clear licence.

@@ -368,6 +368,32 @@ note sent, and only to an OP-XY.
 
 **Open:** offering the OP-XY's default layout as a quick start. A picture of the whole OP-XY, later (D53).
 
+### Flow 15. Shape a lane's sound (FR-SN1–SN9, P10, D64, designed)
+
+Not built. The design is [P10](03-design-problems.md#p10-sounds-a-few-instruments-you-shape-d62d64).
+
+1. **See it.** The focused lane's header shows its sound as a chip: `Electric piano ▾`.
+2. **Open the Sound panel.** Click it. The panel opens at the bottom, where Ideas does (and closes Ideas if it's open):
+
+   ```
+   ┌─ Sound for Chords ────────────────────────────────────────── [Genre's sound] [×] ┐
+   │ ★ Electric piano   ★ Strings and pads   Organ   Piano   Synth stab   Brass stab    │
+   ├────────────────────────────────────────────────────────────────────────────────────┤
+   │ Brightness ━━━━━○━━━   Length ━━━━━━○━━   Attack ━○━━━━━━━   Warmth ━━○━━━━━━      │
+   │ Width      ━━━○━━━━━   Space  ━━━━━○━━━   Echo   ○━━━━━━━━   Bark ━━━━○━━━ Tremolo ○ │
+   └────────────────────────────────────────────────────────────────────────────────────┘
+   ```
+
+   The families that suit the lane, with ★ on the genre's own. Under them the shared controls, then the family's own.
+3. **Pick a family.** Click it: the lane plays that instrument, with that family's settings for this genre.
+4. **Shape it.** Drag a control. While it plays you hear it change; while stopped, letting go plays a short chord or note on the
+   lane. Width and the family's own controls take a moment, while the sound is made again; the old one plays until then.
+5. **Back to the genre's.** *Genre's sound* puts back the family and settings the lens starts this lane with.
+6. **Close** with × or Escape. Every change is one undo step, in the top bar's history.
+
+With a MIDI output chosen, the chip and panel are still there for when you play through the browser; the OP-XY's sounds are
+chosen on the device.
+
 ### Flow 13. A pattern into FL Studio, or any DAW (FR-D2–D4, D51, D57–D60, built)
 
 Dragging is as good as pasting (D57), and FL's own paste can't take notes from a browser

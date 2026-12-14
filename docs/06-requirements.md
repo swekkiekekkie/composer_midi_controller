@@ -183,6 +183,20 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-K7 | A drums lane moved onto a channel another drums lane has mapped takes that map, if it has none (same track, same kit). New lanes get a free channel, so they start empty | D54 | Proto |
 | FR-K8 | Recording into the OP-XY (FR-R5) names the rows the pattern uses that aren't mapped, since they won't be recorded | D54 | Proto |
 
+## Sounds (P10, D62–D64, designed, not built)
+
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| FR-SN1 | A lane's sound is an **instrument family** with settings, saved with the lane and undoable. Families per role: chords (electric piano, organ, piano, synth stab, strings and pads, brass stab), bass (sub, synth bass, organ bass, FM bass, acid, reese), lead (pluck, synth lead, bell, hoover), drums (one kit with a character: 808, 909, 707, dusty, funk, minimal) | SO1, SO2, SO4, D63 | Core |
+| FR-SN2 | **Shared controls** on every family, 0–100: Brightness, Length, Attack, Warmth, Width, Space (a shared reverb), Echo (a shared delay in note values). Plus one or two of the family's own, named for what you hear | SO4, D63 | Core |
+| FR-SN3 | Drums: each row has Tune, Decay and Level; the kit has Grit and Room | SO4, D63 | Core |
+| FR-SN4 | **The genre's start:** each lens names a family and settings per lane role, from the research. A new lane gets it; changing lens changes no lane's sound (D9) | SO1, SO5, D63 | Core |
+| FR-SN5 | **The Sound panel:** the lane's sound as a chip in its header; a click opens a panel at the bottom with the lane's families (the genre's marked and first) and the controls; *Genre's sound* puts the lens's back | SO4, D63 | Core |
+| FR-SN6 | **Heard at once:** a moved control is heard while playing; while stopped, letting go plays a short chord or note on the lane, never the loop (D32, D42) | SO3, D63 | Core |
+| FR-SN7 | **No lag:** families are rendered ahead into short recordings, cached, re-pitched between roots; live voices while rendering; live filter, drive and envelopes per lane, one shared reverb and delay; acid live | SO3, 11 | Core |
+| FR-SN8 | Songs from before keep sounding much the same: keys becomes electric piano, stab synth stab, pad strings and pads, pluck pluck, bass synth bass, the kit 909 | D63 | Core |
+| FR-SN9 | Acoustic instruments (piano, upright bass, brushed drums) as small sample sets with a clear licence, with a jazz lens | SO5, 11 | Later |
+
 ## Sharing and other apps
 
 | ID | Requirement | Source | Priority |
