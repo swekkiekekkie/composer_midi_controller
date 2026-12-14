@@ -883,3 +883,12 @@ that is the last task for today, you'll need to complete it in max 15 mins from 
 ----------
 
 (Asked to confirm: a public repo with full history, the docs and input log, the GIF and the commit author line.) Yes, publish
+
+## Turn 41: "Lens" becomes "Genre"
+
+**Commit:** (added in a follow-up commit)
+
+okay the term "Lens" needs to be "Genre". So "No lens" -> "No genre" and "Pick a lens if you like, then add a lane." -> "Pick a genre if you like, then add a lane.". 
+
+
+Any other occurrances also please replace

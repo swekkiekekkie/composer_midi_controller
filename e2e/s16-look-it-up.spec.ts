@@ -9,7 +9,7 @@ import { stepRecorder } from './steps.ts';
 test('S16: looking something up while you work', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's16-look-it-up');
   await freshStart(page);
-  await page.getByLabel('Lens').selectOption({ label: 'Breakbeat' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'Breakbeat' });
   await addLane(page, 'Drums');
   await openIdeas(page, 'Drums');
   await pickIdea(page, 'Grooves', 'With quiet snares');

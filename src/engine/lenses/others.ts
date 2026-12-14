@@ -27,7 +27,7 @@ const groove = (id: string, name: string, hint: string, rows: Record<string, Ste
 export const NO_LENS: Lens = {
   ...NO_ROLES,
   id: 'none',
-  name: 'No lens',
+  name: 'No genre',
   group: '',
   about: 'Plain rhythms that belong to no genre in particular.',
   texture: DEFAULT_TEXTURE,

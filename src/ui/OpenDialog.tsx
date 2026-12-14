@@ -1,6 +1,6 @@
 /**
  * The Open list (FR-H6, Flow 11): every song in the library, most recently edited first, with
- * its name, when it was last edited, its lens and how many lanes it has. Click a song to open
+ * its name, when it was last edited, its genre and how many lanes it has. Click a song to open
  * it, or × to delete it (after a confirm; deleting can't be undone).
  */
 
@@ -22,7 +22,7 @@ function edited(at: number): string {
 }
 
 function summary(entry: SongEntry): string {
-  const lens = entry.lensId ? getLens(entry.lensId).name : 'no lens';
+  const lens = entry.lensId ? getLens(entry.lensId).name : 'no genre';
   const lanes = entry.laneCount === 1 ? '1 lane' : `${entry.laneCount} lanes`;
   return `${lens} · ${lanes}`;
 }

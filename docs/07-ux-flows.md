@@ -29,6 +29,8 @@ Collected from the earlier docs. Each screen below should be checked against the
 
 ---
 
+*Since D73 the app calls a lens a **genre**; this doc keeps "lens" for the same thing.*
+
 ## Layout
 
 ```

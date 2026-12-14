@@ -21,7 +21,7 @@ test('S19: drums that land on the right sounds', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's19-drums-on-the-kit');
   await mockOpxy(page);
   await freshStart(page);
-  await page.getByLabel('Lens').selectOption({ label: 'House' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'House' });
   await addLane(page, 'Drums');
 
   // With browser sounds, no icons.

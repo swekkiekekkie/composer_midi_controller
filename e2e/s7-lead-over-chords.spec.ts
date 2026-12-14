@@ -12,7 +12,7 @@ test('S7: clone and elaborate, then build scenes (steps 1–3, 5–8)', async ({
   const step = stepRecorder(page, testInfo, 's7-lead-over-chords');
   await freshStart(page);
   await toggleNoteColours(page);
-  await page.getByLabel('Lens').selectOption({ label: 'Techno' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'Techno' });
 
   // Step 1: chords | Am | Am | F | G |, long triads.
   await addLane(page, 'Chords');

@@ -277,8 +277,8 @@ export function TopBar() {
         </div>
         <span className="setting-divider" />
         <KeyChip />
-        <ChipSelect label="Lens" title="The genre: what Ideas offers, and how" value={song.lensId ?? ''} onChange={(value) => actions.setLens(value || null)}>
-          <option value="">No lens</option>
+        <ChipSelect label="Genre" title="The genre: which ideas and sounds come first" value={song.lensId ?? ''} onChange={(value) => actions.setLens(value || null)}>
+          <option value="">No genre</option>
           {[...new Set(LENSES.map((l) => l.group))].map((group) => (
             <optgroup key={group} label={group}>
               {LENSES.filter((l) => l.group === group).map((l) => (

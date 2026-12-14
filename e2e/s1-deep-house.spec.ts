@@ -32,7 +32,7 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await step('empty');
 
   // Step 1: pick a lens and add lanes.
-  await page.getByLabel('Lens').selectOption({ label: 'Deep house' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'Deep house' });
   await page.getByRole('button', { name: '+ Add lane' }).click();
   await page.getByRole('button', { name: 'Drums', exact: true }).click();
   await expect(page.getByRole('gridcell', { name: 'Kick step 1', exact: true })).toHaveAttribute('aria-pressed', 'true');

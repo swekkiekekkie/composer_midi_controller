@@ -9,7 +9,7 @@ import { stepRecorder } from './steps.ts';
 test('S10: techno, one chord (steps 1–3)', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's10-techno-one-chord');
   await freshStart(page);
-  await page.getByLabel('Lens').selectOption({ label: 'Techno' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'Techno' });
 
   // Step 1: drums, bass and stab lanes. The drums start with four on the floor and offbeat hats.
   await addLane(page, 'Drums');

@@ -9,7 +9,7 @@ import { stepRecorder } from './steps.ts';
 test('S14: one idea in several places', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's14-idea-in-places');
   await freshStart(page);
-  await page.getByLabel('Lens').selectOption({ label: 'House' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'House' });
   await addLane(page, 'Drums');
   const list = ideasPanel(page).locator('.idea-family .idea');
   const active = ideasPanel(page).locator('.idea-family .idea.active');

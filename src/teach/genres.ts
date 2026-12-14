@@ -152,7 +152,7 @@ export const GENRES: GenrePage[] = [
     ],
     myths: ['“Techno has no clap on 2 and 4.” Nearly half of the lessons we read have one.', '“Techno is never swung.” Detroit swings about as much as deep house.'],
     steps: ['The kick', 'A hat between the beats', 'A clap on 2 and 4, then only on 2, then none: hear the difference', 'A quiet hat on every 16th', 'A rim that stays off the kick', 'One small change in bar 4', 'One minor stab'],
-    trust: 'Nearly everything written about techno patterns is a lesson, most of it from one magazine. The lens in this app doesn’t use this research yet.',
+    trust: 'Nearly everything written about techno patterns is a lesson, most of it from one magazine. The techno genre in this app doesn’t use this research yet.',
   },
   {
     id: 'jazz',
@@ -174,7 +174,7 @@ export const GENRES: GenrePage[] = [
     ],
     myths: ['“Modern jazz is recent jazz.” In books, modern jazz starts in the 1940s.', '“Chord notes belong on the beat.” It’s only a tendency: in bebop, a little over half of the notes on a beat belong to the chord.', '“More added notes is more jazz.” Most chords are written plainly, and players add the colour.'],
     steps: ['One chord that’s home', 'A two–five–one', 'Only the 3rd, the 7th and a bass', 'One long note per chord for a melody', 'Take away beat 1, and let the melody start later', 'Repeat the rhythm with other notes: now it’s a tune'],
-    trust: 'The most solid of the research, with numbers from large collections. The jazz lenses in this app don’t use it yet.',
+    trust: 'The most solid of the research, with numbers from large collections. The jazz genres in this app don’t use it yet.',
   },
   {
     id: 'drum-and-bass',

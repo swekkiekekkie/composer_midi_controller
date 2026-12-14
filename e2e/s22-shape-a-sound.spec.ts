@@ -7,7 +7,7 @@ import { stepRecorder } from './steps.ts';
 test('S22: shaping a lane’s sound', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's22-shape-a-sound');
   await freshStart(page);
-  await page.getByLabel('Lens').selectOption({ label: 'Deep house' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'Deep house' });
   await addLane(page, 'Chords');
   await enterChord(page, 0, 15, 16, 'Am9');
 
@@ -49,11 +49,11 @@ test('S22: shaping a lane’s sound', async ({ page }, testInfo) => {
   await expect(panel.getByRole('button', { name: 'Genre’s sound' })).toBeDisabled();
 
   // Step 6: the panel follows the genre: techno offers its own sounds. The lane keeps the one it has (D9).
-  await page.getByLabel('Lens').selectOption({ label: 'Techno' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'Techno' });
   await expect(panel.getByRole('radiogroup', { name: 'Techno sounds' }).getByRole('radio')).toHaveText(['★Short minor stab', 'Dub chord']);
   await expect(chip).toHaveText('Electric piano ▾'); // its sound, no longer one of the genre's
   await step('techno-sounds');
-  await page.getByLabel('Lens').selectOption({ label: 'Deep house' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'Deep house' });
 
   // Step 7: Escape closes it; the sound is kept with the song.
   await page.getByRole('radio', { name: /Synth stab/ }).click();

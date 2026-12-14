@@ -14,7 +14,7 @@ test('S8: changing your mind all evening (steps 1–4, 6)', async ({ page }, tes
   await freshStart(page);
 
   // Step 1: house lens, drums and chords, | C | Am | Dm | G |.
-  await page.getByLabel('Lens').selectOption({ label: 'House' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'House' });
   await addLane(page, 'Drums');
   await addLane(page, 'Chords');
   for (const [bar, symbol] of ['C', 'Am', 'Dm', 'G'].entries()) await enterChord(page, bar * 4, bar * 4 + 4, 16, symbol);

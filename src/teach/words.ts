@@ -292,7 +292,7 @@ export const WORDS: Word[] = [
     hear: { lensId: 'house', lane: 'chords', role: 'chords', id: 'offbeat' },
     see: ['threes', 'pad'],
   },
-  { id: 'pad', name: 'Pad', group: 'Playing', forms: ['pad', 'pads', 'long chord', 'long chords'], short: 'The opposite of a stab: long, usually soft chords that lie underneath.', hear: { lensId: 'house', lane: 'chords', role: 'chords', id: 'held', notice: 'Choose the pad sound for this lane, under ⋯.' }, see: ['stab'] },
+  { id: 'pad', name: 'Pad', group: 'Playing', forms: ['pad', 'pads', 'long chord', 'long chords'], short: 'The opposite of a stab: long, usually soft chords that lie underneath.', hear: { lensId: 'house', lane: 'chords', role: 'chords', id: 'held', notice: 'Choose the Strings and pads sound for this lane, under Sound.' }, see: ['stab'] },
   {
     id: 'push',
     name: 'Push',
@@ -338,7 +338,7 @@ export const WORDS: Word[] = [
   { id: 'ukg', name: 'UK garage and 2-step', group: 'Styles', forms: ['uk garage', '2-step'], short: 'UK garage: faster English music that grew out of American garage, from the 1990s. In 2-step, one kind of it, the kick skips beats.' },
 
   // ——— In this app ———
-  { id: 'lens', name: 'Lens', group: 'In this app', short: 'The genre you’re looking through. It decides which ideas you see first, and never changes your notes.' },
+  { id: 'genre', name: 'Genre', group: 'In this app', forms: ['genre'], short: 'The kind of music you’re making, picked in the top bar. It decides which ideas and sounds you see first, and never changes your notes.' },
   { id: 'pattern', name: 'Pattern', group: 'In this app', short: 'What one lane plays, 1, 2 or 4 bars long. A lane can have several. Clone one before you try something, and you can always go back.', see: ['scene'] },
   { id: 'scene', name: 'Scene', group: 'In this app', short: 'Which pattern each lane plays at the same moment. Like a verse and a chorus: the same lanes, other patterns.', see: ['pattern'] },
 

@@ -9,7 +9,7 @@ import { stepRecorder } from './steps.ts';
 test('S2: a plain progression, one move at a time (4 bars)', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's2-reharmonise');
   await freshStart(page);
-  await page.getByLabel('Lens').selectOption({ label: 'Jazz, modern' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'Jazz, modern' });
   await addLane(page, 'Chords');
   for (const [bar, symbol] of ['Cmaj7', 'Am7', 'Dm7', 'G7'].entries()) await enterChord(page, bar * 4, bar * 4 + 4, 16, symbol);
   const chords = page.locator('[data-strip="Chords"] .strip-span');

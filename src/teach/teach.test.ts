@@ -18,7 +18,7 @@ describe('words', () => {
   });
 
   it('can be heard where they say', () => {
-    for (const w of WORDS) if (w.hear) expect(whereToHear(w.hear), w.id).toMatch(/^With the .+ lens, under Ideas for (drums|chords|bass|lead): “.+”/);
+    for (const w of WORDS) if (w.hear) expect(whereToHear(w.hear), w.id).toMatch(/^With the .+ genre, under Ideas for (drums|chords|bass|lead): “.+”/);
   });
 
   it('are found in a text once each, the longest one first, and not inside other words', () => {

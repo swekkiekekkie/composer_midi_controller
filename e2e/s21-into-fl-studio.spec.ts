@@ -6,7 +6,7 @@ import { stepRecorder } from './steps.ts';
 
 async function lanesWithMusic(page: Page) {
   await freshStart(page);
-  await page.getByLabel('Lens').selectOption({ label: 'House' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'House' });
   await addLane(page, 'Chords');
   await enterChord(page, 0, 7, 16, 'Am7');
   await addLane(page, 'Drums');

@@ -258,7 +258,7 @@ export const SOULFUL_HOUSE: Lens = compose({
   id: 'soulful-house',
   name: 'Soulful house',
   base: HOUSE,
-  about: 'House with the keys, percussion and songs of soul and gospel. Most of what makes it soulful is a singer and live players, which notes alone can’t give. The least certain of these lenses.',
+  about: 'House with the keys, percussion and songs of soul and gospel. Most of what makes it soulful is a singer and live players, which notes alone can’t give. The least certain of these genres.',
   texture: { noteCount: 4, rootless: true, low: 54, high: 76 },
   sounds: { chords: 'epiano', bass: 'synthBass', lead: 'epiano', drums: 'kit' },
   stabSteps: 3,

@@ -13,7 +13,7 @@ test('S23: finding Ideas from the bottom bar', async ({ page }, testInfo) => {
   await expect(bar).toContainText('Pick a lane, some beats, or a few notes');
 
   // Step 2: a lane: ideas for its whole pattern, how many, and three to try. No Ideas button in the lane.
-  await page.getByLabel('Lens').selectOption({ label: 'House' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'House' });
   await addLane(page, 'Chords');
   await enterChord(page, 0, 15, 16, 'Am7');
   await page.keyboard.press('Escape');

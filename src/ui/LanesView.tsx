@@ -61,7 +61,7 @@ export function LanesView() {
           <AddLane />
         </div>
         <div className="lane-body placeholder">
-          {lanes.length === 0 && (lensId ? 'Add a lane to start.' : 'Pick a lens if you like, then add a lane.')}
+          {lanes.length === 0 && (lensId ? 'Add a lane to start.' : 'Pick a genre if you like, then add a lane.')}
         </div>
       </div>
     </div>

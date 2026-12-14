@@ -16,7 +16,7 @@ test('S9: old jazz, a melody built on the chords', async ({ page }, testInfo) =>
   await toggleNoteColours(page);
 
   // Step 1: jazz lens, a 4-bar chords lane with C6 | A7 | Dm7 | G7.
-  await page.getByLabel('Lens').selectOption({ label: 'Jazz, old' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'Jazz, old' });
   await addLane(page, 'Chords');
   const symbols = ['C6', 'A7', 'Dm7', 'G7'];
   for (const [bar, symbol] of symbols.entries()) await enterChord(page, bar * 4, bar * 4 + 4, 16, symbol);

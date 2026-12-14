@@ -14,7 +14,7 @@ test('S4: groove-first breakbeat', async ({ page }, testInfo) => {
   await freshStart(page);
 
   // Step 1: breakbeat lens, a 2-bar drums lane with the lens's first groove.
-  await page.getByLabel('Lens').selectOption({ label: 'Breakbeat' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'Breakbeat' });
   await addLane(page, 'Drums');
   await page.getByLabel('Drums pattern length').getByRole('radio', { name: '2' }).click();
   await step('breakbeat-drums');

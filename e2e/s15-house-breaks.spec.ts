@@ -11,7 +11,7 @@ test('S15: a broken beat under house chords', async ({ page }, testInfo) => {
   await freshStart(page);
 
   // Step 1: the lens, and drums. The beat is broken from the start, with no kick on beat 2, 3 or 4.
-  await page.getByLabel('Lens').selectOption({ label: 'House breaks' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'House breaks' });
   await addLane(page, 'Drums');
   expect(await drumRow(page, 'Kick')).toEqual([1, 8, 11, 17, 24, 27, 31, 33, 40, 43, 49, 56, 59, 63]);
   await step('broken-from-the-start');
@@ -53,7 +53,7 @@ test('S15: a broken beat under house chords', async ({ page }, testInfo) => {
   await step('all-together');
 
   // Space plays and stops, and the screen shows it, also right after choosing a lens or touching swing.
-  await page.getByLabel('Lens').selectOption({ label: 'House breaks' });
+  await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'House breaks' });
   await page.getByLabel('Swing amount').focus();
   await page.keyboard.press(' ');
   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
