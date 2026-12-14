@@ -1,6 +1,6 @@
 # Scenario walkthroughs
 
-Twelve imagined sessions, written to find where the concepts break before any UI gets
+Imagined sessions, written to find where the concepts break before any UI gets
 drawn. They assume the current proposals in [the design problems doc](03-design-problems.md),
 so they test those proposals and don't confirm them. More will follow, because they've been the
 best tool so far for making design decisions.
@@ -266,8 +266,9 @@ to a 4-bar loop.
    patterns.
 3. **Prepare the device.** Unless remote control exists, the app shows a short checklist: select the
    track and pattern, set scale and length, clear old notes, set quantise to your preference.
-4. **Record.** The OP-XY as clock master. You press record and play on the device, and the app
-   follows the start and sends exactly one pass.
+4. **Record.** *Since D50 the app leads:* you arm the OP-XY (rec + play) and press Print. The app
+   sends Start, exactly one pass of the lane, and Stop, with clock throughout, so the device records
+   at the app's tempo. (Written first with the OP-XY as clock master and the app following.)
 5. **Finish.** The app ends all notes cleanly at the loop point, then marks the lane as printed.
 6. **Check it.** Listen back on the device. The app could mute its own copy for this.
 
@@ -590,6 +591,28 @@ nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
 
 ---
 
+## S17. Recording into the OP-XY in sync
+
+*Tests: MIDI clock, Start and Stop both ways (FR-S6, FR-S7, D50). From your try-out, where the OP-XY recorded at its own tempo.*
+
+**Goal:** record a loop from the app into the OP-XY, with both at the same tempo.
+
+1. **Connect.** You choose *Connect MIDI…*. The OP-XY is picked, and **Sync** next to it is on.
+2. **Same tempo.** Still stopped, the OP-XY shows 120, the app's tempo, because the app already sends clock.
+3. **Record.** You arm the OP-XY (rec + play) and press ▶ in the app. The OP-XY starts on the same beat and records the chords
+   at the app's tempo.
+4. **Stop.** ■ in the app stops both.
+5. **From the device.** You press play on the OP-XY, and the app starts. Stop on the device stops it.
+6. **Without sync.** You switch Sync off: the app sends notes only, and the OP-XY's play button no longer starts it.
+
+**Findings:**
+
+- **Recording in a loop records every pass.** Fine for a first try, but a clean copy wants one pass of one lane: that's printing (Flow 9).
+- **Every lane goes to the device,** each on its own channel. Which ones the OP-XY records depends on its settings, so printing sends one lane.
+- **Step 5 depends on the device.** Whether the OP-XY sends Start while it follows clock isn't documented ([10](10-device-and-daw-research.md)).
+
+---
+
 ## Combined findings
 
 ### New problems
@@ -771,7 +794,7 @@ Each scenario becomes a Playwright test in `e2e/`, with one screenshot per step 
 `e2e/screenshots/<scenario>/` (D25), so you can look through a scenario step by step. A test starts
 as soon as some of its steps work, and grows as milestones land. The table says when.
 
-**Now (M5):** full tests for S8, S9 and S13 to S16. Partial ones for S1 (steps 1–6), S2 (a 4-bar version of steps 1–3, 5 and 7), S3 (the melody entered by
+**Now (M6, sync):** S17 in full, with a pretend OP-XY. Before that, **M5:** full tests for S8, S9 and S13 to S16. Partial ones for S1 (steps 1–6), S2 (a 4-bar version of steps 1–3, 5 and 7), S3 (the melody entered by
 hand, the chords it implies and the colours), S4 (steps 1 and 3–7), S7 (steps 1–3 and 5–8), S10 (steps 1–3) and S11 (steps 3–4, with the chords typed).
 
 **What the M5 tests found, and what changed:**
@@ -842,6 +865,7 @@ Milestones are in the order since the redesign: M4 is clones and scenes, M5 is m
 | S14 One idea in several places | – | Done (M3b try-out) | – | None |
 | S15 A broken beat under house chords | – | Done (D45) | – | None |
 | S16 Looking something up while you work | – | Done (D46) | – | None |
+| S17 Recording into the OP-XY in sync | – | Done (D50, M6) | – | All: a pretend OP-XY that records every message with its time, and sends Start and Stop. Listening back on the real one is left out |
 
 **The device in tests.** The tests run in Firefox with no OP-XY. Steps that send to the device use
 a mocked MIDI output: the test replaces `navigator.requestMIDIAccess` with a fake that records every

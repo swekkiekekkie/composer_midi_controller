@@ -93,6 +93,8 @@ isn't your area of knowledge.
 | D33 | **Making a pattern longer can clone what's in it into the new bars.** Presented as a ×2 button next to the length switch (D28), which you chose to keep over asking on every lengthen. |
 | D34 | **New, save and load:** every song lives in a library in the browser and saves itself. New starts a blank song and keeps the old one; Open switches songs. "Save" means a file, for backup and moving songs; loading a file adds it as a new song and never overwrites one. You approved this design. |
 | D35 | **Setting a chord over notes that are already there keeps their number and their top-note contour.** It shouldn't turn every stab into the same full chord. Built after M2. |
+| D51 | **The app will be shared,** with a few friends and probably on GitHub Pages. **Some of them use FL Studio,** so a pattern should go into it easily: ideally click to copy, then Ctrl+V in FL. Exporting a MIDI file and opening it in FL is the fallback, "not a nice workflow". Research ([10](10-device-and-daw-research.md#fl-studio-copying-a-pattern-d51)): no web page can make FL's own Ctrl+V work. *Open: which way around it, after three tests in FL.* |
+| D50 | **M5 is liked a lot; on to M6, starting with MIDI sync to the OP-XY.** Recording into it failed: the app's first note started the armed OP-XY at its own tempo. You'd like the OP-XY to follow the app's play and stop, and the other way round. **Mine, for your try-out:** the app leads with MIDI clock, so the OP-XY plays at the app's tempo, and sends Start and Stop; Start and Stop from the OP-XY start and stop the app. One switch, **Sync**, on unless you turn it off. *Printing* (the original name) is recording one pattern into the device in one clean pass; it builds on this. |
 | D49 | **M5 choices (mine, for your try-out):** the Ideas panel gets two halves per lane: *Chords* and *Rhythm* for chords, *New* and *Change what’s there* for the rest. A move on one chord, with several selected, picks the last one where it fits and says which. Every move can be asked "Why?", and so can a chord or a note. More moves than the twelve planned, because what you miss is mostly moves (D48). |
 | D48 | **M4 is great, on to the next milestone.** You have a list of complaints, to discuss after M5. Most are about moves that aren't there yet: "I do such and so, but now I want to do this, but the application does not support me to do so, or I do not know how to do so". So M5 goes for many moves that are easy to find. While testing M5 half-built: "it looks great!" |
 | D47 | **M4 choices (mine, for your try-out):** undo works per pattern, so undoing in one never touches its clone. Another pattern or scene comes in at the end of the loop, but a pattern you've just cloned is heard at once. Choosing, cloning and removing patterns isn't undone. An idea can be kept on a clone. Chaining scenes into a whole song isn't built. |
@@ -208,6 +210,15 @@ isn't your area of knowledge.
 ### Playing
 
 - **J1** The music never **has to** stop. That doesn't mean it must not stop.
+- **J2** The OP-XY plays at the app's tempo, so recording into it works (D50).
+- **J3** The OP-XY starts and stops with the app's play and stop, and preferably the other way round (D50).
+
+### Sharing
+
+- **SH1** Friends will use the app too, probably from GitHub Pages (D51). So it must work for people without an OP-XY,
+  and without you there to explain it.
+- **SH2** Friends using FL Studio can get a pattern's notes into it easily: ideally click to copy and Ctrl+V (D51).
+- **SH3** Exporting a MIDI file to open in FL is a fallback, not the workflow you want (D51).
 
 ### Views
 
@@ -252,8 +263,11 @@ Confirmed by you, and taking priority over anything I found online.
   per step (a chord counts as one event).
 - Incoming MIDI is recorded while recording is armed. Validated with an e-piano and
   with Web MIDI.
+- Armed with rec + play, the OP-XY waits for a note or for play, and then runs **at its own tempo**
+  unless it gets clock (D50).
 - Quantisation on recording is optional and continuous, 0–100. There's also a master
   groove parameter.
-- The OP-XY can be clock master.
+- The OP-XY can be clock master. It can also follow MIDI clock (firmware notes; the setting is in
+  COM, M1, MIDI), which is what the app uses (D50).
 - Unknown: whether MIDI messages can select patterns or tracks remotely.
 - Loop length and note density are the constraints to design around most.

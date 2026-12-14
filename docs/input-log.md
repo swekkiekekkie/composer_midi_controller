@@ -572,3 +572,25 @@ are you still actively working?
 ----------
 
 Did I accidentely stop you? Please continue, you were doing well! I am already actively testing the application by hand and it looks great!
+
+## Turn 18: M6 starts with sync to the OP-XY, and sharing the app
+
+**Commits:**
+
+- (added in a follow-up commit)
+
+Hi, today we are continuing work on this application. Lets start out with some additional requirements, which I would like you to work out in detail and then add to all relevant documents. While I write those up, please read relevant documentation and current application state to get yourself up to speed.
+
+----------
+
+First of all, we want to continue the build plan. I like milestone 5 a lot. I think we should move on to the next milestone. I'm not sure anymore if this falls under what we had planned, but I would like to have midi sync with the OP-XY. I tried using the app once in its most recent state to record a pattern to the OP-XY:
+
+* I armed recording on the opxy: rec + play, waits for note input or play. I then hit play on the web app.  This triggered play on the OP-XY. However the tempo was not synced to the web app tempo, causing the recording to fail entirely. Preferably, the OP-XY listens to the play/stop of the web app, and vice versa (i dont know if that is possible with midi)
+
+In our initial design we called this printing, but I don't exactly know what the idea behind that was.
+
+Get started on this, I'll continue writing in the meantime
+
+----------
+
+Ok then other features which I had not thought about before: I will be sharing this app with a couple of my friends (actually I think I'll publish the whole thing to github pages). Some of them use FL Studio, so I want the app to interface with it, preferably you would be able to click to copy a pattern's notes, and be able to ctrl-v them into FL studio directly. Set a subagent on researching feasibility for that right now please. Having to export to a midi file and the opening that in fl studio is a fallback option but that is not a nice workflow

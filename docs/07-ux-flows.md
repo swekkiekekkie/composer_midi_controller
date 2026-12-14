@@ -50,7 +50,8 @@ own row. The song settings in the top bar are labelled fields with clear separat
 There's no loop length in the top bar: length belongs to each lane's pattern (D28). The song's
 name sits next to play; click it to rename, and ▾ opens the song menu (Flow 11). The **⋯** next to
 Lanes/Scenes holds view options: for now note colours, with what each colour means. The **?** next to it opens the pages about genres and words
-(Flow 12).
+(Flow 12). At the right, **Output** chooses browser sounds or a MIDI device; with a device chosen, a small **Sync** switch sits in the
+field's label (Flow 9, D50).
 
 The panel sits at the bottom so the music stays visible above it while a ghost plays. It closes
 when you keep something, or with Escape or its close button, which drop the preview. The focused lane stays in view above it.
@@ -239,25 +240,40 @@ placeholder chord and says so. A new chord over a rhythm keeps that rhythm, and 
 2. **One line** appears there: what the chord does between the ones around it, or what the note is to its chord. **More** says more.
 3. **In Ideas,** *Why?* does the same for the move you're trying, in three parts.
 
-### Flow 9. Print a pattern (FR-R1, Core)
+### Flow 9. Play along with the OP-XY, and print a pattern (FR-S6, FR-S7, FR-R1, D50)
 
-1. **⎙** in the top bar lists patterns changed since their last print.
-2. **Pick one,** then the target track and pattern.
-3. **Checklist:**
+**What "printing" meant.** The app plays a pattern into the OP-XY while it records, so the pattern ends up on the device as its
+own notes. The original idea (S6) had the OP-XY lead and the app follow; since D50 the app leads, which the device can follow.
+
+**Sync, built:**
+
+1. **Once, on the OP-XY:** clock in, in COM, then M1, the MIDI settings (clock "in" or "both").
+2. **Connect:** Output, *Connect MIDI…*. The OP-XY is picked by itself, and **Sync** is on.
+3. **Stopped:** the app already sends clock, so the OP-XY shows the app's tempo.
+4. **Record:** arm the OP-XY (rec + play) and press ▶ in the app. The OP-XY starts with it, at the same tempo, and records what
+   the app plays. ■ stops both.
+5. **The other way:** play and stop on the OP-XY start and stop the app, if the device sends them (to try, [10](10-device-and-daw-research.md)).
+6. **Sync off:** notes only, as before. Hovering the switch says what it does.
+
+**Print, next (Core).** Plain recording has two snags: every lane plays into the device, and a loop that keeps going records
+its notes again on every pass. Print sends one lane, one pass:
+
+1. **Print…** in a lane's ⋯ opens a short checklist:
 
    ```
-   ┌─ Print Drums 4 → OP-XY track 1, pattern 4 ─────────────────────┐
-   │ On the device:                                                  │
-   │  [ ] select track 1, pattern 4                                  │
-   │  [ ] length 64 steps, scale x1                                  │
-   │  [ ] clear old notes                                            │
-   │  [ ] quantise 0                                                 │
-   │ Then press record on the OP-XY. The app follows and sends one   │
-   │ pass.                                       waiting for clock…  │
-   └─────────────────────────────────────────────────────────────────┘
+   ┌─ Print Drums 2 ─────────────────────────────────────────────────┐
+   │ On the OP-XY:                                                    │
+   │  [ ] select the track and pattern to record into                 │
+   │  [ ] length 4 bars (64 steps)                                    │
+   │  [ ] clear old notes                                             │
+   │  [ ] quantise 0, so the groove stays as it is                    │
+   │  [ ] arm recording: rec + play                                   │
+   │                                              [Print] [Cancel]    │
+   └──────────────────────────────────────────────────────────────────┘
    ```
 
-4. **Done.** The pattern loses its "changed" marker.
+2. **Print** sends Start, exactly one pass of that lane alone, and Stop. Notes that cross the loop point end at it.
+3. **Done.** The pattern remembers it was printed, and shows when it changes after that (FR-R3).
 
 ### Flow 10. Edit notes by hand (FR-E3, FR-E4, FR-E12–E15, D29)
 
@@ -298,6 +314,16 @@ In the focused lane's piano roll:
 2. **?** in the top bar opens a panel on the right, on the page of the genre you're in. The lanes make room, and it keeps playing.
 3. **Words** in that panel lists them all, with a search field.
 
+### Flow 13. A pattern into FL Studio (FR-D2, FR-D3, D51, proposal)
+
+Not built, and the way depends on three tests in FL ([10](10-device-and-daw-research.md#three-tests-settle-it)). The likely shape:
+
+1. **Copy for FL** in a lane's ⋯ puts the pattern's notes on the clipboard.
+2. **In FL,** in the piano roll: *Scripts*, *Paste from the app* (a small script your friends install once). The notes land at their
+   positions and lengths. FL's own Ctrl+V can't take notes from a browser.
+3. **Without the script:** *Save as MIDI file…* in the same menu, for any DAW. In Chrome, the same item can be dragged straight onto
+   FL, if the test shows FL takes it.
+
 ---
 
 ## Open UX questions
@@ -306,6 +332,7 @@ In the focused lane's piano roll:
   with the bar and see. Right-click in the piano roll now deletes notes (D29), so a menu couldn't
   live there anyway.
 - **Harmonic rhythm** (FR-E11) has no control yet. Maybe spans you can drag in the chord strip.
+- **Print from where:** a lane's ⋯ (my pick, since it's one lane at a time), or a ⎙ in the top bar listing what changed since its last print.
 - **Where the to-do list lives.** A counter in the top bar that opens a list is my first guess.
 
 ---

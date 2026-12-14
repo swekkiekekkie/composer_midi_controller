@@ -162,6 +162,8 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | File | What it does |
 |---|---|
 | `events.ts` | Works out which notes fall in a window of time, with each lane looping at its own pattern length, muted lanes left out, and applying song-wide swing (D18) to notes exactly on the offbeat. The end of a note moves along too, so swung notes never overlap. Window edges are fractional ticks, so it takes every pass a window touches (an earlier version skipped the first step of a pass whenever a window ended less than a tick after the loop end). Pure, so all timing logic is tested without audio. |
+| `clock.ts` | MIDI clock (FR-S6): a pulse on every 4th tick (24 per quarter), straight, which ticks of a window get one, the time between pulses at a tempo, where on the pulse grid play can start, and what a message from the device asks for (Start and Continue play, Stop stops). |
+| `clock.test.ts` | 24 pulses per quarter, every pulse exactly once over many small windows, spacing by tempo, starting on the grid, reading transport messages. |
 | `switching.ts` | When another pattern or scene is heard (FR-P3): at the end of its loop, all lanes together for a scene, and at once for a pattern you've just made (`switching.test.ts`). |
 | `events.test.ts` | Windows, loop wrap, the first step with fractional window edges, every note exactly once over many small windows, lanes of different lengths looping independently, shortened patterns, notes cut at the pattern end, muted lanes, swing on 16ths and 8ths. |
 
@@ -186,8 +188,8 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `context.ts` | The shared Web Audio context, created on first play, with a master gain and a gentle compressor. |
 | `sounds.ts` | The browser preview sounds (D23): keys, stab, pad, pluck and bass as small synth voices, plus a synthesised drum kit (kick, rim, snare, clap, hats, ride, tambourine, shaker). |
 | `audition.ts` | Hearing notes as you place them (D32): a short preview of one or more pitches on a lane's sound, through the browser sounds or the lane's MIDI channel, whether or not the loop plays, and also in muted lanes, since you're editing them. |
-| `midi.ts` | Web MIDI out. Access is requested only when you choose "Connect MIDI…" (D21), and an OP-XY is picked automatically if it's found. Sends timestamped notes per lane channel, and all-notes-off on stop. While a MIDI output is chosen, the browser sounds stay silent, so nothing is doubled. |
-| `transport.ts` | Play, stop and the loop clock. Every 25 ms it schedules the next 120 ms of events, reading the song fresh each time, with the preview in it, so edits and previews are heard while it plays. Only Play starts the sound (D42). Tells the screen which lanes and scene are waiting for the loop to end. Re-anchors on tempo changes so the loop doesn't jump. Exposes the play position in ticks since play started; each editor wraps it to what it shows. |
+| `midi.ts` | Web MIDI out and in. Access is requested only when you choose "Connect MIDI…" (D21), and an OP-XY is picked automatically if it's found. Sends timestamped notes per lane channel, all-notes-off on stop, and one-byte real-time messages (clock, Start, Stop). The Sync switch (D50), on unless you switch it off, remembered in the browser. Listens to the input with the same name as the chosen output for Start, Continue and Stop, only while sync is on. While a MIDI output is chosen, the browser sounds stay silent, so nothing is doubled. |
+| `transport.ts` | Play, stop and the loop clock. Every 25 ms it schedules the next 120 ms of events, reading the song fresh each time, with the preview in it, so edits and previews are heard while it plays. Only Play, or Start from the device, starts the sound (D42). Time runs on `performance.now()`, the clock of MIDI timestamps, and browser sounds go through a smoothed offset to the audio clock. With sync on (D50) it sends MIDI clock all the time, also while stopped; Play sends Start just before a pulse on that grid and the loop begins on it; Stop sends Stop. Start and Stop from the device play and stop without being sent back, and an echo of our own within 300 ms is ignored. Tells the screen which lanes and scene are waiting for the loop to end. Re-anchors on tempo changes so the loop doesn't jump. Exposes the play position in ticks since play started; each editor wraps it to what it shows. |
 
 **UI** (`src/ui/`, plus `src/App.tsx` and `src/main.tsx`)
 
@@ -195,7 +197,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 |---|---|
 | `main.tsx` | Opens the last song from the library, creates the store, starts autosave and renders the app. |
 | `App.tsx` | The page: top bar, the Lanes or Scenes view, action bar, the reader and the word card, keyboard shortcuts. |
-| `TopBar.tsx` | One row: play, the song menu, the Lanes/Scenes switch and the view's ⋯ menu (note colours, with what they mean) and **?** (words and genres) on the left, the song's settings as labelled fields in the middle (tempo, swing and its grid, key, lens; no loop length, which is per pattern, D28), and the sound output on the right. |
+| `TopBar.tsx` | One row: play, the song menu, the Lanes/Scenes switch and the view's ⋯ menu (note colours, with what they mean) and **?** (words and genres) on the left, the song's settings as labelled fields in the middle (tempo, swing and its grid, key, lens; no loop length, which is per pattern, D28), and the sound output on the right, with the Sync switch in its label while a MIDI output is chosen; hovering it says what it does and where the OP-XY's setting is. |
 | `LanesView.tsx` | One row per lane, and "+ Add lane". The focused lane shows its editor; the others show a thin strip, chords lanes with their chords above it. |
 | `ScenesView.tsx` | The scene grid (Flow 7), and the row of scenes above the lanes once there are two. |
 | `PatternPicker.tsx` | A lane's patterns as small buttons, for the lane header and the grid. One that's waiting for the end of the loop blinks. |
@@ -255,6 +257,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `e2e/s15-house-breaks.spec.ts` | S15 in full: the House breaks lens, a famous break with its own swing and your own tempo kept, chords and a rhythm from house, and a long, low bass. |
 | `e2e/s16-look-it-up.spec.ts` | S16 in full: a word in a description, another from its card, the page of the genre, and finding a word, with the idea you were trying still selected. |
 | `e2e/s1-deep-house.spec.ts` | S1 steps 1–6: lens, drums, Am9 as four held notes (C E G B), each placed note heard (counted by wrapping the audio context), note editing, undo, mute, a reload, a 1-bar pattern repeating and doubled with ×2. Then stab rhythms previewed, "More like this", kept, and one stab dragged late; the shape moved down to Gm9 in bar 2, with "Why?", and the stab before it already on Gm9; a bass that fills the gaps of the stabs; and Dm9 entered over the stabs, keeping their note counts. |
+| `e2e/s17-in-sync.spec.ts` | S17 in full, with a pretend OP-XY that records every message with its time: clock while stopped at the right spacing, Start just before the pulse the first notes fall on, Stop, Start and Stop from the device not sent back, and nothing with Sync off. |
 | `vite.config.ts` | Vite and Vitest settings. The dev server is on port 5310, or on `PORT` if that's set, so tests can run next to a server you're using. |
 | `playwright.config.ts` | Runs the scenario tests in Firefox against the dev server, on the same port. |
 
@@ -273,8 +276,8 @@ the riskiest, so it comes right after the basics.
 | M3 | Lanes that play | A stab lane and a drum lane sound like the lens. Re-roll, locks, building against another lane, skeleton | FR-T1–T5 | V1 |
 | M3b (done) | Rework (D40) | Select something and press Ideas: named options, previewed in the loop, kept with one click. The chord strip says where the music sounds different from what you typed. House and four subgenres, researched | FR-A3–A6, A9, T1–T5, T15, T16, L16, M3 | V1, V3 again |
 | M4 (done) | Patterns and clones | Clone a pattern and elaborate the clone with Ideas, switch patterns, build scenes | FR-P1–P3 | V4 |
-| M5 (built) | Moves | Moves as families in the Ideas panel, previewed, and ask why | FR-M1–M6, M8, M11, T6, X1–X3 | V2, V5 |
-| M6 | Core | Printing, capture, planner extensions and the rest of Core | Core rows | – |
+| M5 (done) | Moves | Moves as families in the Ideas panel, previewed, and ask why | FR-M1–M6, M8, M11, T6, X1–X3 | V2, V5 |
+| M6 (started) | Core | Sync with the OP-XY first (built), then printing, getting patterns into FL Studio, publishing the app, capture, planner extensions and the rest of Core | FR-S6, S7 (built); R1–R3, D1–D3, then the other Core rows | – |
 
 Clones come before moves since [the redesign](03-design-problems.md#redesign-after-m3-d39-d40), because
 ideas work best on a copy.
@@ -312,7 +315,7 @@ reasons per step, is in [04, Automated tests](04-scenarios.md#automated-tests).
 | M3b (done) | The same steps as M3, rewritten for the Ideas panel and the chord strip |
 | M4 (done) | S7 step 8, and steps 3 and 5 with changes by hand or from Ideas. S8 step 6. S16 |
 | M5 (done) | S1 steps 4–5. S2 as a 4-bar version. S4 steps 5–6. S8 and S9 in full. S11 steps 3–4 with the chord typed |
-| M6 | S1, S3, S7, S10, S11 and S12 in full. S4, S5 and S6 as far as they go |
+| M6 | S17 (done). S1, S3, S7, S10, S11 and S12 in full. S4, S5 and S6 as far as they go |
 | Not within M0–M6 | S2 in full (long passages, walking bass), S4 step 2 (tension curve), S5 pads, S6 in full (long passages, the device's scale) |
 
 **The device in tests:** steps that send to the OP-XY use a mocked MIDI output that records every
@@ -328,7 +331,25 @@ committed.
 
 ## Status
 
-**M5, moves, is built and needs your try-out.** Unit and scenario tests pass. Your list of complaints comes after it (D48). You can:
+**M6 has started with sync to the OP-XY (D50).** Built and tested with a pretend OP-XY; not tried on the real one yet. You can:
+
+- connect MIDI and leave **Sync** on: the OP-XY gets the app's clock, so it shows and plays the app's tempo, also while stopped
+- arm recording on the OP-XY and press ▶ in the app: both start on the same beat; ■ stops both
+- press play or stop on the OP-XY, which starts and stops the app, if the device sends them
+- switch Sync off for notes only, as before
+
+**Try it like this.**
+
+| # | Do | Listen for |
+|---|---|---|
+| 1 | On the OP-XY: COM, M1, the MIDI settings: clock in (or both). Connect MIDI in the app. Change the tempo in the app | Does the OP-XY's tempo follow? |
+| 2 | Arm recording on the OP-XY (rec + play), press ▶ in the app, let it go round twice, ■ | Did it record in time, on the steps, at quantise 0? |
+| 3 | Press play on the OP-XY, then stop | Does the app start and stop with it? |
+
+**Next in M6, to discuss:** printing (one lane, one pass, Flow 9), getting patterns into FL Studio (Flow 13, after three tests in FL), and
+publishing on GitHub Pages.
+
+**M5, moves, is approved (D50): you like it a lot.** Your list of complaints is still to come (D48). You can:
 
 - press Ideas on a chord and play another one there, lead into the next, give it more or less colour, spread its notes, or move its shape
 - fill empty bars on the way to a chord, or find another way than the chords you selected
@@ -401,7 +422,7 @@ The earlier milestones, as they were when built:
 replaced both: the analysed chords lane, re-rolls, roll history and locks are gone. What they were is in
 git and in [the input log](input-log.md).
 
-Not tested yet: MIDI out to the real OP-XY, and how the preview sounds feel.
+Not tested yet: sync with the real OP-XY, and how the preview sounds feel.
 
 **Known rough edges:**
 
@@ -419,6 +440,8 @@ Not tested yet: MIDI out to the real OP-XY, and how the preview sounds feel.
 - A pattern longer than the one it replaces may come in partway, because it stays in step with the other lanes.
 - Scenes can't be played one after another yet (FR-P6).
 - Shortening a pattern hides notes beyond it without deleting them. They come back when the pattern gets longer again.
+- **Sync sends every lane** to the device, each on its own channel, on every pass. A clean one-pass copy of one lane is printing, which isn't built yet.
+- **The OP-XY's Start and Stop** reach the app only if the device sends them while following the app's clock, which isn't documented.
 - Song-wide settings (tempo, swing, key, lens) and mute aren't undoable. Only edits in patterns, and a lane's name, sound and channel, are.
 
 ## Working agreements for code

@@ -12,7 +12,8 @@ it back to where we decided it. It describes *what* the app does. *How* it looks
 
 **Sources** use the IDs from the other docs: D and the requirement IDs from [the brief](00-brief.md),
 P from [design problems](03-design-problems.md), S and F from [scenarios](04-scenarios.md), and
-H, M and R move IDs from [the move sample](05-move-sample.md). "01" means [ideation](01-ideation.md).
+H, M and R move IDs from [the move sample](05-move-sample.md). "01" means [ideation](01-ideation.md), and
+"10" [the device and DAW research](10-device-and-daw-research.md).
 
 ---
 
@@ -149,16 +150,26 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-S2 | MIDI out to the OP-XY, one channel per lane, scheduled ahead with timestamps | D4, A9 | Proto |
 | FR-S3 | A small browser sound set: keys, stab, pad, bass, pluck and a drum kit, matched to the lens | D4, D23 | Proto |
 | FR-S4 | Without the device, everything plays through browser sounds, with one notice | S12 | Core |
-| FR-S5 | Follow the OP-XY's clock | S6 | Core |
+| FR-S5 | Follow the OP-XY's clock, for when the device leads. Since D50 the app leads; this is for later, if leading from the app turns out not to be enough | S6, D50 | Later |
+| FR-S6 | **Sync** (D50): with a MIDI output chosen, the app sends MIDI clock (24 pulses per quarter, straight; swing is in the notes), also while stopped, so the device shows the app's tempo. Play sends Start just before a pulse, and the loop begins on that pulse; Stop sends Stop. One switch next to the output, on unless you switch it off, remembered in the browser | J2, J3, D50 | Proto |
+| FR-S7 | Start and Stop from the device (the MIDI input with the same name as the output) start and stop the app, and aren't sent back. Start and Continue both start from the top | J3, D50 | Proto |
 
 ## Printing to the OP-XY
 
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
-| FR-R1 | Print a pattern to a track and pattern: show the device checklist, follow the device clock, send exactly one pass, end notes cleanly | S6 | Core |
+| FR-R1 | Print a pattern to a track and pattern: show the device checklist, then send Start, exactly one pass of that lane only, and Stop, ending notes cleanly. Uses sync (FR-S6), so the device runs at the app's tempo | S6, D50 | Core |
 | FR-R2 | Decide how notes crossing the loop point are handled | S6 | Core |
 | FR-R3 | Print state per pattern, with "changed since print" markers | F22 | Core |
 | FR-R4 | Fit longer passages using the device's scale, with a density check while you edit | S6, F7 | Later |
+
+## Sharing and other apps
+
+| ID | Requirement | Source | Priority |
+|---|---|---|---|
+| FR-D1 | The app is published as a static site (GitHub Pages) that friends can open. Songs stay in their own browser | SH1, D51 | Core |
+| FR-D2 | Get a pattern's notes into FL Studio in as few steps as possible. Browsers can't make FL's own Ctrl+V work (10), so the way is still to choose: a piano roll script for FL that pastes what the app copied, or dragging a file out of the app (Chrome) | SH2, D51 | Core |
+| FR-D3 | Save a pattern as a MIDI file, as the fallback that works with any DAW | SH3, D51 | Core |
 
 ## Explanations
 
@@ -195,6 +206,7 @@ Not features, but every feature has to respect them.
 - **No meters.** Limits appear only when you run into them (D11).
 - **Nothing appears unasked** (D21).
 - **Timing** must be tight enough that the OP-XY records what you heard (A9).
+- **A static site** (D51): no server, so everything stays in the browser, and anything that needs an install is optional.
 
 ## Open questions
 
@@ -203,3 +215,6 @@ Not features, but every feature has to respect them.
 - **How the detour planner fits in 4 bars.** Within one loop it only fills gaps, which is enough
   for S11 but not for H3's "2 extra bars". That waits for long passages (D19).
 - **Which moves are still missing** is for your list of complaints (D48).
+- **Which way into FL Studio** (FR-D2). Three five-minute tests in FL decide it ([10](10-device-and-daw-research.md#three-tests-settle-it)).
+  Do your friends use Windows or macOS, and Chrome or Firefox?
+- **Should the device be able to lead** (FR-S5)? Only if the app leading isn't enough in practice.

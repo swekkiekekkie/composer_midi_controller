@@ -269,19 +269,19 @@ The brief lists what you've confirmed. What the design takes from those facts:
 | Up to 4 bars / 64 steps, track scale stretches, and off-step notes survive | The budget is **note density**, not timing resolution. A long progression at a stretched scale keeps its syncopation as long as it stays within density limits. |
 | Recording works while armed, using incoming MIDI | The print flow is workable without any sysex or special protocol. |
 | Quantisation 0–100, master groove parameter | The app should send timing as intended and tell you which device settings matter. Could quantise-at-100 undo the app's groove? Worth a note in the print flow. |
-| OP-XY can be clock master | Print flow: the device starts, and the app follows the clock and plays in sync. |
+| OP-XY can be clock master, and can follow MIDI clock | **Since D50 the app leads:** it sends clock, Start and Stop, and the OP-XY follows. Your try-out showed why: without clock, an armed OP-XY starts on the first note at its own tempo. |
 | 24 voices device-wide | Rich chords + bass + melody + drums add up. The voice budget is another reason for H8. |
 | 9 patterns per track, 99 scenes (from online sources) | Suits clone-and-elaborate, though ladders can use up 9 quickly. The app can hold more, and you print the keepers. |
 
 **Still unknown:**
 
 1. Exactly what density limit applies (notes per step, per pattern)?
-2. Can MIDI messages select the target pattern or track remotely? If not, the print flow
-   has to ask you to set these up on the device.
-3. What's the timing precision of recording from Web MIDI in Firefox, at quantise 0?
-
-Items 2 and 3 can be tested quickly later with a throwaway script. That's measurement
-and not implementation.
+2. Can MIDI messages select the target pattern or track remotely? Nothing found
+   ([10](10-device-and-daw-research.md)), so the print flow asks you to set these up on the device.
+3. What's the timing precision of recording from Web MIDI in Firefox, at quantise 0? With clock
+   from the app, this is now a matter of trying the real thing.
+4. Does the OP-XY send Start and Stop to the app while it follows the app's clock, and does it take
+   clock over USB? (D50, to try.)
 
 Sources for the online-sourced facts:
 [OP-XY guide](https://teenage.engineering/guides/op-xy),

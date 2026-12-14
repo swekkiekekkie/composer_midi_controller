@@ -3,7 +3,7 @@
 A web app for composing chords, melodies and grooves in a guided way, and printing them to the
 Teenage Engineering OP-XY. The design lives in [docs/](docs/), starting with
 [the brief](docs/00-brief.md). [The build plan](docs/08-build-plan.md) says where the code stands.
-What we found out about each genre, with sources, is in [genre research](docs/09-genre-research/README.md).
+What we found out about each genre, with sources, is in [genre research](docs/09-genre-research/README.md), and about the OP-XY's sync and FL Studio in [device and DAW research](docs/10-device-and-daw-research.md).
 
 ## Running it
 
