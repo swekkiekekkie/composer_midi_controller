@@ -895,6 +895,6 @@ Any other occurrances also please replace
 
 ## Turn 42: a way to deselect, so the hint shows
 
-**Commit:** (added in a follow-up commit)
+**Commit:** `aa86d00`
 
 "Pick a lane, some beats, or a few notes. Ideas shows what it could become" i really like this, but since there is no good functioning deselect, there is always something selected and this message really hardly ever shows
