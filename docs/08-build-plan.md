@@ -296,8 +296,8 @@ the riskiest, so it comes right after the basics.
 | M3b (done) | Rework (D40) | Select something and press Ideas: named options, previewed in the loop, kept with one click. The chord strip says where the music sounds different from what you typed. House and four subgenres, researched | FR-A3–A6, A9, T1–T5, T15, T16, L16, M3 | V1, V3 again |
 | M4 (done) | Patterns and clones | Clone a pattern and elaborate the clone with Ideas, switch patterns, build scenes | FR-P1–P3 | V4 |
 | M5 (done) | Moves | Moves as families in the Ideas panel, previewed, and ask why | FR-M1–M6, M8, M11, T6, X1–X3 | V2, V5 |
-| M7 (designed) | Sounds | A few instrument families per lane, each shaped with a handful of controls, the genre setting the start (P10, D64). In batches: the benchmark and rendering with the Sound panel on today's sounds; chords; bass with acid and reese; the drum kit; leads; each lens's starting sounds | FR-SN1–SN8 | – |
-| M6 (started) | Core | Sync with the OP-XY and recording into it (built), then getting patterns into FL Studio, publishing the app, capture, planner extensions and the rest of Core | FR-S6–S8, R5, R6 (built); D1–D3, then the other Core rows | – |
+| M7 (started) | Sounds | A few instrument families per lane, each shaped with a handful of controls, the genre setting the start (P10, D64). In batches: the benchmark and rendering with the Sound panel on today's sounds; chords; bass with acid and reese; the drum kit; leads; each lens's starting sounds | FR-SN1–SN8 | – |
+| M6 (done) | The OP-XY and export | Sync with the OP-XY, recording a lane into it, drums mapped to its kit, the connection's edge cases, MIDI export and Export to FL Studio. The rest of Core moves to later milestones, to be split (D65) | FR-S4, S6–S12, R5, R6, K1–K8, D2–D4, H1 (global) | – |
 
 Clones come before moves since [the redesign](03-design-problems.md#redesign-after-m3-d39-d40), because
 ideas work best on a copy.

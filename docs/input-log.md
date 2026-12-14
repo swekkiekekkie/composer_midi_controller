@@ -787,3 +787,11 @@ I went on a really long rant here, even though my initial idea was to rant about
 **Commit:** `36d0b91`
 
 Yes, design it fully
+
+## Turn 36: M6 closed, M7 starts
+
+**Commits:**
+
+- (added in a follow-up commit)
+
+ok i have read everything in full. It sounds very good. I think this is a reasonable time to close M6 (stop me if you disagree) and move on to your proposed M7? While you work on it, I'll think about and yap about the Ideas screen.
