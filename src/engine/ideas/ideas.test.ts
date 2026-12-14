@@ -89,7 +89,7 @@ describe('rhythm', () => {
 });
 
 describe('every idea', () => {
-  const songs: [string, Song][] = [null, 'house', 'deep-house', 'garage-house', 'soulful-house', 'jazzy-house', 'house-breaks', 'techno', 'breakbeat', 'jazz-old', 'jazz-modern'].map((lens) => {
+  const songs: [string, Song][] = [null, 'house', 'deep-house', 'garage-house', 'soulful-house', 'jazzy-house', 'house-breaks', 'techno', 'hardgroove', 'schranz', 'breakbeat', 'jazz-old', 'jazz-modern'].map((lens) => {
     const base = songWithChords(lens, ['Am9', 'Dm7'], ['bass', 'lead']);
     const drums = createLane(base, 'drums', 2);
     return [lens ?? 'no lens', { ...base, lanes: [...base.lanes, drums] }];
