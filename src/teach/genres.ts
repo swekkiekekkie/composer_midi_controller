@@ -205,6 +205,50 @@ export const GENRES: GenrePage[] = [
     steps: ['A kick on 1 and a snare on 2 and 4, at 174', 'The second kick half a beat after beat 3', 'A ride or hats on every 8th', 'In the second bar, the last snare half a beat early', 'A few quiet snares', 'One long sub note per bar on the root', 'Two chords, a minor 9th and a major 7th, a bar each'],
     trust: 'The two-step is in every lesson we found and is safe. Everything else comes from lessons and the famous breaks: no drum and bass record has been written out note by note in any source we could read. The bass lines and the chord loops are the thinnest part. Nothing has been checked by ear.',
   },
+  {
+    id: 'hardgroove',
+    name: 'Hardgroove',
+    lensIds: ['hardgroove'],
+    intro: 'Techno from mid-1990s London, named by Ben Sims. It’s built like a DJ’s loop: a hard kick, a loose open hat, and layers of swung percussion that make it bounce. Tribal techno, with its toms, is folded in.',
+    points: [
+      { title: 'It starts as techno', text: 'A kick on every beat, an open hat between, a ride. Jeff Mills’s “The Bells”, which hardgroove points back to, is just that.' },
+      { title: 'The groove is in the layers', text: 'A shaker on every 16th, loud and soft in turn, and percussion that answers itself every two beats: congas, bongos, woodblocks.' },
+      { title: 'It swings, the kick doesn’t', text: 'Swing moves only the shaker and percussion; kick and hat stay put. No source gives a number, so 55 to 60% is a guess.' },
+      { title: 'It hardly changes', text: 'Loops of one or two bars. A tom every other bar, an extra kick every eight, parts switched on and off. No big fills.' },
+      { title: 'Little harmony', text: 'A bass that sits with the kick, a stab, sometimes one jazzy chord on electric piano. Often nothing.' },
+      { title: 'Tribal: toms forward', text: 'Toms in every gap between the kicks, or a soft tom on every 16th. Less swing.' },
+    ],
+    listen: [
+      { record: 'Jeff Mills, “The Bells”', what: 'A straight, overdriven kick, an open hat, a ride in 8ths. Parts come in every 8 or 16 bars, and there’s no fill.' },
+      { record: 'Jeff Mills, Kat Moda EP', what: 'One-bar loops, a high, saturated kick, and shuffling shakers and clave on top.' },
+      { record: 'Truncate, “The Bell”', what: 'Two woodblocks talking to each other between the kicks.' },
+      { record: 'Black Girl/White Girl, “Delusion”', what: 'The revival: swung drums, an acid line and the odd cowbell.' },
+    ],
+    myths: ['“Add a bongo and it’s hardgroove.” Mark Broom: that “totally misses the point”.', '“Hardgroove is hard techno.” It’s 130 to 140 and about the hips; today’s hard techno is faster and about kicks.', '“Hard means straight.” Hardgroove swings.'],
+    steps: ['Kick on every beat, open hat between', 'A ride on every 8th', 'A shaker on every 16th, then swing until it limps', 'A clap on 2 and 4', 'A conga figure of two beats, and one that answers it', 'One tom in bar 2'],
+    trust: 'No hardgroove record has been written out note by note. The patterns are from lessons, or worked out from what they say, and a few (the congas) are a stand-in. Resident Advisor’s history of it in ten tracks couldn’t be read yet.',
+  },
+  {
+    id: 'schranz',
+    name: 'Schranz',
+    lensIds: ['schranz'],
+    intro: 'German hard techno from Frankfurt, late 1990s, named by Chris Liebing. A distorted kick and a distorted percussion loop were the whole track.',
+    points: [
+      { title: 'Nearly all of it is sound', text: 'Overdrive on everything, heavy compression, a low rumbling tail after each kick. Liebing meant tracks that sounded raw, overdriven and dirty.' },
+      { title: 'The notes are a plain frame', text: 'A kick on every beat, an open hat and a ride between, often a clap on 2 and 4, and a percussion loop. Nobody has written one down exactly.' },
+      { title: 'Straight and fast', text: 'About 140 to 145 bpm at first, 150 and up from the 2000s. No source mentions swing.' },
+      { title: 'Usually nothing on top', text: 'No chords, no melody. The bass is often just the kick’s tail. The revival since 2023 adds vocals and big breakdowns.' },
+      { title: 'Groove, still', text: 'Attack: tribal influences kept crowds dancing. Toms between the kicks are the nearest notes can get.' },
+    ],
+    listen: [
+      { record: 'Chris Liebing, “The Real Schranz”', what: 'Named as the style’s prime example. No source takes it apart, so listen for kick, loop and distortion.' },
+      { record: 'Stigmata, Chapter One', what: 'Liebing and André Walter: “tough driving grooves and dark edged funk”.' },
+      { record: 'INSTIGATOR, “Blue Foot”', what: 'Picked by a revival DJ as a classic old-school schranz track.' },
+    ],
+    myths: ['“Schranz is just speed.” Liebing didn’t mean a tempo, he meant raw and dirty.', '“Schranz is the same as hard techno.” Liebing says the hard techno scene hijacked the word.', '“Schranz has no groove.” It kept its groove; that’s what set it apart.'],
+    steps: ['Kick on every beat, open hat between', 'A ride between the beats and a clap on 2 and 4', 'Swing off, tempo to 145 or 150', 'Turn the kit’s drive and grit up', 'A short low note between the kicks, for the kick’s tail', 'Toms in the gaps, for the tribal side'],
+    trust: 'The sound is described well in words, and its details only by producers’ forums. No schranz record has been written out, so the patterns are a frame, not the patterns of the style.',
+  },
 ];
 
 export const genreForLens = (lensId: string | null): GenrePage | undefined => GENRES.find((g) => lensId !== null && g.lensIds.includes(lensId));

@@ -18,7 +18,7 @@ always be looked up, corrected and added to. It has three uses:
 | Breakbeat, with the famous breaks and twelve styles | Researched and checked. Best on old funk, thin on modern styles. In the app as Breakbeat and House breaks | [breakbeat/](breakbeat/README.md) |
 | Jazz, from swing to modal | Researched and checked, with numbers from large collections. Jazz-funk, bossa and recent jazz are thin. Not in the app yet | [jazz/](jazz/README.md) |
 | UK garage, Latin house, Afro house, piano house | Only as far as the house research touched them. Each needs its own before it becomes a lens | [house/subgenres.md](house/subgenres.md) |
-| Hardgroove, with tribal techno, schranz and others | Surveyed (D66): what it is and what the app would need. Patterns from lessons only, no record transcribed. Not checked | [survey-hardgroove.md](survey-hardgroove.md) |
+| Hardgroove, with tribal techno, schranz and others | Researched (D68) after the survey (D66): drums, styles, sounds. Patterns from lessons only, no record transcribed. Not checked. In the app as Hardgroove and Schranz | [hardgroove/](hardgroove/README.md) |
 | Drum and bass, with liquid, rollers, halftime, jungle and neighbours | Researched (D68), after the survey (D66). Patterns from lessons and the famous breaks; no DnB record transcribed. Not checked. In the app as Drum and bass | [drum-and-bass/](drum-and-bass/README.md) |
 
 "Not in the app yet" means that the app's techno and jazz lenses still have what I made up in M3. Nothing in any

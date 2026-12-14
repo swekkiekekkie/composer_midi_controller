@@ -403,6 +403,63 @@ export const WORDS: Word[] = [
     short: 'A bass made of two saw waves slightly out of tune, so they beat against each other. A held note keeps moving by itself. Named after a 1988 record by Kevin Saunderson.',
     see: ['sub'],
   },
+
+  // ——— Hardgroove, tribal techno, schranz (D68) ———
+  {
+    id: 'tom',
+    name: 'Tom',
+    group: 'Drums',
+    forms: ['tom', 'toms'],
+    short: 'A drum without the rattle of a snare, tuned low, middle or high. A few in a row make a roll or a fill.',
+    hear: { lensId: 'hardgroove', lane: 'drums', role: 'grooves', id: 'rolling-toms', notice: 'Three toms fill every gap the kick leaves.' },
+    see: ['fill', 'tribal'],
+  },
+  {
+    id: 'conga',
+    name: 'Conga',
+    group: 'Drums',
+    forms: ['conga', 'congas'],
+    short: 'A tall Latin hand drum, played in pairs, high and low. Its open hits ring; muted ones are short.',
+    hear: { lensId: 'hardgroove', lane: 'drums', role: 'grooves', id: 'gallop' },
+    see: ['bongo'],
+  },
+  { id: 'bongo', name: 'Bongo', group: 'Drums', forms: ['bongo', 'bongos'], short: 'Two small hand drums joined together, high and higher. Brighter and shorter than congas.', see: ['conga'] },
+  { id: 'cowbell', name: 'Cowbell', group: 'Drums', forms: ['cowbell'], short: 'A small metal bell hit with a stick: a dry, hollow “tonk”. In dance music it’s used sparingly, as an accent.' },
+  {
+    id: 'distortion',
+    name: 'Distortion',
+    group: 'Playing',
+    forms: ['distortion', 'distorted', 'overdrive', 'overdriven'],
+    short: 'Pushing a sound so hard that it breaks up and gets rough and dirty. It’s sound, not notes: in the app, a lane’s Warmth and Grit come closest.',
+    see: ['schranz'],
+  },
+  {
+    id: 'hardgroove',
+    name: 'Hardgroove',
+    group: 'Styles',
+    forms: ['hardgroove'],
+    short: 'Techno from mid-1990s London, named by Ben Sims: a hard kick, a loose open hat, and layers of swung percussion, built like a DJ’s loop.',
+    hear: { lensId: 'hardgroove', lane: 'drums', role: 'grooves', id: 'swung-shaker', notice: 'Turn up the swing and listen to the shaker.' },
+    see: ['tribal', 'schranz', 'loop'],
+  },
+  {
+    id: 'tribal',
+    name: 'Tribal techno',
+    group: 'Styles',
+    forms: ['tribal techno', 'tribal'],
+    short: 'Techno from the 1990s led by percussion: toms and hand drums rolling between the kicks. The name is disputed; it’s used here as the historical one.',
+    hear: { lensId: 'hardgroove', lane: 'drums', role: 'grooves', id: 'tom-bed' },
+    see: ['tom', 'hardgroove'],
+  },
+  {
+    id: 'schranz',
+    name: 'Schranz',
+    group: 'Styles',
+    forms: ['schranz'],
+    short: 'German hard techno from Frankfurt, late 1990s, named by Chris Liebing: a distorted kick and a distorted percussion loop, fast and straight. Nearly all of it is sound.',
+    hear: { lensId: 'schranz', lane: 'drums', role: 'grooves', id: 'schranz-frame', notice: 'The notes are plain; the lane’s driven, gritty sound does the rest.' },
+    see: ['distortion', 'hardgroove'],
+  },
 ];
 
 export const WORD_BY_ID = new Map(WORDS.map((w) => [w.id, w]));
