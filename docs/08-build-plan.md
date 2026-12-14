@@ -84,6 +84,13 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 
 | `roles.ts` | Which key a few chords are in, and what each chord does there: the answer to "Why?" for a chord (FR-X1). Also asks a chord what kind it is, for the moves (`roles.test.ts`). |
 
+**Engine: export** (`src/engine/export/`, D58)
+
+| File | What it does |
+|---|---|
+| `midiFile.ts` | A pattern as a Standard MIDI File: variable-length numbers, track chunks with name, tempo and 4/4, notes cut at the pattern's end and note-offs before note-ons on the same tick, format 0 for one track and 1 for several. Chords, bass and lead as one track; drums as a track per row on C5 (for FL's channel rack), or one kit on General MIDI notes, channel 10. The file name from song, lane and pattern. |
+| `midiFile.test.ts` | Reads the files back: notes, tempo, length, cut notes, repeated notes, drums per row and as a kit, file names. |
+
 **Engine: moves** (`src/engine/moves/`, M5): the catalogue. Each move has a plain name, what it needs, and why, when and what to watch out for. The numbers are those in [05](05-move-sample.md).
 
 | File | What it does |
@@ -209,9 +216,11 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `kitMapping.ts` | Mapping drum rows to the OP-XY (D54, D55): which row the kit dialog is for, the rows *Map kit* still has to go, a clicked key (played on the OP-XY and mapped), a note from the device (mapped the same way), Next or Skip, Unmap, Done and Escape. |
 | `KitDialog.tsx` | The kit dialog: the OP-XY's keyboard, F3 to E5, laid out like the device (black keys, square below, F♯ A♯ C♯ D♯ one and a half wide above), mapped rows as outline icons on their keys, the chosen key outlined, and "2 of 5" with Next or Skip for *Map kit*. |
 | `DrumIcon.tsx` | A small outline drawing per drum row (kick drum, rim and stick, snare, clap, hats closed and open, ride, tambourine, shaker). |
+| `exportMidi.ts` | Saving a pattern as a MIDI file (a download), whether the browser can drag a file out of the page (Chrome and Edge), and which lane the export dialog is for. |
+| `ExportDialog.tsx` | Export to FL Studio (Flow 13, D58): a tile to drag in Chrome and Edge, carrying the file as Chrome's `DownloadURL`; elsewhere the download at once, with the screenshot of Firefox's downloads panel (`public/help/firefox-downloaded-mid.png`, a placeholder until it's there) and where to drag it. For drums: a channel per drum or one kit. |
 | `record.ts` | Which lane is being recorded into the OP-XY, opening (stop, solo) and closing (unsolo), and record-or-stop, shared by the dialog's buttons and Space, so nothing loops the lane into an armed OP-XY. |
 | `RecordDialog.tsx` | The dialog for recording into the OP-XY (Flow 9, D53): the track to select, the pattern length in steps, how to arm, which drum rows aren't mapped and so won't be recorded, then Record for one pass, "Recording one pass…", and "Done". |
-| `LaneHeader.tsx` | A lane's name, renamed by double-clicking. With an OP-XY as output, a red ● on the focused lane opens recording (D53), and a drums lane has *Map kit*, which opens the kit dialog for the rows the pattern plays (D54); the MIDI channel in ⋯ shows only with a MIDI output, and moving drums onto a channel another drums lane has mapped takes its map. The function is shown only when the name doesn't already say it, and can't be changed (D26). A mute button is always visible (D27). When focused: Ideas, its patterns with Clone, the pattern length with ×2 beside it (D33), and undo and redo for this pattern. Behind ⋯: sound, MIDI channel, naming, adding and removing patterns, and removing the lane. |
+| `LaneHeader.tsx` | A lane's name, renamed by double-clicking. With an OP-XY as output, a red ● on the focused lane opens recording (D53), and a drums lane has *Map kit*, which opens the kit dialog for the rows the pattern plays (D54); the MIDI channel in ⋯ shows only with a MIDI output, and moving drums onto a channel another drums lane has mapped takes its map. The function is shown only when the name doesn't already say it, and can't be changed (D26). A mute button is always visible (D27). When focused: Ideas, its patterns with Clone, the pattern length with ×2 beside it (D33), and undo and redo for this pattern. Behind ⋯: sound, MIDI channel, naming, adding and removing patterns, Save as MIDI file, Export to FL Studio…, and removing the lane. |
 | `AddLane.tsx` | "+ Add lane", which opens the four function choices when clicked. |
 | `ChordStrip.tsx` | The row of beat cells above a chords lane, with chord spans as labelled blocks. Drag across beats, or click a chord, to select it for the action bar. Says "sounds like G7" on a chord where that's so, and shows implied chords in faint italics (`marks.ts`). A previewed idea's chords show as outlines. Past a shorter pattern's end the chords repeat faintly. |
 | `PianoRoll.tsx` | The note editor for chords, bass and lead lanes. It covers the whole piano range, so no note is ever out of sight, with black-key rows darker than white-key rows, like a keyboard, and opens on the notes or on the function's home register. Click a note to select it (Shift adds), double-click to select its whole stab (D22), drag to move, drag the right edge to resize. Drag on empty space draws a selection rectangle, and a plain click there adds a note. Adding or clicking a note plays it, and dragging notes to another pitch plays them there (D32). Right-click deletes; sweeping with the right button held deletes several. Each gesture is one undo step. Colours notes by how they fit the harmony when that's on. A previewed idea shows as ghost notes, with your own notes it would replace faded, and the hits of the lane it's built against as faint columns. It scrolls to notes that appear out of view, and tells the clipboard where the mouse is. When the pattern is shorter than the song's longest, the bars after it are shaded behind an accent line and show the notes repeating faintly; editing happens in the first pass only. |
@@ -263,6 +272,7 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `e2e/s15-house-breaks.spec.ts` | S15 in full: the House breaks lens, a famous break with its own swing and your own tempo kept, chords and a rhythm from house, and a long, low bass. Then Space plays and stops, with the button and the playhead following, right after choosing a lens and touching swing. |
 | `e2e/s16-look-it-up.spec.ts` | S16 in full: a word in a description, another from its card, the page of the genre, and finding a word, with the idea you were trying still selected. |
 | `e2e/s1-deep-house.spec.ts` | S1 steps 1–6: lens, drums, Am9 as four held notes (C E G B), each placed note heard (counted by wrapping the audio context), note editing, undo, mute, a reload, a 1-bar pattern repeating and doubled with ×2. Then stab rhythms previewed, "More like this", kept, and one stab dragged late; the shape moved down to Gm9 in bar 2, with "Why?", and the stab before it already on Gm9; a bass that fills the gaps of the stabs; and Dm9 entered over the stabs, keeping their note counts. |
+| `e2e/s21-into-fl-studio.spec.ts` | S21 in full, twice: in Firefox, Save as MIDI file (a real file, a track per drum), Export to FL Studio downloading at once with the downloads panel explained, and one kit downloaded again as one track; pretending to be Chrome, the drag tile, carrying `audio/midi:…:blob:…`, and nothing downloaded. |
 | `e2e/s20-device-comes-and-goes.spec.ts` | S20 in full: the OP-XY unplugged while playing (browser sounds, the notice, nothing more sent), plugged back in and taken again, the record dialog closing when it's unplugged, all notes off and Stop when switching away while playing, the browser sounds kept after a reload, and the OP-XY connected again by itself after one. |
 | `e2e/s19-drums-on-the-kit.spec.ts` | S19 in full: no icons with browser sounds; every row unmapped and the drums silent on the OP-XY; the kick's keyboard with 24 keys, a key heard on track 2, the last one clicked counting, the kick's icon on it, and only the kick heard, on that note; *Map kit* with the kick on its key, a key and Next, a note from the device mapping the next row, and skipping the rest; another key, unmapping, Escape; the record dialog naming what isn't mapped; the map kept after a reload. |
 | `e2e/s18-record-into-opxy.spec.ts` | S18 in full: no ● and no channel with browser sounds, the OP-XY's channels, the dialog, one pass of the drums alone with Start and Stop one bar apart and exactly 96 pulses between, a Start from the device ignored and Space recording one more pass while the dialog is open, and all lanes back after closing. |
@@ -359,9 +369,12 @@ committed.
 | 3 | Press play on the OP-XY, then stop | Does the app start and stop with it? |
 | 4 | A new drums lane, 1 bar. *Map kit*, clicking keys on the app's OP-XY keyboard until each row sounds right. Then ● on it, do what the dialog says, Record | Is the pattern on track 2, once, on the steps, with the sounds you picked? |
 
-**Next, to discuss:** M6 has done the OP-XY part; the rest of Core is too much for one milestone, so it's to be split. You'd like
-exporting to MIDI, with a drag straight into FL Studio where the browser allows it (Flow 13, D57). Playing in from a keyboard moved to
-Later (D57). Also publishing on GitHub Pages, your list of complaints (D48), and more browser sounds.
+**MIDI export and Export to FL Studio are built (D58).** Save as MIDI file in a lane's ⋯ works everywhere; Export to FL Studio… shows a tile
+to drag in Chrome and Edge, and in Firefox downloads the file and shows where to drag it from. Drums go out as a track per drum, or as one
+kit. **To try:** whether FL takes the file dragged out of Chrome, and how the drums land in FL.
+
+**Next, to discuss:** M6 has done the OP-XY part and exporting; the rest of Core is too much for one milestone, so it's to be split.
+Playing in from a keyboard moved to Later (D57). Also publishing on GitHub Pages, your list of complaints (D48), and more browser sounds.
 
 **M5, moves, is approved (D50): you like it a lot.** Your list of complaints is still to come (D48). You can:
 
@@ -455,6 +468,8 @@ Not tested yet: sync with the real OP-XY, and how the preview sounds feel.
 - Scenes can't be played one after another yet (FR-P6).
 - Shortening a pattern hides notes beyond it without deleting them. They come back when the pattern gets longer again.
 - **Sync sends every lane** to the device, each on its own channel, on every pass. For a clean copy of one lane, use ● (D53).
+- **The Firefox export dialog** shows a placeholder where the screenshot of the downloads panel goes, until you've given one.
+- **Exported notes are straight:** the song's swing isn't in the MIDI file, since FL has its own.
 - **The connection's edge cases** (D56) are tested with a pretend OP-XY only. How Firefox on your machine reports unplugging is what counts.
 - **The kit dialog maps the row to every key you click,** so trying keys leaves an undo step each. The last one counts.
 - **Songs from before D53 keep their channels** (1, 2, 3… in the order lanes were added), so on the OP-XY they may play the wrong tracks. Set them in the lane's ⋯.

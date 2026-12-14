@@ -708,3 +708,13 @@ Ok its great. I just did some pretty thorough testing and I like it a lot. Is mi
 ----------
 
 Ok playing in from a keyboard I care a little less about now that we know that the OP-XY does not send its note data to the connected device. Exporting to midi, yes. I read that downloading and then dragging from the download thingy into FL studio is a potential option. can we not do that without skipping the download step itself? i.e. drag some file straight from the page into fl studio? Also can you explain again why fl studio cannot accept ctrl shift v? Can the browser not load such stuff into the clip board? for the record, dragging is just as good as copy pasting, so that would be completely fine as well
+
+## Turn 29: MIDI export, and Export to FL Studio
+
+**Commits:**
+
+- (added in a follow-up commit)
+
+midi export still needs to be an option by the way, ok that virtual file drop sounds epic. Yes firefox is what I mainly use myself but I think my friends might use chrome or edge. Present it if we detect chrome or edge. For other browsers, I still want some option export -> fl studio, which should then show the same modal as the one that presents the virtual drop, but instead it should initiate the file download, and then show a screenshot of a downloaded .mid file in the firefox browser. (I can give you such a screenshot in a second), and then instruct the user to drag that onto the piano roll.
+
+Also, for drums this is a different story, right? just as with drums mapping to the OP-XY

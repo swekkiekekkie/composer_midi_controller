@@ -23,6 +23,7 @@ import { getAppStore, useApp } from '../state/store';
 import { useTransport } from '../audio/transport';
 import { isOpxyName, useOutputName } from '../audio/midi';
 import { openRecord } from './record';
+import { openExport, saveMidi } from './exportMidi';
 import { mapKit } from './kitMapping';
 import { unmappedUsed } from '../engine/model/kitMap';
 
@@ -168,6 +169,26 @@ function LaneMenu({ lane }: { lane: Lane }) {
             }}
           >
             New empty pattern
+          </button>
+          <button
+            className="menu-item"
+            title="This pattern as a MIDI file, for any DAW"
+            onClick={() => {
+              saveMidi(lane.id);
+              close();
+            }}
+          >
+            Save as MIDI file
+          </button>
+          <button
+            className="menu-item"
+            title="Get this pattern into FL Studio"
+            onClick={() => {
+              openExport(lane.id);
+              close();
+            }}
+          >
+            Export to FL Studio…
           </button>
           <button
             className="menu-item danger"

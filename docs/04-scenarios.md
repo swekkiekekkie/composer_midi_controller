@@ -680,6 +680,26 @@ nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
 
 ---
 
+## S21. A pattern into FL Studio
+
+*Tests: MIDI export and getting it into FL (FR-D2–D4, D58). For your friends with FL Studio.*
+
+**Goal:** the drums and chords of a loop, in FL.
+
+1. **Save as MIDI file.** In the drums' ⋯. `Untitled - Drums - 1.mid` downloads, with a track per drum.
+2. **Export to FL Studio, in Firefox.** The file downloads as the dialog opens. It says to drag it from Firefox's downloads panel
+   onto FL's channel rack, with a screenshot of that panel.
+3. **One kit.** You choose *One kit (FPC)*: the dialog now says the piano roll of a kit, and *Download again* gives one track.
+4. **In Chrome or Edge.** For the chords, the dialog shows a tile to drag onto a channel's piano roll, and nothing downloads.
+   Dragging it carries the file, which Chrome makes where it's dropped.
+
+**Findings:**
+
+- **Whether FL takes Chrome's dragged file** can only be tried with FL.
+- **Drums in FL** are usually a channel per sound, so they get a track per drum, on C5.
+
+---
+
 ## Combined findings
 
 ### New problems
@@ -932,6 +952,7 @@ Milestones are in the order since the redesign: M4 is clones and scenes, M5 is m
 | S14 One idea in several places | – | Done (M3b try-out) | – | None |
 | S15 A broken beat under house chords | – | Done (D45) | – | None |
 | S16 Looking something up while you work | – | Done (D46) | – | None |
+| S21 A pattern into FL Studio | – | Done (D58, M6) | – | None. Dropping into FL itself is for someone with FL |
 | S20 The OP-XY comes and goes | – | Done (D56, M6) | – | All: the pretend OP-XY, unplugged and plugged in, and a remembered permission |
 | S19 Drums that land on the right sounds | – | Done (D54, M6) | – | All: the pretend OP-XY sending a key |
 | S18 Recording a lane into the OP-XY | – | Done (D53, M6) | – | All: the pretend OP-XY. Whether the real one records it well is for your ears |
