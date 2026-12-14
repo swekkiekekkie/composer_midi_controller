@@ -713,7 +713,7 @@ Ok playing in from a keyboard I care a little less about now that we know that t
 
 **Commits:**
 
-- (added in a follow-up commit)
+- `c25c6cd` Save as MIDI file, Export to FL Studio (drag in Chrome and Edge, download elsewhere), drums per drum or as one kit (D58)
 
 midi export still needs to be an option by the way, ok that virtual file drop sounds epic. Yes firefox is what I mainly use myself but I think my friends might use chrome or edge. Present it if we detect chrome or edge. For other browsers, I still want some option export -> fl studio, which should then show the same modal as the one that presents the virtual drop, but instead it should initiate the file download, and then show a screenshot of a downloaded .mid file in the firefox browser. (I can give you such a screenshot in a second), and then instruct the user to drag that onto the piano roll.
 
