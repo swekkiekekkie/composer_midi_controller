@@ -808,3 +808,10 @@ this can be delegated to subagents
 **Commit:** `b6e67eb`
 
 Ok great! I dont really care about the order of genres, as I will not be concerned with it at the present moment. I was busy typing up my ideas about how to handle the "Ideas section not accessible/findable enough"-situation, but instead let me now focus on this, and try what you have built, and the Ideas stuff will come later.
+
+----------
+
+Everything sounds pretty great! However
+
+* I don't see the sounds selection panel changing when I change lenses?
+* Kind of dislike that everything has precisely the same parameters? Also the layout of the parameters I dislike. We can do maybe:  sound selection on the left, parameters on the right? put it in a seperate section which only takes up 1/4 width. This will mirror my ideas about Ideas and the explanation. Currently the idea explanation is in the bottom footer, but this could instead be in the right panel i just preposed. this makes it way more visible
