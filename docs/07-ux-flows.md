@@ -368,24 +368,27 @@ note sent, and only to an OP-XY.
 
 **Open:** offering the OP-XY's default layout as a quick start. A picture of the whole OP-XY, later (D53).
 
-### Flow 15. Shape a lane's sound (FR-SN1–SN9, P10, D64, designed)
+### Flow 15. Shape a lane's sound (FR-SN1–SN9, P10, D64, D67, built in part)
 
-Not built. The design is [P10](03-design-problems.md#p10-sounds-a-few-instruments-you-shape-d62d64).
+Built with today's six instruments (M7 batch 1, D67). The design is [P10](03-design-problems.md#p10-sounds-a-few-instruments-you-shape-d62d64).
 
 1. **See it.** The focused lane's header shows its sound as a chip: `Electric piano ▾`.
 2. **Open the Sound panel.** Click it. The panel opens at the bottom, where Ideas does (and closes Ideas if it's open):
 
    ```
-   ┌─ Sound for Chords ────────────────────────────────────────── [Genre's sound] [×] ┐
-   │ ★ Electric piano   ★ Strings and pads   Organ   Piano   Synth stab   Brass stab    │
-   ├────────────────────────────────────────────────────────────────────────────────────┤
-   │ Brightness ━━━━━○━━━   Length ━━━━━━○━━   Attack ━○━━━━━━━   Warmth ━━○━━━━━━      │
-   │ Width      ━━━○━━━━━   Space  ━━━━━○━━━   Echo   ○━━━━━━━━   Bark ━━━━○━━━ Tremolo ○ │
-   └────────────────────────────────────────────────────────────────────────────────────┘
+   ┌─ Sound for Chords ───────────────────────────────── × ┬─ Warm Rhodes ──── [Genre's sound] ┐
+   │ DEEP HOUSE                                            │ A soft electric piano, about a    │
+   │  ★ Warm Rhodes   Soft pad   Mellow stab               │ second of ring, in a room.        │
+   │ ALL INSTRUMENTS                                       │ Bark       ━━━○━━━━━━   30        │
+   │  Electric piano   Synth stab   Strings and pads  Pluck│ Tremolo    ━○━━━━━━━━   15        │
+   │                                                       │ Brightness ━━━━━○━━━━   50  …     │
+   └───────────────────────────────────────────────────────┴───────────────────────────────────┘
    ```
 
-   The families that suit the lane, with ★ on the genre's own. Under them the shared controls, then the family's own.
-3. **Pick a family.** Click it: the lane plays that instrument, with that family's settings for this genre.
+   On the left, the genre's own named sounds (★ on what new lanes start with), then all instruments that suit the lane. On the
+   right, a quarter wide, *Shape*: the sound's own controls first, then the shared ones it keeps (D67).
+3. **Pick a sound.** A genre sound sets the instrument and its settings; an instrument comes as it is. Switching lens changes what's
+   offered here, never the lane's sound.
 4. **Shape it.** Drag a control. While it plays you hear it change; while stopped, letting go plays a short chord or note on the
    lane. Width and the family's own controls take a moment, while the sound is made again; the old one plays until then.
 5. **Back to the genre's.** *Genre's sound* puts back the family and settings the lens starts this lane with.

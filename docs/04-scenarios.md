@@ -705,13 +705,14 @@ nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
 
 **Goal:** chords that sound right for deep house, then a little different.
 
-1. **The chip.** The chords lane's header says *Electric piano*, deep house's own. A click opens the Sound panel: the instruments,
-   with ★ on the genre's, and seven sliders.
-2. **Another instrument.** *Strings and pads*: it swells in (Attack 45).
+1. **The chip.** The chords lane's header says *Warm Rhodes*, deep house's own. A click opens the Sound panel: deep house's sounds and
+   all instruments on the left; on the right the electric piano's controls, its own first (Bark, Tremolo).
+2. **Another instrument.** *Strings and pads*: it swells in (Attack 45), and *Air* is its own.
 3. **Shape it while it plays.** Darker (Brightness 20), more room (Space 80).
 4. **Undo,** in the top bar: the Space comes back, the Brightness stays.
 5. **The genre's sound** brings the electric piano back.
-6. **Escape** closes the panel. After a reload, the sound you chose is still there.
+6. **Techno.** The panel offers techno's sounds now (*Short minor stab*, *Dub chord*); the lane keeps its electric piano.
+7. **Escape** closes the panel. After a reload, the sound you chose is still there.
 
 ---
 

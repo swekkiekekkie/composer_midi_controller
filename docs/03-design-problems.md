@@ -707,7 +707,7 @@ sets, which come with a jazz lens. Until then jazz uses Electric piano, Organ an
 
 ### Shared controls
 
-Every family has these, from 0 to 100, with a default per family and genre:
+*Since D67, each family keeps only those that suit it, after its own.* From 0 to 100, with a default per family and genre:
 
 | Control | What you hear | How |
 |---|---|---|
@@ -788,6 +788,29 @@ the families for a little more, which later batches add rather than new families
   recordings cost about a sixth of a live patch; 600 notes at once still render 9 times faster than real time from recordings (1.5
   times live). Offline rendering stands in for the audio thread, so it's a guide, not a promise.
 - Deep house starts its chords on the electric piano now (sourced); the other lenses' starting sounds come in batch 6.
+
+### After your try-out (D67)
+
+- **Each genre offers named sounds,** a few per lane role, each a family with settings, from the research tables
+  (`src/engine/sound/genreSounds.ts`): deep house's chords are *Warm Rhodes*, *Soft pad* and *Mellow stab*; techno's *Short minor stab*
+  and *Dub chord*. The first is what new lanes start with, and *Genre's sound*. Where the research names an instrument that comes in a
+  later batch (an organ, a piano, a sub, brass), the nearest stands in and says so.
+- **Each family has its own controls,** shown first, and only the shared ones that suit it, some renamed for it:
+
+  | Family | Its own | Shared it keeps |
+  |---|---|---|
+  | Electric piano | Bark, Tremolo | Brightness, Length, Warmth, Space, Echo |
+  | Synth stab | Snap, Grit | Brightness, Length, Width, Space, Echo |
+  | Strings and pads | Air | Attack, Brightness, Length, Width (as *Ensemble*), Space, Echo |
+  | Pluck | Snap | Brightness, Length, Width, Space, Echo |
+  | Synth bass | Pluck, Shape | Brightness, Length, Warmth |
+  | Drum kit | Tune, Grit | Brightness, Length (as *Decay*), Warmth (as *Drive*), Space (as *Room*) |
+
+  Tremolo and Tune act at once; the others change how the sound is made, so it renders again in the background.
+- **The panel:** what you choose from on the left (the genre's sounds, ★ on what new lanes start with, then all instruments), and
+  *Shape* on the right, a quarter wide: the sound's name and what it is, *Genre's sound*, and its controls stacked. The lane's chip
+  shows the genre sound's name when it sounds just like one.
+- **For Ideas, later (yours):** the same right-hand column for an idea's explanation, now in the bottom line.
 
 ### Open
 
