@@ -794,7 +794,7 @@ Yes, design it fully
 
 - `3419bd5` M6 closed (D65)
 - `741e916` M7 batch 1: rendering ahead, lane chains, shared reverb and delay, the Sound panel, a benchmark
-- (docs and the genre surveys: added in a follow-up commit)
+- `f9ffc9a` docs, the hardgroove and drum and bass surveys, and a proposed genre roadmap (D66)
 
 ok i have read everything in full. It sounds very good. I think this is a reasonable time to close M6 (stop me if you disagree) and move on to your proposed M7? While you work on it, I'll think about and yap about the Ideas screen.
 
