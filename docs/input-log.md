@@ -647,6 +647,6 @@ selected lane -> rec button -> solo's lane -> allows user to arm recording on OP
 
 **Commits:**
 
-- (added in a follow-up commit)
+- `95d27f4` Space records one pass in the record dialog; a Start from the device is ignored there
 
 It seems to work fine on initial testing. Deal with the known wrinkle please
