@@ -740,6 +740,6 @@ yes, a .mid file appears on the desktop. maybe try data: or a real address, mayb
 
 ## Turn 31: the drag tile goes
 
-**Commit:** (added in a follow-up commit)
+**Commit:** `a2bf56d`
 
 No, remove the tile
