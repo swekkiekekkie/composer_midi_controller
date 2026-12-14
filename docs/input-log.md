@@ -838,7 +838,7 @@ Everything sounds pretty great! However
 - `1f2598d` merge leads and kits; the drums test expects the 909 kit first among several
 - `9a34c73` genre sounds use the real organ, piano, sub, brass, synth lead, acid, reese and kits instead of stand-ins
 - `9324904` the ask bar: always at the bottom, All ideas with how many, three to try; no Ideas button in the lane (P11, D70)
-- (docs: added in a follow-up commit)
+- `192503a` docs for the ask bar and the new instruments
 
 I like it!!! I played with the controls on every instrument you named and they all sound like they really make a difference. This is great. It makes me feel like I have real influence of the sound. I want you to broaden the sound selection using subagents, and also start work on the hardgroove and dnb genres and related such as schranz. Very curious to hear if you can figure out schranz sound selection in-browser
 
