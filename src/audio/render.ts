@@ -11,12 +11,15 @@
  *   never renders again.
  */
 
-import { renderKey, settingsOf, type FamilyId, type SoundSettings } from '../engine/sound/families';
+import { family, renderKey, settingsOf, type FamilyId, type SoundSettings } from '../engine/sound/families';
 import { patchOf } from './patches';
 
 const SAMPLE_RATE = 44100;
 /** Recordings are made at this velocity; playback scales from it. */
 export const RENDER_VELOCITY = 100;
+/** Families with Accent get a second recording for notes this loud or louder, made at ACCENT_VELOCITY. */
+export const ACCENTED_FROM = 110;
+const ACCENT_VELOCITY = 120;
 
 export interface Recording {
   buffer: AudioBuffer;
@@ -24,6 +27,13 @@ export interface Recording {
   root: number;
   /** Until when the note is held in the recording (it rings out after). */
   heldUntil: number;
+  /** The velocity it was made at; playback scales from it. */
+  velocity: number;
+}
+
+/** Whether a note of this family at this velocity plays the accented recording. */
+function accented(id: FamilyId, velocity: number): boolean {
+  return velocity >= ACCENTED_FROM && family(id).controls.includes('accent');
 }
 
 const ready = new Map<string, Recording>();
@@ -42,36 +52,37 @@ export function heldUntil(id: FamilyId): number {
   return patch.renderSeconds - Math.max(0.3, patch.release * 3);
 }
 
-function keyOf(id: FamilyId, settings: SoundSettings | undefined, pitch: number): string {
-  return `${renderKey(id, settings)}@${patchOf(id).drum ? pitch : rootOf(pitch)}`;
+function keyOf(id: FamilyId, settings: SoundSettings | undefined, pitch: number, velocity: number): string {
+  return `${renderKey(id, settings)}@${patchOf(id).drum ? pitch : rootOf(pitch)}${accented(id, velocity) ? '!' : ''}`;
 }
 
-async function render(id: FamilyId, settings: SoundSettings | undefined, pitch: number): Promise<Recording> {
+async function render(id: FamilyId, settings: SoundSettings | undefined, pitch: number, velocity: number): Promise<Recording> {
   const patch = patchOf(id);
   const all = settingsOf(id, settings);
+  const at = accented(id, velocity) ? ACCENT_VELOCITY : RENDER_VELOCITY;
   const ctx = new OfflineAudioContext(1, Math.ceil(patch.renderSeconds * SAMPLE_RATE), SAMPLE_RATE);
   if (patch.drum) {
-    patch.build(ctx, ctx.destination, pitch, 0, 0.1, RENDER_VELOCITY, all);
-    return { buffer: await ctx.startRendering(), root: pitch, heldUntil: 0 };
+    patch.build(ctx, ctx.destination, pitch, 0, 0.1, at, all);
+    return { buffer: await ctx.startRendering(), root: pitch, heldUntil: 0, velocity: at };
   }
   const root = rootOf(pitch);
   const held = heldUntil(id);
-  patch.build(ctx, ctx.destination, root, 0, held, RENDER_VELOCITY, all);
-  return { buffer: await ctx.startRendering(), root, heldUntil: held };
+  patch.build(ctx, ctx.destination, root, 0, held, at, all);
+  return { buffer: await ctx.startRendering(), root, heldUntil: held, velocity: at };
 }
 
 /**
  * The recording for a note, or null if it isn't ready yet; then it's queued, and a later note gets
  * it. Never waits.
  */
-export function recordingFor(id: FamilyId, settings: SoundSettings | undefined, pitch: number): Recording | null {
-  const key = keyOf(id, settings, pitch);
+export function recordingFor(id: FamilyId, settings: SoundSettings | undefined, pitch: number, velocity = RENDER_VELOCITY): Recording | null {
+  const key = keyOf(id, settings, pitch, velocity);
   const done = ready.get(key);
   if (done) return done;
   if (!queued.has(key) && typeof OfflineAudioContext !== 'undefined') {
     queued.add(key);
     chain = chain.then(() =>
-      render(id, settings, pitch).then(
+      render(id, settings, pitch, velocity).then(
         (recording) => {
           ready.set(key, recording);
           renderedCount++;

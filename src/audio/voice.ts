@@ -38,7 +38,9 @@ export function playLaneNote(lane: PlayableLane, pitch: number, time: number, du
 
   // The note's own envelope: Attack, the fade below Length 50, and the release scaled by Length.
   const env = ctx.createGain();
-  const gain = Math.min(1.3, velocity / (drum ? 127 : RENDER_VELOCITY));
+  const recording = recordingFor(lane.sound, lane.soundSettings, pitch, velocity);
+  // Scaled from the velocity it was made at (a drum's whole range from one recording).
+  const gain = Math.min(1.3, velocity / (drum ? 127 : (recording?.velocity ?? RENDER_VELOCITY)));
   const attack = attackOf(settings.attack ?? 0);
   env.gain.setValueAtTime(attack > 0.005 ? 0 : gain, time);
   if (attack > 0.005) env.gain.linearRampToValueAtTime(gain, time + Math.min(attack, Math.max(duration, 0.02)));
@@ -49,7 +51,6 @@ export function playLaneNote(lane: PlayableLane, pitch: number, time: number, du
   if (!drum) env.gain.setTargetAtTime(0, end, Math.max(0.01, release / 4));
   env.connect(dest);
 
-  const recording = recordingFor(lane.sound, lane.soundSettings, pitch);
   if (!recording) {
     // Not ready yet: the patch, live, through the same envelope and chain.
     const live = patch.build(ctx, env, pitch, time, duration, RENDER_VELOCITY, settings); // the envelope scales by velocity
