@@ -316,6 +316,7 @@ export function ActionBar() {
     <div className="action-bar ask-bar" role="toolbar" aria-label="Selection actions">
       <span className="action-where">{capital(whereOf(lane, own))}</span>
       <AskIdeas lane={lane} />
+      {!own && <span className="ask-hint ask-narrow">Select some beats or notes to narrow it down.</span>}
       {own && (
         <>
           <span className="ask-divider" />

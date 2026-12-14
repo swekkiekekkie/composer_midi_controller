@@ -48,7 +48,9 @@ export function useKeyboard(): void {
         if (isMapping()) stopMapping(); // stop waiting for a key on the OP-XY
         else if (state.soundPanel) state.closeSound();
         else if (state.ideas) state.closeIdeas();
-        else state.select(null);
+        // One step back at a time: the selection, then the lane's focus (D74).
+        else if (state.selection) state.select(null);
+        else if (state.focusedLaneId) state.unfocus();
         if (isTyping(e.target)) (e.target as HTMLElement).blur();
         return;
       }

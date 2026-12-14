@@ -73,6 +73,8 @@ export interface AppState {
   setLaneMuted: (laneId: Id, muted: boolean) => void;
   removeLane: (laneId: Id) => void;
   focusLane: (laneId: Id) => void;
+  /** No lane focused, nothing selected, no panel open: the bottom bar says how to start (P11, D74). */
+  unfocus: () => void;
   /** Apply an edit to one lane, recorded for undo. */
   /** `group`: edits of one kind in a row (dragging one slider) are one undo step. */
   changeLane: (laneId: Id, edit: (lane: Lane) => Lane, group?: string) => void;
@@ -214,6 +216,8 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
           preview: null,
         };
       }),
+
+    unfocus: () => set({ focusedLaneId: null, selection: null, ideas: null, preview: null, soundPanel: null }),
 
     focusLane: (laneId) =>
       set((s) => ({

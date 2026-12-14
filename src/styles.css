@@ -486,3 +486,4 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
 .ask-idea:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .ask-divider { width: 1px; height: 22px; background: var(--line-strong); margin: 0 4px; }
 .ask-hint { color: var(--muted); }
+.ask-narrow { font-size: 13px; margin-left: auto; }

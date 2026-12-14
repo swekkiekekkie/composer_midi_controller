@@ -1,6 +1,6 @@
 import { ActionBar } from './ui/ActionBar';
 import { WordCard } from './ui/Explained';
-import { useApp } from './state/store';
+import { getAppStore, useApp } from './state/store';
 import { LanesView } from './ui/LanesView';
 import { Reader } from './ui/Reader';
 import { RecordDialog } from './ui/RecordDialog';
@@ -16,7 +16,13 @@ export default function App() {
   return (
     <div className="app">
       <TopBar />
-      <main className="main-area">
+      <main
+        className="main-area"
+        // A click on the empty space below the lanes lets go of the lane (D74).
+        onMouseDown={(e) => {
+          if (e.target === e.currentTarget || (e.target as Element).classList?.contains('lanes-view')) getAppStore().getState().unfocus();
+        }}
+      >
         {view === 'lanes' ? <LanesView /> : <ScenesView />}
       </main>
       <ActionBar />

@@ -16,7 +16,7 @@ test('S23: finding Ideas from the bottom bar', async ({ page }, testInfo) => {
   await page.getByLabel('Genre', { exact: true }).selectOption({ label: 'House' });
   await addLane(page, 'Chords');
   await enterChord(page, 0, 15, 16, 'Am7');
-  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Clear selection' }).click({ timeout: 1000 }).catch(() => undefined);
   await expect(bar).toContainText('Chords · whole pattern');
   const all = bar.getByRole('button', { name: /^All ideas/ });
   await expect(all).toBeVisible();
@@ -39,4 +39,19 @@ test('S23: finding Ideas from the bottom bar', async ({ page }, testInfo) => {
   await selectBeats(page, 8, 16, 16);
   await expect(bar).toContainText('Drums · bars 3–4');
   await step('bars-selected');
+
+  // Step 5: Escape steps back: first the selection (the whole lane, with a hint to narrow it), then the lane itself.
+  await page.keyboard.press('Escape');
+  await expect(bar).toContainText('Drums · whole pattern');
+  await expect(bar).toContainText('Select some beats or notes to narrow it down.');
+  await page.keyboard.press('Escape');
+  await expect(bar).toContainText('Pick a lane, some beats, or a few notes');
+  await step('nothing-focused');
+
+  // Step 6: a lane again, then a click on the empty space below the lanes lets go of it.
+  await page.locator('[data-lane="Chords"] .lane-strip').click();
+  await expect(bar).toContainText('Chords · whole pattern');
+  const main = (await page.locator('.main-area').boundingBox())!;
+  await page.mouse.click(main.x + main.width / 2, main.y + main.height - 120);
+  await expect(bar).toContainText('Pick a lane, some beats, or a few notes');
 });

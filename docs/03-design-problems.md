@@ -869,3 +869,7 @@ something in what you're on, so it's clear there's more than the three to try. T
 very visible for something so central; next: step 4 (the open panel with its description column on the right), and then see.
 Multi-lane ideas (step 5) are postponed.
 
+**Deselecting (D74):** Escape steps back one level at a time: an open panel, the selection, then the lane's focus. A click on the empty
+space below the lanes also lets go of the lane. With nothing focused the bar shows *Pick a lane, some beats, or a few notes. Ideas shows
+what it could become.* With a whole lane as the target it adds a faint *Select some beats or notes to narrow it down.*
+
