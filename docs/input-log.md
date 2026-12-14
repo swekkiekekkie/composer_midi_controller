@@ -765,7 +765,7 @@ ok in the meantime I am going to have you launch some subagents: I want research
 
 ## Turn 34: sounds to shape, and Ideas that's hard to find
 
-**Commit:** (added in a follow-up commit)
+**Commit:** `da1d104`
 
 I also want to make some changes to how the Ideas thing is accessed. Currently it is a button on the selected lane, and when a selection is made, there is also an ideas button on the footer row which states the current selection.I think these two ways of accessing the ideas, which is arguably currently the most important and fun part of the app, is insufficient for leading the user to use these great features.
 
