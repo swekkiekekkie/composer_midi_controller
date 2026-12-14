@@ -86,6 +86,8 @@ export interface Lane {
   currentPatternId: Id;
   /** Silent in the current scene (a "–" in the scene grid). */
   resting: boolean;
+  /** Drums only: which OP-XY note each row plays (kitMap.ts, D54). Row pitch to device note. */
+  kitMap?: Record<string, Midi>;
 }
 
 /** Which pattern each lane plays, together (FR-P2). Null or missing: the lane rests. See scenes.ts. */

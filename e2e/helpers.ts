@@ -190,17 +190,25 @@ export async function mockOpxy(page: Page): Promise<void> {
     Object.defineProperty(navigator, 'requestMIDIAccess', { value: async () => access, configurable: true });
     (window as unknown as { opxy: unknown }).opxy = {
       sent,
-      press(byte: number) {
-        input.onmidimessage?.({ data: new Uint8Array([byte]) });
+      press(data: number | number[]) {
+        input.onmidimessage?.({ data: new Uint8Array(typeof data === 'number' ? [data] : data) });
       },
     };
   });
 }
 
-type Opxy = { sent: { data: number[]; at: number }[]; press(byte: number): void };
+type Opxy = { sent: { data: number[]; at: number }[]; press(data: number | number[]): void };
 
 /** Messages the app sent with this first byte, by timestamp. */
 export const sentWith = (page: Page, byte: number) =>
   page.evaluate((b) => (window as unknown as { opxy: Opxy }).opxy.sent.filter((m) => m.data[0] === b).map((m) => m.at), byte);
 export const press = (page: Page, byte: number) => page.evaluate((b) => (window as unknown as { opxy: Opxy }).opxy.press(b), byte);
 export const forget = (page: Page) => page.evaluate(() => ((window as unknown as { opxy: Opxy }).opxy.sent.length = 0));
+
+/** A key pressed on the pretend OP-XY: a note-on on its drum track (channel 1). */
+export const pressKey = (page: Page, note: number) =>
+  page.evaluate((n) => (window as unknown as { opxy: Opxy }).opxy.press([0x90, n, 100]), note);
+
+/** The pitches of the notes the app sent with this first byte (note-on and channel). */
+export const sentPitches = (page: Page, status: number) =>
+  page.evaluate((b) => (window as unknown as { opxy: Opxy }).opxy.sent.filter((m) => m.data[0] === b).map((m) => m.data[1]!), status);

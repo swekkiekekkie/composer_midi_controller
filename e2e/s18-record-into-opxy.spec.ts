@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { addLane, enterChord, focusLane, freshStart, mockOpxy, press, sentWith } from './helpers.ts';
+import { addLane, enterChord, focusLane, freshStart, mockOpxy, press, pressKey, sentWith } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 const START = 0xfa;
@@ -28,6 +28,8 @@ test('S18: recording a lane into the OP-XY', async ({ page }, testInfo) => {
   await expect(page.getByLabel('Drums MIDI channel')).toHaveValue('2');
   await page.keyboard.press('Escape');
   await page.getByRole('radio', { name: '1' }).click(); // a 1-bar drum pattern
+  await page.getByRole('button', { name: 'Map Kick to the OP-XY' }).click(); // drums play on the OP-XY once mapped (D54)
+  await pressKey(page, 53);
   await step('opxy-connected');
 
   // Step 3: the record button opens what to do on the device.

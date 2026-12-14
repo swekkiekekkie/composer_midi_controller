@@ -14,6 +14,13 @@ import { STEPS_PER_BAR } from '../engine/model/time';
 import { currentPattern } from '../engine/model/types';
 import { useApp } from '../state/store';
 import { closeRecord, recordOrStop, setRecorded, useRecord } from './record';
+import { DRUM_ROW_BY_PITCH } from '../engine/lenses/drums';
+import { unmappedUsed } from '../engine/model/kitMap';
+
+/** "Kick", "Kick and Clap", "Kick, Clap and Shaker". */
+function listOf(names: string[]): string {
+  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
 
 /** What the OP-XY's tracks 1–8 have out of the box (its guide, section 4). */
 const OPXY_TRACKS = ['drums', 'drums', 'a bass', 'a pluck', 'a lead', 'a soft pluck', 'strings', 'a pad'];
@@ -48,6 +55,7 @@ export function RecordDialog() {
   const bars = currentPattern(lane).lengthBars;
   const steps = bars * STEPS_PER_BAR;
   const track = lane.channel <= 8 ? lane.channel : null;
+  const unmapped = lane.function === 'drums' ? unmappedUsed(lane).map((p) => DRUM_ROW_BY_PITCH.get(p)?.label ?? String(p)) : [];
 
   return (
     <div className="dialog-backdrop">
@@ -77,6 +85,11 @@ export function RecordDialog() {
             Arm recording: press <span className="key rec">●</span> record, then <span className="key">▶</span> play, together, in that order. It waits for the app.
           </li>
         </ol>
+        {unmapped.length > 0 && (
+          <p className="record-note record-warning">
+            {listOf(unmapped)} {unmapped.length === 1 ? 'isn’t' : 'aren’t'} mapped to the OP-XY’s kit, so {unmapped.length === 1 ? 'it' : 'they'} won’t be recorded. Map kit first, or record without.
+          </p>
+        )}
         <p className="record-note">
           Only {lane.name} plays while this is open.
           {!sync && ' Sync is off, so the OP-XY wouldn’t follow the tempo: Record turns it on.'}

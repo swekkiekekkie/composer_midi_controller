@@ -101,3 +101,13 @@ button.drum-label.on { color: var(--text); background: var(--accent-soft); }
 .ruler-beat.beyond { opacity: 0.4; }
 .bar-ruler:hover { background: var(--panel-raised); }
 .ruler-selection { position: absolute; top: 0; bottom: 0; background: var(--accent-soft); border: 1px solid var(--accent); pointer-events: none; }
+
+/* The kit map (D54): a small icon before each row name, only with an OP-XY as output. */
+.drum-label-row { display: flex; align-items: center; min-width: 0; }
+.drum-label-row .drum-label { flex: 1; min-width: 0; padding: 0 3px 0 1px; }
+.kit-icon { flex: none; width: 15px; height: 22px; padding: 0 0 0 3px; border: none; background: none; border-radius: 0; font-size: 11px; line-height: 22px; color: var(--muted); }
+.kit-icon.unmapped { color: var(--danger); opacity: 0.75; }
+.kit-icon.mapped { color: var(--accent); }
+.kit-icon.waiting { color: var(--text); animation: kit-wait 0.9s ease-in-out infinite; }
+.kit-icon:hover { opacity: 1; }
+@keyframes kit-wait { 50% { opacity: 0.25; } }

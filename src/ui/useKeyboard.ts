@@ -16,6 +16,7 @@
 import { useEffect } from 'react';
 import { togglePlay } from '../audio/transport';
 import { isRecordOpen, recordOrStop } from './record';
+import { isMapping, stopMapping } from './kitMapping';
 import { clearRanges } from '../engine/model/chords';
 import { clearRows, deleteNotes } from '../engine/model/notes';
 import { currentPattern } from '../engine/model/types';
@@ -44,7 +45,8 @@ export function useKeyboard(): void {
       }
 
       if (e.key === 'Escape') {
-        if (state.ideas) state.closeIdeas();
+        if (isMapping()) stopMapping(); // stop waiting for a key on the OP-XY
+        else if (state.ideas) state.closeIdeas();
         else state.select(null);
         if (isTyping(e.target)) (e.target as HTMLElement).blur();
         return;

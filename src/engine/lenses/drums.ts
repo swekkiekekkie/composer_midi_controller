@@ -1,6 +1,6 @@
 /**
- * Drum rows and their MIDI notes. General MIDI numbers for now; mapping to the OP-XY's kit
- * notes is a print-time question (S4) and comes with printing.
+ * Drum rows and their MIDI notes, General MIDI numbers. Notes are stored with these; on an OP-XY
+ * each drums lane's kit map says which note of its kit a row plays (model/kitMap.ts, D54).
  */
 
 import type { Hit } from '../generators/rhythm';

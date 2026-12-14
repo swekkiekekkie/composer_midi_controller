@@ -330,14 +330,14 @@ In the focused lane's piano roll:
 2. **?** in the top bar opens a panel on the right, on the page of the genre you're in. The lanes make room, and it keeps playing.
 3. **Words** in that panel lists them all, with a search field.
 
-### Flow 14. Map the drums to the OP-XY's kit (FR-K1–K8, D54, proposal)
+### Flow 14. Map the drums to the OP-XY's kit (FR-K1–K8, D54, built)
 
-Not built. With an OP-XY as output, the drum rows start unmapped and don't play on it, since its kits can't be relied on to have
+With an OP-XY as output, the drum rows start unmapped and don't play on it, since its kits can't be relied on to have
 a kick where the app sends one.
 
 ```
 ┌──────────────┬─────────────────────────────────────────────────────┐
-│ [Map kit]    │ 1                                                   │
+│ Kit [Map kit (2)]  (in the lane header)                            │
 │ ⊘ Kick       │ ■ · · · ■ · · · ■ · · · ■ · · ·                     │   ⊘ unmapped: silent on the OP-XY
 │ ◉ Snare      │ · · · · ■ · · · · · · · ■ · · ·                     │   ◉ mapped (hover: "Snare plays D3")
 │ ◌ Closed hat │ · · ■ · · · ■ · · · ■ · · · ■ ·                     │   ◌ waiting for a key on the OP-XY
@@ -348,17 +348,17 @@ a kick where the app sends one.
    silent on the device; with browser sounds nothing changes.
 2. **Map one.** Play around on the OP-XY's drum track until a sound fits. Click the row's ⊘: it turns ◌ and waits. Press that key
    on the OP-XY. The row is mapped to it, and plays it from now on. Escape cancels.
-3. **Map the kit.** **Map kit** above the row names goes through the rows the pattern uses, unmapped first: the row being mapped
-   is lit, and the next key maps it, then the next row. *Skip* leaves one out, Escape stops. While it's playing, you hear the
+3. **Map the kit.** **Map kit** in the drums lane's header (with how many rows the pattern plays are unmapped) goes through the rows the pattern uses, unmapped first: the row being mapped
+   pulses, the header says "Press a key on the OP-XY for Snare", and the next key maps it, then the next row. *Skip* leaves one out, Escape stops. While it's playing, you hear the
    beat build up on the OP-XY, row by row.
 4. **Remap.** Click a ◉ to map it again; right-click it to unmap.
 5. **Record** (Flow 9) says when rows the pattern uses aren't mapped: "Kick isn't mapped, so it won't be recorded."
 
-**Where it's kept (mine):** with the drums lane, in the song, because each drums lane goes to its own OP-XY track and kit. A new
-drums lane on a channel already mapped starts with that map. Notes keep their rows; the map only changes the note sent.
+**Where it's kept (your answer):** one map per drums lane, saved in the song, because each drums lane goes to its own OP-XY track
+and kit. A drums lane moved onto a channel another one has mapped takes that map. Notes keep their rows; the map only changes the
+note sent, and only to an OP-XY.
 
-**Open:** one map per lane or one for everything; offering the OP-XY's default layout as a quick start; and whether the OP-XY
-sends the note of a key you press on a drum track (learning needs it, so that's the first thing to try).
+**Open:** offering the OP-XY's default layout as a quick start.
 
 ### Flow 13. A pattern into FL Studio (FR-D2, FR-D3, D51, proposal)
 

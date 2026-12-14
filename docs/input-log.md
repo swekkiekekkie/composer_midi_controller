@@ -663,3 +663,14 @@ Then next up I want to think about the drums, because these have a major issue w
 
 
 There should also be a procedure to remap sounds. But the initial mapping is most important
+
+## Turn 24: the kit map, built
+
+**Commits:**
+
+- (added in a follow-up commit)
+
+1 yes i think so
+2. one map per drums lane
+
+please build it. I'll continue testing/writing in the meantime

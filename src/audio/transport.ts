@@ -27,7 +27,8 @@ import { pulseMs, pulsesInWindow, nextOnGrid, CLOCK, START, STOP, type Transport
 import { partsOf, startSounding, waitingLanes, type Sounding } from '../engine/playback/switching';
 import { getAppStore, heardSong } from '../state/store';
 import { audioContext } from './context';
-import { allNotesOff, isMidiActive, isSyncActive, onDeviceTransport, sendNote, sendRealtime } from './midi';
+import { allNotesOff, isMidiActive, isOpxyActive, isSyncActive, onDeviceTransport, sendNote, sendRealtime } from './midi';
+import { deviceNote } from '../engine/model/kitMap';
 import { playSound, type Voice } from './sounds';
 
 const INTERVAL_MS = 25;
@@ -176,6 +177,7 @@ function run(): void {
   if (events.length === 0) return;
 
   const midi = isMidiActive();
+  const opxy = midi && isOpxyActive();
   const ctx = midi ? null : audioContext();
   if (ctx) measureAudioOffset(ctx);
   const lanes = new Map(song.lanes.map((l) => [l.id, l]));
@@ -185,8 +187,10 @@ function run(): void {
     if (!lane) continue;
     const duration = event.duration * secondsPerTick(tempo);
     if (!ctx) {
+      const note = deviceNote(lane, event.pitch, opxy); // drums on an OP-XY: its kit's note, or nothing
+      if (note === null) continue;
       const start = Math.max(now(), timeAt(event.tick));
-      sendNote(lane.channel, event.pitch, event.velocity, start * 1000, (start + duration) * 1000 - 1);
+      sendNote(lane.channel, note, event.velocity, start * 1000, (start + duration) * 1000 - 1);
     } else {
       const start = Math.max(ctx.currentTime, timeAt(event.tick) - (audioOffset ?? 0));
       const voice = playSound(lane.sound, event.pitch, start, duration, event.velocity);

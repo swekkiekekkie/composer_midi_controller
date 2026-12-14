@@ -20,6 +20,9 @@ import { getAppStore, useApp } from '../state/store';
 import { BarRuler } from './BarRuler';
 import { tickToX, useCycle, usePlayhead, useWidth } from './grid';
 import { usePreviewed } from './previewed';
+import { isOpxyName, useOutputName } from '../audio/midi';
+import { mappedNote, noteName, unmapRow } from '../engine/model/kitMap';
+import { mapOne, useMapping } from './kitMapping';
 import { beatsIn } from './selectBeats';
 import './drums.css';
 
@@ -45,6 +48,8 @@ export function DrumGrid({ lane }: { lane: Lane }) {
   const added = previewed && hitMap(previewed.added, loopLength);
   const selection = useApp((s) => s.selection);
   const selected = beatsIn(selection, lane.id);
+  const opxy = isOpxyName(useOutputName() ?? undefined);
+  const waiting = useMapping((s) => (s.laneId === lane.id ? s.rows[0] : undefined));
 
   /** Select a row over the selected beats, or the whole pattern. Again: let go of it. */
   function selectRow(e: MouseEvent, pitch: number) {
@@ -78,10 +83,39 @@ export function DrumGrid({ lane }: { lane: Lane }) {
         <div className="ruler-gap" />
         {DRUM_ROWS.map((row) => {
           const on = selected?.rows?.includes(row.pitch) ?? false;
-          return (
+          const label = (
             <button key={row.id} type="button" className={`drum-label${on ? ' on' : ''}`} aria-pressed={on} aria-label={`Select ${row.label} row`} title="Select this row (Shift for more than one)" onClick={(e) => selectRow(e, row.pitch)}>
               {row.label}
             </button>
+          );
+          if (!opxy) return label;
+          // With an OP-XY: whether the row has a sound of its kit (D54). ⊘ none, ◉ mapped, ◌ waiting for a key.
+          const note = mappedNote(lane, row.pitch);
+          const state = waiting === row.pitch ? 'waiting' : note === undefined ? 'unmapped' : 'mapped';
+          const title =
+            state === 'waiting'
+              ? `Press a key on the OP-XY for ${row.label}. Click again to stop waiting.`
+              : state === 'unmapped'
+                ? `${row.label} isn’t mapped, so the OP-XY doesn’t play it. Click, then press the key on the OP-XY you want for it.`
+                : `${row.label} plays ${noteName(note!)} on the OP-XY. Click to map it again, right-click to unmap.`;
+          return (
+            <div key={row.id} className="drum-label-row">
+              <button
+                type="button"
+                className={`kit-icon ${state}`}
+                aria-label={`Map ${row.label} to the OP-XY`}
+                data-state={state}
+                title={title}
+                onClick={() => mapOne(lane, row.pitch)}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  if (note !== undefined) getAppStore().getState().changeLane(lane.id, (l) => unmapRow(l, row.pitch));
+                }}
+              >
+                {state === 'waiting' ? '◌' : state === 'unmapped' ? '⊘' : '◉'}
+              </button>
+              {label}
+            </div>
           );
         })}
       </div>

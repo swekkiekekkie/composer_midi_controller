@@ -23,6 +23,42 @@ import { getAppStore, useApp } from '../state/store';
 import { useTransport } from '../audio/transport';
 import { isOpxyName, useOutputName } from '../audio/midi';
 import { openRecord } from './record';
+import { mapKit, skipRow, stopMapping, useMapping } from './kitMapping';
+import { DRUM_ROW_BY_PITCH } from '../engine/lenses/drums';
+import { unmappedUsed } from '../engine/model/kitMap';
+
+/** Map kit for a drums lane with an OP-XY (FR-K5, D54), and which row is waiting for a key. */
+function KitControls({ lane }: { lane: Lane }) {
+  const waiting = useMapping((s) => (s.laneId === lane.id ? s.rows[0] : undefined));
+  const kit = useMapping((s) => s.laneId === lane.id && s.kit);
+  const missing = unmappedUsed(lane).length;
+  if (waiting !== undefined) {
+    return (
+      <div className="kit-status" role="status">
+        <span>
+          Press a key on the OP-XY for <b>{DRUM_ROW_BY_PITCH.get(waiting)?.label}</b>
+        </span>
+        <div className="kit-buttons">
+          {kit && <button onClick={skipRow}>Skip</button>}
+          <button onClick={stopMapping}>Stop</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="mini-field">
+      <span>Kit</span>
+      <button
+        className={missing ? 'kit-map attention' : 'kit-map'}
+        aria-label={`Map ${lane.name} to the OP-XY's kit`}
+        title={missing ? `${missing} of the rows this pattern plays have no sound on the OP-XY yet. Map them one key at a time.` : 'Map the rows to sounds of the OP-XY’s kit again, one key at a time'}
+        onClick={() => mapKit(lane)}
+      >
+        Map kit{missing ? ` (${missing})` : ''}
+      </button>
+    </div>
+  );
+}
 import { scenesPlaying } from '../engine/model/scenes';
 import { MoreMenu } from './MoreMenu';
 import { PatternPicker } from './PatternPicker';
@@ -110,7 +146,13 @@ function LaneMenu({ lane }: { lane: Lane }) {
             <select
               aria-label={`${lane.name} MIDI channel`}
               value={lane.channel}
-              onChange={(e) => actions.changeLane(lane.id, (l) => ({ ...l, channel: Number(e.target.value) }))}
+              onChange={(e) => {
+                const channel = Number(e.target.value);
+                // Drums moved onto a channel another drums lane has mapped: same OP-XY track, same kit (FR-K7).
+                const kit = song.lanes.find((o) => o.id !== lane.id && o.function === 'drums' && o.channel === channel && o.kitMap && Object.keys(o.kitMap).length)?.kitMap;
+                const unmapped = !lane.kitMap || Object.keys(lane.kitMap).length === 0;
+                actions.changeLane(lane.id, (l) => ({ ...l, channel, ...(lane.function === 'drums' && unmapped && kit ? { kitMap: { ...kit } } : {}) }));
+              }}
             >
               {Array.from({ length: 16 }, (_, i) => i + 1).map((c) => (
                 <option key={c} value={c}>
@@ -237,6 +279,7 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
               />
             )}
           </div>
+          {opxy && lane.function === 'drums' && <KitControls lane={lane} />}
           {lane.resting && <p className="lane-rests">Rests in this scene, so you don’t hear it. Pick a pattern to play it.</p>}
           <div className="mini-field">
             <span>Bars</span>

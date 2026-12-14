@@ -3,6 +3,7 @@
  * save is refused instead of crashing the app later.
  */
 
+import { cleanKitMap } from './kitMap';
 import { newId } from './ids';
 import type { Note, Pattern, Song } from './types';
 
@@ -83,7 +84,14 @@ function upgrade(saved: Song | SongV3 | SongV2 | SongV1): Song {
         }
       : v3;
   // Fields added within a version, and locks, which re-rolls needed and the Ideas panel doesn't.
-  return { ...song, lanes: song.lanes.map((lane) => ({ ...lane, muted: lane.muted ?? false, resting: lane.resting ?? false, patterns: lane.patterns.map(withoutLocks) })) };
+  return {
+    ...song,
+    lanes: song.lanes.map((lane) => {
+      const kitMap = cleanKitMap(lane.kitMap);
+      const { kitMap: _saved, ...rest } = lane;
+      return { ...rest, muted: lane.muted ?? false, resting: lane.resting ?? false, patterns: lane.patterns.map(withoutLocks), ...(kitMap ? { kitMap } : {}) };
+    }),
+  };
 }
 
 /** The song in `text`, or null if it isn't a valid saved song. */

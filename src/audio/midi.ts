@@ -72,14 +72,22 @@ function refreshOutputs(): void {
 type TransportListener = (message: TransportMessage) => void;
 let transportListener: TransportListener | null = null;
 
+type NoteListener = (pitch: number) => void;
+let noteListener: NoteListener | null = null;
+
+/** Who hears keys pressed on the device: mapping a drum row waits for one (D54). */
+export function onDeviceNote(listener: NoteListener | null): void {
+  noteListener = listener;
+}
+
 /** Who hears Start and Stop from the device (the transport). One listener is enough. */
 export function onDeviceTransport(listener: TransportListener | null): void {
   transportListener = listener;
 }
 
 /**
- * Listen to the input with the same name as the chosen output, the device's other half. Only
- * Start, Continue and Stop are read, and only while sync is on.
+ * Listen to the input with the same name as the chosen output, the device's other half: Start,
+ * Continue and Stop while sync is on, and keys pressed, for mapping drums.
  */
 function listenToDevice(): void {
   if (!access) return;
@@ -90,7 +98,10 @@ function listenToDevice(): void {
     found ||= ours;
     input.onmidimessage = ours
       ? (e: MIDIMessageEvent) => {
-          if (!midiStore.getState().sync || !e.data) return;
+          if (!e.data) return;
+          const [status = 0, pitch = 0, velocity = 0] = e.data;
+          if ((status & 0xf0) === 0x90 && velocity > 0) noteListener?.(pitch);
+          if (!midiStore.getState().sync) return;
           const message = transportOf(e.data);
           if (message) transportListener?.(message);
         }
@@ -140,6 +151,11 @@ export function isOpxyName(name: string | undefined): boolean {
 /** The chosen output's name, or null for browser sounds. */
 export function useOutputName(): string | null {
   return useMidi((s) => s.outputs.find((o) => o.id === s.selectedOutputId)?.name ?? null);
+}
+
+/** Whether the chosen output is an OP-XY: then drums go through the lane's kit map (D54). */
+export function isOpxyActive(): boolean {
+  return isOpxyName(selectedOutput()?.name ?? undefined);
 }
 
 /** Whether clock, Start and Stop go out now. */

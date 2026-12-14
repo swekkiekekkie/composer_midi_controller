@@ -403,3 +403,10 @@ input[type='range'] { width: 90px; accent-color: var(--accent); padding: 0; bord
 .record-button { background: var(--danger); border-color: var(--danger); color: #111; font-weight: 600; }
 .key { display: inline-block; min-width: 20px; padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 4px; text-align: center; font-size: 12px; }
 .key.rec { color: var(--danger); }
+
+/* Mapping drums to the OP-XY's kit (D54). */
+.kit-map.attention { border-color: var(--danger); }
+.kit-status { display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 1.35; }
+.kit-buttons { display: flex; gap: 6px; }
+.kit-buttons button { padding: 2px 8px; font-size: 12px; }
+.record-warning { color: var(--danger); }
