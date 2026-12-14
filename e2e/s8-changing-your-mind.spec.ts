@@ -24,7 +24,7 @@ test('S8: changing your mind all evening (steps 1–4, 6)', async ({ page }, tes
   await page.getByRole('button', { name: 'Why?' }).click();
   await expect(page.getByRole('status', { name: 'Why G' })).toContainText('G leads home to C');
   await step('why-g');
-  await page.getByRole('button', { name: 'Ideas', exact: true }).click();
+  await page.getByRole('button', { name: /^All ideas/ }).click();
   await pickIdea(page, 'Lead into the next chord', 'Side door: Fm7 B♭7');
   await pickIdea(page, 'Play another chord here', 'Slide instead: D♭7');
   await step('slide-instead');

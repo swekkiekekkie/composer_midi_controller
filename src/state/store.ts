@@ -120,7 +120,8 @@ function savedNoteColours(): boolean {
 }
 
 /** What an idea would be about: what you selected in this lane, or all of it. */
-function scopeOf(lane: Lane, selection: Selection | null): Scope {
+/** What Ideas acts on for a lane: the selection in it, or its whole pattern. */
+export function scopeOf(lane: Lane, selection: Selection | null): Scope {
   if (selection?.laneId !== lane.id) return wholeLane(lane);
   if (selection.kind === 'notes') return notesScope(lane, selection.noteIds) ?? wholeLane(lane);
   const ranges = clipRanges(selection.ranges, 0, patternTicks(currentPattern(lane)));

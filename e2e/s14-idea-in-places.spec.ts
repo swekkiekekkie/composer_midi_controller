@@ -20,7 +20,7 @@ test('S14: one idea in several places', async ({ page }, testInfo) => {
   await selectBeats(page, 3, 4, 16);
   await selectBeats(page, 11, 12, 16, true);
   await expect(page.locator('.ruler-selection')).toHaveCount(2);
-  await expect(page.getByRole('toolbar', { name: 'Selection actions' })).toContainText('Beat 1.4, beat 3.4');
+  await expect(page.getByRole('toolbar', { name: 'Selection actions' })).toContainText('Drums · beat 1.4, beat 3.4');
   await step('two-beats');
 
   // Step 2: an idea for both. The groove that's there already isn't in the list.
@@ -81,7 +81,7 @@ test('S14: one idea in several places', async ({ page }, testInfo) => {
   await page.getByLabel('Chord', { exact: true }).fill('D13');
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-strip="Chords"] .strip-span:not(.repeat)')).toHaveText(['Am7', 'D13', 'Am7', 'D13']);
-  await page.getByRole('toolbar').getByRole('button', { name: 'Ideas' }).click();
+  await page.getByRole('toolbar').getByRole('button', { name: /^All ideas/ }).click();
   await pickIdea(page, 'Stabs', 'Threes');
   await step('stabs-on-both-chords');
   await keepIdea(page);

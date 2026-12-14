@@ -472,3 +472,17 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
 .sound-control input[type='range'] { width: 100%; }
 .sound-control-name { color: var(--muted); }
 .sound-control-value { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* The ask bar (P11, D70): the way into Ideas, always at the bottom. */
+.ask-bar { border-top: 2px solid var(--accent); flex-wrap: wrap; row-gap: 8px; }
+.ask-bar .action-where { color: var(--text); font-weight: 600; }
+.ask { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ask-all { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 700; padding: 6px 14px; }
+.ask-all:hover:not(:disabled) { filter: brightness(1.08); border-color: var(--accent); }
+.ask-count { display: inline-block; min-width: 20px; padding: 0 5px; margin: 0 2px; border-radius: 9px; background: rgba(0, 0, 0, 0.18); font-size: 12px; }
+.ask-try { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ask-try-label { color: var(--muted); font-size: 13px; }
+.ask-idea { background: none; border-color: var(--line-strong); padding: 3px 10px; font-size: 13px; }
+.ask-idea:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.ask-divider { width: 1px; height: 22px; background: var(--line-strong); margin: 0 4px; }
+.ask-hint { color: var(--muted); }

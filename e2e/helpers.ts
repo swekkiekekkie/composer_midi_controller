@@ -129,8 +129,11 @@ export function ideasPanel(page: Page) {
 }
 
 /** Open the Ideas panel for a focused lane. */
+/** Open Ideas for a lane (or what's selected in it) from the bottom bar's *All ideas* (P11). */
 export async function openIdeas(page: Page, lane: string): Promise<void> {
-  await page.getByRole('button', { name: `Ideas for ${lane}` }).click();
+  const strip = page.locator(`[data-lane="${lane}"] .lane-strip`);
+  if (await strip.count()) await strip.click(); // focus it first if it isn't
+  await page.getByRole('toolbar').getByRole('button', { name: /^All ideas/ }).click();
   await expect(ideasPanel(page)).toBeVisible();
 }
 

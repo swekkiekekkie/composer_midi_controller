@@ -15,7 +15,7 @@ test('S2: a plain progression, one move at a time (4 bars)', async ({ page }, te
   const chords = page.locator('[data-strip="Chords"] .strip-span');
 
   await chords.nth(3).click();
-  await page.getByRole('button', { name: 'Ideas', exact: true }).click();
+  await page.getByRole('button', { name: /^All ideas/ }).click();
   await step('moves-for-g7');
   await pickIdea(page, 'Play another chord here', 'Slide instead: D♭7');
   await keepIdea(page);
@@ -25,7 +25,7 @@ test('S2: a plain progression, one move at a time (4 bars)', async ({ page }, te
   await step('why-d-flat-7');
 
   await chords.nth(1).click();
-  await page.getByRole('button', { name: 'Ideas', exact: true }).click();
+  await page.getByRole('button', { name: /^All ideas/ }).click();
   await pickIdea(page, 'Play another chord here', 'Make it pull: A7');
   await keepIdea(page);
   await expect(chords).toHaveText(['Cmaj7', 'A7', 'Dm7', 'D♭7']);

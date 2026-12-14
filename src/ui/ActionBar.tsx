@@ -12,7 +12,9 @@
  * The Ideas panel takes its place while it's open, so there's one panel at a time.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { firstSection, ideasFor } from '../engine/ideas/ideas';
+import type { Idea, IdeaFamily } from '../engine/ideas/types';
 import { audition } from '../audio/audition';
 import { clashesAfterChange } from '../engine/analysis/clashes';
 import { describePitch, spanAt, type Fit } from '../engine/analysis/fit';
@@ -27,21 +29,13 @@ import { clipRanges, rangeAt, type Range } from '../engine/model/ranges';
 import { currentPattern, patternTicks, type Lane } from '../engine/model/types';
 import { formatChord, parseChordSymbol, type Chord } from '../engine/theory/chord';
 import { useHarmony } from '../state/harmony';
-import { getAppStore, useApp, type Selection } from '../state/store';
+import { getAppStore, scopeOf, useApp, type Selection } from '../state/store';
 import { Explained } from './Explained';
 import { IdeasPanel } from './IdeasPanel';
 import { SoundPanel } from './SoundPanel';
 import { beatsLabel } from './positions';
 
 type SpanSelection = Extract<Selection, { kind: 'span' }>;
-
-function IdeasButton({ lane }: { lane: Lane }) {
-  return (
-    <button type="button" className="ideas-button" title="Options for what's selected (I)" onClick={() => getAppStore().getState().openIdeas(lane.id)}>
-      Ideas
-    </button>
-  );
-}
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -84,9 +78,6 @@ function ChordActions({ lane, selection }: { lane: Lane; selection: SpanSelectio
         audition(lane, inSpan.filter((n) => n.start === first).map((n) => n.pitch));
       }}
     >
-      <span className="action-where">
-        {capital(beatsLabel(selection.ranges))} · {lane.name}
-      </span>
       <label className="chord-input">
         <span>Chord</span>
         <input
@@ -113,7 +104,6 @@ function ChordActions({ lane, selection }: { lane: Lane; selection: SpanSelectio
       <button type="button" onClick={() => actions.changeLane(lane.id, (l) => clearRanges(l, ranges))}>
         Clear
       </button>
-      <IdeasButton lane={lane} />
       {error && <span className="action-error">{error}</span>}
       {clashes.map((c) => (
         <button
@@ -167,14 +157,8 @@ function MarkActions({ lane, mark }: { lane: Lane; mark: StripMark }) {
 /** Some beats of a bass, lead or drums lane. */
 function RangeActions({ lane, selection }: { lane: Lane; selection: SpanSelection }) {
   const actions = getAppStore().getState();
-  const rows = selection.rows?.map((p) => DRUM_ROW_BY_PITCH.get(p)?.label ?? p).join(', ');
   return (
     <div className="action-bar-content">
-      <span className="action-where">
-        {capital(beatsLabel(selection.ranges))} · {lane.name}
-        {rows && ` · ${rows}`}
-      </span>
-      <IdeasButton lane={lane} />
       <button onClick={() => actions.changeLane(lane.id, (l) => (selection.rows ? clearRows(l, selection.ranges, selection.rows) : clearRanges(l, selection.ranges)))}>Clear</button>
     </div>
   );
@@ -246,10 +230,6 @@ function NoteActions({ lane, noteIds }: { lane: Lane; noteIds: string[] }) {
   const actions = getAppStore().getState();
   return (
     <div className="action-bar-content">
-      <span className="action-where">
-        {noteIds.length} {noteIds.length === 1 ? 'note' : 'notes'} · {lane.name}
-      </span>
-      <IdeasButton lane={lane} />
       <button
         onClick={() => {
           actions.changeLane(lane.id, (l) => deleteNotes(l, noteIds));
@@ -263,27 +243,95 @@ function NoteActions({ lane, noteIds }: { lane: Lane; noteIds: string[] }) {
   );
 }
 
+/** What Ideas would act on, in words: "Chords · bars 1–2", "Drums · bar 1 · Kick", "Lead · 3 notes". */
+function whereOf(lane: Lane, selection: Selection | null): string {
+  if (!selection || selection.laneId !== lane.id) return `${lane.name} · whole pattern`;
+  if (selection.kind === 'notes') return `${lane.name} · ${selection.noteIds.length} ${selection.noteIds.length === 1 ? 'note' : 'notes'}`;
+  const rows = selection.rows?.map((p) => DRUM_ROW_BY_PITCH.get(p)?.label ?? p).join(', ');
+  return `${lane.name} · ${beatsLabel(selection.ranges)}${rows ? ` · ${rows}` : ''}`;
+}
+
+/**
+ * The way into Ideas (P11, D70): how many ideas there are for what Ideas would act on, and the first
+ * three by name to try. A name opens Ideas with it previewing; *All ideas* opens the list.
+ */
+function AskIdeas({ lane }: { lane: Lane }) {
+  const song = useApp((s) => s.song);
+  const selection = useApp((s) => s.selection);
+  const offer = useMemo(() => {
+    const scope = scopeOf(lane, selection);
+    const families = ideasFor(song, lane.id, scope);
+    const section = firstSection(lane, scope, families);
+    const useful = (f: IdeaFamily) => f.ideas.filter((i) => !i.current && !i.unavailable && !i.variation);
+    const count = families.reduce((n, f) => n + useful(f).length, 0);
+    const ordered = [...families.filter((f) => f.section === section), ...families.filter((f) => f.section !== section)];
+    const tries = ordered.map((f) => useful(f)[0]).filter((i): i is Idea => !!i).slice(0, 3);
+    return { count, tries };
+  }, [song, lane, selection]);
+  const actions = getAppStore().getState();
+  const open = (idea?: Idea) => {
+    actions.openIdeas(lane.id);
+    if (idea) actions.setPreview(idea);
+  };
+  return (
+    <div className="ask">
+      <button type="button" className="ask-all" title="Every idea for this, by family (I)" onClick={() => open()}>
+        All ideas <span className="ask-count">{offer.count}</span> ▸
+      </button>
+      {offer.tries.length > 0 && (
+        <span className="ask-try">
+          <span className="ask-try-label">Try:</span>
+          {offer.tries.map((idea) => (
+            <button key={idea.id} type="button" className="ask-idea" title={idea.hint} onClick={() => open(idea)}>
+              {idea.name}
+            </button>
+          ))}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The bottom bar (P11): always there. It says what Ideas would act on (the selection, or the focused
+ * lane's whole pattern), offers the ideas for it, and then what can be done with the selection. With
+ * no lane, it says how to start.
+ */
 export function ActionBar() {
   const selection = useApp((s) => s.selection);
   const ideasOpen = useApp((s) => s.ideas !== null);
   const soundOpen = useApp((s) => s.soundPanel !== null);
-  const lane = useApp((s) => s.song.lanes.find((l) => l.id === s.selection?.laneId));
+  const lane = useApp((s) => s.song.lanes.find((l) => l.id === (s.selection?.laneId ?? s.focusedLaneId)));
   if (ideasOpen) return <IdeasPanel />;
   if (soundOpen) return <SoundPanel />;
-  if (!selection || !lane) return null;
+  if (!lane) {
+    return (
+      <div className="action-bar ask-bar" role="toolbar" aria-label="Ideas">
+        <span className="ask-hint">Pick a lane, some beats, or a few notes. Ideas shows what it could become.</span>
+      </div>
+    );
+  }
+  const own = selection && selection.laneId === lane.id ? selection : null;
   return (
-    <div className="action-bar" role="toolbar" aria-label="Selection actions">
-      {selection.kind === 'notes' ? (
-        <NoteActions lane={lane} noteIds={selection.noteIds} />
-      ) : lane.function === 'chords' ? (
-        // Keyed by the span, so a new selection gets a fresh, focused input.
-        <ChordActions key={`${lane.id}:${selection.ranges.map((r) => `${r.start}-${r.end}`).join()}`} lane={lane} selection={selection} />
-      ) : (
-        <RangeActions lane={lane} selection={selection} />
+    <div className="action-bar ask-bar" role="toolbar" aria-label="Selection actions">
+      <span className="action-where">{capital(whereOf(lane, own))}</span>
+      <AskIdeas lane={lane} />
+      {own && (
+        <>
+          <span className="ask-divider" />
+          {own.kind === 'notes' ? (
+            <NoteActions lane={lane} noteIds={own.noteIds} />
+          ) : lane.function === 'chords' ? (
+            // Keyed by the span, so a new selection gets a fresh, focused input.
+            <ChordActions key={`${lane.id}:${own.ranges.map((r) => `${r.start}-${r.end}`).join()}`} lane={lane} selection={own} />
+          ) : (
+            <RangeActions lane={lane} selection={own} />
+          )}
+          <button className="quiet close" aria-label="Clear selection" onClick={() => getAppStore().getState().select(null)}>
+            ×
+          </button>
+        </>
       )}
-      <button className="quiet close" aria-label="Clear selection" onClick={() => getAppStore().getState().select(null)}>
-        ×
-      </button>
     </div>
   );
 }

@@ -5,8 +5,7 @@
  *
  * The mute button is always visible, so any lane can be silenced without focusing it.
  *
- * When focused, it also shows Ideas (for what's selected in the lane, or all of it), the pattern
- * lane's patterns with Clone (D10), the
+ * When focused, it also shows the lane's patterns with Clone (D10), its sound (P10), the
  * length (1, 2 or 4 bars, per pattern and undoable; a longer length leaves the new bars empty,
  * while ×2 repeats what's there), and undo and redo for this pattern only (F17). What you rarely
  * change, the preview sound, MIDI channel, an empty pattern, and removing a pattern or the lane, is behind ⋯.
@@ -226,7 +225,6 @@ function LaneMenu({ lane }: { lane: Lane }) {
 }
 
 export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) {
-  const ideasOpen = useApp((s) => s.ideas?.laneId === lane.id);
   const waiting = useTransport((s) => s.waiting.includes(lane.id) || s.leaving !== null);
   const opxy = isOpxyName(useOutputName() ?? undefined);
   const actions = getAppStore().getState();
@@ -264,15 +262,6 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
       </div>
       {focused && (
         <div className="lane-controls">
-          <button
-            className={`lane-ideas${ideasOpen ? ' on' : ''}`}
-            aria-pressed={ideasOpen}
-            aria-label={`Ideas for ${lane.name}`}
-            title="Named options for this lane, or for what you selected in it (I)"
-            onClick={() => (ideasOpen ? actions.closeIdeas() : actions.openIdeas(lane.id))}
-          >
-            Ideas
-          </button>
           <div className="lane-patterns">
             <div className="mini-field">
               <span>Patterns</span>

@@ -70,7 +70,7 @@ test('S9: old jazz, a melody built on the chords', async ({ page }, testInfo) =>
   await page.getByRole('button', { name: 'Why?' }).click();
   await expect(page.getByRole('status', { name: 'Why A7' })).toContainText('A7 borrows the pull of a chord that leads home, to lead into Dm7');
   await step('why-a7');
-  await page.getByRole('button', { name: 'Ideas', exact: true }).click();
+  await page.getByRole('button', { name: /^All ideas/ }).click();
   await pickIdea(page, 'Play another chord here', 'Slide instead: E♭7');
   await keepIdea(page);
   await expect(page.locator('[data-strip="Chords"] .strip-span')).toHaveText(['C6', 'E♭7', 'Dm7', 'G7']);

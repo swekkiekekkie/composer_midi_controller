@@ -183,7 +183,7 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   // Step 4: select bar 2 in the chord strip and move the shape. Every note goes down by 2.
   const bar2 = (await strip.boundingBox())!;
   await page.mouse.click(bar2.x + bar2.width * 0.75, bar2.y + bar2.height / 2);
-  await page.getByRole('button', { name: 'Ideas', exact: true }).click();
+  await page.getByRole('button', { name: /^All ideas/ }).click();
   await expect(ideasPanel(page).getByRole('button', { name: 'Chords', exact: true })).toHaveAttribute('aria-pressed', 'true');
   for (const name of ['Down 5: Em9', 'Up 3: Cm9', 'Down 2: Gm9']) await pickIdea(page, 'Move the shape', name);
   await step('shape-moved');
