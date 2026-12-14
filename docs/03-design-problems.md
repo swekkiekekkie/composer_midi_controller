@@ -812,6 +812,17 @@ the families for a little more, which later batches add rather than new families
   shows the genre sound's name when it sounds just like one.
 - **For Ideas, later (yours):** the same right-hand column for an idea's explanation, now in the bottom line.
 
+### Batch 2 onwards, in parallel (D68)
+
+- **Plug-in files:** a family's data is in `src/engine/sound/catalog/`, its patch (the synth) in `src/audio/patches/`, behind one
+  interface: build a note in any audio context; how long it rings; how long a recording is; whether it's a drum. Families can bring
+  their own controls.
+- **Drum kits are instruments of their own** (808, 707, dusty, funk, minimal, hardgroove, DnB, schranz, next to the 909 kit), instead
+  of one kit with a *Character* control: simpler to pick, and each kit's sounds can differ in every way.
+- **Extra percussion rows:** toms, congas, bongos, cowbell and crash. The grid shows them when the genre uses them, the pattern has
+  hits on them, or you ask for *more*.
+- **Acid** is rendered like the others, so it has no slides yet; slides need a live voice that knows the next note.
+
 ### Open
 
 - **Sound ideas in Ideas:** the genre's other typical sounds as a family in the Ideas panel, previewed like any idea. Part of
