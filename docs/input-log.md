@@ -600,7 +600,7 @@ Ok then other features which I had not thought about before: I will be sharing t
 
 **Commits:**
 
-- (added in a follow-up commit)
+- `b5532f4` a slimmer top bar (option C, with the 8ths/16ths switch) and silent tests (D52)
 
 [Screenshot of the top bar.] Explain the printing idea to me before doing anything. As for the FL Studio stuff, the research has been recorded, we'll discuss this later and I'll decide then.
 
