@@ -368,26 +368,23 @@ note sent, and only to an OP-XY.
 
 **Open:** offering the OP-XY's default layout as a quick start. A picture of the whole OP-XY, later (D53).
 
-### Flow 13. A pattern into FL Studio, or any DAW (FR-D2–D4, D51, D57, D58, built)
+### Flow 13. A pattern into FL Studio, or any DAW (FR-D2–D4, D51, D57–D60, built)
 
 Dragging is as good as pasting (D57), and FL's own paste can't take notes from a browser
 ([10](10-device-and-daw-research.md#fl-studio-copying-a-pattern-d51)). In a lane's ⋯:
 
 1. **Save as MIDI file** downloads the pattern as `Song - Lane - 1.mid`: the notes as written (no swing), the song's tempo, its
    length in bars. Any DAW opens it.
-2. **Export to FL Studio…** opens a dialog.
-   - **In Chrome or Edge:** a dashed tile with the file's name. Drag it onto FL, and it should land there as a MIDI file, with
-     no download in between. *Save as MIDI file instead* is there too. **Tried (D59):** dropped on the desktop it becomes a file,
-     but FL refuses it; one more try with the file in the address itself (`data:`), then it goes.
-   - **In other browsers (Firefox):** the file downloads as the dialog opens. It says to open the downloads panel and drag the
-     file from there into FL, with your recording of doing just that. *Download again* is there too. **Works (D59).**
+2. **Export to FL Studio…** opens a dialog, and the file downloads at once. It says to open the browser's downloads (the arrow at
+   the top right) and drag the file from there onto FL, with your recording of doing just that. *Download again* is there too.
+   That works in Firefox and Chrome (D59). A file dragged straight out of the page, which Chrome and Edge can make, lands on the
+   desktop but FL refuses it, so there's no such tile (D60).
 3. **Drums arrive differently** (D58). Chosen in the dialog:
    - **A channel per drum** (the default): a track per drum the pattern plays, every hit on C5. Drop it on the **channel rack**,
      and FL makes a channel for each, named Kick, Snare…, each playing its sample as it is.
    - **One kit (FPC):** one track on General MIDI drum notes, for the **piano roll** of a kit instrument.
    Chords, bass and lead go onto a channel's **piano roll**.
 
-**Download and drag works in Firefox and Chrome** (D59).
 
 ---
 

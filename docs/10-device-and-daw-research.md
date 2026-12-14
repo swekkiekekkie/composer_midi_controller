@@ -94,6 +94,11 @@ For dragging: [web.dev: drag to download](https://web.dev/case-studies/box-dnd-d
 [FL: importing MIDI](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/automation_midiimport.htm).
 No web tool was found that claims "copy to FL Studio".
 
+### Tried (D59, D60)
+
+Download and drag works in Firefox and Chrome. Chrome's drag-out lands on the desktop as a `.mid`, but FL refuses it, with an
+in-memory address and with a `data:` one: FL doesn't take Chrome's virtual file. So the tile is gone.
+
 ### What you decided (D57)
 
 Dragging is as good as pasting, so the first way to build is the drag out of Chrome and Edge, with a MIDI file download for every
