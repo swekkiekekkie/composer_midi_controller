@@ -860,7 +860,7 @@ As for the three instrument agents. I was under the impression that these would 
 
 ## Turn 39: stopping soon; the key setting for next session
 
-**Commit:** (added in a follow-up commit)
+**Commit:** `6a38b69`
 
 I'm going to be stopping working due to a lack of time in about ~10-15 minutes from now, but I want you to note the following for the next session:
 
