@@ -39,7 +39,7 @@ export const BREAKBEAT: Lens = {
   group: 'Breaks',
   about: 'A loud snare on 2 and 4, and a kick that isn’t on every beat. It comes from the bars in old funk records where only the drummer plays. Much of its charm is the sound of those records, which notes can’t give.',
   texture: { noteCount: 3, rootless: true, low: 55, high: 76 },
-  sounds: { chords: 'stab', bass: 'bass', lead: 'pluck', drums: 'kit' },
+  sounds: { chords: 'stab', bass: 'synthBass', lead: 'pluck', drums: 'kit' },
   anchors: ['snare'],
   stabSteps: 2,
   feel: {
@@ -208,7 +208,7 @@ export const HOUSE_BREAKS: Lens = compose({
   base: BREAKBEAT,
   about: 'House with another beat: a broken kick and a loud snare, under house’s chords and bass. Long, soft chords come first here: they leave room for busy drums.',
   texture: { noteCount: 4, rootless: true, low: 54, high: 76 },
-  sounds: { chords: 'pad', bass: 'bass', lead: 'pluck', drums: 'kit' },
+  sounds: { chords: 'pads', bass: 'synthBass', lead: 'pluck', drums: 'kit' },
   stabSteps: 3,
   feel: {
     text: 'Roughly 120 to 132 bpm, straight or with a light swing. Most old breaks bring their own swing: pick one and it’s offered here.',

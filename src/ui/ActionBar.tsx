@@ -30,6 +30,7 @@ import { useHarmony } from '../state/harmony';
 import { getAppStore, useApp, type Selection } from '../state/store';
 import { Explained } from './Explained';
 import { IdeasPanel } from './IdeasPanel';
+import { SoundPanel } from './SoundPanel';
 import { beatsLabel } from './positions';
 
 type SpanSelection = Extract<Selection, { kind: 'span' }>;
@@ -265,8 +266,10 @@ function NoteActions({ lane, noteIds }: { lane: Lane; noteIds: string[] }) {
 export function ActionBar() {
   const selection = useApp((s) => s.selection);
   const ideasOpen = useApp((s) => s.ideas !== null);
+  const soundOpen = useApp((s) => s.soundPanel !== null);
   const lane = useApp((s) => s.song.lanes.find((l) => l.id === s.selection?.laneId));
   if (ideasOpen) return <IdeasPanel />;
+  if (soundOpen) return <SoundPanel />;
   if (!selection || !lane) return null;
   return (
     <div className="action-bar" role="toolbar" aria-label="Selection actions">

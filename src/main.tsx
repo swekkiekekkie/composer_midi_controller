@@ -4,6 +4,7 @@ import App from './App';
 import { openStartupSong, startAutosave } from './state/persist';
 import { initAppStore } from './state/store';
 import { reconnectMidi } from './audio/midi';
+import './audio/benchmark'; // soundBenchmark() in the console
 import './styles.css';
 
 // Open the last song from the library before the first render, then save automatically.

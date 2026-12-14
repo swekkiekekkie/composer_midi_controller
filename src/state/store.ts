@@ -50,6 +50,8 @@ export interface AppState {
   noteColours: boolean;
   /** The lane the Ideas panel is open for, and what it's about. */
   ideas: { laneId: Id; scope: Scope } | null;
+  /** The lane whose Sound panel is open (Flow 15). Only one panel at a time: this or Ideas. */
+  soundPanel: Id | null;
   preview: { laneId: Id; idea: Idea } | null;
   view: 'lanes' | 'scenes';
   /** The variations opened with "More like this", per lane, so they stay in the list. */
@@ -72,7 +74,11 @@ export interface AppState {
   removeLane: (laneId: Id) => void;
   focusLane: (laneId: Id) => void;
   /** Apply an edit to one lane, recorded for undo. */
-  changeLane: (laneId: Id, edit: (lane: Lane) => Lane) => void;
+  /** `group`: edits of one kind in a row (dragging one slider) are one undo step. */
+  changeLane: (laneId: Id, edit: (lane: Lane) => Lane, group?: string) => void;
+  /** The Sound panel for this lane (Flow 15), in the Ideas panel's place. */
+  openSound: (laneId: Id) => void;
+  closeSound: () => void;
   /** Take back the last edit anywhere in the song, and show where it was (D61). */
   undo: () => void;
   redo: () => void;
@@ -153,6 +159,7 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     history: EMPTY_HISTORY,
     noteColours: savedNoteColours(),
     ideas: null,
+    soundPanel: null,
     preview: null,
     view: 'lanes',
     variations: {},
@@ -166,6 +173,7 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
         selection: null,
         history: EMPTY_HISTORY,
         ideas: null,
+        soundPanel: null,
         preview: null,
         variations: {},
         feelBefore: null,
@@ -201,6 +209,7 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
           focusedLaneId: s.focusedLaneId === laneId ? (lanes[0]?.id ?? null) : s.focusedLaneId,
           selection: s.selection?.laneId === laneId ? null : s.selection,
           ideas: s.ideas?.laneId === laneId ? null : s.ideas,
+          soundPanel: s.soundPanel === laneId ? null : s.soundPanel,
           preview: null,
         };
       }),
@@ -210,15 +219,19 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
         focusedLaneId: laneId,
         selection: s.selection?.laneId === laneId ? s.selection : null,
         ...(s.ideas && s.ideas.laneId !== laneId ? { ideas: null, preview: null } : {}),
+        ...(s.soundPanel && s.soundPanel !== laneId ? { soundPanel: null } : {}),
       })),
 
-    changeLane: (laneId, edit) => {
+    changeLane: (laneId, edit, group) => {
       const before = get().song.lanes.find((l) => l.id === laneId);
       if (!before) return;
       const after = edit(before);
       if (after === before) return;
-      set((s) => ({ song: replaceLane(s.song, after), history: record(s.history, before, after), preview: null }));
+      set((s) => ({ song: replaceLane(s.song, after), history: record(s.history, before, after, group), preview: null }));
     },
+
+    openSound: (laneId) => set({ soundPanel: laneId, focusedLaneId: laneId, ideas: null, preview: null }),
+    closeSound: () => set({ soundPanel: null }),
 
     undo: () => {
       const moved = undo(get().history, get().song);
@@ -271,7 +284,7 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
         const changed = song.lanes.some((l) => l.currentPatternId !== s.song.lanes.find((o) => o.id === l.id)?.currentPatternId);
         return { song, ...(changed ? { selection: null, ideas: null, preview: null } : {}) };
       }),
-    setView: (view) => set({ view, selection: null, ideas: null, preview: null }),
+    setView: (view) => set({ view, selection: null, ideas: null, soundPanel: null, preview: null }),
 
     select: (selection) =>
       set((s) => {
@@ -298,7 +311,7 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
       const lane = get().song.lanes.find((l) => l.id === laneId);
       if (!lane) return;
       get().focusLane(laneId);
-      set((s) => ({ ideas: { laneId, scope: scopeOf(lane, s.selection) }, preview: null }));
+      set((s) => ({ ideas: { laneId, scope: scopeOf(lane, s.selection) }, soundPanel: null, preview: null }));
     },
     closeIdeas: () => set({ ideas: null, preview: null }),
     setPreview: (idea) => set((s) => ({ preview: s.ideas && idea && !idea.unavailable ? { laneId: s.ideas.laneId, idea } : null })),

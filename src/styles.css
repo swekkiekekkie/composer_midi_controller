@@ -442,3 +442,23 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
 .undo-buttons { display: flex; gap: 2px; }
 .undo-buttons button { width: 26px; height: 28px; padding: 0; font-size: 16px; background: none; border-color: transparent; color: var(--text); }
 .undo-buttons button:hover:not(:disabled) { border-color: var(--line-strong); }
+
+/* The Sound panel (Flow 15, P10), docked where Ideas opens. */
+.sound-chip { padding: 2px 8px; font-size: 12px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sound-chip.on { border-color: var(--accent); }
+.sound-panel {
+  position: fixed; left: 0; right: var(--reader, 0px); bottom: 0; z-index: 15; background: var(--panel);
+  border-top: 2px solid var(--accent); padding: 10px 16px 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.sound-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.sound-hint { color: var(--muted); font-size: 13px; }
+.sound-head-actions { margin-left: auto; display: flex; gap: 8px; }
+.sound-families { display: flex; gap: 6px; flex-wrap: wrap; }
+.sound-family { padding: 4px 12px; }
+.sound-family.on { border-color: var(--accent); background: var(--accent-soft); }
+.sound-star { color: var(--accent); margin-right: 5px; }
+.sound-controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 22px; }
+.sound-control { display: grid; grid-template-columns: 82px 1fr 28px; align-items: center; gap: 8px; font-size: 13px; }
+.sound-control input[type='range'] { width: 100%; }
+.sound-control-name { color: var(--muted); }
+.sound-control-value { text-align: right; font-variant-numeric: tabular-nums; }

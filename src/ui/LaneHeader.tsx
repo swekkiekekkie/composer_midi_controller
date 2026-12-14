@@ -15,9 +15,9 @@
 import { useState } from 'react';
 import { functionName } from '../engine/model/song';
 import { doublePattern, setPatternLength } from '../engine/model/notes';
-import { SOUNDS_FOR } from '../engine/model/registers';
 import { LOOP_BAR_OPTIONS } from '../engine/model/time';
-import { currentPattern, type Lane, type SoundId } from '../engine/model/types';
+import { currentPattern, type Lane } from '../engine/model/types';
+import { family } from '../engine/sound/families';
 import { getAppStore, useApp } from '../state/store';
 import { useTransport } from '../audio/transport';
 import { isOpxyName, useOutputName } from '../audio/midi';
@@ -99,6 +99,26 @@ function LaneName({ lane }: { lane: Lane }) {
   );
 }
 
+/** The lane's sound, as a chip that opens the Sound panel (Flow 15). */
+function SoundChip({ lane }: { lane: Lane }) {
+  const open = useApp((s) => s.soundPanel === lane.id);
+  const actions = getAppStore().getState();
+  return (
+    <div className="mini-field">
+      <span>Sound</span>
+      <button
+        className={`sound-chip${open ? ' on' : ''}`}
+        aria-label={`Sound for ${lane.name}: ${family(lane.sound).name}`}
+        aria-expanded={open}
+        title="Choose and shape the instrument this lane plays in the browser"
+        onClick={() => (open ? actions.closeSound() : actions.openSound(lane.id))}
+      >
+        {family(lane.sound).name} ▾
+      </button>
+    </div>
+  );
+}
+
 /** What you rarely change about a lane. */
 function LaneMenu({ lane }: { lane: Lane }) {
   const song = useApp((s) => s.song);
@@ -106,24 +126,9 @@ function LaneMenu({ lane }: { lane: Lane }) {
   const actions = getAppStore().getState();
   const pattern = currentPattern(lane);
   return (
-    <MoreMenu label={`More for ${lane.name}`} title={midi ? 'Sound, MIDI channel, patterns, remove' : 'Sound, patterns, remove'}>
+    <MoreMenu label={`More for ${lane.name}`} title={midi ? 'MIDI channel, patterns, export, remove' : 'Patterns, export, remove'}>
       {(close) => (
         <>
-          <label className="mini-field">
-            <span>Sound</span>
-            <select
-              aria-label={`${lane.name} sound`}
-              value={lane.sound}
-              onChange={(e) => actions.changeLane(lane.id, (l) => ({ ...l, sound: e.target.value as SoundId }))}
-            >
-              {/* Sounds that suit this lane's function, plus its current one if it was set earlier. */}
-              {[...new Set([...SOUNDS_FOR[lane.function], lane.sound])].map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </label>
           {midi && (
           <label className="mini-field">
             <span>Ch</span>
@@ -282,6 +287,7 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
               />
             )}
           </div>
+          <SoundChip lane={lane} />
           {opxy && lane.function === 'drums' && <KitControls lane={lane} />}
           {lane.resting && <p className="lane-rests">Rests in this scene, so you don’t hear it. Pick a pattern to play it.</p>}
           <div className="mini-field">

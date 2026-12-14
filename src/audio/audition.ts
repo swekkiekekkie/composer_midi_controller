@@ -9,12 +9,12 @@ import type { Lane } from '../engine/model/types';
 import { audioContext } from './context';
 import { isMidiActive, isOpxyActive, sendNote } from './midi';
 import { deviceNote } from '../engine/model/kitMap';
-import { playSound } from './sounds';
+import { playLaneNote } from './voice';
 
 /** How long a preview sounds, in seconds. Short, so quick edits don't pile up. */
 const PREVIEW_S = 0.35;
 
-export function audition(lane: Pick<Lane, 'sound' | 'channel' | 'function' | 'kitMap'>, pitches: number[], velocity = 96): void {
+export function audition(lane: Pick<Lane, 'id' | 'sound' | 'soundSettings' | 'channel' | 'function' | 'kitMap'>, pitches: number[], velocity = 96): void {
   if (pitches.length === 0) return;
   if (isMidiActive()) {
     const now = performance.now();
@@ -26,5 +26,5 @@ export function audition(lane: Pick<Lane, 'sound' | 'channel' | 'function' | 'ki
     return;
   }
   const at = audioContext().currentTime + 0.005;
-  for (const pitch of pitches) playSound(lane.sound, pitch, at, PREVIEW_S, velocity);
+  for (const pitch of pitches) playLaneNote(lane, pitch, at, PREVIEW_S, velocity);
 }

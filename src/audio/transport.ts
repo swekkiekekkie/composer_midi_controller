@@ -29,7 +29,10 @@ import { getAppStore, heardSong } from '../state/store';
 import { audioContext } from './context';
 import { allNotesOff, isMidiActive, isOpxyActive, isSyncActive, onDeviceTransport, sendNote, sendRealtime } from './midi';
 import { deviceNote } from '../engine/model/kitMap';
-import { playSound, type Voice } from './sounds';
+import { type Voice } from './sounds';
+import { playLaneNote } from './voice';
+import { setEchoTempo } from './buses';
+import { prepare } from './render';
 
 const INTERVAL_MS = 25;
 const LOOKAHEAD_S = 0.12;
@@ -160,6 +163,7 @@ function run(): void {
   const t = now();
 
   if (song.tempo !== tempo) {
+    setEchoTempo(song.tempo);
     // Keep the current position and continue at the new speed.
     anchorTick = tickAt(t);
     anchorTime = t;
@@ -204,7 +208,7 @@ function run(): void {
       sendNote(lane.channel, note, event.velocity, start * 1000, (start + duration) * 1000 - 1);
     } else {
       const start = Math.max(ctx.currentTime, timeAt(event.tick) - (audioOffset ?? 0));
-      const voice = playSound(lane.sound, event.pitch, start, duration, event.velocity);
+      const voice = playLaneNote(lane, event.pitch, start, duration, event.velocity);
       voices.add(voice);
       setTimeout(() => voices.delete(voice), (start - ctx.currentTime + duration + 2) * 1000);
     }
@@ -261,6 +265,11 @@ export function play(options: { fromDevice?: boolean } = {}): void {
   if (timer) return;
   if (!isMidiActive()) measureAudioOffset(audioContext()); // created here, by your click
   tempo = getAppStore().getState().song.tempo;
+  setEchoTempo(tempo);
+  if (!isMidiActive()) {
+    // Render ahead what the lanes play, so the loop plays recordings as soon as they're ready.
+    for (const lane of getAppStore().getState().song.lanes) prepare(lane.sound, lane.soundSettings, currentPattern(lane).notes.map((n) => n.pitch));
+  }
   anchorTick = 0;
   const nowMs = performance.now();
   let startMs = nowMs + (options.fromDevice ? 5 : 50); // a tiny lead-in so the first beat isn't late

@@ -10,13 +10,15 @@
 
 import { currentPattern, type Id, type Lane, type Pattern, type Song } from '../engine/model/types';
 
-type Props = Pick<Lane, 'name' | 'sound' | 'channel'>;
+type Props = Pick<Lane, 'name' | 'sound' | 'channel' | 'soundSettings'>;
 
 export interface Step {
   laneId: Id;
   patternId: Id;
   pattern?: Pattern;
   props?: Props;
+  /** Edits of one kind in a row (dragging one slider) make one step. */
+  group?: string;
 }
 
 export interface History {
@@ -28,7 +30,7 @@ export const EMPTY_HISTORY: History = { past: [], future: [] };
 
 const LIMIT = 300;
 
-const propsOf = ({ name, sound, channel }: Lane): Props => ({ name, sound, channel });
+const propsOf = ({ name, sound, channel, soundSettings }: Lane): Props => ({ name, sound, channel, soundSettings });
 
 /** The same kind of step, holding how it is now: what redo or undo needs to come back. */
 function reverse(step: Step, lane: Lane): Step | null {
@@ -46,12 +48,18 @@ function apply(step: Step, lane: Lane): Lane {
   };
 }
 
-/** Record that `before` became `after`. Clears the redo list, as any new edit does. */
-export function record(history: History, before: Lane, after: Lane): History {
-  const step: Step = { laneId: before.id, patternId: before.currentPatternId };
+/**
+ * Record that `before` became `after`. Clears the redo list, as any new edit does. With a `group`,
+ * an edit right after another of the same group in the same lane joins its step, so dragging a slider
+ * is undone in one go.
+ */
+export function record(history: History, before: Lane, after: Lane, group?: string): History {
+  const step: Step = { laneId: before.id, patternId: before.currentPatternId, ...(group ? { group } : {}) };
   if (currentPattern(before) !== currentPattern(after)) step.pattern = currentPattern(before);
-  if (before.name !== after.name || before.sound !== after.sound || before.channel !== after.channel) step.props = propsOf(before);
+  if (before.name !== after.name || before.sound !== after.sound || before.channel !== after.channel || before.soundSettings !== after.soundSettings) step.props = propsOf(before);
   if (!step.pattern && !step.props) return history;
+  const last = history.past.at(-1);
+  if (group && last?.group === group && last.laneId === before.id) return { past: history.past, future: [] };
   return { past: [...history.past, step].slice(-LIMIT), future: [] };
 }
 

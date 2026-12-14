@@ -9,6 +9,7 @@
  */
 
 import type { Mode } from '../theory/key';
+import type { FamilyId } from '../sound/families';
 import type { Midi, SpelledNote } from '../theory/pitch';
 import { loopTicks, type LoopBars, type Tick } from './time';
 
@@ -19,10 +20,8 @@ export type LaneFunction = 'chords' | 'bass' | 'lead' | 'drums';
 
 export const LANE_FUNCTIONS: LaneFunction[] = ['chords', 'bass', 'lead', 'drums'];
 
-/** The browser preview sounds (D23). */
-export type SoundId = 'keys' | 'stab' | 'pad' | 'pluck' | 'bass' | 'kit';
-
-export const SOUNDS: SoundId[] = ['keys', 'stab', 'pad', 'pluck', 'bass', 'kit'];
+/** A lane's browser sound: an instrument family (P10, sound/families.ts). */
+export type SoundId = FamilyId;
 
 export interface Note {
   id: Id;
@@ -76,6 +75,8 @@ export interface Lane {
   name: string;
   function: LaneFunction;
   sound: SoundId;
+  /** How the sound is shaped: control id to 0–100. Missing controls take the family's default (P10). */
+  soundSettings?: Record<string, number>;
   /** MIDI channel, 1–16. */
   channel: number;
   /** Silent in playback. A listening switch, not an edit, so it isn't part of undo. */

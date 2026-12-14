@@ -45,7 +45,7 @@ describe('creating lanes', () => {
 
   it('takes the preview sound from the lens', () => {
     const song = { ...createSong(), lensId: 'deep-house' };
-    expect(createLane(song, 'chords').sound).toBe('stab');
+    expect(createLane(song, 'chords').sound).toBe('epiano'); // a soft electric piano (P10);
   });
 });
 

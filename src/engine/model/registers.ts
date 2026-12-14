@@ -8,7 +8,7 @@
  */
 
 import type { Midi } from '../theory/pitch';
-import type { LaneFunction, SoundId } from './types';
+import type { LaneFunction } from './types';
 
 export const REGISTERS: Record<LaneFunction, { low: Midi; high: Midi }> = {
   chords: { low: 48, high: 84 },
@@ -39,10 +39,4 @@ export function octaveShiftInto(pitches: Midi[], fn: LaneFunction): number {
   return shift;
 }
 
-/** Preview sounds that make sense for each function. */
-export const SOUNDS_FOR: Record<LaneFunction, SoundId[]> = {
-  chords: ['keys', 'stab', 'pad', 'pluck'],
-  bass: ['bass', 'pluck', 'keys'],
-  lead: ['pluck', 'keys', 'stab', 'pad'],
-  drums: ['kit'],
-};
+

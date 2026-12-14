@@ -4,6 +4,8 @@
  */
 
 import { cleanKitMap } from './kitMap';
+import { familiesFor, isFamilyId, LEGACY_SOUNDS, type FamilyId } from '../sound/families';
+import type { LaneFunction } from './types';
 import { newId } from './ids';
 import type { Note, Pattern, Song } from './types';
 
@@ -89,7 +91,19 @@ function upgrade(saved: Song | SongV3 | SongV2 | SongV1): Song {
     lanes: song.lanes.map((lane) => {
       const kitMap = cleanKitMap(lane.kitMap);
       const { kitMap: _saved, ...rest } = lane;
-      return { ...rest, muted: lane.muted ?? false, resting: lane.resting ?? false, patterns: lane.patterns.map(withoutLocks), ...(kitMap ? { kitMap } : {}) };
+      // Sounds from before M7 become families (FR-SN8); settings outside 0–100 or not numbers are dropped.
+      const saved = lane.sound as string;
+      const sound = isFamilyId(saved) ? saved : (LEGACY_SOUNDS[saved] ?? defaultFamily(lane.function));
+      const soundSettings = cleanSettings(lane.soundSettings);
+      return {
+        ...rest,
+        sound,
+        ...(soundSettings ? { soundSettings } : {}),
+        muted: lane.muted ?? false,
+        resting: lane.resting ?? false,
+        patterns: lane.patterns.map(withoutLocks),
+        ...(kitMap ? { kitMap } : {}),
+      };
     }),
   };
 }
@@ -102,4 +116,15 @@ export function parseSong(text: string): Song | null {
   } catch {
     return null;
   }
+}
+
+function defaultFamily(fn: LaneFunction): FamilyId {
+  return familiesFor(fn)[0]?.id ?? 'epiano';
+}
+
+function cleanSettings(settings: unknown): Record<string, number> | undefined {
+  if (typeof settings !== 'object' || settings === null) return undefined;
+  const clean: Record<string, number> = {};
+  for (const [key, value] of Object.entries(settings)) if (typeof value === 'number' && value >= 0 && value <= 100) clean[key] = value;
+  return Object.keys(clean).length ? clean : undefined;
 }

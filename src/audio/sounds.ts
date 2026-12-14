@@ -1,11 +1,10 @@
 /**
- * The browser preview sounds (D4, D23): keys, stab, pad, pluck, bass and a drum kit. Small,
- * hand-written Web Audio voices. They only need to be good enough to judge chords and grooves
- * by; the real sounds are on the OP-XY.
+ * The synth patches behind the instrument families (D23, P10): small, hand-written Web Audio voices.
+ * Each builds its nodes in any context, so the same patch is rendered ahead into recordings
+ * (render.ts) or, while those aren't ready, played live (voice.ts). The real sounds are on the OP-XY.
  */
 
-import type { SoundId } from '../engine/model/types';
-import { audioContext, masterOutput } from './context';
+import type { FamilyId } from '../engine/sound/families';
 
 export interface Voice {
   /** Stop early, for instance when playback stops. */
@@ -26,8 +25,8 @@ interface ToneSpec {
   q: number;
 }
 
-const TONES: Record<Exclude<SoundId, 'kit'>, ToneSpec> = {
-  keys: {
+export const TONES: Record<Exclude<FamilyId, 'kit'>, ToneSpec> = {
+  epiano: {
     oscillators: [
       { type: 'triangle', detune: 0, octave: 0, level: 0.7 },
       { type: 'sine', detune: 0, octave: 1, level: 0.2 },
@@ -43,7 +42,7 @@ const TONES: Record<Exclude<SoundId, 'kit'>, ToneSpec> = {
     attack: 0.003, decay: 0.25, sustain: 0.2, release: 0.12,
     filterFrom: 4000, filterTo: 700, filterTime: 0.18, q: 3,
   },
-  pad: {
+  pads: {
     oscillators: [
       { type: 'sawtooth', detune: -10, octave: 0, level: 0.25 },
       { type: 'sawtooth', detune: 10, octave: 0, level: 0.25 },
@@ -60,7 +59,7 @@ const TONES: Record<Exclude<SoundId, 'kit'>, ToneSpec> = {
     attack: 0.002, decay: 0.3, sustain: 0.0, release: 0.15,
     filterFrom: 5000, filterTo: 500, filterTime: 0.25, q: 2,
   },
-  bass: {
+  synthBass: {
     oscillators: [
       { type: 'sawtooth', detune: 0, octave: 0, level: 0.45 },
       { type: 'sine', detune: 0, octave: -1, level: 0.5 },
@@ -70,8 +69,11 @@ const TONES: Record<Exclude<SoundId, 'kit'>, ToneSpec> = {
   },
 };
 
-function playTone(spec: ToneSpec, midi: number, time: number, duration: number, velocity: number): Voice {
-  const ctx = audioContext();
+/**
+ * Build one note of a patch in `ctx`, into `dest`. `width` (0–100) scales the detune between the
+ * oscillators: 50 is the patch as written.
+ */
+export function buildTone(ctx: BaseAudioContext, dest: AudioNode, spec: ToneSpec, midi: number, time: number, duration: number, velocity: number, width = 50): Voice {
   const peak = (velocity / 127) * 0.5;
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
@@ -88,14 +90,15 @@ function playTone(spec: ToneSpec, midi: number, time: number, duration: number, 
   env.gain.linearRampToValueAtTime(peak, time + attack);
   env.gain.setTargetAtTime(peak * spec.sustain, time + attack, spec.decay / 3);
   env.gain.setTargetAtTime(0, release, spec.release / 4);
-  filter.connect(env).connect(masterOutput());
+  filter.connect(env).connect(dest);
 
+  const spread = width <= 50 ? width / 50 : 1 + ((width - 50) / 50) * 1.5;
   const end = release + spec.release * 2;
   const oscs = spec.oscillators.map((o) => {
     const osc = ctx.createOscillator();
     osc.type = o.type;
     osc.frequency.value = frequency(midi + 12 * o.octave);
-    osc.detune.value = o.detune;
+    osc.detune.value = o.detune * spread;
     const level = ctx.createGain();
     level.gain.value = o.level;
     osc.connect(level).connect(filter);
@@ -119,22 +122,23 @@ function playTone(spec: ToneSpec, midi: number, time: number, duration: number, 
   };
 }
 
-let noiseBuffer: AudioBuffer | null = null;
+const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>();
 
-function noise(ctx: AudioContext): AudioBufferSourceNode {
-  if (!noiseBuffer) {
-    noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
+function noise(ctx: BaseAudioContext): AudioBufferSourceNode {
+  let buffer = noiseBuffers.get(ctx);
+  if (!buffer) {
+    buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    noiseBuffers.set(ctx, buffer);
   }
   const source = ctx.createBufferSource();
-  source.buffer = noiseBuffer;
+  source.buffer = buffer;
   return source;
 }
 
 /** A decaying burst of filtered noise. */
-function noiseHit(time: number, level: number, decay: number, filterType: BiquadFilterType, freq: number, q = 1): AudioScheduledSourceNode {
-  const ctx = audioContext();
+function noiseHit(ctx: BaseAudioContext, dest: AudioNode, time: number, level: number, decay: number, filterType: BiquadFilterType, freq: number, q = 1): AudioScheduledSourceNode {
   const src = noise(ctx);
   const filter = ctx.createBiquadFilter();
   filter.type = filterType;
@@ -143,61 +147,63 @@ function noiseHit(time: number, level: number, decay: number, filterType: Biquad
   const env = ctx.createGain();
   env.gain.setValueAtTime(level, time);
   env.gain.exponentialRampToValueAtTime(0.0001, time + decay);
-  src.connect(filter).connect(env).connect(masterOutput());
+  src.connect(filter).connect(env).connect(dest);
   src.start(time);
   src.stop(time + decay + 0.02);
   return src;
 }
 
 /** A pitched sine with a falling pitch, for kick and the body of the snare. */
-function sineHit(time: number, level: number, from: number, to: number, decay: number): AudioScheduledSourceNode {
-  const ctx = audioContext();
+function sineHit(ctx: BaseAudioContext, dest: AudioNode, time: number, level: number, from: number, to: number, decay: number): AudioScheduledSourceNode {
   const osc = ctx.createOscillator();
   osc.frequency.setValueAtTime(from, time);
   osc.frequency.exponentialRampToValueAtTime(to, time + decay * 0.6);
   const env = ctx.createGain();
   env.gain.setValueAtTime(level, time);
   env.gain.exponentialRampToValueAtTime(0.0001, time + decay);
-  osc.connect(env).connect(masterOutput());
+  osc.connect(env).connect(dest);
   osc.start(time);
   osc.stop(time + decay + 0.02);
   return osc;
 }
 
-function playDrum(pitch: number, time: number, velocity: number): Voice {
+/** Build one drum hit in `ctx`, into `dest`. */
+export function buildDrum(ctx: BaseAudioContext, dest: AudioNode, pitch: number, time: number, velocity: number): Voice {
   const v = velocity / 127;
   const sources: AudioScheduledSourceNode[] = [];
+  const sineHit_ = (t: number, level: number, from: number, to: number, decay: number) => sineHit(ctx, dest, t, level, from, to, decay);
+  const noiseHit_ = (t: number, level: number, decay: number, type: BiquadFilterType, freq: number, q = 1) => noiseHit(ctx, dest, t, level, decay, type, freq, q);
   switch (pitch) {
     case 36: // kick
-      sources.push(sineHit(time, 1.0 * v, 160, 45, 0.45));
+      sources.push(sineHit_(time, 1.0 * v, 160, 45, 0.45));
       break;
     case 37: // rim
-      sources.push(noiseHit(time, 0.5 * v, 0.04, 'bandpass', 1800, 6));
+      sources.push(noiseHit_(time, 0.5 * v, 0.04, 'bandpass', 1800, 6));
       break;
     case 38: // snare
-      sources.push(sineHit(time, 0.4 * v, 220, 160, 0.12), noiseHit(time, 0.5 * v, 0.2, 'highpass', 1500));
+      sources.push(sineHit_(time, 0.4 * v, 220, 160, 0.12), noiseHit_(time, 0.5 * v, 0.2, 'highpass', 1500));
       break;
     case 39: // clap: three quick bursts and a tail
-      for (const offset of [0, 0.012, 0.024]) sources.push(noiseHit(time + offset, 0.4 * v, 0.03, 'bandpass', 1200, 2));
-      sources.push(noiseHit(time + 0.03, 0.35 * v, 0.18, 'bandpass', 1100, 1.5));
+      for (const offset of [0, 0.012, 0.024]) sources.push(noiseHit_(time + offset, 0.4 * v, 0.03, 'bandpass', 1200, 2));
+      sources.push(noiseHit_(time + 0.03, 0.35 * v, 0.18, 'bandpass', 1100, 1.5));
       break;
     case 42: // closed hat
-      sources.push(noiseHit(time, 0.25 * v, 0.05, 'highpass', 7500));
+      sources.push(noiseHit_(time, 0.25 * v, 0.05, 'highpass', 7500));
       break;
     case 46: // open hat
-      sources.push(noiseHit(time, 0.22 * v, 0.35, 'highpass', 7000));
+      sources.push(noiseHit_(time, 0.22 * v, 0.35, 'highpass', 7000));
       break;
     case 51: // ride
-      sources.push(noiseHit(time, 0.12 * v, 0.6, 'bandpass', 6000, 0.8));
+      sources.push(noiseHit_(time, 0.12 * v, 0.6, 'bandpass', 6000, 0.8));
       break;
     case 54: // tambourine: a short hit and the jingles after it
-      sources.push(noiseHit(time, 0.16 * v, 0.03, 'bandpass', 5000, 3), noiseHit(time + 0.01, 0.14 * v, 0.14, 'bandpass', 9000, 5));
+      sources.push(noiseHit_(time, 0.16 * v, 0.03, 'bandpass', 5000, 3), noiseHit_(time + 0.01, 0.14 * v, 0.14, 'bandpass', 9000, 5));
       break;
     case 82: // shaker
-      sources.push(noiseHit(time, 0.2 * v, 0.07, 'bandpass', 5500, 1.5));
+      sources.push(noiseHit_(time, 0.2 * v, 0.07, 'bandpass', 5500, 1.5));
       break;
     default:
-      sources.push(noiseHit(time, 0.2 * v, 0.1, 'bandpass', 3000, 2));
+      sources.push(noiseHit_(time, 0.2 * v, 0.1, 'bandpass', 3000, 2));
   }
   return {
     stop: (when) => {
@@ -212,7 +218,7 @@ function playDrum(pitch: number, time: number, velocity: number): Voice {
   };
 }
 
-export function playSound(sound: SoundId, pitch: number, time: number, duration: number, velocity: number): Voice {
-  if (sound === 'kit') return playDrum(pitch, time, velocity);
-  return playTone(TONES[sound], pitch, time, duration, velocity);
+/** How long each family's notes ring after they end, in seconds, as written: for rendering and playback. */
+export function releaseOf(id: FamilyId): number {
+  return id === 'kit' ? 0 : TONES[id].release;
 }

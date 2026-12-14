@@ -40,7 +40,7 @@ export const HOUSE: Lens = {
   group: 'House',
   about: 'The common ground: a kick on every beat, a clap on 2 and 4, an open hat between the beats. The groove is in the quieter hits around those.',
   texture: { noteCount: 3, rootless: false, low: 55, high: 76 },
-  sounds: { chords: 'stab', bass: 'bass', lead: 'pluck', drums: 'kit' },
+  sounds: { chords: 'stab', bass: 'synthBass', lead: 'pluck', drums: 'kit' },
   stabSteps: 2,
   anchors: ['kick', 'clap', 'openHat'],
   feel: {
@@ -156,6 +156,8 @@ export const DEEP_HOUSE: Lens = compose({
   about: 'House with less in it and richer chords: 7ths and 9ths, held or stabbed, often one shape slid around. Small changes instead of fills. Much of it is in the sound, which notes alone can’t give.',
   // Rootless four-note stabs, as in S1: Am9 becomes C E G B.
   texture: { noteCount: 4, rootless: true, low: 55, high: 77 },
+  // A soft electric piano for the chords (house/sounds.md: Attack's deep house Rhodes, Kerri Chandler).
+  sounds: { chords: 'epiano', bass: 'synthBass', lead: 'epiano', drums: 'kit' },
   feel: {
     text: 'Usually 110 to 125 bpm with a light swing.',
     presets: [
@@ -258,7 +260,7 @@ export const SOULFUL_HOUSE: Lens = compose({
   base: HOUSE,
   about: 'House with the keys, percussion and songs of soul and gospel. Most of what makes it soulful is a singer and live players, which notes alone can’t give. The least certain of these lenses.',
   texture: { noteCount: 4, rootless: true, low: 54, high: 76 },
-  sounds: { chords: 'keys', bass: 'bass', lead: 'keys', drums: 'kit' },
+  sounds: { chords: 'epiano', bass: 'synthBass', lead: 'epiano', drums: 'kit' },
   stabSteps: 3,
   feel: { text: 'Usually 120 to 126 bpm, with a light swing.', presets: [{ name: 'Soulful', tempo: 124, swing: 0.28, grid: 16 }] },
   leaveOut: ['chicago', 'chicago-new'],
@@ -291,7 +293,7 @@ export const JAZZY_HOUSE: Lens = compose({
   base: HOUSE,
   about: 'House drums with jazz chords on top: 9ths, 13ths, and chords that lead somewhere. The kick stays on the beat. If jazz drumming took over from that kick, it would be closer to broken beat or nu jazz.',
   texture: { noteCount: 4, rootless: true, low: 52, high: 74 },
-  sounds: { chords: 'keys', bass: 'bass', lead: 'keys', drums: 'kit' },
+  sounds: { chords: 'epiano', bass: 'synthBass', lead: 'epiano', drums: 'kit' },
   stabSteps: 3,
   feel: { text: 'One tutorial puts it at 123 bpm, in the middle of house. It swings its 16ths like house, not its 8ths like jazz.', presets: [{ name: 'Jazzy', tempo: 123, swing: 0.36, grid: 16 }] },
   leaveOut: ['chicago', 'chicago-new', 'three-in-a-bar'],

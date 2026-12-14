@@ -46,6 +46,7 @@ export function useKeyboard(): void {
 
       if (e.key === 'Escape') {
         if (isMapping()) stopMapping(); // stop waiting for a key on the OP-XY
+        else if (state.soundPanel) state.closeSound();
         else if (state.ideas) state.closeIdeas();
         else state.select(null);
         if (isTyping(e.target)) (e.target as HTMLElement).blur();

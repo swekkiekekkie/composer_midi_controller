@@ -61,6 +61,22 @@ describe('undo for the whole song (D61)', () => {
     expect(store.getState().history.past).toHaveLength(0);
   });
 
+  it('one drag of a slider is one undo step; the next drag is another', () => {
+    const store = createAppStore();
+    store.getState().addLane('chords');
+    const id = store.getState().song.lanes[0]!.id;
+    const set = (value: number, drag: number) =>
+      store.getState().changeLane(id, (l) => ({ ...l, soundSettings: { ...l.soundSettings, brightness: value } }), `sound:brightness:${drag}`);
+    for (const v of [50, 40, 30]) set(v, 1);
+    for (const v of [20, 10]) set(v, 2);
+    const brightness = () => store.getState().song.lanes[0]!.soundSettings?.brightness;
+    expect(brightness()).toBe(10);
+    store.getState().undo();
+    expect(brightness()).toBe(30);
+    store.getState().undo();
+    expect(brightness()).toBeUndefined();
+  });
+
   it('does nothing when there is nothing to undo', () => {
     const store = createAppStore();
     store.getState().addLane('lead');
