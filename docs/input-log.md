@@ -820,3 +820,11 @@ Everything sounds pretty great! However
 
 * I don't see the sounds selection panel changing when I change lenses?
 * Kind of dislike that everything has precisely the same parameters? Also the layout of the parameters I dislike. We can do maybe:  sound selection on the left, parameters on the right? put it in a seperate section which only takes up 1/4 width. This will mirror my ideas about Ideas and the explanation. Currently the idea explanation is in the bottom footer, but this could instead be in the right panel i just preposed. this makes it way more visible
+
+## Turn 38: more sounds, and hardgroove, schranz and drum and bass
+
+**Commits:**
+
+- (added in a follow-up commit)
+
+I like it!!! I played with the controls on every instrument you named and they all sound like they really make a difference. This is great. It makes me feel like I have real influence of the sound. I want you to broaden the sound selection using subagents, and also start work on the hardgroove and dnb genres and related such as schranz. Very curious to hear if you can figure out schranz sound selection in-browser
