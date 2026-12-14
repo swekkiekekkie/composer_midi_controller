@@ -1,70 +1,95 @@
 /**
- * Mapping drum rows to the OP-XY's kit (FR-K4, FR-K5, D54): which row is waiting for a key, and,
- * for "Map kit", the rows still to come. The next key pressed on the OP-XY maps the waiting row.
+ * Mapping drum rows to the OP-XY's kit (FR-K4, FR-K5, D54, D55): which row the kit dialog is for,
+ * and, for "Map kit", the rows still to come.
+ *
+ * The OP-XY doesn't send its own keys as MIDI notes (only in its controller mode), so the dialog
+ * shows its keyboard: a key you click plays on the OP-XY and becomes the row's note. A note that
+ * does come in from the device (another device, or the OP-XY in controller mode) maps the same way.
  */
 
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
-import { onDeviceNote } from '../audio/midi';
-import { kitOrder, mapRow } from '../engine/model/kitMap';
+import { onDeviceNote, sendNote } from '../audio/midi';
+import { kitOrder, mapRow, unmapRow } from '../engine/model/kitMap';
 import type { Id, Lane } from '../engine/model/types';
 import type { Midi } from '../engine/theory/pitch';
 import { getAppStore } from '../state/store';
 
 interface MappingState {
   laneId: Id | null;
-  /** The row waiting for a key, then the ones after it (Map kit). Empty: nothing waits. */
+  /** The row the dialog is for, then the ones after it (Map kit). Empty: the dialog is closed. */
   rows: Midi[];
   /** Going through the kit, rather than one row. */
   kit: boolean;
+  /** How many rows Map kit started with, for "2 of 5". */
+  total: number;
 }
 
-const mappingStore = createStore<MappingState>()(() => ({ laneId: null, rows: [], kit: false }));
+const mappingStore = createStore<MappingState>()(() => ({ laneId: null, rows: [], kit: false, total: 0 }));
 
 export function useMapping<T>(selector: (s: MappingState) => T): T {
   return useStore(mappingStore, selector);
 }
 
-function listen(on: boolean): void {
-  onDeviceNote(on ? mapped : null);
+function lane(): Lane | undefined {
+  const { laneId } = mappingStore.getState();
+  return getAppStore()
+    .getState()
+    .song.lanes.find((l) => l.id === laneId);
 }
 
-/** A key on the device: the waiting row plays it from now on, and the next row waits. */
-function mapped(note: Midi): void {
+/** The row the dialog is for now plays this note of the OP-XY's kit. */
+export function takeKey(note: Midi): void {
   const { laneId, rows } = mappingStore.getState();
-  const [row, ...rest] = rows;
+  const row = rows[0];
   if (!laneId || row === undefined) return;
   getAppStore()
     .getState()
     .changeLane(laneId, (l) => mapRow(l, row, note));
-  if (rest.length) mappingStore.setState({ rows: rest });
-  else stopMapping();
 }
 
-/** Wait for a key for one row. Asking again for the same row stops waiting. */
-export function mapOne(lane: Lane, rowPitch: Midi): void {
-  const { laneId, rows, kit } = mappingStore.getState();
-  if (laneId === lane.id && !kit && rows[0] === rowPitch) return stopMapping();
-  mappingStore.setState({ laneId: lane.id, rows: [rowPitch], kit: false });
-  listen(true);
+/** Click a key: hear it on the OP-XY, on this lane's track, and use it for the row. */
+export function clickKey(note: Midi): void {
+  const target = lane();
+  if (!target) return;
+  const now = performance.now();
+  sendNote(target.channel, note, 100, now, now + 300);
+  takeKey(note);
 }
 
-/** Go through the rows the pattern uses, unmapped first, one key each. */
-export function mapKit(lane: Lane): void {
-  mappingStore.setState({ laneId: lane.id, rows: kitOrder(lane), kit: true });
-  listen(true);
+/** The row has no sound on the OP-XY any more. */
+export function unmapCurrent(): void {
+  const { laneId, rows } = mappingStore.getState();
+  const row = rows[0];
+  if (!laneId || row === undefined) return;
+  getAppStore()
+    .getState()
+    .changeLane(laneId, (l) => unmapRow(l, row));
 }
 
-/** Leave the waiting row as it is and go on to the next. */
-export function skipRow(): void {
+/** Open the dialog for one row. */
+export function mapOne(target: Lane, rowPitch: Midi): void {
+  mappingStore.setState({ laneId: target.id, rows: [rowPitch], kit: false, total: 1 });
+  onDeviceNote(takeKey);
+}
+
+/** Open the dialog for the rows the pattern uses, unmapped first, one after another. */
+export function mapKit(target: Lane): void {
+  const rows = kitOrder(target);
+  mappingStore.setState({ laneId: target.id, rows, kit: true, total: rows.length });
+  onDeviceNote(takeKey);
+}
+
+/** On to the next row of the kit, or close after the last. */
+export function nextRow(): void {
   const [, ...rest] = mappingStore.getState().rows;
   if (rest.length) mappingStore.setState({ rows: rest });
   else stopMapping();
 }
 
 export function stopMapping(): void {
-  mappingStore.setState({ laneId: null, rows: [], kit: false });
-  listen(false);
+  mappingStore.setState({ laneId: null, rows: [], kit: false, total: 0 });
+  onDeviceNote(null);
 }
 
 export function isMapping(): boolean {

@@ -94,10 +94,10 @@ export function DrumGrid({ lane }: { lane: Lane }) {
           const state = waiting === row.pitch ? 'waiting' : note === undefined ? 'unmapped' : 'mapped';
           const title =
             state === 'waiting'
-              ? `Press a key on the OP-XY for ${row.label}. Click again to stop waiting.`
+              ? `Picking a key on the OP-XY for ${row.label}`
               : state === 'unmapped'
-                ? `${row.label} isn’t mapped, so the OP-XY doesn’t play it. Click, then press the key on the OP-XY you want for it.`
-                : `${row.label} plays ${noteName(note!)} on the OP-XY. Click to map it again, right-click to unmap.`;
+                ? `${row.label} isn’t mapped, so the OP-XY doesn’t play it. Click to pick its key.`
+                : `${row.label} plays ${noteName(note!)} on the OP-XY. Click to pick another key, right-click to unmap.`;
           return (
             <div key={row.id} className="drum-label-row">
               <button

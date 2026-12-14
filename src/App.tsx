@@ -4,6 +4,7 @@ import { useApp } from './state/store';
 import { LanesView } from './ui/LanesView';
 import { Reader } from './ui/Reader';
 import { RecordDialog } from './ui/RecordDialog';
+import { KitDialog } from './ui/KitDialog';
 import { ScenesView } from './ui/ScenesView';
 import { TopBar } from './ui/TopBar';
 import { useKeyboard } from './ui/useKeyboard';
@@ -21,6 +22,7 @@ export default function App() {
       <Reader />
       <WordCard />
       <RecordDialog />
+      <KitDialog />
     </div>
   );
 }

@@ -330,35 +330,43 @@ In the focused lane's piano roll:
 2. **?** in the top bar opens a panel on the right, on the page of the genre you're in. The lanes make room, and it keeps playing.
 3. **Words** in that panel lists them all, with a search field.
 
-### Flow 14. Map the drums to the OP-XY's kit (FR-K1–K8, D54, built)
+### Flow 14. Map the drums to the OP-XY's kit (FR-K1–K8, D54, D55, built)
 
-With an OP-XY as output, the drum rows start unmapped and don't play on it, since its kits can't be relied on to have
-a kick where the app sends one.
+With an OP-XY as output, the drum rows start unmapped and don't play on it, since its kits can't be relied on to have a kick
+where the app sends one. The OP-XY doesn't send its own keys over MIDI (D55), so you pick them on a copy of its keyboard.
 
-```
-┌──────────────┬─────────────────────────────────────────────────────┐
-│ Kit [Map kit (2)]  (in the lane header)                            │
-│ ⊘ Kick       │ ■ · · · ■ · · · ■ · · · ■ · · ·                     │   ⊘ unmapped: silent on the OP-XY
-│ ◉ Snare      │ · · · · ■ · · · · · · · ■ · · ·                     │   ◉ mapped (hover: "Snare plays D3")
-│ ◌ Closed hat │ · · ■ · · · ■ · · · ■ · · · ■ ·                     │   ◌ waiting for a key on the OP-XY
-└──────────────┴─────────────────────────────────────────────────────┘
-```
+1. **See it.** Each row name gets a small icon, only while the output is an OP-XY: ⊘ unmapped, ◉ mapped (hover: "Kick plays F3
+   on the OP-XY"), ◌ while you pick. Rows with ⊘ stay silent on the device; with browser sounds nothing changes.
+2. **Pick a key.** Click a row's ⊘. A dialog shows the OP-XY's keyboard, F3 to E5:
 
-1. **See it.** Each row name gets a small icon, only while the output is an OP-XY: ⊘ unmapped, ◉ mapped. The rows with ⊘ stay
-   silent on the device; with browser sounds nothing changes.
-2. **Map one.** Play around on the OP-XY's drum track until a sound fits. Click the row's ⊘: it turns ◌ and waits. Press that key
-   on the OP-XY. The row is mapped to it, and plays it from now on. Escape cancels.
-3. **Map the kit.** **Map kit** in the drums lane's header (with how many rows the pattern plays are unmapped) goes through the rows the pattern uses, unmapped first: the row being mapped
-   pulses, the header says "Press a key on the OP-XY for Snare", and the next key maps it, then the next row. *Skip* leaves one out, Escape stops. While it's playing, you hear the
-   beat build up on the OP-XY, row by row.
-4. **Remap.** Click a ◉ to map it again; right-click it to unmap.
+   ```
+   ┌─ ◎ Kick on the OP-XY ─────────────────────────────────────────────────── × ┐
+   │ Click a key to hear it on the OP-XY, on track 2, and use it for Kick.        │
+   │ ┌──────────────────────────────────────────────────────────────────────────┐ │
+   │ │ [ F♯ ][G♯][ A♯ ][ C♯ ][ D♯ ][ F♯ ][G♯][ A♯ ][ C♯ ][ D♯ ]                 │ │
+   │ │ [F ][G ][A ][B ][C ][D ][E ][F ][G ][A ][B ][C ][D ][E ]                 │ │
+   │ └──────────────────────────────────────────────────────────────────────────┘ │
+   │                                                       Unmap  [Done]         │
+   └──────────────────────────────────────────────────────────────────────────────┘
+   ```
+
+   Every key is black, the lower ones square, F♯ A♯ C♯ D♯ one and a half wide, as on the device. Click a key: it plays on the
+   OP-XY, on the lane's track, and is the row's note. Try as many as you like; the last one counts, outlined. Rows already
+   mapped sit on their keys as white outline icons (a kick drum, a snare, cymbals…).
+3. **Map the kit.** **Map kit** in the drums lane's header (with how many rows the pattern plays are unmapped) opens the same
+   dialog for those rows, unmapped first: "1 of 3", a key, **Next** (or **Skip**), the next row. While it's playing, you hear
+   the beat build up on the OP-XY.
+4. **Remap.** Click a ◉ and pick another key. **Unmap** in the dialog, or right-click the icon.
 5. **Record** (Flow 9) says when rows the pattern uses aren't mapped: "Kick isn't mapped, so it won't be recorded."
+
+A note that comes in from the device while the dialog is open maps the row too: the OP-XY sends one in controller mode, and other
+devices may always.
 
 **Where it's kept (your answer):** one map per drums lane, saved in the song, because each drums lane goes to its own OP-XY track
 and kit. A drums lane moved onto a channel another one has mapped takes that map. Notes keep their rows; the map only changes the
 note sent, and only to an OP-XY.
 
-**Open:** offering the OP-XY's default layout as a quick start.
+**Open:** offering the OP-XY's default layout as a quick start. A picture of the whole OP-XY, later (D53).
 
 ### Flow 13. A pattern into FL Studio (FR-D2, FR-D3, D51, proposal)
 

@@ -173,9 +173,9 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-K1 | A drums lane holds a **kit map**: which OP-XY note each drum row plays. It's saved with the lane and only changes what goes out over MIDI; notes keep their rows (FR-E6), and browser sounds don't use it | DM1, D54 | Proto |
 | FR-K2 | With an OP-XY as output, an unmapped row sends nothing. With another MIDI device, rows send their General MIDI notes, as now | DM1, D54 | Proto |
 | FR-K3 | With an OP-XY as output, each row's name has a small icon: faint and crossed when unmapped, plain when mapped (hover: "Kick plays C3 on the OP-XY"). Nothing shows with browser sounds | DM2, D54 | Proto |
-| FR-K4 | **Map one row:** click its icon; it pulses while waiting, and the next note-on from the OP-XY becomes the row's note. Escape, or clicking it again, cancels | DM3, D54 | Proto |
-| FR-K5 | **Map the kit:** one button walks through the rows the pattern uses, unmapped first, one at a time, each waiting for a key, with Skip. If it's playing, each row joins in on the OP-XY as soon as it's mapped | DM4, D54 | Proto |
-| FR-K6 | **Remap** by clicking a mapped row's icon again; right-click unmaps | DM5, D54 | Proto |
+| FR-K4 | **Map one row:** click its icon for a dialog with the OP-XY's keyboard, F3 to E5, laid out like the device (black keys; the lower row square, F♯ A♯ C♯ D♯ one and a half wide). A key clicked plays on the OP-XY, on the lane's track, and becomes the row's note; the last one counts. Rows already mapped show as white outline icons on their keys. A note-on that comes in from the device maps too (the OP-XY only sends them as a controller). Done, ×, or Escape closes | DM3, D54, D55 | Proto |
+| FR-K5 | **Map the kit:** one button opens the same dialog for the rows the pattern uses, unmapped first, one after another ("2 of 5"), with Next or Skip. If it's playing, each row joins in on the OP-XY as soon as it's mapped | DM4, D54, D55 | Proto |
+| FR-K6 | **Remap** by clicking a mapped row's icon again and choosing another key; Unmap in the dialog, or right-click the icon | DM5, D54 | Proto |
 | FR-K7 | A drums lane moved onto a channel another drums lane has mapped takes that map, if it has none (same track, same kit). New lanes get a free channel, so they start empty | D54 | Proto |
 | FR-K8 | Recording into the OP-XY (FR-R5) names the rows the pattern uses that aren't mapped, since they won't be recorded | D54 | Proto |
 

@@ -674,3 +674,11 @@ There should also be a procedure to remap sounds. But the initial mapping is mos
 2. one map per drums lane
 
 please build it. I'll continue testing/writing in the meantime
+
+## Turn 25: the OP-XY doesn't send its keys, so an OP-XY keyboard in the app
+
+**Commits:**
+
+- (added in a follow-up commit)
+
+ok bad news. The browser does not seem to be receiving the set-map notes from the OP-XY... I did a little testing, using an online midi monitor, and sadly, it seems that by default it does not send key presses as midi notes. Only when you enter CTRL mode via COM, or when you go to aux track 3 (external midi device). I think instead of the listen to note thing (which can remain in the codebase as it might be applicable to other midi devices, even though these are out of scope currently). So instead we should display a two octave keyboard, from F3 to E5. Make sure to make it look  OP-XY'y: keys can be all square, all black, except for the F#, A# C#, D#, which are 1.5x width (which together with the square G# makes 5 black keys fit perfectly in a 7 key octave). upon clicking the ⊘, the user is taken to a modal which shows that keyboard, with white opaque sound icons (only outlines) for the already mapped instruments

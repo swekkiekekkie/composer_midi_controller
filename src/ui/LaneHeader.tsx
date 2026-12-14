@@ -23,35 +23,19 @@ import { getAppStore, useApp } from '../state/store';
 import { useTransport } from '../audio/transport';
 import { isOpxyName, useOutputName } from '../audio/midi';
 import { openRecord } from './record';
-import { mapKit, skipRow, stopMapping, useMapping } from './kitMapping';
-import { DRUM_ROW_BY_PITCH } from '../engine/lenses/drums';
+import { mapKit } from './kitMapping';
 import { unmappedUsed } from '../engine/model/kitMap';
 
-/** Map kit for a drums lane with an OP-XY (FR-K5, D54), and which row is waiting for a key. */
+/** Map kit for a drums lane with an OP-XY (FR-K5, D54): the kit dialog, one row after another. */
 function KitControls({ lane }: { lane: Lane }) {
-  const waiting = useMapping((s) => (s.laneId === lane.id ? s.rows[0] : undefined));
-  const kit = useMapping((s) => s.laneId === lane.id && s.kit);
   const missing = unmappedUsed(lane).length;
-  if (waiting !== undefined) {
-    return (
-      <div className="kit-status" role="status">
-        <span>
-          Press a key on the OP-XY for <b>{DRUM_ROW_BY_PITCH.get(waiting)?.label}</b>
-        </span>
-        <div className="kit-buttons">
-          {kit && <button onClick={skipRow}>Skip</button>}
-          <button onClick={stopMapping}>Stop</button>
-        </div>
-      </div>
-    );
-  }
   return (
     <div className="mini-field">
       <span>Kit</span>
       <button
         className={missing ? 'kit-map attention' : 'kit-map'}
         aria-label={`Map ${lane.name} to the OP-XY's kit`}
-        title={missing ? `${missing} of the rows this pattern plays have no sound on the OP-XY yet. Map them one key at a time.` : 'Map the rows to sounds of the OP-XY’s kit again, one key at a time'}
+        title={missing ? `${missing} of the rows this pattern plays have no sound on the OP-XY yet. Pick a key for each.` : 'Pick the OP-XY’s keys for the rows this pattern plays again'}
         onClick={() => mapKit(lane)}
       >
         Map kit{missing ? ` (${missing})` : ''}

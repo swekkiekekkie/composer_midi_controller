@@ -643,16 +643,17 @@ nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
 **Goal:** a house beat from the app played on the OP-XY's own kit.
 
 1. **Silent at first.** You connect the OP-XY and press play. Chords and bass play on it; the drums don't. Every row name has a ⊘.
-2. **Find a kick.** On the OP-XY's drum track you tap keys until you like a kick.
-3. **Map it.** You click ⊘ next to Kick, then press that key on the OP-XY. The kick comes in, on the beat.
-4. **The rest.** *Map kit* asks for the next unmapped row the pattern plays, then the next: one key each, or Skip. The beat
-   builds up while it plays.
-5. **A better snare.** Later you click ◉ next to Clap and press another key.
+2. **Find a kick.** You click ⊘ next to Kick. The OP-XY's keyboard opens in the app. You click keys, each heard on the OP-XY,
+   until you like a kick.
+3. **Map it.** The last key you clicked is the kick's, with its icon on it. Done. The kick comes in, on the beat.
+4. **The rest.** *Map kit* opens the keyboard for the next unmapped row the pattern plays, with the kick's icon on its key: a
+   key, Next, the next row, or Skip. The beat builds up while it plays.
+5. **A better clap.** Later you click ◉ next to Clap and pick another key.
 6. **Record.** ● on the drums: the dialog says Shaker isn't mapped, so it won't be recorded.
 
 **Findings:**
 
-- **Learning needs the OP-XY to send notes** from its keys on a drum track. To try first.
+- **The OP-XY doesn't send its keys** (D55), so the app shows its keyboard. A note that does come in maps too.
 - **The map belongs to a lane,** not to the app: two drums lanes can play two kits.
 
 ---
