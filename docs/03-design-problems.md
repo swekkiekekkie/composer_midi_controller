@@ -828,3 +828,39 @@ the families for a little more, which later batches add rather than new families
 - **Sound ideas in Ideas:** the genre's other typical sounds as a family in the Ideas panel, previewed like any idea. Part of
   how Ideas gets easier to find, which is the next thing to discuss (D63).
 - **Acoustic instruments** come with a jazz lens, as small sample sets with a clear licence.
+
+---
+
+## P11. Ideas: easier to find (D63, D69, proposal)
+
+**You:** Ideas, the most fun part of the app, isn't easy enough to find. A button in the focused lane and another in the bottom line
+once you've selected something is weak and confusing: the lane's button distracts from the bottom one. Having Ideas open all the
+time won't work either: it isn't always needed, the space is valuable, and the Sound panel uses it too. Maybe only the bottom line,
+which says what you have selected and offers ideas for it, and hints at what's possible; wording that entices is hard. Selecting
+several lanes for ideas is new and promising, with the risk of too little variation (RU2).
+
+**Self-criticism against 02 (D69):**
+
+- **RU5 (clutter) is creeping back.** The focused lane's header has Ideas, Patterns/Clone, Sound, Kit, Bars, ●, M and ⋯; the top bar is
+  full at 1280 px; two panels take turns at the bottom. Two ways into Ideas is the clutter R2 meant to stop.
+- **A11 (superficial genre knowledge) is higher now:** new genres are being built fast, unheard and not yet checked.
+- **A2/RU2 (bland, formulaic):** the sounds made playback much better (A6), but nobody has judged the Ideas results by ear since M5.
+  Ideas across lanes would raise this risk.
+- **Teaching (H7):** an idea's description and *Why?* sit in a thin bottom line that's easy to miss.
+- **Tested only against pretend devices,** or not by ear: sync, recording, the kit map, the sounds.
+
+**Proposal (mine):**
+
+1. **One way in: the ask bar.** The lane header loses its Ideas button. The bottom line is always there while a lane is focused,
+   one line high, and says what Ideas would act on, with the button: `Chords · bars 3–4   [Ideas for this ▸]`.
+2. **"Try:"** after it, the first two or three idea names for the selection: `Try: Another way to C · Fill the empty bars …`. A
+   click opens Ideas with that one previewing. The ideas' own names do the enticing, so no sentence is needed. With nothing focused:
+   *Pick a lane, some beats, or a few notes. Ideas shows what it could become.*
+3. **Selection actions** (the chord field, Delete, Why?) stay in the same bar.
+4. **The Ideas panel, opened,** takes the bottom as the Sound panel does: the list on the left; on the right, a quarter wide, the
+   idea's description, *Why?*, and the genre's tempo and swing (yours).
+5. **Ideas across lanes,** second: e.g. Chords and Bass for "another chord loop, the bass following"; Drums and Bass for "the bass
+   locked to the kick". Its own small design, with a listening test for variation.
+
+**Open:** the "Try:" names appear unasked (D21) — one line replacing a button, nothing changes until you click.
+
