@@ -701,7 +701,7 @@ oh right it works again. Good job. Yes there are some edge cases for the midi co
 
 ## Turn 28: is M6 done, exporting to MIDI, and dragging into FL Studio
 
-**Commit:** (added in a follow-up commit)
+**Commit:** `6bf0a1b`
 
 Ok its great. I just did some pretty thorough testing and I like it a lot. Is milestone 6 now complete?
 
