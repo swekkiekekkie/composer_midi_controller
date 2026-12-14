@@ -19,7 +19,7 @@ always be looked up, corrected and added to. It has three uses:
 | Jazz, from swing to modal | Researched and checked, with numbers from large collections. Jazz-funk, bossa and recent jazz are thin. Not in the app yet | [jazz/](jazz/README.md) |
 | UK garage, Latin house, Afro house, piano house | Only as far as the house research touched them. Each needs its own before it becomes a lens | [house/subgenres.md](house/subgenres.md) |
 | Hardgroove, with tribal techno, schranz and others | Surveyed (D66): what it is and what the app would need. Patterns from lessons only, no record transcribed. Not checked | [survey-hardgroove.md](survey-hardgroove.md) |
-| Drum and bass, with liquid, rollers, halftime, jungle and neighbours | Surveyed (D66), as above. Patterns from lessons only. Not checked | [survey-drum-and-bass.md](survey-drum-and-bass.md) |
+| Drum and bass, with liquid, rollers, halftime, jungle and neighbours | Researched (D68), after the survey (D66). Patterns from lessons and the famous breaks; no DnB record transcribed. Not checked. In the app as Drum and bass | [drum-and-bass/](drum-and-bass/README.md) |
 
 "Not in the app yet" means that the app's techno and jazz lenses still have what I made up in M3. Nothing in any
 genre has been checked by ear.

@@ -341,6 +341,68 @@ export const WORDS: Word[] = [
   { id: 'lens', name: 'Lens', group: 'In this app', short: 'The genre you’re looking through. It decides which ideas you see first, and never changes your notes.' },
   { id: 'pattern', name: 'Pattern', group: 'In this app', short: 'What one lane plays, 1, 2 or 4 bars long. A lane can have several. Clone one before you try something, and you can always go back.', see: ['scene'] },
   { id: 'scene', name: 'Scene', group: 'In this app', short: 'Which pattern each lane plays at the same moment. Like a verse and a chorus: the same lanes, other patterns.', see: ['pattern'] },
+
+  // ——— Drum and bass ———
+  {
+    id: 'two-step',
+    name: 'Two-step',
+    group: 'Drums',
+    forms: ['two-step'],
+    short: 'The standard drum and bass beat: a kick on 1, a snare on 2 and 4, and a second kick half a beat after beat 3.',
+    more: 'Not the same as UK garage’s 2-step, which is a genre at about 130. They do share this kick and snare.',
+    hear: { lensId: 'drum-and-bass', lane: 'drums', role: 'grooves', id: 'two-step' },
+    see: ['backbeat', 'ukg'],
+  },
+  {
+    id: 'halftime',
+    name: 'Halftime',
+    group: 'Drums',
+    forms: ['halftime'],
+    short: 'The same tempo, but one snare a bar, on beat 3 instead of on 2 and 4. It feels half as fast.',
+    hear: { lensId: 'drum-and-bass', lane: 'drums', role: 'grooves', id: 'halftime' },
+    see: ['backbeat'],
+  },
+  {
+    id: 'rollers',
+    name: 'Rollers',
+    group: 'Styles',
+    forms: ['rollers', 'roller'],
+    short: 'Drum and bass with a beat that isn’t too broken and a bass of long notes, repeating for many bars. Producers call it a groove, not a style.',
+    hear: { lensId: 'drum-and-bass', lane: 'bass', role: 'bass', id: 'roller' },
+    see: ['sub', 'reese'],
+  },
+  {
+    id: 'liquid',
+    name: 'Liquid',
+    group: 'Styles',
+    forms: ['liquid'],
+    short: 'The smoothest drum and bass: soft electric piano or pads, jazzy minor chords and soul. Named in 2000.',
+    hear: { lensId: 'drum-and-bass', lane: 'chords', role: 'vamps', id: 'liquid' },
+    see: ['ninth', 'seventh'],
+  },
+  {
+    id: 'jungle',
+    name: 'Jungle',
+    group: 'Styles',
+    short: 'The UK music, about 1992 to 1995, that drum and bass grew from: funk breaks cut up and played fast, with a deep reggae bass. It’s coming back now.',
+    see: ['break', 'reese'],
+  },
+  {
+    id: 'sub',
+    name: 'Sub bass',
+    group: 'Notes and chords',
+    forms: ['sub bass', 'sub'],
+    short: 'A bass so deep and pure that you feel it more than hear it. It plays long, simple notes.',
+    see: ['reese'],
+  },
+  {
+    id: 'reese',
+    name: 'Reese',
+    group: 'Notes and chords',
+    forms: ['reese'],
+    short: 'A bass made of two saw waves slightly out of tune, so they beat against each other. A held note keeps moving by itself. Named after a 1988 record by Kevin Saunderson.',
+    see: ['sub'],
+  },
 ];
 
 export const WORD_BY_ID = new Map(WORDS.map((w) => [w.id, w]));
