@@ -368,8 +368,13 @@ committed.
 
 ### For next session (D71)
 
-- **The key setting:** in the whole session you never selected a key, and everything worked fine. An agent is reviewing what the key
-  does and whether it should stay in the top bar; its findings go here.
+- **The key setting:** in the whole session you never selected a key, and everything worked fine. **Reviewed:** wherever there are
+  chords, the app uses your key or else its own guess, so a set key only matters when the guess is wrong (rare: `Am F C G` is read as A
+  minor; if you hear C major, "Why?" and *richer* follow the guess). Without chords it decides two things: the key *Chords to start
+  from* come in (else A minor or C major), and the stand-in chord rhythms play over (else Cm7). Roman numerals aren't shown anywhere.
+  **Proposal, to decide:** take Key out of the top bar; keep `song.key` in the model. Show the app's reading where it matters, with a
+  quiet way to correct it: "Heard in A minor · Hear it in another key" under a chord's "Why?", and an "In A minor ▾" picker on *Chords
+  to start from* (which would also start in the key the other lanes imply). Frees space in the full top bar.
 - **Hardgroove and schranz:** an agent is building the research and both lenses on its own branch; merge it, then run the method's
   independent check on hardgroove, schranz and drum and bass (A11), before calling them done.
 - **Drum and bass is merged** (lens, research in docs/09-genre-research/drum-and-bass/, words, a genre page). Weakest: no record
