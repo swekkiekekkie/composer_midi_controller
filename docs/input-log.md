@@ -723,7 +723,7 @@ Also, for drums this is a different story, right? just as with drums mapping to 
 
 **Commits:**
 
-- (added in a follow-up commit)
+- `8e3a0a1` the download-and-drag GIF in the export dialog; the dragged file in a data: address to try (D59)
 
 "C:\Users\Smon\Documents\download_and_drag.gif" even better.
 
