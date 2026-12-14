@@ -836,3 +836,11 @@ in the meantime you and I will be working on the ideas tab. I had a design typed
 I don't know. I think the current "hey this is what you currently have selected, click here for ideas" thingy is very weak. Maybe it'll help if we remove it from the lane, and only have it in the footer. This way it is less confusing. I think the lane-Ideas-button distracts from the one in the footer. Maybe we should just say in the footer: hey you have this lane selected, you want ideas for it? instead of doing that in the lane. then it will also become apparent for the user that that is their place to be for music composing help once they have made a selection. We can also use it to hint at the possibilities, something along the lines of: "(multi)select a lane, some beats, some notes and <click ideas, idk how to word that enticingly> to get suggestions on how to change ..." bla bla bla, I find that this example wording is straight trash, I have been trying to figure it out, but really I cannot.
 
 That being said, [multiselect LANES -> ideas] is not something that we have done before. Though I think the idea has potential. It does really have the risk of not having enough variation in results (which is already mentioned in the risks document. That being said, have you reviewed those docs recently and used them for inspiring self-criticism for the current application state?)
+
+----------
+
+Ok...... yeah Try could work.. however there must be some kind of button ["All ideas"] to already show the user that there are more possibilities than just those presented. I guess its alright.... but still it is not really that visible for something that is paramount to the application....
+
+And yes multi-lane ideas great that you noted it (at the least in the input log) but yes postponed.
+
+As for the three instrument agents. I was under the impression that these would be genre agents.
