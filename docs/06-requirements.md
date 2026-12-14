@@ -202,7 +202,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
-| FR-D1 | The app is published as a static site (GitHub Pages) that friends can open. Songs stay in their own browser | SH1, D51 | Core |
+| FR-D1 | The app is published as a static site (GitHub Pages) that friends can open. Songs stay in their own browser. **Built (D72):** every push to `main` deploys it | SH1, D51, D72 | Core |
 | FR-D2 | **Export to FL Studio…** in a lane's ⋯: a dialog that downloads the pattern's `.mid` at once and shows your recording of dragging it from the browser's downloads onto FL, with where to drop it. The same in every browser: FL refuses a file dragged straight out of Chrome or Edge (D59, D60), and its Ctrl+V and Ctrl+Shift+V can't take notes from a browser (10) | SH2, SH4, D51, D57, D58, D60 | Proto |
 | FR-D3 | **Save as MIDI file** in a lane's ⋯, in every browser: a Standard MIDI File with the pattern's notes as written (no swing), the song's tempo, 4/4, and the pattern's length. Chords, bass and lead: one track on the lane's channel | SH3, SH5, D51, D57, D58 | Proto |
 | FR-D4 | **Drums in a MIDI file:** a track per drum the pattern plays, named after it, every hit on C5, so FL's import makes a channel per drum playing its sample as it is. Or, chosen in the export dialog, one kit on General MIDI notes on channel 10, for FPC and the like | D58 | Proto |

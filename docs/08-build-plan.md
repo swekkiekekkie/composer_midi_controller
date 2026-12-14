@@ -368,6 +368,8 @@ committed.
 
 ### For next session (D71)
 
+- **Published (D72):** https://swekkiekekkie.github.io/composer_midi_controller/. Pushing to `main` deploys (`.github/workflows/pages.yml`);
+  work so far is on `m3b-ideas`, pushed as `main`.
 - **The key setting:** in the whole session you never selected a key, and everything worked fine. **Reviewed:** wherever there are
   chords, the app uses your key or else its own guess, so a set key only matters when the guess is wrong (rare: `Am F C G` is read as A
   minor; if you hear C major, "Why?" and *richer* follow the guess). Without chords it decides two things: the key *Chords to start
