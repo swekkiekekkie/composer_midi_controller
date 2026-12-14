@@ -66,9 +66,9 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-E4 | Move or delete a whole chord stab as one unit | D22 | Proto |
 | FR-E5 | A step grid for drum lanes, with accents | S4 | Proto |
 | FR-E6 | Notes are the only truth. Chord spans are markers over them | P2 | Proto |
-| FR-E7 | Play notes or chords in from the OP-XY or another keyboard, into the selected lane, with partial quantise | S3, 01 | Core |
-| FR-E8 | Always-on capture: keep the last few bars you played, even if nothing was armed | S5 | Core |
-| FR-E9 | Chord capture into a "last played" slot that you place yourself | S11 | Core |
+| FR-E7 | Play notes or chords in from the OP-XY or another keyboard, into the selected lane, with partial quantise. Less wanted since the OP-XY doesn't send its keys (D55, D57) | S3, 01, D57 | Later |
+| FR-E8 | Always-on capture: keep the last few bars you played, even if nothing was armed | S5, D57 | Later |
+| FR-E9 | Chord capture into a "last played" slot that you place yourself | S11, D57 | Later |
 | FR-E10 | A chord you played or placed by hand keeps its exact voicing. Moves keep it or ask first | F21 | Core |
 | FR-E11 | Set harmonic rhythm (how often chords change) by hand | S3 | Core |
 | FR-E12 | Piano roll selection: a click selects one note, a double-click selects its whole stab, and a drag over empty space selects every note in the rectangle | D29, D22 | Proto |
@@ -167,7 +167,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-R5 | **Record into the OP-XY**, only offered when the output's name says OP-XY: a red ● on the focused lane solos it and opens a dialog with the track to select (the one that plays the lane's channel), the pattern length in steps, and how to arm (record ● then play ▶, together). **Record** plays exactly one pass of that lane, with clock, Start and Stop (turning Sync on if it was off), and says when it's done. While it's open, Space records too, and a Start from the device is ignored, so nothing loops into the device. Closing it unsolos the lane | D53 | Proto |
 | FR-R6 | A new lane's MIDI channel follows the OP-XY's tracks: drums 2 then 1, bass 3, chords 4 then 8, 6, 7, lead 5 then 6, 7, then any free one. Existing songs keep their channels | D53 | Proto |
 | FR-R2 | Notes crossing the loop point end at it, as in playback (decided with FR-R5) | S6, D53 | Proto |
-| FR-R3 | Print state per pattern, with "changed since print" markers | F22 | Core |
+| FR-R3 | ~~Print state per pattern, with "changed since print" markers~~. Dropped with printing (D53) | F22, D53 | – |
 | FR-R4 | Fit longer passages using the device's scale, with a density check while you edit | S6, F7 | Later |
 
 ## Drums on the OP-XY (D54, built)
@@ -188,8 +188,8 @@ throwaway timing test first (02, part 3) and joins at Core.
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
 | FR-D1 | The app is published as a static site (GitHub Pages) that friends can open. Songs stay in their own browser | SH1, D51 | Core |
-| FR-D2 | Get a pattern's notes into FL Studio in as few steps as possible. Browsers can't make FL's own Ctrl+V work (10), so the way is still to choose: a piano roll script for FL that pastes what the app copied, or dragging a file out of the app (Chrome) | SH2, D51 | Core |
-| FR-D3 | Save a pattern as a MIDI file, as the fallback that works with any DAW | SH3, D51 | Core |
+| FR-D2 | **Drag a pattern into FL Studio:** a handle next to *Save as MIDI file* that drops the pattern as a `.mid` file wherever you let go (Chrome and Edge, which can drag a file out of a page). Dragging is as good as pasting (D57). FL's own Ctrl+V and Ctrl+Shift+V can't take notes from a browser (10). In Firefox, which can't drag files out, the handle downloads instead | SH2, SH4, D51, D57 | Core |
+| FR-D3 | **Save a pattern as a MIDI file** (a Standard MIDI File, one track, the lane's channel, the song's tempo; drums with their General MIDI notes), in every browser. In Firefox, drag it from the downloads panel into FL | SH3, D51, D57 | Core |
 
 ## Explanations
 
@@ -235,7 +235,7 @@ Not features, but every feature has to respect them.
 - **How the detour planner fits in 4 bars.** Within one loop it only fills gaps, which is enough
   for S11 but not for H3's "2 extra bars". That waits for long passages (D19).
 - **Which moves are still missing** is for your list of complaints (D48).
-- **Which way into FL Studio** (FR-D2). Three five-minute tests in FL decide it ([10](10-device-and-daw-research.md#three-tests-settle-it)).
-  Do your friends use Windows or macOS, and Chrome or Firefox?
+- **Does FL Studio take a file dragged out of Chrome?** (FR-D2.) One try with the first build settles it. A piano roll script stays the
+  fallback ([10](10-device-and-daw-research.md#three-tests-settle-it)).
 - **The OP-XY's default kit layout as a quick start** (FR-K1–K8)? Not built; it would need the layout.
 - **Should the device be able to lead** (FR-S5)? Only if the app leading isn't enough in practice.

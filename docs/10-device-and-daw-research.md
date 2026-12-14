@@ -94,6 +94,12 @@ For dragging: [web.dev: drag to download](https://web.dev/case-studies/box-dnd-d
 [FL: importing MIDI](https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/automation_midiimport.htm).
 No web tool was found that claims "copy to FL Studio".
 
+### What you decided (D57)
+
+Dragging is as good as pasting, so the first way to build is the drag out of Chrome and Edge, with a MIDI file download for every
+browser (Flow 13 in [07](07-ux-flows.md)). Whether FL takes the drag is the one thing to try; the piano roll script is the
+fallback.
+
 ### Three tests settle it
 
 Someone with FL Studio, five minutes each:

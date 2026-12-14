@@ -698,3 +698,13 @@ Playing the sounds on the OP-XY is now not working at all. I have no clue why. A
 - `2e4692a` unplugged, back, reconnected after a reload, cleaned up when switching, steady in a background tab (D56)
 
 oh right it works again. Good job. Yes there are some edge cases for the midi connection that our application does not cover: if I disconnect the OP-XY while the application has it selected as the sound source: this is never detected, and therefore not acted on accordingly. It should of course go back to using browser sounds. You can probably come up with more edge cases like these
+
+## Turn 28: is M6 done, exporting to MIDI, and dragging into FL Studio
+
+**Commit:** (added in a follow-up commit)
+
+Ok its great. I just did some pretty thorough testing and I like it a lot. Is milestone 6 now complete?
+
+----------
+
+Ok playing in from a keyboard I care a little less about now that we know that the OP-XY does not send its note data to the connected device. Exporting to midi, yes. I read that downloading and then dragging from the download thingy into FL studio is a potential option. can we not do that without skipping the download step itself? i.e. drag some file straight from the page into fl studio? Also can you explain again why fl studio cannot accept ctrl shift v? Can the browser not load such stuff into the clip board? for the record, dragging is just as good as copy pasting, so that would be completely fine as well

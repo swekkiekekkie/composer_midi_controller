@@ -368,15 +368,20 @@ note sent, and only to an OP-XY.
 
 **Open:** offering the OP-XY's default layout as a quick start. A picture of the whole OP-XY, later (D53).
 
-### Flow 13. A pattern into FL Studio (FR-D2, FR-D3, D51, proposal)
+### Flow 13. A pattern into FL Studio, or any DAW (FR-D2, FR-D3, D51, D57)
 
-Not built, and the way depends on three tests in FL ([10](10-device-and-daw-research.md#three-tests-settle-it)). The likely shape:
+Not built yet. Dragging is as good as pasting (D57), and FL's own paste can't take notes from a browser
+([10](10-device-and-daw-research.md#fl-studio-copying-a-pattern-d51)), so:
 
-1. **Copy for FL** in a lane's ⋯ puts the pattern's notes on the clipboard.
-2. **In FL,** in the piano roll: *Scripts*, *Paste from the app* (a small script your friends install once). The notes land at their
-   positions and lengths. FL's own Ctrl+V can't take notes from a browser.
-3. **Without the script:** *Save as MIDI file…* in the same menu, for any DAW. In Chrome, the same item can be dragged straight onto
-   FL, if the test shows FL takes it.
+1. **Save as MIDI file** in a lane's ⋯ downloads the pattern as `Song – Lane – 1.mid`: one track, the song's tempo, its length
+   in bars, drums on their General MIDI notes. Any DAW opens it.
+2. **⠿ Drag to your DAW**, next to it: in Chrome or Edge, drag the handle onto FL's piano roll, channel rack or playlist, and
+   the pattern lands there as a MIDI file, with no download in between.
+3. **In Firefox,** which can't drag a file out of a page, the handle downloads it instead; drag it from Firefox's downloads
+   panel into FL.
+
+**To try first:** whether FL takes a file dragged out of Chrome. If it doesn't, the fallbacks are a piano roll script for FL, or
+the download.
 
 ---
 

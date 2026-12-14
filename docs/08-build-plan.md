@@ -359,8 +359,9 @@ committed.
 | 3 | Press play on the OP-XY, then stop | Does the app start and stop with it? |
 | 4 | A new drums lane, 1 bar. *Map kit*, clicking keys on the app's OP-XY keyboard until each row sounds right. Then ● on it, do what the dialog says, Record | Is the pattern on track 2, once, on the steps, with the sounds you picked? |
 
-**Next in M6, to discuss:** getting patterns into FL Studio (Flow 13, after three tests in FL), publishing on GitHub Pages, and more browser
-sounds.
+**Next, to discuss:** M6 has done the OP-XY part; the rest of Core is too much for one milestone, so it's to be split. You'd like
+exporting to MIDI, with a drag straight into FL Studio where the browser allows it (Flow 13, D57). Playing in from a keyboard moved to
+Later (D57). Also publishing on GitHub Pages, your list of complaints (D48), and more browser sounds.
 
 **M5, moves, is approved (D50): you like it a lot.** Your list of complaints is still to come (D48). You can:
 
