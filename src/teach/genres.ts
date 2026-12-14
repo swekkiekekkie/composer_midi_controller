@@ -176,6 +176,35 @@ export const GENRES: GenrePage[] = [
     steps: ['One chord that’s home', 'A two–five–one', 'Only the 3rd, the 7th and a bass', 'One long note per chord for a melody', 'Take away beat 1, and let the melody start later', 'Repeat the rhythm with other notes: now it’s a tune'],
     trust: 'The most solid of the research, with numbers from large collections. The jazz lenses in this app don’t use it yet.',
   },
+  {
+    id: 'drum-and-bass',
+    name: 'Drum and bass',
+    lensIds: ['drum-and-bass'],
+    intro: 'Fast breakbeat music from the UK, from the early 1990s: drums at about 174 beats a minute, and a bass that moves half as fast.',
+    points: [
+      { title: 'The two-step', text: 'A kick on 1, a loud snare on 2 and 4, and a second kick half a beat after beat 3, just before the second snare. It’s the skeleton of the old funk breaks, played much faster and cleaner.' },
+      { title: 'One snare moves', text: 'The second snare can come half a beat early or late, often only in every second bar. The early one, with soft snares behind it, is what makes it sound like jungle.' },
+      { title: 'Slow over fast', text: 'The bass changes once or twice a bar, so the music feels half as fast as the drums. Much of a drum and bass bass is its sound: a deep sub, or a reese that moves by itself while the note is held.' },
+      { title: 'Liquid has the chords', text: 'Minor 9ths and major 7ths, each held about a bar, on a soft electric piano or a pad. A minor 9th and the major 7th a minor 3rd up share four notes, so only the bass has to move.' },
+      { title: 'Rollers are a groove', text: 'Not a style, say the producers: a beat that isn’t too broken and a bass of long single notes that keeps rolling for sixteen bars and more.' },
+      { title: 'Halftime is the same tempo', text: 'One snare a bar, on beat 3, and it feels like 87. The “Half as fast” move makes it from any two-step.' },
+    ],
+    listen: [
+      { record: 'Alex Reece, “Pulp Fiction”', what: 'Named as the record that made the two-step the standard beat.' },
+      { record: 'Marcus Intalex & ST Files, “Universe”', what: 'Liquid: soft keys over a calm, rolling beat.' },
+      { record: 'Dr S Gachet, “Remember the Roller”', what: 'How little changes over sixteen bars.' },
+      { record: 'Dub Phizix & Skeptical ft. Strategy, “Marka”', what: 'Halftime: the speed stays, the snare comes once a bar.' },
+      { record: 'Renegade, “Terrorist”', what: 'Jungle, with the reese bass.' },
+    ],
+    myths: [
+      '“Drum and bass needs the Amen.” Jungle does. Modern drum and bass builds its beat from single hits, and lays a break on top only for texture.',
+      '“Halftime is slower music.” The tempo stays at about 174; only the snare moves.',
+      '“Two-step means UK garage.” In drum and bass it’s the standard beat. They share the kick and snare, at 174 and at 130.',
+      '“Liquid is happy drum and bass.” It’s mostly minor.',
+    ],
+    steps: ['A kick on 1 and a snare on 2 and 4, at 174', 'The second kick half a beat after beat 3', 'A ride or hats on every 8th', 'In the second bar, the last snare half a beat early', 'A few quiet snares', 'One long sub note per bar on the root', 'Two chords, a minor 9th and a major 7th, a bar each'],
+    trust: 'The two-step is in every lesson we found and is safe. Everything else comes from lessons and the famous breaks: no drum and bass record has been written out note by note in any source we could read. The bass lines and the chord loops are the thinnest part. Nothing has been checked by ear.',
+  },
 ];
 
 export const genreForLens = (lensId: string | null): GenrePage | undefined => GENRES.find((g) => lensId !== null && g.lensIds.includes(lensId));
