@@ -86,7 +86,6 @@ test('S7: clone and elaborate, then build scenes (steps 1–3, 5–8)', async ({
   await pickIdea(page, 'Grooves', 'Busy hats');
   await ideasPanel(page).getByRole('button', { name: 'Keep on a clone' }).click();
   await expect(page.getByRole('button', { name: 'Drums pattern 2' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('button', { name: 'Undo in Drums' })).toBeDisabled(); // nothing done in this pattern yet
   await step('drums-cloned');
 
   // Step 8: scenes. The first one sparse, then more.

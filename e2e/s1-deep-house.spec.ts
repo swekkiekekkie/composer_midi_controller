@@ -99,13 +99,13 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await expect(notes).toHaveCount(6);
   await step('edited-and-pasted');
 
-  // Undo the paste and the delete, in this lane only (F17).
-  await page.getByRole('button', { name: 'Undo in Chords' }).click();
-  await page.getByRole('button', { name: 'Undo in Chords' }).click();
+  // Undo the paste and the delete: the last edits, from Undo in the top bar (D61).
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(notes).toHaveCount(4);
 
-  // Undo in the chords lane removes the chord but leaves the drums alone (F17).
-  await page.getByRole('button', { name: 'Undo in Chords' }).click();
+  // One more undo removes the chord, and the drums stay as they are.
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(notes).toHaveCount(0);
   await step('undone');
 
@@ -116,7 +116,7 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   await step('drums-muted');
 
   // Autosave: the song survives a reload.
-  await page.getByRole('button', { name: 'Redo in Chords' }).click();
+  await page.getByRole('button', { name: 'Redo', exact: true }).click();
   await expect(notes).toHaveCount(4);
   await page.waitForTimeout(600);
   await page.reload();

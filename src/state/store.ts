@@ -3,7 +3,7 @@
  * being previewed.
  *
  * Built on Zustand's vanilla store so the audio transport can read the song without React.
- * Every change to a lane goes through `changeLane`, which records it for undo, per pattern (history.ts).
+ * Every change to a lane goes through `changeLane`, which records it for undo, one history for the song (history.ts, D61).
  * Choosing, cloning or removing patterns and scenes isn't undone: a clone is itself the way back. Song-wide
  * settings (name, tempo, swing, key, lens) and mute aren't part of any lane's history.
  *
@@ -26,7 +26,7 @@ import { clipRanges, type Range } from '../engine/model/ranges';
 import { currentPattern, patternTicks, type Id, type Lane, type LaneFunction, type Song, type SongKey, type Swing } from '../engine/model/types';
 import { addPattern, clonePattern, playPattern, removePattern } from '../engine/model/scenes';
 import type { Midi } from '../engine/theory/pitch';
-import { record, redo, undo, type History } from './history';
+import { EMPTY_HISTORY, forget, record, redo, undo, type History, type Moved } from './history';
 
 export type Selection =
   | { kind: 'notes'; laneId: Id; noteIds: Id[] }
@@ -73,8 +73,9 @@ export interface AppState {
   focusLane: (laneId: Id) => void;
   /** Apply an edit to one lane, recorded for undo. */
   changeLane: (laneId: Id, edit: (lane: Lane) => Lane) => void;
-  undoLane: (laneId: Id) => void;
-  redoLane: (laneId: Id) => void;
+  /** Take back the last edit anywhere in the song, and show where it was (D61). */
+  undo: () => void;
+  redo: () => void;
 
   /** Play another pattern of the lane in this scene, or let it rest (null). */
   choosePattern: (laneId: Id, patternId: Id | null) => void;
@@ -149,7 +150,7 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     song: initial,
     focusedLaneId: initial.lanes[0]?.id ?? null,
     selection: null,
-    history: {},
+    history: EMPTY_HISTORY,
     noteColours: savedNoteColours(),
     ideas: null,
     preview: null,
@@ -163,7 +164,7 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
         song,
         focusedLaneId: song.lanes[0]?.id ?? null,
         selection: null,
-        history: {},
+        history: EMPTY_HISTORY,
         ideas: null,
         preview: null,
         variations: {},
@@ -193,8 +194,7 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     removeLane: (laneId) =>
       set((s) => {
         const lanes = s.song.lanes.filter((l) => l.id !== laneId);
-        const history = { ...s.history };
-        for (const p of s.song.lanes.find((l) => l.id === laneId)?.patterns ?? []) delete history[p.id];
+        const history = forget(s.history, laneId);
         return {
           song: { ...s.song, lanes },
           history,
@@ -220,16 +220,14 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
       set((s) => ({ song: replaceLane(s.song, after), history: record(s.history, before, after), preview: null }));
     },
 
-    undoLane: (laneId) => {
-      const current = get().song.lanes.find((l) => l.id === laneId);
-      const result = current && undo(get().history, current);
-      if (result) set((s) => ({ song: replaceLane(s.song, result.lane), history: result.history, selection: null, preview: null, ...wholeScope(s.ideas, result.lane) }));
+    undo: () => {
+      const moved = undo(get().history, get().song);
+      if (moved) set((s) => shown(s, moved));
     },
 
-    redoLane: (laneId) => {
-      const current = get().song.lanes.find((l) => l.id === laneId);
-      const result = current && redo(get().history, current);
-      if (result) set((s) => ({ song: replaceLane(s.song, result.lane), history: result.history, selection: null, preview: null, ...wholeScope(s.ideas, result.lane) }));
+    redo: () => {
+      const moved = redo(get().history, get().song);
+      if (moved) set((s) => shown(s, moved));
     },
 
     choosePattern: (laneId, patternId) =>
@@ -258,8 +256,7 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
         const before = s.song.lanes.find((l) => l.id === laneId);
         const lane = before && removePattern(before, patternId);
         if (!lane || lane === before) return {};
-        const history = { ...s.history };
-        delete history[patternId];
+        const history = forget(s.history, laneId, patternId);
         return { song: replaceLane(s.song, lane), history, ...(lane.currentPatternId === before.currentPatternId ? {} : onOtherPattern(s, lane)) };
       }),
     renamePattern: (laneId, patternId, name) => {
@@ -328,6 +325,18 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
 }
 
 /** After an undo, the selection is gone, so an open Ideas panel is about the whole lane. */
+/**
+ * After undo or redo: the lane as it was, focused, showing the pattern the step was in (which then
+ * plays there, as if you'd chosen it), with nothing selected.
+ */
+function shown(s: AppState, moved: Moved): Partial<AppState> {
+  const other = moved.lane.currentPatternId !== moved.patternId;
+  const lane = other ? playPattern(moved.lane, moved.patternId) : moved.lane;
+  const song = replaceLane(s.song, lane);
+  const base = { ...s, song };
+  return { song, history: moved.history, focusedLaneId: lane.id, selection: null, preview: null, ...(other ? onOtherPattern(base, lane) : wholeScope(s.ideas, lane)) };
+}
+
 function wholeScope(ideas: AppState['ideas'], lane: Lane): Partial<AppState> {
   return ideas?.laneId === lane.id ? { ideas: { laneId: lane.id, scope: wholeLane(lane) } } : {};
 }

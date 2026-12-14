@@ -207,7 +207,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
-| FR-H1 | Undo per pattern, so also per lane | F17, D47 | Proto |
+| FR-H1 | **Undo for the whole song** (D61): Undo and Redo in the top bar, and Ctrl+Z / Ctrl+Shift+Z, take back the last edit anywhere and show the lane and pattern it was in. A later edit elsewhere survives undoing an earlier one. Was per pattern (F17, D47) | F17, D47, D61 | Proto |
 | FR-H2 | Automatic saving in the browser | F22 | Proto |
 | FR-H3 | A to-do list, where each item takes you to the spot | D24, F22 | Core |
 | FR-H4 | Save a song to a file and load one from a file. Loading adds a new song and never overwrites one; a file that isn't a song is refused with a message | F22, D34 | Proto |
@@ -232,7 +232,6 @@ Not features, but every feature has to respect them.
 ## Open questions
 
 - **The name for a lane's "function".** Role, function or intent?
-- **Undo per lane** is my reading of S8 (per pattern since D47). You'd hoped it was global, with the buttons out of the lane header (turn 32): global, per pattern, or both?
 - **How the detour planner fits in 4 bars.** Within one loop it only fills gaps, which is enough
   for S11 but not for H3's "2 extra bars". That waits for long passages (D19).
 - **Which moves are still missing** is for your list of complaints (D48).

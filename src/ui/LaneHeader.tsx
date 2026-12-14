@@ -18,7 +18,6 @@ import { doublePattern, setPatternLength } from '../engine/model/notes';
 import { SOUNDS_FOR } from '../engine/model/registers';
 import { LOOP_BAR_OPTIONS } from '../engine/model/time';
 import { currentPattern, type Lane, type SoundId } from '../engine/model/types';
-import { canRedo, canUndo } from '../state/history';
 import { getAppStore, useApp } from '../state/store';
 import { useTransport } from '../audio/transport';
 import { isOpxyName, useOutputName } from '../audio/midi';
@@ -218,7 +217,6 @@ function LaneMenu({ lane }: { lane: Lane }) {
 }
 
 export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) {
-  const history = useApp((s) => s.history);
   const ideasOpen = useApp((s) => s.ideas?.laneId === lane.id);
   const waiting = useTransport((s) => s.waiting.includes(lane.id) || s.leaving !== null);
   const opxy = isOpxyName(useOutputName() ?? undefined);
@@ -312,24 +310,6 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
               onClick={() => actions.changeLane(lane.id, doublePattern)}
             >
               ×2
-            </button>
-          </div>
-          <div className="lane-buttons">
-            <button
-              aria-label={`Undo in ${lane.name}`}
-              title="Undo in this pattern (Ctrl+Z)"
-              disabled={!canUndo(history, lane)}
-              onClick={() => actions.undoLane(lane.id)}
-            >
-              ↶ Undo
-            </button>
-            <button
-              aria-label={`Redo in ${lane.name}`}
-              title="Redo in this pattern (Ctrl+Shift+Z)"
-              disabled={!canRedo(history, lane)}
-              onClick={() => actions.redoLane(lane.id)}
-            >
-              ↷ Redo
             </button>
           </div>
         </div>

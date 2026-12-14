@@ -14,6 +14,7 @@ import { LENSES } from '../engine/lenses/lenses';
 import { parseNoteName } from '../engine/theory/pitch';
 import type { Mode } from '../engine/theory/key';
 import { getAppStore, useApp } from '../state/store';
+import { canRedo, canUndo, nextStep } from '../state/history';
 import { closeReader, openReader, useLookup } from './lookup';
 import { MoreMenu } from './MoreMenu';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -156,6 +157,25 @@ function KeyChip() {
   );
 }
 
+/** Undo and redo for the whole song (D61): the last edit anywhere, wherever it was. */
+function UndoButtons() {
+  const history = useApp((s) => s.history);
+  const song = useApp((s) => s.song);
+  const actions = getAppStore().getState();
+  const back = nextStep(history, song, 'undo');
+  const forward = nextStep(history, song, 'redo');
+  return (
+    <div className="undo-buttons">
+      <button aria-label="Undo" title={back ? `Undo, in ${back} (Ctrl+Z)` : 'Nothing to undo'} disabled={!canUndo(history)} onClick={actions.undo}>
+        ↶
+      </button>
+      <button aria-label="Redo" title={forward ? `Redo, in ${forward} (Ctrl+Shift+Z)` : 'Nothing to redo'} disabled={!canRedo(history)} onClick={actions.redo}>
+        ↷
+      </button>
+    </div>
+  );
+}
+
 /** How you like to look at things. Note colours explain themselves here, and nowhere else. */
 function ViewMenu() {
   const on = useApp((s) => s.noteColours);
@@ -205,6 +225,7 @@ export function TopBar() {
           {playing ? '■' : '▶'}
         </button>
         <SongMenu />
+        <UndoButtons />
         <div className="segmented" role="tablist" aria-label="View">
           <button role="tab" aria-selected={view === 'lanes'} className={view === 'lanes' ? 'active' : ''} onClick={() => actions.setView('lanes')}>
             Lanes

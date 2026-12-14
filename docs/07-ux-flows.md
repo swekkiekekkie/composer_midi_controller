@@ -33,8 +33,8 @@ Collected from the earlier docs. Each screen below should be checked against the
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ TOP BAR   transport · song name ▾ · [Lanes|Scenes] · tempo · swing · key · lens · │
-│           output · to-do                                                          │
+│ TOP BAR   transport · song name ▾ · ↶ ↷ · [Lanes|Scenes] · tempo · swing · key ·  │
+│           lens · output · to-do                                                   │
 ├───────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                   │
 │ MAIN AREA    the Lanes view or the Scenes view                                    │
@@ -91,7 +91,7 @@ when you keep something, or with Escape or its close button, which drop the prev
     touch it (D27).
   - **Focused lane only:** **Ideas** (for what's selected in the lane, or all of it), its patterns with **Clone**, pattern length
     (1, 2 or 4 bars, undoable, D28; picking a longer one leaves the new bars empty, while ×2 doubles
-    the pattern and repeats what's in it, D33), and undo and redo for that pattern.
+    the pattern and repeats what's in it, D33). Undo and redo are in the top bar, for the whole song (D61).
   - **●** (red, only with an OP-XY as output): record this lane into it (Flow 9, D53).
   - **⋯:** what you rarely change: the preview sound (only those that suit the function, D31), the MIDI channel (only with a MIDI output, D53), the pattern's name, a new
     empty pattern, removing a pattern, and **Remove lane**, red and asking first, far from undo and redo (D30).
@@ -306,7 +306,7 @@ In the focused lane's piano roll:
 5. **Copy and paste:** Ctrl+C or Ctrl+X, then Ctrl+V. The notes land at the mouse position, or
    straight after the copied notes if the mouse isn't over the roll. Paste works across lanes: into
    a lane with another function, the notes move by whole octaves into that lane's range (D31).
-6. **Undo:** Ctrl+Z, or the lane's own Undo button. Undo is per lane (FR-H1).
+6. **Undo:** Ctrl+Z, or ↶ in the top bar, takes back the last edit anywhere in the song and shows where it was (FR-H1, D61).
 
 ---
 ### Flow 11. Start over, open, keep a file (FR-H4, FR-H6, D34, S13)

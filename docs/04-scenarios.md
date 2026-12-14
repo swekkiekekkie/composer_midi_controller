@@ -370,7 +370,8 @@ to a 4-bar loop.
 **Findings:**
 
 - **Undo per lane feels more natural than one global history.** With no cascades, each lane's
-  changes are independent, so the lane you're in is the obvious scope. See F17.
+  changes are independent, so the lane you're in is the obvious scope. See F17. *Overtaken by D61: you
+  chose one history for the song, with Undo in the top bar; a drum experiment goes on a clone.*
 - **Re-rolls need their own short history.** "The one from two rolls ago" was the actual question
   in step 3, and undo answers it badly. P1 already hints at this.
 - **A clone is the save point,** and swapping patterns in a scene is the comparison. It's the same
@@ -894,7 +895,7 @@ hand, the chords it implies and the colours), S4 (steps 1 and 3–7), S7 (steps 
 
 - You couldn't change half of a chord: dragging inside one always selected all of it. Now a drag selects beats, and clicking a selected chord again
   selects the beat under the mouse.
-- "More like this" and undo had to learn about several patterns. Undo is per pattern now.
+- "More like this" and undo had to learn about several patterns. Undo was per pattern then; it's one history for the song since D61.
 
 **What the M3b tests and screenshots found, and what changed:**
 

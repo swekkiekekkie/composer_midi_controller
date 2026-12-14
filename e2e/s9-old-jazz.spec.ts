@@ -102,7 +102,7 @@ test('S9: old jazz, a melody built on the chords', async ({ page }, testInfo) =>
 
   // Or redo bar 3 only: undo the move, select the bar, and ask for a skeleton there. The lead gets
   // one guide tone of Fm7 (A♭), and the other bars stay.
-  await page.getByRole('button', { name: 'Undo in Lead' }).click();
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await selectBeats(page, 8, 12, 16);
   await page.keyboard.press('i');
   await pickIdea(page, 'A skeleton from the chords', 'The 3rds');

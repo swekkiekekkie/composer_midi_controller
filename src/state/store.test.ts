@@ -9,30 +9,63 @@ import { ideasFor } from '../engine/ideas/ideas';
 import type { Idea } from '../engine/ideas/types';
 import { createAppStore, heardSong } from './store';
 
-describe('undo per lane (F17, S8)', () => {
-  it('undoes the drum roll without touching the chords', () => {
+describe('undo for the whole song (D61)', () => {
+  function chordsAndDrums() {
     const store = createAppStore();
     store.getState().addLane('chords');
     store.getState().addLane('drums');
     const [chords, drums] = store.getState().song.lanes;
+    const chord = () => currentPattern(store.getState().song.lanes[0]!).chordSpans.length;
+    const hit = () => currentPattern(store.getState().song.lanes.find((l) => l.id === drums!.id)!).notes.some((n) => n.start === 24 && n.pitch === 36);
+    return { store, chords: chords!, drums: drums!, chord, hit };
+  }
 
-    store.getState().changeLane(chords!.id, (l) => enterChord(l, 0, TICKS_PER_BAR, parseChordSymbol('Db7')!, getLens(null).texture));
-    store.getState().changeLane(drums!.id, (l) => toggleHit(l, 36, 24, 24, false));
+  it('takes back the last edit anywhere, and shows the lane it was in', () => {
+    const { store, chords, drums, chord, hit } = chordsAndDrums();
+    store.getState().changeLane(chords.id, (l) => enterChord(l, 0, TICKS_PER_BAR, parseChordSymbol('Db7')!, getLens(null).texture));
+    store.getState().changeLane(drums.id, (l) => toggleHit(l, 36, 24, 24, false));
+    store.getState().focusLane(chords.id);
 
-    store.getState().undoLane(drums!.id);
-    const lanes = store.getState().song.lanes;
-    expect(currentPattern(lanes[0]!).chordSpans).toHaveLength(1); // D♭7 still there
-    expect(currentPattern(lanes[1]!).notes.some((n) => n.start === 24 && n.pitch === 36)).toBe(false);
+    store.getState().undo(); // the drum hit, the last edit, though the chords are focused
+    expect(hit()).toBe(false);
+    expect(chord()).toBe(1); // D♭7 still there
+    expect(store.getState().focusedLaneId).toBe(drums.id);
 
-    store.getState().redoLane(drums!.id);
-    expect(currentPattern(store.getState().song.lanes[1]!).notes.some((n) => n.start === 24)).toBe(true);
+    store.getState().undo(); // then the chord
+    expect(chord()).toBe(0);
+    expect(store.getState().focusedLaneId).toBe(chords.id);
+
+    store.getState().redo();
+    store.getState().redo();
+    expect([chord(), hit()]).toEqual([1, true]);
+  });
+
+  it('a later edit elsewhere survives undoing an earlier one', () => {
+    const { store, chords, drums, chord, hit } = chordsAndDrums();
+    store.getState().changeLane(drums.id, (l) => toggleHit(l, 36, 24, 24, false));
+    store.getState().changeLane(chords.id, (l) => enterChord(l, 0, TICKS_PER_BAR, parseChordSymbol('Db7')!, getLens(null).texture));
+    store.getState().undo();
+    store.getState().undo();
+    expect([chord(), hit()]).toEqual([0, false]);
+    store.getState().redo(); // the drums come back on their own
+    expect([chord(), hit()]).toEqual([0, true]);
+  });
+
+  it('forgets the steps of a removed lane', () => {
+    const { store, chords, drums, hit } = chordsAndDrums();
+    store.getState().changeLane(chords.id, (l) => enterChord(l, 0, TICKS_PER_BAR, parseChordSymbol('Db7')!, getLens(null).texture));
+    store.getState().changeLane(drums.id, (l) => toggleHit(l, 36, 24, 24, false));
+    store.getState().removeLane(chords.id);
+    store.getState().undo();
+    expect(hit()).toBe(false);
+    expect(store.getState().history.past).toHaveLength(0);
   });
 
   it('does nothing when there is nothing to undo', () => {
     const store = createAppStore();
     store.getState().addLane('lead');
     const before = store.getState().song;
-    store.getState().undoLane(before.lanes[0]!.id);
+    store.getState().undo();
     expect(store.getState().song).toBe(before);
   });
 });
@@ -44,7 +77,7 @@ describe('muting', () => {
     const id = store.getState().song.lanes[0]!.id;
     store.getState().setLaneMuted(id, true);
     expect(store.getState().song.lanes[0]!.muted).toBe(true);
-    expect(store.getState().history[id]).toBeUndefined();
+    expect(store.getState().history.past).toHaveLength(0);
   });
 });
 
@@ -77,22 +110,22 @@ describe('previewing an idea (R1)', () => {
   }
 
   it('is heard, but not in the song, its history or what gets saved', () => {
-    const { store, id, idea } = withDrums();
+    const { store, idea } = withDrums();
     const song = store.getState().song;
     store.getState().setPreview(idea('groove:chicago'));
     expect(store.getState().song).toBe(song);
-    expect(store.getState().history[id]).toBeUndefined();
+    expect(store.getState().history.past).toHaveLength(0);
     expect(heardSong(store.getState()).lanes[0]!.patterns).toBe(store.getState().preview!.idea.lane.patterns);
   });
 
   it('keeping it is one undo step, and closes the panel', () => {
-    const { store, id, idea, notes } = withDrums();
+    const { store, idea, notes } = withDrums();
     const before = notes();
     store.getState().setPreview(idea('groove:chicago'));
     store.getState().keepPreview();
     expect(notes()).not.toBe(before);
     expect(store.getState().ideas).toBeNull();
-    store.getState().undoLane(id);
+    store.getState().undo();
     expect(notes()).toEqual(before);
   });
 
@@ -205,39 +238,35 @@ describe('patterns and undo', () => {
     return { store, id, lane, count, add };
   }
 
-  it('undo stays in the pattern you’re in', () => {
+  it('undo goes back through the clone, then into the pattern it came from, and shows each', () => {
     const { store, id, lane, count, add } = withClone();
     const plain = count(0);
     add(24);
     store.getState().cloneLanePattern(id);
     add(72);
     expect([count(0), count(1)]).toEqual([plain + 1, plain + 2]);
-    // In the first pattern, undo takes back its own change, not the later one in the clone.
     store.getState().choosePattern(id, lane().patterns[0]!.id);
-    store.getState().undoLane(id);
-    expect([count(0), count(1)]).toEqual([plain, plain + 2]);
+    // The last edit was in the clone: undo takes it back there, and shows the clone.
+    store.getState().undo();
+    expect([count(0), count(1)]).toEqual([plain + 1, plain + 1]);
+    expect(lane().currentPatternId).toBe(lane().patterns[1]!.id);
+    // The one before was in the first pattern, before the clone was made; the clone keeps its copy.
+    store.getState().undo();
+    expect([count(0), count(1)]).toEqual([plain, plain + 1]);
     expect(lane().currentPatternId).toBe(lane().patterns[0]!.id);
-    // The clone starts with nothing to undo but what you did in it.
-    store.getState().choosePattern(id, lane().patterns[1]!.id);
-    store.getState().undoLane(id);
-    store.getState().undoLane(id);
-    expect(count(1)).toBe(plain + 1);
-    store.getState().redoLane(id);
-    expect(count(1)).toBe(plain + 2);
+    store.getState().redo();
+    store.getState().redo();
+    expect([count(0), count(1)]).toEqual([plain + 1, plain + 2]);
   });
 
-  it('a changed sound isn’t brought back by undoing a note in another pattern', () => {
-    const { store, id, lane, add } = withClone();
+  it('a changed channel comes back by itself, leaving the notes alone', () => {
+    const { store, id, lane, count, add } = withClone();
     const before = lane().channel;
     add(24);
-    store.getState().cloneLanePattern(id);
     store.getState().changeLane(id, (l) => ({ ...l, channel: 9 }));
-    store.getState().choosePattern(id, lane().patterns[0]!.id);
-    store.getState().undoLane(id);
-    expect(lane().channel).toBe(9);
-    store.getState().choosePattern(id, lane().patterns[1]!.id);
-    store.getState().undoLane(id);
+    store.getState().undo();
     expect(lane().channel).toBe(before);
+    expect(count(0)).toBeGreaterThan(0);
   });
 
   it('an idea kept on a clone leaves the original as it was', () => {

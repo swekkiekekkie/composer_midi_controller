@@ -1,81 +1,103 @@
 /**
- * Undo per pattern (F17, FR-H1). Undoing in the drums never takes back a chord change (S8, step 4),
- * and undoing in a clone never touches the pattern it came from. What isn't in a pattern, a lane's
- * name, sound and channel, is undone in the pattern you were in when you changed it.
+ * Undo for the whole song (FR-H1, D61): one history, so Ctrl+Z or Undo in the top bar takes back the
+ * last edit wherever it was, and Redo puts it back. Each step remembers its lane and pattern, so the
+ * app can show you where it happened.
  *
- * Each step holds only what it changed, so undoing it leaves the rest of the lane alone. Pure
- * functions; the store holds the result.
+ * A step holds only what it changed: the one pattern as it was, or a lane's name, sound and channel.
+ * Undoing it leaves everything else alone, so a later edit in another lane survives undoing an earlier
+ * one. Steps of a removed lane or pattern are dropped. Pure functions; the store holds the result.
  */
 
-import { currentPattern, type Id, type Lane, type Pattern } from '../engine/model/types';
+import { currentPattern, type Id, type Lane, type Pattern, type Song } from '../engine/model/types';
 
 type Props = Pick<Lane, 'name' | 'sound' | 'channel'>;
 
-interface Step {
+export interface Step {
+  laneId: Id;
+  patternId: Id;
   pattern?: Pattern;
   props?: Props;
 }
 
-export interface PatternHistory {
+export interface History {
   past: Step[];
   future: Step[];
 }
 
-/** By pattern id. */
-export type History = Record<Id, PatternHistory>;
+export const EMPTY_HISTORY: History = { past: [], future: [] };
 
-const LIMIT = 200;
-
-const EMPTY: PatternHistory = { past: [], future: [] };
+const LIMIT = 300;
 
 const propsOf = ({ name, sound, channel }: Lane): Props => ({ name, sound, channel });
 
 /** The same kind of step, holding how it is now: what redo or undo needs to come back. */
-const reverse = (step: Step, lane: Lane): Step => ({ ...(step.pattern ? { pattern: currentPattern(lane) } : {}), ...(step.props ? { props: propsOf(lane) } : {}) });
+function reverse(step: Step, lane: Lane): Step | null {
+  const pattern = lane.patterns.find((p) => p.id === step.patternId);
+  if (step.pattern && !pattern) return null;
+  return { laneId: step.laneId, patternId: step.patternId, ...(step.pattern ? { pattern } : {}), ...(step.props ? { props: propsOf(lane) } : {}) };
+}
 
-const apply = (step: Step, lane: Lane): Lane => ({
-  ...lane,
-  ...step.props,
-  // The pattern's name isn't part of undo.
-  patterns: step.pattern ? lane.patterns.map((p) => (p.id === step.pattern!.id ? { ...step.pattern!, name: p.name } : p)) : lane.patterns,
-});
+function apply(step: Step, lane: Lane): Lane {
+  return {
+    ...lane,
+    ...step.props,
+    // The pattern's name isn't part of undo.
+    patterns: step.pattern ? lane.patterns.map((p) => (p.id === step.pattern!.id ? { ...step.pattern!, name: p.name } : p)) : lane.patterns,
+  };
+}
 
-/** Record that `before` became `after`. Clears the redo stack, as any new edit does. */
+/** Record that `before` became `after`. Clears the redo list, as any new edit does. */
 export function record(history: History, before: Lane, after: Lane): History {
-  const step: Step = {};
+  const step: Step = { laneId: before.id, patternId: before.currentPatternId };
   if (currentPattern(before) !== currentPattern(after)) step.pattern = currentPattern(before);
   if (before.name !== after.name || before.sound !== after.sound || before.channel !== after.channel) step.props = propsOf(before);
   if (!step.pattern && !step.props) return history;
-  const id = before.currentPatternId;
-  const h = history[id] ?? EMPTY;
-  return { ...history, [id]: { past: [...h.past, step].slice(-LIMIT), future: [] } };
+  return { past: [...history.past, step].slice(-LIMIT), future: [] };
+}
+
+export interface Moved {
+  history: History;
+  lane: Lane;
+  /** The pattern the step was in, to show. */
+  patternId: Id;
+}
+
+/** Take a step from one list to the other. Steps whose lane or pattern is gone are skipped. */
+function move(history: History, song: Song, from: 'past' | 'future'): Moved | null {
+  let past = [...history.past];
+  let future = [...history.future];
+  for (;;) {
+    const step = from === 'past' ? past.pop() : future.shift();
+    if (!step) return null;
+    const lane = song.lanes.find((l) => l.id === step.laneId);
+    const back = lane && reverse(step, lane);
+    if (!lane || !back) continue;
+    if (from === 'past') future = [back, ...future];
+    else past = [...past, back];
+    return { history: { past, future }, lane: apply(step, lane), patternId: step.patternId };
+  }
 }
 
 /** Step back. Returns the lane to restore, or null if there's nothing to undo. */
-export function undo(history: History, current: Lane): { history: History; lane: Lane } | null {
-  const h = history[current.currentPatternId];
-  const step = h?.past.at(-1);
-  if (!h || !step) return null;
-  return {
-    history: { ...history, [current.currentPatternId]: { past: h.past.slice(0, -1), future: [reverse(step, current), ...h.future] } },
-    lane: apply(step, current),
-  };
+export function undo(history: History, song: Song): Moved | null {
+  return move(history, song, 'past');
 }
 
-export function redo(history: History, current: Lane): { history: History; lane: Lane } | null {
-  const h = history[current.currentPatternId];
-  const step = h?.future[0];
-  if (!h || !step) return null;
-  return {
-    history: { ...history, [current.currentPatternId]: { past: [...h.past, reverse(step, current)], future: h.future.slice(1) } },
-    lane: apply(step, current),
-  };
+export function redo(history: History, song: Song): Moved | null {
+  return move(history, song, 'future');
 }
 
-export function canUndo(history: History, lane: Lane): boolean {
-  return (history[lane.currentPatternId]?.past.length ?? 0) > 0;
+/** Forget the steps of a lane, or of one of its patterns, that's been removed. */
+export function forget(history: History, laneId: Id, patternId?: Id): History {
+  const keep = (s: Step) => !(s.laneId === laneId && (patternId === undefined || s.patternId === patternId));
+  return { past: history.past.filter(keep), future: history.future.filter(keep) };
 }
 
-export function canRedo(history: History, lane: Lane): boolean {
-  return (history[lane.currentPatternId]?.future.length ?? 0) > 0;
+export const canUndo = (history: History): boolean => history.past.length > 0;
+export const canRedo = (history: History): boolean => history.future.length > 0;
+
+/** Where the next undo or redo would happen, for its button: the lane's name. */
+export function nextStep(history: History, song: Song, which: 'undo' | 'redo'): string | null {
+  const step = which === 'undo' ? history.past.at(-1) : history.future[0];
+  return (step && song.lanes.find((l) => l.id === step.laneId)?.name) ?? null;
 }

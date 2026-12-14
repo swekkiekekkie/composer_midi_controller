@@ -408,7 +408,7 @@ at x4, 48 steps give 12 bars, with one note event per step ([scenarios, S6](04-s
 ### As built (M4, D47)
 
 - A lane has numbered patterns and a **Clone** button. A clone goes right after its original, and you go on with it.
-- **Undo belongs to the pattern you're in.** Otherwise an undo in scene 1 could change what scene 4 plays.
+- **Undo belongs to the pattern you're in.** Otherwise an undo in scene 1 could change what scene 4 plays. *Since D61, one history for the song: Undo takes back the last edit anywhere and shows the pattern it was in.*
 - **A scene is a row in a grid:** per lane a pattern, or a rest. There's always one scene, and you don't notice it until you make
   a second one.
 - **Switching waits for the end of the loop.** A pattern waits for its own, a scene for the longest. A new clone doesn't wait, or you'd

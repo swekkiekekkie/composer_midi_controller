@@ -752,3 +752,9 @@ No, remove the tile
 **Commit:** `01b35a6`
 
 it looks good on all three browsers now. My next question is: the undo/redo buttons are put in the lane header. but is there a undo-redo history per lane? or is it global? because if the latter (which i hope is the case), we should place the undo/redo buttons elsewhere, not in a lane-specific spot
+
+## Turn 33: undo for the whole song
+
+**Commit:** (added in a follow-up commit)
+
+Global, in top bar

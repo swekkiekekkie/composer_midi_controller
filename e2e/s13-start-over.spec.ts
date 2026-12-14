@@ -41,7 +41,7 @@ test('S13: starting over without losing anything', async ({ page }, testInfo) =>
   await expect(dialog).toHaveCount(0);
   await expect(songName).toHaveText('Groove');
   await expect(lanes).toHaveCount(1);
-  await expect(page.getByRole('button', { name: 'Undo in Drums' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled(); // undo doesn't carry across songs
 
   // Step 4: save to a file, then load it back as a new song.
   const downloadPromise = page.waitForEvent('download');

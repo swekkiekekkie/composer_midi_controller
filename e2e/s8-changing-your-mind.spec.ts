@@ -65,7 +65,7 @@ test('S8: changing your mind all evening (steps 1–4, 6)', async ({ page }, tes
   await expect(page.getByLabel('Tempo', { exact: true })).toHaveValue('120');
   await page.keyboard.press('Escape');
 
-  // Step 4: undo in the drums takes back the groove, not the D♭7.
+  // Step 4: undo takes back the groove, the last edit, and the D♭7 stays.
   await page.keyboard.press('Control+z');
   expect(await drumHits(page)).toEqual(start);
   await expect(chords).toHaveText(['C', 'Am', 'Dm', 'D♭7']);

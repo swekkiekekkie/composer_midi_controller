@@ -104,7 +104,7 @@ describe('song actions', () => {
     expect(getLibrary().list()).toHaveLength(2);
     expect(openSong(first)).toBe(true);
     expect(getAppStore().getState().song.lanes).toHaveLength(1);
-    expect(getAppStore().getState().history).toEqual({});
+    expect(getAppStore().getState().history).toEqual({ past: [], future: [] });
   });
 
   it('never overwrites a song that cannot be read', () => {

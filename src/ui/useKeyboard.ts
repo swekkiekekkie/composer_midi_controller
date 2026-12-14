@@ -68,13 +68,13 @@ export function useKeyboard(): void {
         if (state.ideas) state.closeIdeas();
         else if (state.selection) state.openIdeas(state.selection.laneId);
         else if (state.focusedLaneId) state.openIdeas(state.focusedLaneId);
-      } else if (mod && e.key.toLowerCase() === 'z' && state.focusedLaneId) {
+      } else if (mod && e.key.toLowerCase() === 'z') {
         e.preventDefault();
-        if (e.shiftKey) state.redoLane(state.focusedLaneId);
-        else state.undoLane(state.focusedLaneId);
-      } else if (mod && e.key.toLowerCase() === 'y' && state.focusedLaneId) {
+        if (e.shiftKey) state.redo();
+        else state.undo();
+      } else if (mod && e.key.toLowerCase() === 'y') {
         e.preventDefault();
-        state.redoLane(state.focusedLaneId);
+        state.redo();
       } else if (mod && e.key.toLowerCase() === 'c') {
         if (copySelection()) e.preventDefault();
       } else if (mod && e.key.toLowerCase() === 'x') {
