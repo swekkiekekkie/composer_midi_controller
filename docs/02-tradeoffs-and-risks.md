@@ -270,6 +270,7 @@ The brief lists what you've confirmed. What the design takes from those facts:
 | Recording works while armed, using incoming MIDI | The print flow is workable without any sysex or special protocol. |
 | Quantisation 0–100, master groove parameter | The app should send timing as intended and tell you which device settings matter. Could quantise-at-100 undo the app's groove? Worth a note in the print flow. |
 | OP-XY can be clock master, and can follow MIDI clock | **Since D50 the app leads:** it sends clock, Start and Stop, and the OP-XY follows. Your try-out showed why: without clock, an armed OP-XY starts on the first note at its own tempo. |
+| Channels 1–8 play tracks 1–8; channel 1 is often also the selected track; tracks come with drums, drums, bass, pluck, lead, soft pluck, strings, pad | New lanes take the matching track's channel, drums on 2 first (D53). Recording says which track to select. |
 | 24 voices device-wide | Rich chords + bass + melody + drums add up. The voice budget is another reason for H8. |
 | 9 patterns per track, 99 scenes (from online sources) | Suits clone-and-elaborate, though ladders can use up 9 quickly. The app can hold more, and you print the keepers. |
 

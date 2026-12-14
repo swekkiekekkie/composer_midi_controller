@@ -266,9 +266,10 @@ to a 4-bar loop.
    patterns.
 3. **Prepare the device.** Unless remote control exists, the app shows a short checklist: select the
    track and pattern, set scale and length, clear old notes, set quantise to your preference.
-4. **Record.** *Since D50 the app leads:* you arm the OP-XY (rec + play) and press Print. The app
-   sends Start, exactly one pass of the lane, and Stop, with clock throughout, so the device records
-   at the app's tempo. (Written first with the OP-XY as clock master and the app following.)
+4. **Record.** *Since D50 and D53:* you press ● on the lane, arm the OP-XY (record, then play) and
+   press Record. The app sends Start, exactly one pass of the lane alone, and Stop, with clock
+   throughout, so the device records at the app's tempo. (Written first with the OP-XY as clock
+   master and the app following.)
 5. **Finish.** The app ends all notes cleanly at the loop point, then marks the lane as printed.
 6. **Check it.** Listen back on the device. The app could mute its own copy for this.
 
@@ -613,6 +614,27 @@ nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
 
 ---
 
+## S18. Recording a lane into the OP-XY
+
+*Tests: Record, only with an OP-XY, one pass of one lane (FR-R5, FR-R6, FR-S8, D53).*
+
+**Goal:** get a 1-bar drum pattern onto the OP-XY's drum track, cleanly.
+
+1. **Browser sounds.** No ● on the lane, and the lane's ⋯ has no MIDI channel.
+2. **The OP-XY.** You connect it. The drums lane is on channel 2 and the chords on 4: the OP-XY's drum and pluck tracks. The
+   drums are 1 bar.
+3. **●.** On the drums lane. The dialog says: select track 2, set the pattern to 16 steps, press record then play.
+4. **Record.** One pass: the drums alone, Start, and Stop exactly one bar later, with no clock pulse of a second pass.
+   "Done".
+5. **Close.** All lanes are heard again.
+
+**Findings:**
+
+- **A lane on channel 9–16** has no OP-XY track; the dialog says so, and Record waits until it's on 1–8.
+- **Which track records** is the device's choice: select it there. Channel 1 is avoided for drums because it often follows the selected track.
+
+---
+
 ## Combined findings
 
 ### New problems
@@ -794,7 +816,7 @@ Each scenario becomes a Playwright test in `e2e/`, with one screenshot per step 
 `e2e/screenshots/<scenario>/` (D25), so you can look through a scenario step by step. A test starts
 as soon as some of its steps work, and grows as milestones land. The table says when.
 
-**Now (M6, sync):** S17 in full, with a pretend OP-XY. Before that, **M5:** full tests for S8, S9 and S13 to S16. Partial ones for S1 (steps 1–6), S2 (a 4-bar version of steps 1–3, 5 and 7), S3 (the melody entered by
+**Now (M6, sync and recording):** S17 and S18 in full, with a pretend OP-XY. Before that, **M5:** full tests for S8, S9 and S13 to S16. Partial ones for S1 (steps 1–6), S2 (a 4-bar version of steps 1–3, 5 and 7), S3 (the melody entered by
 hand, the chords it implies and the colours), S4 (steps 1 and 3–7), S7 (steps 1–3 and 5–8), S10 (steps 1–3) and S11 (steps 3–4, with the chords typed).
 
 **What the M5 tests found, and what changed:**
@@ -865,6 +887,7 @@ Milestones are in the order since the redesign: M4 is clones and scenes, M5 is m
 | S14 One idea in several places | – | Done (M3b try-out) | – | None |
 | S15 A broken beat under house chords | – | Done (D45) | – | None |
 | S16 Looking something up while you work | – | Done (D46) | – | None |
+| S18 Recording a lane into the OP-XY | – | Done (D53, M6) | – | All: the pretend OP-XY. Whether the real one records it well is for your ears |
 | S17 Recording into the OP-XY in sync | – | Done (D50, M6) | – | All: a pretend OP-XY that records every message with its time, and sends Start and Stop. Listening back on the real one is left out |
 
 **The device in tests.** The tests run in Firefox with no OP-XY. Steps that send to the device use

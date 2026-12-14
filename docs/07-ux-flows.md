@@ -92,7 +92,8 @@ when you keep something, or with Escape or its close button, which drop the prev
   - **Focused lane only:** **Ideas** (for what's selected in the lane, or all of it), its patterns with **Clone**, pattern length
     (1, 2 or 4 bars, undoable, D28; picking a longer one leaves the new bars empty, while ×2 doubles
     the pattern and repeats what's in it, D33), and undo and redo for that pattern.
-  - **⋯:** what you rarely change: the preview sound (only those that suit the function, D31), the MIDI channel, the pattern's name, a new
+  - **●** (red, only with an OP-XY as output): record this lane into it (Flow 9, D53).
+  - **⋯:** what you rarely change: the preview sound (only those that suit the function, D31), the MIDI channel (only with a MIDI output, D53), the pattern's name, a new
     empty pattern, removing a pattern, and **Remove lane**, red and asking first, far from undo and redo (D30).
 - **Lengths:** lanes loop independently. Every editor spans the longest pattern that's playing, so
   bars line up across lanes, and a shorter pattern repeats faintly in the rest. You edit only the
@@ -243,10 +244,11 @@ placeholder chord and says so. A new chord over a rhythm keeps that rhythm, and 
 2. **One line** appears there: what the chord does between the ones around it, or what the note is to its chord. **More** says more.
 3. **In Ideas,** *Why?* does the same for the move you're trying, in three parts.
 
-### Flow 9. Play along with the OP-XY, and print a pattern (FR-S6, FR-S7, FR-R1, D50)
+### Flow 9. Play along with the OP-XY, and record into it (FR-S6, FR-S7, FR-R5, D50, D53)
 
 **What "printing" meant.** The app plays a pattern into the OP-XY while it records, so the pattern ends up on the device as its
-own notes. The original idea (S6) had the OP-XY lead and the app follow; since D50 the app leads, which the device can follow.
+own notes. The original idea (S6) was a general print flow with the OP-XY leading. Since D50 the app leads, and since D53 it's a
+simple Record, only with an OP-XY.
 
 **Sync, built:**
 
@@ -345,7 +347,6 @@ Not built, and the way depends on three tests in FL ([10](10-device-and-daw-rese
 - **Harmonic rhythm** (FR-E11) has no control yet. Maybe spans you can drag in the chord strip.
 - **The lens near Ideas** (D52): it mostly decides what Ideas offers, so it might sit in the Ideas panel instead of, or
   as well as, the top bar. You'll come back to it.
-- **Print from where:** a lane's ⋯ (my pick, since it's one lane at a time), or a ⎙ in the top bar listing what changed since its last print.
 - **Where the to-do list lives.** A counter in the top bar that opens a list is my first guess.
 
 ---
