@@ -629,6 +629,6 @@ Can you make the tests silent? I get that they need to exercise the engine and a
 
 **Commits:**
 
-- (added in a follow-up commit)
+- `15c1780` Space plays and the screen follows (a stale copy after a hot update; focus left on a chip, slider or Sync)
 
 Okay I have decided on the printing stuff. I'll write it out now. In the meanwhile look at this bug: using space for play/stop does not trigger any ui changes (play button topleft, the scrolling thingy which indicates where in the pattern you are, etc.)
