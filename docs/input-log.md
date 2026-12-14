@@ -737,3 +737,9 @@ but wait can we not try to fix the virutal file drag?
 
 yes, a .mid file appears on the desktop. maybe try data: or a real address, maybe chrome accepts it
 ~~chrome~~ fl studio i mean
+
+## Turn 31: the drag tile goes
+
+**Commit:** (added in a follow-up commit)
+
+No, remove the tile

@@ -14,8 +14,8 @@ async function lanesWithMusic(page: Page) {
 
 const menu = (page: Page, lane: string) => page.getByRole('button', { name: `More for ${lane}` });
 
-/** S21, a pattern into FL Studio (04, D58): a MIDI file, a download in Firefox, a drag in Chrome and Edge. */
-test('S21: a pattern into FL Studio, from Firefox', async ({ page }, testInfo) => {
+/** S21, a pattern into FL Studio (04, D58, D60): a MIDI file, downloaded and dragged from the browser's downloads. */
+test('S21: a pattern into FL Studio', async ({ page }, testInfo) => {
   const step = stepRecorder(page, testInfo, 's21-into-fl-studio');
   await lanesWithMusic(page);
 
@@ -35,9 +35,9 @@ test('S21: a pattern into FL Studio, from Firefox', async ({ page }, testInfo) =
   await page.getByRole('button', { name: 'Export to FL Studio…' }).click();
   expect((await started).suggestedFilename()).toBe('Untitled - Drums - 1.mid');
   const dialog = page.getByRole('dialog', { name: 'Export Drums to FL Studio' });
-  await expect(dialog).toContainText('downloads panel');
+  await expect(dialog).toContainText('drag the file from there');
+  await expect(dialog.getByRole('img', { name: /Downloading the file/ })).toBeVisible(); // your recording
   await expect(dialog).toContainText('the channel rack');
-  await expect(dialog.getByRole('img', { name: /Drag/ })).toHaveCount(0); // no drag tile in Firefox
   await step('firefox-downloads');
 
   // Step 3: one kit instead, downloaded again.
@@ -49,33 +49,4 @@ test('S21: a pattern into FL Studio, from Firefox', async ({ page }, testInfo) =
   expect(kit.readUInt16BE(8)).toBe(0); // one track
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-});
-
-test('S21: a pattern into FL Studio, from Chrome or Edge', async ({ page }, testInfo) => {
-  const step = stepRecorder(page, testInfo, 's21-into-fl-studio-chrome');
-  // Pretend to be Chrome: it tells pages its brands.
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'userAgentData', { value: { brands: [{ brand: 'Google Chrome' }, { brand: 'Chromium' }] }, configurable: true });
-  });
-  await lanesWithMusic(page);
-
-  // Step 4: the dialog offers a tile to drag, and nothing downloads.
-  await page.locator('[data-lane="Chords"] .lane-strip').click();
-  await menu(page, 'Chords').click();
-  let downloaded = false;
-  page.on('download', () => (downloaded = true));
-  await page.getByRole('button', { name: 'Export to FL Studio…' }).click();
-  const tile = page.getByRole('img', { name: 'Drag Untitled - Chords - 1.mid to FL Studio' });
-  await expect(tile).toBeVisible();
-  await expect(page.getByRole('dialog')).toContainText('a channel’s piano roll');
-  await step('chrome-drag-tile');
-
-  // Dragging it carries the file the way Chrome turns into a file where it's dropped.
-  const carried = await tile.evaluate((el) => {
-    const data = new DataTransfer();
-    el.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: data }));
-    return data.getData('DownloadURL');
-  });
-  expect(carried).toMatch(/^audio\/midi:Untitled - Chords - 1\.mid:data:audio\/midi;base64,TVRoZ/); // MThd
-  expect(downloaded).toBe(false);
 });

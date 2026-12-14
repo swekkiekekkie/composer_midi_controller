@@ -1,6 +1,6 @@
 /**
- * Getting a pattern out as a MIDI file (FR-D2, FR-D3, D58): downloading it, whether this browser can
- * drag a file straight out of the page, and which lane the "Export to FL Studio" dialog is for.
+ * Getting a pattern out as a MIDI file (FR-D2, FR-D3, D58): downloading it, and which lane the
+ * "Export to FL Studio" dialog is for.
  */
 
 import { createStore } from 'zustand/vanilla';
@@ -8,16 +8,6 @@ import { useStore } from 'zustand';
 import { midiFileName, patternMidi, type DrumLayout } from '../engine/export/midiFile';
 import type { Id } from '../engine/model/types';
 import { getAppStore } from '../state/store';
-
-/**
- * Chrome and Edge can drag a file out of a page into another program (a "virtual file", made when
- * you let go). Firefox can't.
- */
-export function canDragFiles(): boolean {
-  const brands = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands;
-  if (brands) return brands.some((b) => /Chromium|Google Chrome|Microsoft Edge/.test(b.brand));
-  return /Chrome\/|Edg\//.test(navigator.userAgent) && !/Firefox\//.test(navigator.userAgent);
-}
 
 /** The file for a lane's current pattern: its bytes and its name. */
 export function midiFor(laneId: Id, drums: DrumLayout = 'rows'): { bytes: Uint8Array; name: string } | null {
