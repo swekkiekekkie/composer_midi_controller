@@ -687,6 +687,6 @@ ok bad news. The browser does not seem to be receiving the set-map notes from th
 
 **Commits:**
 
-- (added in a follow-up commit)
+- `9fc9568` a warning on the output chip when the device won't take what's sent
 
 Playing the sounds on the OP-XY is now not working at all. I have no clue why. Also on non-drum lanes
