@@ -174,10 +174,11 @@ export async function mockOpxy(page: Page): Promise<void> {
     type Sent = { data: number[]; at: number };
     const sent: Sent[] = [];
     let busy = false;
-    const input = { id: 'in-1', name: 'OP-XY', onmidimessage: null as null | ((e: { data: Uint8Array }) => void) };
+    const input = { id: 'in-1', name: 'OP-XY', state: 'connected', onmidimessage: null as null | ((e: { data: Uint8Array }) => void) };
     const output = {
       id: 'out-1',
       name: 'OP-XY',
+      state: 'connected',
       send(data: number[], at?: number) {
         if (busy) throw new DOMException('Port is in use', 'InvalidAccessError');
         sent.push({ data: [...data], at: at ?? performance.now() });
@@ -187,14 +188,26 @@ export async function mockOpxy(page: Page): Promise<void> {
     const access = {
       inputs: new Map([[input.id, input]]),
       outputs: new Map([[output.id, output]]),
-      onstatechange: null,
+      onstatechange: null as null | ((e: { port: unknown }) => void),
     };
     Object.defineProperty(navigator, 'requestMIDIAccess', { value: async () => access, configurable: true });
+    // Firefox remembers the MIDI permission once given: the pretend browser has given it.
+    const query = navigator.permissions.query.bind(navigator.permissions);
+    navigator.permissions.query = ((d: { name: string }) =>
+      d.name === 'midi' ? Promise.resolve({ state: 'granted' } as PermissionStatus) : query(d as PermissionDescriptor)) as typeof navigator.permissions.query;
+    // Unplugged, Firefox keeps the port in the list, marked disconnected, and says the state changed.
+    const plug = (state: string) => {
+      output.state = state;
+      input.state = state;
+      access.onstatechange?.({ port: output });
+    };
     (window as unknown as { opxy: unknown }).opxy = {
       sent,
       busy(on: boolean) {
         busy = on;
       },
+      unplug: () => plug('disconnected'),
+      plugIn: () => plug('connected'),
       press(data: number | number[]) {
         input.onmidimessage?.({ data: new Uint8Array(typeof data === 'number' ? [data] : data) });
       },
@@ -202,7 +215,11 @@ export async function mockOpxy(page: Page): Promise<void> {
   });
 }
 
-type Opxy = { sent: { data: number[]; at: number }[]; press(data: number | number[]): void; busy(on: boolean): void };
+type Opxy = { sent: { data: number[]; at: number }[]; press(data: number | number[]): void; busy(on: boolean): void; unplug(): void; plugIn(): void };
+
+/** Pull the pretend OP-XY's cable, or plug it back in. */
+export const unplug = (page: Page) => page.evaluate(() => (window as unknown as { opxy: Opxy }).opxy.unplug());
+export const plugIn = (page: Page) => page.evaluate(() => (window as unknown as { opxy: Opxy }).opxy.plugIn());
 
 /** Make the pretend OP-XY refuse what it's sent, as a port another program holds does. */
 export const makeBusy = (page: Page, on: boolean) => page.evaluate((b) => (window as unknown as { opxy: Opxy }).opxy.busy(b), on);

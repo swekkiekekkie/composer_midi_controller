@@ -33,6 +33,15 @@ import { playSound, type Voice } from './sounds';
 
 const INTERVAL_MS = 25;
 const LOOKAHEAD_S = 0.12;
+/**
+ * In a tab you can't see, Firefox runs timers as little as once a second, so the app schedules
+ * further ahead there; edits and previews come in later, but you aren't looking anyway.
+ */
+const HIDDEN_LOOKAHEAD_S = 1.5;
+/** Behind by more than this (the computer slept, say): skip what was missed rather than play it all at once. */
+const STALL_S = 0.5;
+
+const lookahead = () => (typeof document !== 'undefined' && document.hidden ? HIDDEN_LOOKAHEAD_S : LOOKAHEAD_S);
 
 interface TransportState {
   playing: boolean;
@@ -157,7 +166,9 @@ function run(): void {
     tempo = song.tempo;
   }
 
-  const until = once ? Math.min(tickAt(t + LOOKAHEAD_S), once.end) : tickAt(t + LOOKAHEAD_S);
+  if (scheduledUntil < tickAt(t - STALL_S)) scheduledUntil = tickAt(t); // missed: carry on from now, quietly
+  const ahead = tickAt(t + lookahead());
+  const until = once ? Math.min(ahead, once.end) : ahead;
   if (once && !once.stopping && until >= once.end) endOnce(once);
   if (until <= scheduledUntil) return;
   if (isSyncActive()) {

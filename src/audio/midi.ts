@@ -33,6 +33,8 @@ interface MidiState {
   listening: boolean;
   /** Why the chosen output doesn't take what we send, if it doesn't. Shown on the output chip. */
   problem: string | null;
+  /** A short note about the connection ("OP-XY unplugged: …"), shown for a few seconds. */
+  notice: string | null;
 }
 
 const SYNC_KEY = 'composer.midiSync';
@@ -52,7 +54,52 @@ export const midiStore = createStore<MidiState>()(() => ({
   sync: storedSync(),
   listening: false,
   problem: null,
+  notice: null,
 }));
+
+let noticeTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Say something about the connection for a few seconds, once. */
+function notify(notice: string): void {
+  midiStore.setState({ notice });
+  if (noticeTimer) clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => midiStore.setState({ notice: null }), 8000);
+}
+
+export function dismissNotice(): void {
+  midiStore.setState({ notice: null });
+}
+
+/**
+ * The output you chose last, by name, remembered in the browser: so the app can connect to it again
+ * after a reload, and take it back when it's plugged in again. An empty name: you chose the
+ * browser sounds. Nothing stored: you never connected.
+ */
+const OUTPUT_KEY = 'composer.midiOutput';
+
+function storedOutput(): string | null {
+  try {
+    return globalThis.localStorage?.getItem(OUTPUT_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function storeOutput(name: string): void {
+  try {
+    globalThis.localStorage?.setItem(OUTPUT_KEY, name);
+  } catch {
+    // Not remembered, but it works for this session.
+  }
+}
+
+type LostListener = () => void;
+const lostListeners = new Set<LostListener>();
+
+/** Who wants to know when the chosen device goes away: dialogs that need it close. */
+export function onOutputLost(listener: LostListener): void {
+  lostListeners.add(listener);
+}
 
 const BUSY =
   'The browser can’t send to this MIDI device. Another program or browser tab (a MIDI monitor, say) may be using it: close that, then choose the device again.';
@@ -95,15 +142,32 @@ export function useMidi<T>(selector: (state: MidiState) => T): T {
 
 let access: MIDIAccess | null = null;
 
+/** A port that's plugged in. Firefox keeps an unplugged one in the list, marked disconnected. */
+const connected = (port: MIDIPort) => port.state !== 'disconnected';
+
+/**
+ * The list of outputs changed: something was plugged in or out. If the chosen device went away,
+ * play through the browser sounds and say so once. If the device you chose last comes back, take
+ * it again.
+ */
 function refreshOutputs(): void {
   if (!access) return;
-  const outputs = [...access.outputs.values()].map((o) => ({ id: o.id, name: o.name ?? 'MIDI output' }));
-  const { selectedOutputId } = midiStore.getState();
-  midiStore.setState({
-    outputs,
-    // If the chosen device was unplugged, fall back to the browser sounds.
-    selectedOutputId: outputs.some((o) => o.id === selectedOutputId) ? selectedOutputId : null,
-  });
+  const outputs = [...access.outputs.values()].filter(connected).map((o) => ({ id: o.id, name: o.name ?? 'MIDI output' }));
+  const { selectedOutputId, outputs: before } = midiStore.getState();
+  const gone = selectedOutputId !== null && !outputs.some((o) => o.id === selectedOutputId);
+  midiStore.setState({ outputs, selectedOutputId: gone ? null : selectedOutputId });
+  if (gone) {
+    const name = before.find((o) => o.id === selectedOutputId)?.name ?? 'The MIDI device';
+    report(null);
+    notify(`${name} is gone: playing through the browser sounds.`);
+    for (const listener of lostListeners) listener();
+  }
+  const wanted = storedOutput();
+  const back = !midiStore.getState().selectedOutputId && wanted ? outputs.find((o) => o.name === wanted) : undefined;
+  if (back && !before.some((o) => o.id === back.id)) {
+    selectOutput(back.id, { remember: false });
+    notify(`${back.name} is back.`);
+  }
   listenToDevice();
 }
 
@@ -159,18 +223,45 @@ export async function requestMidi(): Promise<void> {
     access.onstatechange = refreshOutputs;
     midiStore.setState({ status: 'ready' });
     refreshOutputs();
-    // Pick the OP-XY automatically if it's there and nothing is chosen yet.
-    const opxy = midiStore.getState().outputs.find((o) => isOpxyName(o.name));
-    if (opxy && !midiStore.getState().selectedOutputId) selectOutput(opxy.id);
+    // The device you chose last, else an OP-XY, if nothing is chosen yet.
+    const { outputs, selectedOutputId } = midiStore.getState();
+    const wanted = storedOutput();
+    const pick = outputs.find((o) => o.name === wanted) ?? outputs.find((o) => isOpxyName(o.name));
+    if (pick && !selectedOutputId) selectOutput(pick.id);
   } catch {
     midiStore.setState({ status: 'denied' });
   }
 }
 
-export function selectOutput(id: string | null): void {
+/**
+ * Choose where the sound goes. The device you leave gets all notes off and, with sync, Stop, so
+ * nothing hangs on it if you switch while playing.
+ */
+export function selectOutput(id: string | null, options: { remember?: boolean } = {}): void {
+  const previous = selectedOutput();
   midiStore.setState({ selectedOutputId: id });
+  const next = selectedOutput();
+  if (previous && previous !== next) {
+    for (let ch = 0; ch < 16; ch++) trySend(previous, [0xb0 | ch, 123, 0]);
+    if (midiStore.getState().sync) trySend(previous, [0xfc]);
+  }
+  if (options.remember !== false) storeOutput(next?.name ?? '');
   listenToDevice();
   openSelected();
+}
+
+/**
+ * On start: connect to MIDI again if you did last time and the browser still allows it without
+ * asking (D21: no prompt you didn't ask for).
+ */
+export async function reconnectMidi(): Promise<void> {
+  if (!storedOutput() || !('requestMIDIAccess' in navigator)) return;
+  try {
+    const permission = await navigator.permissions.query({ name: 'midi' as PermissionName });
+    if (permission.state === 'granted') await requestMidi();
+  } catch {
+    // The browser can't say; wait for you to connect.
+  }
 }
 
 export function setSync(on: boolean): void {
@@ -211,7 +302,8 @@ export function sendRealtime(byte: number, atMs?: number): void {
 
 function selectedOutput(): MIDIOutput | null {
   const id = midiStore.getState().selectedOutputId;
-  return (id && access?.outputs.get(id)) || null;
+  const out = (id && access?.outputs.get(id)) || null;
+  return out && connected(out) ? out : null;
 }
 
 export function isMidiActive(): boolean {

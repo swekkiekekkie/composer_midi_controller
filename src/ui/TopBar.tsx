@@ -8,7 +8,7 @@
  * and the bar has room for the to-do counter and print button that come later.
  */
 
-import { requestMidi, selectOutput, setSync, useMidi } from '../audio/midi';
+import { dismissNotice, requestMidi, selectOutput, setSync, useMidi } from '../audio/midi';
 import { togglePlay, useTransport } from '../audio/transport';
 import { LENSES } from '../engine/lenses/lenses';
 import { parseNoteName } from '../engine/theory/pitch';
@@ -109,6 +109,17 @@ function SyncSwitch() {
       />
       Sync
     </label>
+  );
+}
+
+/** A short note about the connection, under the output chip for a few seconds (S12: "says so, once"). */
+function ConnectionNotice() {
+  const notice = useMidi((s) => s.notice);
+  if (!notice) return null;
+  return (
+    <button className="connection-notice" role="status" title="Close" onClick={dismissNotice}>
+      {notice}
+    </button>
   );
 }
 
@@ -259,9 +270,10 @@ export function TopBar() {
         </ChipSelect>
       </div>
 
-      <div className="bar-group">
+      <div className="bar-group output-group">
         <SyncSwitch />
         <OutputChip />
+        <ConnectionNotice />
       </div>
     </header>
   );

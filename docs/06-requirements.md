@@ -149,7 +149,10 @@ throwaway timing test first (02, part 3) and joins at Core.
 | FR-S1 | Loop playback with play and stop. Nothing requires stopping. Every note plays on every pass, including the first step | J1 | Proto |
 | FR-S2 | MIDI out to the OP-XY, one channel per lane, scheduled ahead with timestamps | D4, A9 | Proto |
 | FR-S3 | A small browser sound set: keys, stab, pad, bass, pluck and a drum kit, matched to the lens | D4, D23 | Proto |
-| FR-S4 | Without the device, everything plays through browser sounds, with one notice | S12 | Core |
+| FR-S4 | Without the device, everything plays through browser sounds, with one notice. Unplugged while chosen: the music goes on through the browser sounds, a notice says so for a few seconds, and the record and kit dialogs close. Plugged back in: the device you chose is taken again, with a notice | S12, D56 | Proto |
+| FR-S10 | After a reload, the app connects to the MIDI device you chose last by itself, if the browser still allows it without asking (D21); choosing the browser sounds is remembered as well | D56 | Proto |
+| FR-S11 | Leaving a device for another output while playing sends it all notes off and, with sync, Stop, so nothing hangs on it | D56 | Proto |
+| FR-S12 | Playback in a tab you can't see stays steady (it schedules further ahead), and after the computer sleeps it carries on from where it is instead of playing everything it missed at once | D56 | Proto |
 | FR-S5 | Follow the OP-XY's clock, for when the device leads. Since D50 the app leads; this is for later, if leading from the app turns out not to be enough | S6, D50 | Later |
 | FR-S6 | **Sync** (D50): with a MIDI output chosen, the app sends MIDI clock (24 pulses per quarter, straight; swing is in the notes), also while stopped, so the device shows the app's tempo. Play sends Start just before a pulse, and the loop begins on that pulse; Stop sends Stop. One switch next to the output, on unless you switch it off, remembered in the browser | J2, J3, D50 | Proto |
 | FR-S9 | When the MIDI device won't take what's sent (another program or tab holding it, say), the output chip shows a warning that says so, instead of the app going quiet. Choosing the device again tries again | J1 | Proto |

@@ -2,7 +2,7 @@
 
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
-import { midiStore, setSync } from '../audio/midi';
+import { midiStore, onOutputLost, setSync } from '../audio/midi';
 import { playOnce, setSolo, stop, transportStore } from '../audio/transport';
 import type { Id } from '../engine/model/types';
 
@@ -30,6 +30,11 @@ export function closeRecord(): void {
   setSolo(null);
   recordStore.setState({ laneId: null, recorded: false });
 }
+
+// The OP-XY unplugged: there's nothing to record into.
+onOutputLost(() => {
+  if (recordStore.getState().laneId) closeRecord();
+});
 
 export function setRecorded(recorded: boolean): void {
   recordStore.setState({ recorded });

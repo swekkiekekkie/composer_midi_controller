@@ -97,6 +97,6 @@ test('S19: drums that land on the right sounds', async ({ page }, testInfo) => {
 
   // The map is kept with the song.
   await page.reload();
-  await page.getByLabel('Output').selectOption('connect');
+  await expect(page.getByLabel('Output')).toHaveValue('out-1'); // connected again by itself
   await expect(icon(page, first)).toHaveAttribute('data-state', 'mapped');
 });

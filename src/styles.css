@@ -427,3 +427,9 @@ input[type='range'] { width: 80px; accent-color: var(--accent); padding: 0; bord
 .record-warning { color: var(--danger); }
 .chip.warning { border-color: var(--danger); }
 .chip-warning { color: var(--danger); }
+.output-group { position: relative; }
+.connection-notice {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 25; white-space: nowrap; font-size: 13px;
+  background: var(--panel-raised); border: 1px solid var(--line-strong); border-radius: 6px; padding: 6px 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}

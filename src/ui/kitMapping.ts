@@ -9,7 +9,7 @@
 
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
-import { onDeviceNote, sendNote } from '../audio/midi';
+import { onDeviceNote, onOutputLost, sendNote } from '../audio/midi';
 import { kitOrder, mapRow, unmapRow } from '../engine/model/kitMap';
 import type { Id, Lane } from '../engine/model/types';
 import type { Midi } from '../engine/theory/pitch';
@@ -91,6 +91,11 @@ export function stopMapping(): void {
   mappingStore.setState({ laneId: null, rows: [], kit: false, total: 0 });
   onDeviceNote(null);
 }
+
+// The OP-XY unplugged: its keys can't be heard, so the keyboard closes.
+onOutputLost(() => {
+  if (isMapping()) stopMapping();
+});
 
 export function isMapping(): boolean {
   return mappingStore.getState().rows.length > 0;

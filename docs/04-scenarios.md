@@ -500,7 +500,7 @@ it.
 **Goal:** continue the S7 song on a laptop, with the OP-XY at home.
 
 1. **Open.** The app opens the song where you left it, with nothing to load or save by hand.
-2. **No device.** The app notices the OP-XY is missing. Lanes that the device played (F11) now play
+2. **No device.** *(Built since D56.)* The app notices the OP-XY is missing. Lanes that the device played (F11) now play
    through the browser's preview sounds. A small notice says so, once.
 3. **To-do list.** Yesterday's to-do list has one item: "Lead 1 clashes with Chords 3b in scene 4"
    (S7). You open it, it takes you to bar 4 of the lead, and you pick the nearest chord tone (F15).
@@ -655,6 +655,28 @@ nothing (FR-T2, FR-T17, D44). From your first try-out of the Ideas panel.*
 
 - **The OP-XY doesn't send its keys** (D55), so the app shows its keyboard. A note that does come in maps too.
 - **The map belongs to a lane,** not to the app: two drums lanes can play two kits.
+
+---
+
+## S20. The OP-XY comes and goes
+
+*Tests: the MIDI connection's edge cases (FR-S4, FR-S9–S12, D56).*
+
+**Goal:** keep working while the cable comes out, goes back in, and the page reloads.
+
+1. **Unplugged while playing.** The music goes on through the browser sounds. A notice says "OP-XY is gone: playing through the
+   browser sounds" for a few seconds. Nothing more is sent to the device.
+2. **Plugged back in.** It's taken again, with "OP-XY is back", and the music goes to it.
+3. **Unplugged with the record dialog open.** The dialog closes.
+4. **Browser sounds while playing.** The OP-XY gets all notes off and Stop.
+5. **A reload.** The browser sounds stay chosen.
+6. **Back to the OP-XY, and a reload.** The app connects to it again by itself.
+
+**Findings:**
+
+- **Firefox keeps an unplugged device in its list,** marked disconnected. The app used to see it as still there, which is why
+  unplugging went unnoticed.
+- **A tab in the background** gets its timers slowed to once a second, so playback there schedules further ahead.
 
 ---
 
@@ -910,6 +932,7 @@ Milestones are in the order since the redesign: M4 is clones and scenes, M5 is m
 | S14 One idea in several places | – | Done (M3b try-out) | – | None |
 | S15 A broken beat under house chords | – | Done (D45) | – | None |
 | S16 Looking something up while you work | – | Done (D46) | – | None |
+| S20 The OP-XY comes and goes | – | Done (D56, M6) | – | All: the pretend OP-XY, unplugged and plugged in, and a remembered permission |
 | S19 Drums that land on the right sounds | – | Done (D54, M6) | – | All: the pretend OP-XY sending a key |
 | S18 Recording a lane into the OP-XY | – | Done (D53, M6) | – | All: the pretend OP-XY. Whether the real one records it well is for your ears |
 | S17 Recording into the OP-XY in sync | – | Done (D50, M6) | – | All: a pretend OP-XY that records every message with its time, and sends Start and Stop. Listening back on the real one is left out |
