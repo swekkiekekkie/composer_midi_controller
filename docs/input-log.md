@@ -857,3 +857,11 @@ Ok...... yeah Try could work.. however there must be some kind of button ["All i
 And yes multi-lane ideas great that you noted it (at the least in the input log) but yes postponed.
 
 As for the three instrument agents. I was under the impression that these would be genre agents.
+
+## Turn 39: stopping soon; the key setting for next session
+
+**Commit:** (added in a follow-up commit)
+
+I'm going to be stopping working due to a lack of time in about ~10-15 minutes from now, but I want you to note the following for the next session:
+
+* This whole session, there has not been one time where I selected a key. Everything has worked just fine with no key selected. (put a subagent on this, ill continue writing)

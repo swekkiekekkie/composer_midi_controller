@@ -366,6 +366,19 @@ committed.
 
 ## Status
 
+### For next session (D71)
+
+- **The key setting:** in the whole session you never selected a key, and everything worked fine. An agent is reviewing what the key
+  does and whether it should stay in the top bar; its findings go here.
+- **Hardgroove and schranz:** an agent is building the research and both lenses on its own branch; merge it, then run the method's
+  independent check on hardgroove, schranz and drum and bass (A11), before calling them done.
+- **Drum and bass is merged** (lens, research in docs/09-genre-research/drum-and-bass/, words, a genre page). Weakest: no record
+  transcribed, bass lines mostly ours, chords from one lesson. Unheard.
+- **Ideas:** the ask bar is built; you still find it not visible enough for something so central. Next: the open panel with the
+  idea's description in a right-hand column (P11 step 4), then look again at visibility. Multi-lane ideas postponed.
+- **Sounds:** 17 more instruments and kits are in, all unheard; listen, especially to the schranz kit, the hoover and acid. Offered:
+  one agent per genre to review and widen that genre's named sounds against its research.
+
 **M6 has started with sync to the OP-XY (D50).** Built and tested with a pretend OP-XY; not tried on the real one yet. You can:
 
 - connect MIDI and leave **Sync** on: the OP-XY gets the app's clock, so it shows and plays the app's tempo, also while stopped
