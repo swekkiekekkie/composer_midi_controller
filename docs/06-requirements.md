@@ -188,7 +188,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
 | FR-D1 | The app is published as a static site (GitHub Pages) that friends can open. Songs stay in their own browser | SH1, D51 | Core |
-| FR-D2 | **Export to FL Studio…** in a lane's ⋯: in Chrome and Edge, a dialog with a tile you drag onto FL, which becomes the pattern's `.mid` where you let go. In other browsers, the same dialog downloads the file at once and shows a screenshot of Firefox's downloads panel, with where to drag it in FL. FL's own Ctrl+V and Ctrl+Shift+V can't take notes from a browser (10) | SH2, SH4, D51, D57, D58 | Proto |
+| FR-D2 | **Export to FL Studio…** in a lane's ⋯: in Chrome and Edge, a dialog with a tile you drag onto FL, which becomes the pattern's `.mid` where you let go. In other browsers, the same dialog downloads the file at once and shows a recording of downloading and dragging in Firefox, with where to drag it in FL. FL refuses Chrome's dragged file so far (D59). FL's own Ctrl+V and Ctrl+Shift+V can't take notes from a browser (10) | SH2, SH4, D51, D57, D58 | Proto |
 | FR-D3 | **Save as MIDI file** in a lane's ⋯, in every browser: a Standard MIDI File with the pattern's notes as written (no swing), the song's tempo, 4/4, and the pattern's length. Chords, bass and lead: one track on the lane's channel | SH3, SH5, D51, D57, D58 | Proto |
 | FR-D4 | **Drums in a MIDI file:** a track per drum the pattern plays, named after it, every hit on C5, so FL's import makes a channel per drum playing its sample as it is. Or, chosen in the export dialog, one kit on General MIDI notes on channel 10, for FPC and the like | D58 | Proto |
 
@@ -236,7 +236,7 @@ Not features, but every feature has to respect them.
 - **How the detour planner fits in 4 bars.** Within one loop it only fills gaps, which is enough
   for S11 but not for H3's "2 extra bars". That waits for long passages (D19).
 - **Which moves are still missing** is for your list of complaints (D48).
-- **Does FL Studio take a file dragged out of Chrome?** (FR-D2.) One try with the build settles it. A piano roll script stays the
+- **Does FL Studio take Chrome's dragged file when it carries a `data:` address?** (FR-D2, D59.) If not, the tile goes. A piano roll script stays the
   fallback ([10](10-device-and-daw-research.md#three-tests-settle-it)).
 - **The OP-XY's default kit layout as a quick start** (FR-K1–K8)? Not built; it would need the layout.
 - **Should the device be able to lead** (FR-S5)? Only if the app leading isn't enough in practice.

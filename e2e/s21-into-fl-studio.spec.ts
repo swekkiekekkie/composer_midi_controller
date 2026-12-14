@@ -76,6 +76,6 @@ test('S21: a pattern into FL Studio, from Chrome or Edge', async ({ page }, test
     el.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: data }));
     return data.getData('DownloadURL');
   });
-  expect(carried).toMatch(/^audio\/midi:Untitled - Chords - 1\.mid:blob:/);
+  expect(carried).toMatch(/^audio\/midi:Untitled - Chords - 1\.mid:data:audio\/midi;base64,TVRoZ/); // MThd
   expect(downloaded).toBe(false);
 });

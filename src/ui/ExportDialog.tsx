@@ -8,9 +8,17 @@
 import { useEffect, useMemo, useState, type DragEvent } from 'react';
 import type { DrumLayout } from '../engine/export/midiFile';
 import { useApp } from '../state/store';
-import { canDragFiles, closeExport, midiBlob, midiFor, saveMidi, useExport } from './exportMidi';
+import { canDragFiles, closeExport, midiFor, saveMidi, useExport } from './exportMidi';
 
-const SCREENSHOT = `${import.meta.env.BASE_URL}help/firefox-downloaded-mid.png`;
+/** Your recording of downloading a pattern in Firefox and dragging it into FL Studio (D59). */
+const HOW_TO = `${import.meta.env.BASE_URL}help/download-and-drag.gif`;
+
+/** The file written out in the address itself, so Chrome has nothing to fetch when it's dropped. */
+function dataUrl(bytes: Uint8Array): string {
+  let binary = '';
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return `data:audio/midi;base64,${btoa(binary)}`;
+}
 
 /** Where in FL it goes, for this kind of lane and drum layout. */
 function target(drums: boolean, layout: DrumLayout): string {
@@ -18,10 +26,8 @@ function target(drums: boolean, layout: DrumLayout): string {
   return layout === 'rows' ? 'the channel rack, which makes a channel for each drum' : 'the piano roll of a kit such as FPC';
 }
 
-function Screenshot() {
-  const [missing, setMissing] = useState(false);
-  if (missing) return <div className="export-shot missing">The downloads panel in Firefox, with the file in it</div>;
-  return <img className="export-shot" src={SCREENSHOT} alt="Firefox’s downloads panel with the MIDI file in it" onError={() => setMissing(true)} />;
+function HowTo() {
+  return <img className="export-shot" src={HOW_TO} alt="Downloading the file in Firefox, then dragging it from the downloads panel onto FL Studio" />;
 }
 
 export function ExportDialog() {
@@ -33,8 +39,7 @@ export function ExportDialog() {
 
   // Made again whenever the lane changes (lane is a new object then), or the layout.
   const file = useMemo(() => (lane ? midiFor(lane.id, layout) : null), [lane, layout]);
-  const url = useMemo(() => (file ? URL.createObjectURL(midiBlob(file.bytes)) : null), [file]);
-  useEffect(() => () => (url ? URL.revokeObjectURL(url) : undefined), [url]);
+  const url = useMemo(() => (file ? dataUrl(file.bytes) : null), [file]);
 
   // Without dragging, the file downloads as soon as the dialog opens.
   useEffect(() => {
@@ -108,7 +113,7 @@ export function ExportDialog() {
               <b>{file.name}</b> is downloading. Open Firefox’s downloads panel (the arrow at the top right), and drag the file from there onto{' '}
               {target(drums, layout)} in FL Studio.
             </p>
-            <Screenshot />
+            <HowTo />
           </>
         )}
 

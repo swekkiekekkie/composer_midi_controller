@@ -718,3 +718,22 @@ Ok playing in from a keyboard I care a little less about now that we know that t
 midi export still needs to be an option by the way, ok that virtual file drop sounds epic. Yes firefox is what I mainly use myself but I think my friends might use chrome or edge. Present it if we detect chrome or edge. For other browsers, I still want some option export -> fl studio, which should then show the same modal as the one that presents the virtual drop, but instead it should initiate the file download, and then show a screenshot of a downloaded .mid file in the firefox browser. (I can give you such a screenshot in a second), and then instruct the user to drag that onto the piano roll.
 
 Also, for drums this is a different story, right? just as with drums mapping to the OP-XY
+
+## Turn 30: trying the export in FL Studio
+
+**Commits:**
+
+- (added in a follow-up commit)
+
+"C:\Users\Smon\Documents\download_and_drag.gif" even better.
+
+Download and drag works on firefox. Dragging the virtual file does not work from chrome nor edge. Download drag works on chrome too. I closed edge as soon as I could for obvious reasons
+
+----------
+
+but wait can we not try to fix the virutal file drag?
+
+----------
+
+yes, a .mid file appears on the desktop. maybe try data: or a real address, maybe chrome accepts it
+~~chrome~~ fl studio i mean
