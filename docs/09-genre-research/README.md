@@ -28,7 +28,8 @@ full, and the check.
 **Sounds and instrumentation** (D62): house, breakbeat and techno each have a `sounds.md`, on which instruments and sounds
 each role usually gets, the machines and records behind them, and which OP-XY engine suits them, ending in a table per style
 the app can suggest from. Not checked by a second agent yet, and nothing checked by ear. Jazz has none, on purpose. How the
-browser can play richer sounds is in [11](../11-browser-sound-research.md).
+browser can play richer sounds is in [11](../11-browser-sound-research.md). What you wanted most from it (D63) is what the typical
+instruments sound like; the OP-XY engine suggestions stay but won't drive anything, and chopping breaks is out of scope.
 
 ## What the four genres share
 

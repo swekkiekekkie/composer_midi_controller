@@ -762,3 +762,22 @@ Global, in top bar
 ----------
 
 ok in the meantime I am going to have you launch some subagents: I want research done into sound selection (for applicable genres, of course for something like jazz it does not make much sense) so that the app can do suggestions on sound selection / instrumentation. That goes well with my other requested change, which is a greater selection of sounds in the browser, and/or customizability of the sounds. I do not really know for sure how we are currently doing things, whether or not we generate the sounds on the fly, or if we precompute the sounds that are displayed. But I certainly hope the latter, because I can imagine that if we up the sound generation game, the app might get real laggy from it if we do it in real time.
+
+## Turn 34: sounds to shape, and Ideas that's hard to find
+
+**Commit:** (added in a follow-up commit)
+
+I also want to make some changes to how the Ideas thing is accessed. Currently it is a button on the selected lane, and when a selection is made, there is also an ideas button on the footer row which states the current selection.I think these two ways of accessing the ideas, which is arguably currently the most important and fun part of the app, is insufficient for leading the user to use these great features.
+
+
+As for the sound generation findings, great. I think we can do it way faster than 3-5 weeks. But lets wait for now, whatever we choose to implement should not only be technically feasable (which the first agent came up with), but also applicable to our current and future genres.
+
+I would very much like if the sounds to be shapeable using parameters, not only selectable.
+
+Also, for breakbeats. Chopping a break sample and restructuring it into something new is not really something I'm that interested in.... it does not really align well with the workflow of midi in browser -> op-xy. It'd require loading a real breakbeat sample onto the OP-XY, making sure it is right for the desired tempo. All of that is a headache.
+
+Also, I don't reallyyy care that much about the suggestions for how to achieve a certain sound using the OP-XY's sound engines. It is cool, no need to delete it. But I was hoping more for research into the types of sounds or characteristics of those sounds for instruments that are typically used within their respective genres.
+
+I don't think I'm going to be reviewing a lot of the sounds... It is fine by me if we just dump them into the application, as long as we have sensible defaults. We should probably strive to have not tooo much choice as that is overwhelming, but being able to shape the sound in various ways is always good.
+
+I went on a really long rant here, even though my initial idea was to rant about the ideas tab not being accessible enough. Since all three subagents finished, lets talk about sound selection first
