@@ -34,7 +34,7 @@ test('S21: a pattern into FL Studio', async ({ page }, testInfo) => {
   const started = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export to FL Studio…' }).click();
   expect((await started).suggestedFilename()).toBe('Untitled - Drums - 1.mid');
-  const dialog = page.getByRole('dialog', { name: 'Export Drums to FL Studio' });
+  const dialog = page.getByRole('dialog', { name: 'Export' });
   await expect(dialog).toContainText('drag the file from there');
   await expect(dialog.getByRole('img', { name: /Downloading the file/ })).toBeVisible(); // your recording
   await expect(dialog).toContainText('the channel rack');

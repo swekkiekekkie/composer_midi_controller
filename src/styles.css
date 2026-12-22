@@ -513,6 +513,17 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
 .export-layout p { margin: 0; color: var(--muted); font-size: 13px; }
 .export-text { margin: 12px 16px 0; line-height: 1.45; }
 .export-shot { display: block; margin: 12px auto 0; max-width: calc(100% - 32px); max-height: 42vh; border: 1px solid var(--line-strong); border-radius: 8px; }
+.export-row { display: flex; align-items: center; gap: 10px; margin: 12px 16px 0; }
+.export-label { width: 56px; color: var(--muted); font-size: 13px; flex: none; }
+.export-scopes { align-items: flex-start; }
+.export-scope-list { display: flex; flex-direction: column; gap: 6px; }
+.export-scope-list label { display: flex; align-items: center; gap: 8px; }
+.export-note { color: var(--muted); font-size: 13px; }
+.export-warning { color: var(--danger); font-size: 13px; }
+.export-loops { width: 56px; }
+.export-facts { margin: 12px 16px 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.export-size { float: right; color: var(--muted); }
+.export-status { margin: 10px 16px 0; min-height: 20px; font-size: 13px; }
 .export-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 16px; }
 .undo-buttons { display: flex; gap: 2px; }
 .undo-buttons button { width: 26px; height: 28px; padding: 0; font-size: 16px; background: none; border-color: transparent; color: var(--text); }

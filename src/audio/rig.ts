@@ -59,10 +59,10 @@ export interface AudioRig {
   rng: () => number;
 }
 
-export function createRig(ctx: BaseAudioContext, options: { realtime: boolean; rng?: () => number; tempo?: number; destination?: AudioNode }): AudioRig {
+export function createRig(ctx: BaseAudioContext, options: { realtime: boolean; rng?: () => number; tempo?: number; destination?: AudioNode; bypassMaster?: boolean }): AudioRig {
   const rng = options.rng ?? Math.random;
   if (options.rng) seedNoise(ctx, rng);
-  return { ctx, master: buildMaster(ctx, options.destination), buses: new Map(), fx: null, tempo: options.tempo ?? 120, realtime: options.realtime, rng };
+  return { ctx, master: buildMaster(ctx, options.destination, options.bypassMaster), buses: new Map(), fx: null, tempo: options.tempo ?? 120, realtime: options.realtime, rng };
 }
 
 let live: AudioRig | null = null;
@@ -106,8 +106,8 @@ export function seededRandom(seed: number): () => number {
 
 export const EXPORT_SEED = 0x6d63;
 
-/** A rig that renders `seconds` of stereo to a buffer. */
-export function offlineRig(seconds: number, rate = 44100, tempo = 120, seed = EXPORT_SEED): AudioRig {
+/** A rig that renders `seconds` of stereo to a buffer. `bypassMaster`: only the master's gain, no compressor or limiter (lane stems). */
+export function offlineRig(seconds: number, rate = 44100, tempo = 120, seed = EXPORT_SEED, options: { bypassMaster?: boolean } = {}): AudioRig {
   const ctx = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
-  return createRig(ctx, { realtime: false, rng: seededRandom(seed), tempo });
+  return createRig(ctx, { realtime: false, rng: seededRandom(seed), tempo, bypassMaster: options.bypassMaster });
 }

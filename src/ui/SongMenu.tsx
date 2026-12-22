@@ -2,7 +2,7 @@
  * The song's name and menu, at the left of the top bar (FR-H6, Flow 11).
  *
  * Click the name to rename the song. The ▾ button opens the menu: New song, Open…, Duplicate,
- * Save to file…, Load from file…. A warning shows next to the name when the last automatic
+ * Save to file…, Load from file…, Export… (sound file or MIDI, exportHub.ts). A warning shows next to the name when the last automatic
  * save failed (storage unavailable or full), with a hint to save to a file instead.
  *
  * Every switch to another song stops playback first.
@@ -14,6 +14,7 @@ import { stop } from '../audio/transport';
 import { useSaveOk } from '../state/persist';
 import { duplicateSong, loadFromFile, newSong, saveToFile } from '../state/songs';
 import { getAppStore, useApp } from '../state/store';
+import { openSongExport } from './exportHub';
 import { OpenDialog } from './OpenDialog';
 import { showSongList, songListStore } from './songList';
 
@@ -121,6 +122,7 @@ export function SongMenu() {
           <div className="menu-separator" />
           {item('Save to file…', 'Ctrl+S', saveToFile)}
           {item('Load from file…', null, () => document.getElementById(FILE_INPUT_ID)?.click())}
+          {item('Export…', null, openSongExport)}
         </div>
       )}
       <input
