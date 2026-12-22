@@ -6,44 +6,23 @@
  *                                                         ↘ reverb send (Space) → reverb → master
  *                                                         ↘ delay send (Echo)  → delay  → master
  *
- * The chains are made when a lane first plays, and follow its settings from then on.
+ * The chains are made when a lane first plays, and follow its settings from then on. They hang off an
+ * AudioRig (rig.ts), so the live output and an offline render are built by this same code.
  */
 
 import { settingsOf, type FamilyId, type SoundSettings } from '../engine/sound/families';
 import type { Id } from '../engine/model/types';
 import { gainOf } from '../engine/sound/mix';
-import { audioContext, masterOutput } from './context';
+import type { AudioRig, LaneBus, SharedEffects } from './rig';
 
-interface LaneBus {
-  input: GainNode;
-  filter: BiquadFilterNode;
-  shelf: BiquadFilterNode;
-  drive: WaveShaperNode;
-  /** The lane's volume (mix.ts). Before `out`, so the reverb and echo sends follow it. */
-  fader: GainNode;
-  out: GainNode;
-  reverbSend: GainNode;
-  delaySend: GainNode;
-  /** Tremolo: a slow wave moving the lane's level (only on families that have it). */
-  tremoloDepth: GainNode;
-  /** What the sound controls were last set to, so unchanged settings cost nothing. */
-  key: string;
-  /** The fader position it was last set to. */
-  volume: number | null;
-}
-
-interface Shared {
-  reverb: ConvolverNode;
-  delay: DelayNode;
-  feedback: GainNode;
-}
-
-const buses = new Map<Id, LaneBus>();
-let shared: Shared | null = null;
-let tempo = 120;
+/** How long the reverb's tail is, in seconds (an export needs it to know how long to keep rendering). */
+export const IMPULSE_SECONDS = 2.2;
+/** The echo's repeats feed back at this level. */
+export const ECHO_FEEDBACK = 0.35;
 
 /** A reverb tail made from noise fading out: two seconds or so, a little darker as it goes. */
-function impulse(ctx: BaseAudioContext, seconds = 2.2): AudioBuffer {
+function impulse(rig: AudioRig, seconds = IMPULSE_SECONDS): AudioBuffer {
+  const ctx = rig.ctx;
   const length = Math.floor(ctx.sampleRate * seconds);
   const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
@@ -51,7 +30,7 @@ function impulse(ctx: BaseAudioContext, seconds = 2.2): AudioBuffer {
     let last = 0;
     for (let i = 0; i < length; i++) {
       const t = i / length;
-      const white = Math.random() * 2 - 1;
+      const white = rig.rng() * 2 - 1;
       last = last + (white - last) * (0.9 - 0.7 * t); // darker towards the end
       data[i] = last * (1 - t) ** 3;
     }
@@ -59,36 +38,49 @@ function impulse(ctx: BaseAudioContext, seconds = 2.2): AudioBuffer {
   return buffer;
 }
 
-function sharedEffects(): Shared {
-  if (shared) return shared;
-  const ctx = audioContext();
+function sharedEffects(rig: AudioRig): SharedEffects {
+  if (rig.fx) return rig.fx;
+  const ctx = rig.ctx;
   const reverb = ctx.createConvolver();
-  reverb.buffer = impulse(ctx);
+  reverb.buffer = impulse(rig);
   const reverbOut = ctx.createGain();
   reverbOut.gain.value = 0.6;
-  reverb.connect(reverbOut).connect(masterOutput());
+  reverb.connect(reverbOut).connect(rig.master.input);
 
   const delay = ctx.createDelay(2);
   const feedback = ctx.createGain();
-  feedback.gain.value = 0.35;
+  feedback.gain.value = ECHO_FEEDBACK;
   const tone = ctx.createBiquadFilter();
   tone.type = 'lowpass';
   tone.frequency.value = 3500;
   delay.connect(tone).connect(feedback).connect(delay);
   const delayOut = ctx.createGain();
   delayOut.gain.value = 0.7;
-  tone.connect(delayOut).connect(masterOutput());
-  shared = { reverb, delay, feedback };
-  setEchoTempo(tempo);
-  return shared;
+  tone.connect(delayOut).connect(rig.master.input);
+  rig.fx = { reverb, delay, feedback };
+  setEchoTempo(rig, rig.tempo);
+  return rig.fx;
 }
 
 /** The echo is a dotted 8th, so it follows the tempo. */
-export function setEchoTempo(bpm: number): void {
-  tempo = bpm;
-  if (!shared) return;
-  const seconds = (60 / bpm) * 0.75;
-  shared.delay.delayTime.setTargetAtTime(Math.min(1.9, seconds), audioContext().currentTime, 0.05);
+export function setEchoTempo(rig: AudioRig, bpm: number): void {
+  rig.tempo = bpm;
+  if (!rig.fx) return;
+  setParam(rig, rig.fx.delay.delayTime, echoSeconds(bpm), 0.05);
+}
+
+/** The echo's time: a dotted 8th, at most 1.9 s. */
+export function echoSeconds(bpm: number): number {
+  return Math.min(1.9, (60 / bpm) * 0.75);
+}
+
+/**
+ * Move a parameter: smoothly live, so a drag has no zipper noise; outright in a render, where the
+ * context has no "now" before it starts and nothing changes mid-render anyway.
+ */
+function setParam(rig: AudioRig, param: AudioParam, value: number, smoothing: number): void {
+  if (rig.realtime) param.setTargetAtTime(value, rig.ctx.currentTime, smoothing);
+  else param.value = value;
 }
 
 /** Brightness 0–100 as a cut-off: 60 and up leaves the sound as made, below closes it down. */
@@ -108,9 +100,9 @@ function driveCurve(warmth: number): Float32Array<ArrayBuffer> {
 }
 
 /** Moves the fader, smoothed like every other control so a drag has no zipper noise. */
-function applyVolume(bus: LaneBus, volume: number): void {
+function applyVolume(rig: AudioRig, bus: LaneBus, volume: number): void {
   if (bus.volume === volume) return;
-  bus.fader.gain.setTargetAtTime(gainOf(volume), audioContext().currentTime, 0.03);
+  setParam(rig, bus.fader.gain, gainOf(volume), 0.03);
   bus.volume = volume;
 }
 
@@ -118,34 +110,33 @@ function applyVolume(bus: LaneBus, volume: number): void {
  * Moves a lane's fader now, even when no note is being played (mixSync.ts). Does nothing for a lane
  * that has no chain yet: laneInput sets the volume when it makes one.
  */
-export function setBusVolume(laneId: Id, volume: number): void {
-  const bus = buses.get(laneId);
-  if (bus) applyVolume(bus, volume);
+export function setBusVolume(rig: AudioRig, laneId: Id, volume: number): void {
+  const bus = rig.buses.get(laneId);
+  if (bus) applyVolume(rig, bus, volume);
 }
 
-function apply(bus: LaneBus, settings: SoundSettings): void {
+function apply(rig: AudioRig, bus: LaneBus, settings: SoundSettings): void {
   const key = `${settings.brightness}|${settings.warmth}|${settings.space}|${settings.echo}|${settings.tremolo ?? 0}`;
   if (bus.key === key) return;
-  const at = audioContext().currentTime;
   const brightness = settings.brightness ?? 60;
-  bus.filter.frequency.setTargetAtTime(cutoffOf(brightness), at, 0.03);
-  bus.shelf.gain.setTargetAtTime(brightness > 60 ? ((brightness - 60) / 40) * 6 : 0, at, 0.03);
+  setParam(rig, bus.filter.frequency, cutoffOf(brightness), 0.03);
+  setParam(rig, bus.shelf.gain, brightness > 60 ? ((brightness - 60) / 40) * 6 : 0, 0.03);
   const warmth = settings.warmth ?? 0;
   if (!bus.key || bus.key.split('|')[1] !== String(warmth)) bus.drive.curve = driveCurve(warmth);
-  bus.out.gain.setTargetAtTime(1 / (1 + (warmth / 100) * 0.6), at, 0.03); // driven sounds louder; even it out
-  bus.reverbSend.gain.setTargetAtTime(((settings.space ?? 0) / 100) ** 1.5 * 0.9, at, 0.03);
-  bus.delaySend.gain.setTargetAtTime(((settings.echo ?? 0) / 100) * 0.6, at, 0.03);
-  bus.tremoloDepth.gain.setTargetAtTime(((settings.tremolo ?? 0) / 100) * 0.45, at, 0.03);
+  setParam(rig, bus.out.gain, 1 / (1 + (warmth / 100) * 0.6), 0.03); // driven sounds louder; even it out
+  setParam(rig, bus.reverbSend.gain, ((settings.space ?? 0) / 100) ** 1.5 * 0.9, 0.03);
+  setParam(rig, bus.delaySend.gain, ((settings.echo ?? 0) / 100) * 0.6, 0.03);
+  setParam(rig, bus.tremoloDepth.gain, ((settings.tremolo ?? 0) / 100) * 0.45, 0.03);
   bus.key = key;
 }
 
 /** The input a lane's notes go into, set to its settings. */
-export function laneInput(laneId: Id, sound: FamilyId, settings: SoundSettings | undefined, volume: number): AudioNode {
+export function laneInput(rig: AudioRig, laneId: Id, sound: FamilyId, settings: SoundSettings | undefined, volume: number): AudioNode {
   const all = settingsOf(sound, settings);
-  let bus = buses.get(laneId);
+  let bus = rig.buses.get(laneId);
   if (!bus) {
-    const ctx = audioContext();
-    const fx = sharedEffects();
+    const ctx = rig.ctx;
+    const fx = sharedEffects(rig);
     const input = ctx.createGain();
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
@@ -168,13 +159,13 @@ export function laneInput(laneId: Id, sound: FamilyId, settings: SoundSettings |
     tremoloDepth.gain.value = 0;
     tremolo.connect(tremoloDepth).connect(level.gain);
     tremolo.start();
-    input.connect(filter).connect(shelf).connect(drive).connect(level).connect(fader).connect(out).connect(masterOutput());
+    input.connect(filter).connect(shelf).connect(drive).connect(level).connect(fader).connect(out).connect(rig.master.input);
     out.connect(reverbSend).connect(fx.reverb);
     out.connect(delaySend).connect(fx.delay);
     bus = { input, filter, shelf, drive, fader, out, reverbSend, delaySend, tremoloDepth, key: '', volume };
-    buses.set(laneId, bus);
+    rig.buses.set(laneId, bus);
   }
-  apply(bus, all);
-  applyVolume(bus, volume);
+  apply(rig, bus, all);
+  applyVolume(rig, bus, volume);
   return bus.input;
 }

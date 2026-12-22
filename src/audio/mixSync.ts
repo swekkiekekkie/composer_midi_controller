@@ -10,13 +10,15 @@ import type { StoreApi } from 'zustand/vanilla';
 import { volumeOf } from '../engine/sound/mix';
 import type { AppState } from '../state/store';
 import { setBusVolume } from './buses';
+import { existingLiveRig } from './rig';
 import { sendDeviceChanges } from './deviceMix';
 import { transportStore } from './transport';
 
 export function startMixSync(store: StoreApi<AppState>): () => void {
   return store.subscribe((state, prev) => {
     if (state.song.lanes === prev.song.lanes) return;
-    for (const lane of state.song.lanes) setBusVolume(lane.id, volumeOf(lane));
+    const rig = existingLiveRig(); // a fader moving never starts the audio
+    if (rig) for (const lane of state.song.lanes) setBusVolume(rig, lane.id, volumeOf(lane));
     if (!transportStore.getState().once) sendDeviceChanges(prev.song, state.song); // never into a recording
   });
 }

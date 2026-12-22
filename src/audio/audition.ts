@@ -6,7 +6,7 @@
  */
 
 import type { Lane } from '../engine/model/types';
-import { audioContext } from './context';
+import { liveRig } from './rig';
 import { isMidiActive, isOpxyActive, sendNote } from './midi';
 import { deviceNote } from '../engine/model/kitMap';
 import { playLaneNote } from './voice';
@@ -25,6 +25,7 @@ export function audition(lane: Pick<Lane, 'id' | 'sound' | 'soundSettings' | 'vo
     }
     return;
   }
-  const at = audioContext().currentTime + 0.005;
-  for (const pitch of pitches) playLaneNote(lane, pitch, at, PREVIEW_S, velocity);
+  const rig = liveRig();
+  const at = rig.ctx.currentTime + 0.005;
+  for (const pitch of pitches) playLaneNote(rig, lane, pitch, at, PREVIEW_S, velocity);
 }

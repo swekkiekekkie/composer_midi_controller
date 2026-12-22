@@ -32,13 +32,12 @@ import { eventsInWindow } from '../engine/playback/events';
 import { pulseMs, pulsesInWindow, nextOnGrid, CLOCK, START, STOP, type TransportMessage } from '../engine/playback/clock';
 import { partsOf, startSong, startSounding, waitingLanes, type PlayMode, type Sounding } from '../engine/playback/switching';
 import { getAppStore, heardSong } from '../state/store';
-import { audioContext } from './context';
+import { liveContext, liveRig, setLiveEchoTempo } from './rig';
 import { sendDeviceLevels } from './deviceMix';
 import { allNotesOff, isMidiActive, isOpxyActive, isSyncActive, onDeviceTransport, sendNote, sendRealtime } from './midi';
 import { deviceNote } from '../engine/model/kitMap';
 import { type Voice } from './sounds';
-import { playLaneNote } from './voice';
-import { setEchoTempo } from './buses';
+import { scheduleEvents } from './schedule';
 import { prepare } from './render';
 
 const INTERVAL_MS = 25;
@@ -270,7 +269,7 @@ function run(): void {
   const t = now();
 
   if (song.tempo !== tempo) {
-    setEchoTempo(song.tempo);
+    setLiveEchoTempo(song.tempo);
     // Keep the current position and continue at the new speed.
     anchorTick = tickAt(t);
     anchorTime = t;
@@ -311,25 +310,33 @@ function run(): void {
 
   const midi = isMidiActive();
   const opxy = midi && isOpxyActive();
-  const ctx = midi ? null : audioContext();
+  const rig = midi ? null : liveRig();
+  const ctx = rig ? (rig.ctx as AudioContext) : null;
   if (ctx) measureAudioOffset(ctx);
   const lanes = new Map(song.lanes.map((l) => [l.id, l]));
 
+  if (rig && ctx) {
+    scheduleEvents(
+      rig,
+      events,
+      lanes,
+      (tick) => Math.max(ctx.currentTime, timeAt(tick) - (audioOffset ?? 0)),
+      secondsPerTick(tempo),
+      (voice, start, duration) => {
+        voices.add(voice);
+        setTimeout(() => voices.delete(voice), (start - ctx.currentTime + duration + 2) * 1000);
+      },
+    );
+    return;
+  }
   for (const event of events) {
     const lane = lanes.get(event.laneId);
     if (!lane) continue;
     const duration = event.duration * secondsPerTick(tempo);
-    if (!ctx) {
-      const note = deviceNote(lane, event.pitch, opxy); // drums on an OP-XY: its kit's note, or nothing
-      if (note === null) continue;
-      const start = Math.max(now(), timeAt(event.tick));
-      sendNote(lane.channel, note, event.velocity, start * 1000, (start + duration) * 1000 - 1);
-    } else {
-      const start = Math.max(ctx.currentTime, timeAt(event.tick) - (audioOffset ?? 0));
-      const voice = playLaneNote(lane, event.pitch, start, duration, event.velocity);
-      voices.add(voice);
-      setTimeout(() => voices.delete(voice), (start - ctx.currentTime + duration + 2) * 1000);
-    }
+    const note = deviceNote(lane, event.pitch, opxy); // drums on an OP-XY: its kit's note, or nothing
+    if (note === null) continue;
+    const start = Math.max(now(), timeAt(event.tick));
+    sendNote(lane.channel, note, event.velocity, start * 1000, (start + duration) * 1000 - 1);
   }
 }
 
@@ -393,9 +400,9 @@ function startIndex(song: Song): number {
  */
 export function play(options: { fromDevice?: boolean } = {}): void {
   if (timer) return;
-  if (!isMidiActive()) measureAudioOffset(audioContext()); // created here, by your click
+  if (!isMidiActive()) measureAudioOffset(liveContext()); // created here, by your click
   tempo = getAppStore().getState().song.tempo;
-  setEchoTempo(tempo);
+  setLiveEchoTempo(tempo);
   if (!isMidiActive()) {
     const song = getAppStore().getState().song;
     preparedFor = { arrangement: song.arrangement, scenes: song.scenes };
@@ -439,7 +446,7 @@ export function stop(options: { fromDevice?: boolean } = {}): void {
   clearInterval(timer);
   timer = null;
   if (voices.size > 0) {
-    const at = audioContext().currentTime;
+    const at = liveContext().currentTime;
     for (const voice of voices) voice.stop(at);
   }
   voices.clear();
