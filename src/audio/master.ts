@@ -11,8 +11,12 @@
  * misbehave, an AudioWorklet look-ahead limiter is the upgrade.
  */
 
-/** Headroom before the compressor: the sum of several lanes plus reverb tails is loud. */
-export const MASTER_GAIN = 0.6;
+/**
+ * The level before the compressor. Tuned with e2e/levels-guard.spec.ts so a typical balanced mix at
+ * the default volumes (volumeDefaults.ts) lands about 0.7 dB under what the old master gave, without
+ * clipping: the lanes are now turned down to match the quietest instrument, and this makes up for it.
+ */
+export const MASTER_GAIN = 1.1;
 
 export const COMPRESSOR = { threshold: -18, knee: 12, ratio: 3, attack: 0.003, release: 0.25 } as const;
 export const LIMITER = { threshold: -3, knee: 0, ratio: 20, attack: 0.001, release: 0.08 } as const;

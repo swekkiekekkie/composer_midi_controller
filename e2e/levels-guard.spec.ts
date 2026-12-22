@@ -48,3 +48,51 @@ test('the master keeps a loud full mix under the ceiling', async ({ page }) => {
   console.log(`worst-case mix: raw sum ${JSON.stringify(result.dry)}, old master ${JSON.stringify(result.old)}, new master ${JSON.stringify(result.master)}`);
   expect(result.master.peakDb).toBeLessThanOrEqual(-0.5);
 });
+
+test('the default volumes still balance every family', async ({ page }) => {
+  await page.goto('/');
+  const result = await page.evaluate(async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const load = (path: string): Promise<any> => import(/* @vite-ignore */ path);
+    const { measureFamilies } = await load('/src/audio/measure.ts');
+    const { FAMILY_VOLUME } = await load('/src/engine/sound/volumeDefaults.ts');
+    const { dbOf } = await load('/src/engine/sound/mix.ts');
+    const levels = await measureFamilies();
+    return Object.entries(levels).map(([id, l]) => ({ id, db: (l as { rmsDb: number }).rmsDb + dbOf(FAMILY_VOLUME[id]) }));
+  });
+  const values = result.map((r) => r.db);
+  const spread = Math.max(...values) - Math.min(...values);
+  console.log(`families after their default volumes: ${Math.min(...values).toFixed(1)} to ${Math.max(...values).toFixed(1)} dBFS (spread ${spread.toFixed(2)} dB)`);
+  // The fader moves in 0.4 dB steps, so each family is within 0.2 dB of the target.
+  expect(spread).toBeLessThanOrEqual(0.5);
+});
+
+test('a typical mix at the default volumes is loud enough and clean', async ({ page }) => {
+  await page.goto('/');
+  const result = await page.evaluate(async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const load = (path: string): Promise<any> => import(/* @vite-ignore */ path);
+    const { phrase, db, rmsAndPeak, RATE, SECONDS } = await load('/src/audio/measure.ts');
+    const { buildMaster } = await load('/src/audio/master.ts');
+    const { patchOf } = await load('/src/audio/patches/index.ts');
+    const { settingsOf } = await load('/src/engine/sound/families.ts');
+    const { FAMILY_VOLUME } = await load('/src/engine/sound/volumeDefaults.ts');
+    const { gainOf } = await load('/src/engine/sound/mix.ts');
+    // House: chords, bass, a lead and a kit, as a song would start with them.
+    const lanes: [string, string][] = [['epiano', 'chords'], ['synthBass', 'bass'], ['pluck', 'lead'], ['kit', 'drums']];
+    const ctx = new OfflineAudioContext(1, SECONDS * RATE, RATE);
+    const master = buildMaster(ctx);
+    for (const [id, role] of lanes) {
+      const fader = ctx.createGain();
+      fader.gain.value = gainOf(FAMILY_VOLUME[id]);
+      fader.connect(master.input);
+      for (const hit of phrase(role)) patchOf(id).build(ctx, fader, hit.pitch, hit.at, hit.length, 100, settingsOf(id, undefined));
+    }
+    const { rms, peak } = rmsAndPeak((await ctx.startRendering()).getChannelData(0));
+    return { rmsDb: db(rms), peakDb: db(peak) };
+  });
+  console.log(`typical mix at the default volumes: ${JSON.stringify(result)}`);
+  expect(result.peakDb).toBeLessThanOrEqual(-0.5);
+  expect(result.rmsDb).toBeGreaterThan(-17); // about as loud as before (-14.8 with the old master), not left needing the system volume at the top
+  expect(result.rmsDb).toBeLessThan(-13);
+});

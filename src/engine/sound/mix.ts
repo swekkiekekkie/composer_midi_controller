@@ -8,6 +8,7 @@
  */
 
 import type { Lane } from '../model/types';
+import { defaultVolumeOf } from './volumeDefaults';
 
 /** The quietest audible position's level, in dB; below it the taper falls to silence only at 0. */
 export const FADER_FLOOR_DB = -40;
@@ -36,9 +37,6 @@ export function dbLabel(pos: number): string {
 }
 
 /** The fader position a lane plays at: what you set, or the lane's default when you haven't. */
-export function volumeOf(lane: Pick<Lane, 'volume'>): number {
-  return lane.volume === undefined ? DEFAULT_VOLUME : clampVolume(lane.volume);
+export function volumeOf(lane: Pick<Lane, 'volume' | 'sound'>): number {
+  return lane.volume === undefined ? defaultVolumeOf(lane) : clampVolume(lane.volume);
 }
-
-/** Until balanced defaults exist (see volumeDefaults.ts), every lane starts at the top. */
-export const DEFAULT_VOLUME = FADER_TOP;
