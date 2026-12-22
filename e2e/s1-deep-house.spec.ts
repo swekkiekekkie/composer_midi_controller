@@ -128,7 +128,7 @@ test('S1: deep house stab loop', async ({ page }, testInfo) => {
   // Shorten the chords to 1 bar: the editor still spans the drums' 2 bars, and bar 2 shows the
   // chords repeating faintly.
   await page.locator('[data-lane="Chords"] .lane-strip').click();
-  await page.getByLabel('Chords pattern length').getByRole('radio', { name: '1' }).click();
+  await page.getByLabel('Chords pattern length').getByRole('radio', { name: '1', exact: true }).click();
   await expect(page.locator('.piano-roll .roll-note.repeat')).toHaveCount(4);
   await step('chords-one-bar');
 
