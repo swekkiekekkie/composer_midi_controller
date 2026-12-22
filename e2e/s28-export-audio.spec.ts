@@ -187,10 +187,10 @@ test('S28: timing of a four minute export', async ({ page }) => {
 /** The exact length a scope's body should be (the engine's own sum), in frames at 44.1 kHz. */
 const bodyFrames = (page: Page, kind: 'scene' | 'lane') =>
   page.evaluate(async (k) => {
-    const { getAppStore } = await import('/src/state/store.ts');
-    const { planFor } = await import('/src/audio/exportRender.ts');
+    const { getAppStore } = await import('/src/state/store.ts' as string);
+    const { planFor } = await import('/src/audio/exportRender.ts' as string);
     const song = getAppStore().getState().song;
-    const scene = song.scenes.find((s) => s.id === song.currentSceneId) ?? song.scenes[0]!;
+    const scene = song.scenes.find((s: { id: string }) => s.id === song.currentSceneId) ?? song.scenes[0]!;
     const scope = k === 'scene' ? { kind: 'scene' as const, sceneId: scene.id, loops: 1 } : { kind: 'lane' as const, sceneId: scene.id, laneId: song.lanes[0]!.id, loops: 1 };
     return Math.round(planFor(song, scope).bodySeconds * 44100);
   }, kind);

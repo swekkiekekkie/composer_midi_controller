@@ -19,17 +19,17 @@ test('chunked and one-go renders are the same samples', async ({ page }) => {
   test.setTimeout(180_000);
   await lanesWithMusic(page);
   const result = await page.evaluate(async () => {
-    const { getAppStore } = await import('/src/state/store.ts');
-    const { renderExport, canChunk } = await import('/src/audio/exportRender.ts');
+    const { getAppStore } = await import('/src/state/store.ts' as string);
+    const { renderExport, canChunk } = await import('/src/audio/exportRender.ts' as string);
     const song = getAppStore().getState().song;
-    const sceneId = (song.scenes.find((s) => s.id === song.currentSceneId) ?? song.scenes[0]!).id;
+    const sceneId = (song.scenes.find((s: { id: string }) => s.id === song.currentSceneId) ?? song.scenes[0]!).id;
     const out: Record<string, unknown> = { canChunk: canChunk() };
     for (const [name, scope] of [
       ['scene x5', { kind: 'scene' as const, sceneId, loops: 5 }],
       ['lane x5', { kind: 'lane' as const, sceneId, laneId: song.lanes[0]!.id, loops: 5 }],
-    ]) {
+    ] as [string, object][]) {
       const marks: number[] = [];
-      const a = await renderExport(song, scope, (p, d) => p === 'rendering' && marks.push(d));
+      const a = await renderExport(song, scope, (p: string, d: number) => p === 'rendering' && marks.push(d));
       const b = await renderExport(song, scope, undefined, undefined, { chunked: false });
       let worst = 0;
       for (let c = 0; c < 2; c++) for (let i = 0; i < a.channels[c]!.length; i++) worst = Math.max(worst, Math.abs(a.channels[c]![i]! - b.channels[c]![i]!));
@@ -53,15 +53,15 @@ test('cancel stops a chunked render', async ({ page }) => {
   test.setTimeout(120_000);
   await lanesWithMusic(page);
   const result = await page.evaluate(async () => {
-    const { getAppStore } = await import('/src/state/store.ts');
-    const { renderExport, ExportCancelled } = await import('/src/audio/exportRender.ts');
+    const { getAppStore } = await import('/src/state/store.ts' as string);
+    const { renderExport, ExportCancelled } = await import('/src/audio/exportRender.ts' as string);
     const song = getAppStore().getState().song;
-    const sceneId = (song.scenes.find((s) => s.id === song.currentSceneId) ?? song.scenes[0]!).id;
+    const sceneId = (song.scenes.find((s: { id: string }) => s.id === song.currentSceneId) ?? song.scenes[0]!).id;
     const control = new AbortController();
     const marks: number[] = [];
     let outcome = 'finished';
     try {
-      await renderExport(song, { kind: 'scene', sceneId, loops: 20 }, (p, d) => {
+      await renderExport(song, { kind: 'scene', sceneId, loops: 20 }, (p: string, d: number) => {
         if (p !== 'rendering') return;
         marks.push(d);
         if (d > 0.1 && !control.signal.aborted) control.abort();
