@@ -454,9 +454,15 @@ Everything stops while it is open; Escape closes it and drops whatever is render
    *One lane in this scene* with a lane list. A lane is as long as the whole scene, so stems of one scene line up in a DAW.
 3. It shows the length and the tail the reverb and echo will need, the file name (`Song - Scene - Lane.mp3`), about how big,
    and *Rendered with the app's own sounds, not your connected device.* A lane says it skips the master compressor and limiter.
-4. **Export**: *Preparing sounds 3/12*, then *Rendering…* (no percentage: Firefox can't report it; a minute of music takes
-   a couple of seconds), then for MP3 *Encoding MP3 40%*, then the file downloads and the dialog says the **peak in dBFS** and
-   warns when it clips. If the MP3 encoder can't load, a WAV is saved instead, with a line saying so.
+   Under the loops: **Loop-ready (tail wraps to the start)** (scene and lane only, off by default; it switches the format to WAV
+   with the line *WAV only: an MP3's encoder padding would put a gap in the loop*, and the file is exactly the scene's length),
+   and **Normalize to -1 dBFS** (off by default; any scope).
+4. **Export**: *Preparing sounds 3/12*, then *Rendering…* in Firefox (no percentage: it can't pause a render; a minute of music
+   takes a couple of seconds) or *Rendering 45%* in Chromium and Safari (and Cancel stops the render), the time so far on every step,
+   then for MP3 *Encoding MP3 40%*, then the file downloads and the dialog says the **peak in dBFS** and
+   warns when it clips (with Normalize: *Peak -4.6 dBFS, normalized to -1.0 dBFS*). If the MP3 encoder can't load, a WAV is saved
+   instead, with a line saying so. **Export all lanes** (next to Export) saves a file per lane of this scene, one after another
+   (*Lane 2/5, Bass: Rendering…*); the browser may ask whether to allow multiple downloads, and the dialog says so.
 5. Over 8 minutes it warns that it will take a while; over 15 it won't start.
 6. **Credits and licences** (View options, ⋯ at the top) names LAME and the library, with the licence and the source.
 

@@ -589,15 +589,17 @@ A song is a list of (scene, repeats); Play either loops the edited scene or play
 
 ## Audio export (built, D78)
 
-Design and as-built notes: `docs/12-feature-designs/mp3-export.md`. Phases 0 to 4 are done; phase 5 (loop-ready tail folding, normalize, chunked rendering with progress) is not.
+Design and as-built notes: `docs/12-feature-designs/mp3-export.md`. Phases 0 to 5 are done (D78, D79); the WAV `smpl` loop chunk and loops from a block's repeats are not built.
 
 | File | What it does |
 |---|---|
 | `src/audio/rig.ts`, `schedule.ts` | The chain as an object (live or offline, `bypassMaster` for stems) and the one note-scheduling loop live and export share. |
-| `src/audio/exportRender.ts` | The render: timeline, events, every recording made, offline rig, scheduled, rendered, cut after the tail, peak measured. `planFor` gives the dialog its length. |
+| `src/audio/exportRender.ts` | The render: timeline, events, every recording made, offline rig, scheduled, rendered, cut after the tail, folded for a loop or normalized if asked, peak measured; in windows where `OfflineAudioContext.suspend` exists (`canChunk`), with progress and a real cancel. `planFor` gives the dialog its length. |
 | `src/audio/exportTail.ts` | The sound chain's facts for the tail (reverb length, echo feedback, how long a note rings). |
 | `src/audio/mp3/encode.ts`, `mp3.worker.ts`, `encodeMp3.ts` | LAME in a worker: the float-to-16-bit and block loop (tested with the real library), the worker that loads `@breezystack/lamejs` lazily, and the main-thread function with progress, abort and `Mp3Unavailable` (the fallback). |
 | `src/engine/export/arrangement.ts`, `wav.ts`, `names.ts`, `measure.ts` | Pure: scope to timeline and events, the tail, the WAV file, file names, peak and trimming. |
+| `src/engine/export/finish.ts`, `chunks.ts` | Pure: `foldTail` (loop-ready) and `normalize` (-1 dBFS); the 8 s pause points on 128-frame quanta and the split of notes by the window they start in. |
 | `src/ui/exportHub.ts`, `download.ts`, `ExportDialog.tsx` | The dialog's state (remembered format and quality), the download anchor, the dialog. |
 | `src/ui/CreditsDialog.tsx`, `credits.ts`, `public/licenses/LGPL-3.0.txt` | Credits and licences, opened from View options. |
-| `e2e/s28-export-audio.spec.ts` | S28: scene and lane as WAV (header, duration, peak), as MP3 (frame sync, size per kbps, 128 vs 192), the credits, the WAV fallback when the encoder file is blocked, and an opt-in timing run (`EXPORT_PERF=1`). |
+| `e2e/export-chunked.chromium.spec.ts` | Only with `CHROMIUM_PATH` set (a `chromium` project in `playwright.config.ts`): the windowed render equals the one-go render (to 4e-7), progress climbs, cancel stops it, the dialog shows a percentage. |
+| `e2e/s28-export-audio.spec.ts` | S28: scene and lane as WAV (header, duration, peak), as MP3 (frame sync, size per kbps, 128 vs 192), the credits, the WAV fallback when the encoder file is blocked, a loop-ready WAV of exactly the body's length with Normalize landing at -1 dBFS, Export all lanes, and an opt-in timing run (`EXPORT_PERF=1`). |
