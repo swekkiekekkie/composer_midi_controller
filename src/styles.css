@@ -136,7 +136,7 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
 .lane-row.focused { background: #181a1e; }
 
 /* Long patterns (6): above 4 bars a bar keeps its 4-bar width and the lanes scroll sideways as one, headers stuck at the left.
-   The scene bar and song strip sit outside this box. Up to 4 bars nothing here applies and the editors fit the screen. */
+   The scene bar and song screen sit outside this box. Up to 4 bars nothing here applies and the editors fit the screen. */
 .lanes-scroll { --bar-px: 240px; }
 .lanes-scroll.long {
   overflow-x: auto;
@@ -236,24 +236,51 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
 }
 .name-input { width: 120px; background: var(--bg); border-color: var(--line-strong); }
 
-/* ── Song strip ──────────────────────────────────────────── */
+/* ── Song screen ─────────────────────────────────────────── */
+/* Width is time: --song-bar-px is the width of one bar, for the ruler and every block (SongScreen.tsx). */
 
-.song-strip { border-bottom: 1px solid var(--line); background: var(--panel); padding: 4px 12px 6px; }
-.song-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; }
-.song-head button { padding: 1px 8px; font-size: 12px; }
-.song-label { color: var(--muted); }
+.song-area { display: flex; flex-direction: column; }
+.song-screen { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 10px 12px 0; gap: 10px; }
+.song-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.song-head button { padding: 3px 12px; }
+.song-head .segmented button { padding: 3px 12px; }
 .song-length { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
-.strip-toggle { background: none; border-color: transparent; color: var(--muted); padding: 0 4px !important; }
+.song-zoom { display: flex; gap: 4px; }
+.song-zoom button { min-width: 28px; padding: 3px 0; }
 .song-loop.on, .song-follow.on { background: var(--accent-soft); border-color: var(--accent); }
-.song-body { margin-top: 6px; }
-.song-blocks { display: flex; gap: 3px; align-items: stretch; overflow-x: auto; padding-bottom: 2px; min-height: 52px; position: relative; }
-.song-empty { margin: 0; align-self: center; color: var(--muted); font-size: 12px; }
-.song-block {
-  position: relative; flex: 1 1 0; min-width: 78px; display: flex; flex-direction: column; justify-content: space-between; gap: 3px; padding: 4px 8px 5px; overflow: hidden; cursor: pointer;
-  background: var(--bg); border: 1px solid var(--line-strong); border-bottom: 3px solid var(--scene-colour, var(--line-strong)); border-radius: 5px;
+.song-main { flex: 1; display: flex; gap: 12px; min-height: 0; align-items: flex-start; }
+
+.scene-library { flex: none; width: 220px; display: flex; flex-direction: column; gap: 6px; }
+.library-head { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
+.library-head button { padding: 2px 10px; font-size: 12px; }
+.scene-card {
+  display: flex; flex-direction: column; gap: 5px; padding: 6px 10px 8px; cursor: pointer;
+  background: var(--bg); border: 1px solid var(--line-strong); border-left: 5px solid var(--scene-colour, var(--line-strong)); border-radius: 6px;
 }
-.song-block.selected { border-color: var(--accent); background: #1c1f26; }
-.song-block.selected:not(:has(.block-tools)) { padding-bottom: 5px; }
+.scene-card.current { background: var(--accent-soft); border-color: var(--accent); border-left-color: var(--scene-colour, var(--accent)); }
+.scene-card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.scene-card-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scene-card-bars { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.scene-card .scene-lanes { height: 6px; }
+.song-block .scene-lanes { height: 10px; }
+.scene-card-tools { display: flex; gap: 6px; margin-top: 2px; }
+.scene-card-tools button { padding: 1px 8px; font-size: 12px; }
+
+.song-timeline { flex: 1; min-width: 0; overflow-x: auto; padding-bottom: 8px; --song-bar-px: 80px; }
+.song-canvas { position: relative; min-width: 100%; }
+.song-ruler { position: relative; height: 22px; border-bottom: 1px solid var(--line-strong); color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.song-ruler span { position: absolute; top: 0; bottom: 0; padding: 3px 0 0 4px; border-left: 1px solid var(--line-strong); }
+.song-blocks {
+  display: flex; align-items: stretch; min-height: 150px; padding-top: 6px; position: relative;
+  /* a faint line at every bar, under the blocks and in the empty space to their right */
+  background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px var(--song-bar-px));
+}
+.song-empty { margin: 0; align-self: center; padding-left: 12px; color: var(--muted); font-size: 12px; }
+.song-block {
+  position: relative; flex: none; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 6px 8px 8px; overflow: hidden; cursor: pointer;
+  background: #14161a; border: 1px solid var(--line-strong); border-top: 4px solid var(--scene-colour, var(--line-strong)); border-radius: 5px;
+}
+.song-block.selected { border-color: var(--accent); border-top-color: var(--scene-colour, var(--accent)); background: #1c1f26; }
 .song-block.played { opacity: 0.6; }
 .song-block.starts { box-shadow: inset 3px 0 0 var(--accent); }
 .song-block.cued { animation: waiting 0.5s steps(1) infinite alternate; }
@@ -261,22 +288,33 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
 .song-block.drop-after { box-shadow: inset -4px 0 0 var(--accent); }
 .block-fill { position: absolute; inset: 0; background: var(--accent-soft); transform: scaleX(0); transform-origin: left; pointer-events: none; }
 .song-block.playing { border-color: var(--accent); }
-.block-top { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12px; }
-.block-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.block-repeats { padding: 0 4px; background: none; border-color: transparent; color: var(--muted); font-size: 12px; }
+/* One tile per repeat, equal widths: a x4 block of a 4-bar scene is 16 bars wide with four tiles. */
+.block-tiles { position: absolute; inset: 0; display: flex; pointer-events: none; }
+.block-tiles i { flex: 1; border-left: 2px solid rgba(255, 255, 255, 0.16); }
+.block-tiles i:first-child { border-left: none; }
+.block-tiles i.pass { background: rgba(255, 255, 255, 0.05); }
+.block-mid { position: relative; display: flex; align-items: baseline; gap: 6px; }
+.block-mid .block-repeats { padding-left: 0; }
+.block-name { position: relative; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.block-repeats { padding: 0 4px; background: none; border-color: transparent; color: var(--muted); font-size: 13px; }
 .block-repeats:hover { color: var(--text); border-color: var(--line-strong); }
 .block-repeats-input { width: 46px; padding: 0 3px; font-size: 12px; }
 .block-pass { position: relative; font-size: 11px; color: var(--accent); }
 .song-block .scene-lanes { position: relative; }
-.block-tools { position: relative; display: flex; flex-wrap: wrap; gap: 2px; }
-.block-tools button { min-width: 22px; padding: 0 4px; font-size: 12px; line-height: 1.3; }
 .block-edge { position: absolute; top: 0; right: 0; bottom: 0; width: 6px; cursor: ew-resize; }
 .block-edge:hover { background: var(--accent-soft); }
-.song-add { position: relative; display: flex; align-items: center; }
-.song-add > button { min-width: 30px; align-self: center; }
-.song-add-list { position: absolute; top: 100%; right: 0; z-index: 20; display: flex; flex-direction: column; gap: 2px; padding: 6px; min-width: 150px; background: var(--panel-raised); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
+.song-add { position: relative; flex: none; display: flex; align-items: flex-start; padding: 0 8px; }
+.song-add > button { min-width: 34px; height: 34px; }
+.song-add-list { position: absolute; top: 100%; left: 8px; z-index: 20; display: flex; flex-direction: column; gap: 2px; padding: 6px; min-width: 150px; background: var(--panel-raised); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); }
 .song-add-list button { background: none; border-color: transparent; text-align: left; padding: 3px 6px; }
 .song-add-list button:hover { background: var(--accent-soft); }
+
+/* The selected block's tools: one row under the timeline, always the same height. */
+.song-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-height: 34px; padding: 6px 0 10px; border-top: 1px solid var(--line); }
+.song-tools button { padding: 3px 12px; line-height: 1.3; }
+.song-tools-name { font-weight: 600; padding-left: 8px; margin-right: 8px; border-left: 4px solid var(--scene-colour, var(--line-strong)); }
+.song-tools-spacer { flex: 1; }
+.song-tools-hint { color: var(--muted); font-size: 12px; }
 
 /* ⋯ menus: rarely used settings, for a lane and for the view. */
 .more-menu { position: relative; }

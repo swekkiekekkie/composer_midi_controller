@@ -35,13 +35,12 @@ Collected from the earlier docs. Each screen below should be checked against the
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ TOP BAR   transport · song name ▾ · ↶ ↷ · tempo · swing · key · genre · output    │
+│ TOP BAR   transport · song name ▾ · ↶ ↷ · [Lanes|Song] · tempo · swing · key · genre · output    │
 ├───────────────────────────────────────────────────────────────────────────────────┤
 │ SCENE BAR    Scene 1  Scene 2 …            + New · Clone · Rename · Delete        │
-│ SONG STRIP   Scene loop | Song · From here · Loop · Follow · the blocks of the song │
 ├───────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                   │
-│ MAIN AREA    the lanes                                                            │
+│ MAIN AREA    the lanes (Lanes screen), or the timeline of the song (Song screen)  │
 │                                                                                   │
 ├───────────────────────────────────────────────────────────────────────────────────┤
 │ ACTION BAR   appears when something is selected, or                               │
@@ -49,14 +48,14 @@ Collected from the earlier docs. Each screen below should be checked against the
 └───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-There is one view, the lanes, with the scene bar and the song strip above them (D77); the old
-Scenes screen is gone. The song settings sit in one slim row with no boxes (D52): what you change while listening,
+There are two screens, switched with **Lanes | Song** in the top bar (D80, remembered in this browser): the Lanes screen, with the
+scene bar above the lanes, and the Song screen, which replaces the lanes, scene bar and action bar. The old Scenes screen stays gone (D77). The song settings sit in one slim row with no boxes (D52): what you change while listening,
 tempo and swing (with its **8ths/16ths** switch), stays a live control with a short grey label beside
 it; what you set once, key, lens and output, is a quiet chip showing its value, which opens its list
 on a click.
 There's no loop length in the top bar: length belongs to each lane's pattern (D28). The song's
 name sits next to play; click it to rename, and ▾ opens the song menu (Flow 11). The **⋯** next to
-Lanes/Scenes holds view options: for now note colours, with what each colour means. The **?** next to it opens the pages about genres and words
+Lanes | Song holds view options: for now note colours, with what each colour means. The **?** next to it opens the pages about genres and words
 (Flow 12). At the right, the **output** chip chooses browser sounds or a MIDI device; with a device chosen, a small **Sync** chip sits
 next to it (Flow 9, D50).
 
@@ -124,29 +123,45 @@ when you keep something, or with Escape or its close button, which drop the prev
 
 ---
 
-## The scene bar and the song strip (D77)
+## The scene bar (Lanes screen) and the Song screen (D77, D80)
+
+**Lanes screen** keeps the scene bar above the lanes, so a scene can be edited in context: a chip per scene (a tiny strip, one bar per lane, lit when the lane is heard there),
+**+ New**, **Clone**, **Rename**, **Delete**. Click a chip to edit that scene; while it plays in scene mode, the old one says *playing* and the new one *next* until the pass ends.
+**New** is an empty scene: every lane keeps its pattern but is muted, and you build it up by un-muting. **Delete** asks first, and says how many blocks of the song it takes with it.
+The song strip is gone from this screen.
+
+**Song screen: layout rationale.** The strip was a row of everything at once and each block stretched to fill the screen, so a block's width said nothing about its length (the owner's
+complaint, Turn 51). The screen has three quiet zones: a header with the few switches (what Play does, Loop, Follow, the length, zoom), a library of scenes at the left, a timeline,
+and under it one row of tools that belongs to the selected block only, so no block carries buttons.
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ Scenes  [Intro ▬▬▬▬] [Verse ▬▬▬▬] [Chorus ▬▬▬▬]        + New  Clone  Rename  Delete │
-│ Song  [Scene loop|Song]  ▶ From here  ⟲ Loop  Follow                5 bars · 0:10    │
-│ ┌────────────┬────────────────────────────┬──────────────┐                           │
-│ │Intro    ×2 │ Verse                   ×4 │ Chorus    ×2 │  ＋                       │
-│ │▬▬▬▬        │ ▬▬▬▬                       │ ▬▬▬▬         │                           │
-│ │░░░░ pass 1/2                                                                       │
-│ └────────────┴────────────────────────────┴──────────────┘                           │
+│ [Scene loop|Song]  ⟲ Loop  Follow                      48 bars · 1:36        [−][+]│
+├────────────┬──────────────────────────────────────────────────────────────────────┤
+│ Scenes +New│ 1   2   3   4   5   6   7   8   9  10  11  12  13  14  15  16  17 …  │ ← bar ruler
+│ ┃Scene 1 4b│ ┌───────────────┬──────────────────────────────────┐ ┌────────       │
+│ ┃▬▬▬▬▬▬▬▬▬ │ │Scene 1        │Scene 2                           │ │Scene 3        │
+│ ┃Scene 2 4b│ │×1             │×4        │      │      │         │ │×1             │ ← tiles = repeats
+│ ┃Scene 3 4b│ │▬▬▬▬▬▬▬▬▬      │▬▬▬▬▬▬▬▬▬▬│▬▬▬▬▬▬│▬▬▬▬▬▬│▬▬▬▬▬▬▬▬▬│ │▬▬▬▬▬▬▬▬▬      │ + │
+│  + Add     │ └───────────────┴──────────────────────────────────┘ └────────       │
+│  Edit in L.│        4 bars            16 bars (4 bars × 4)            (scrolls →)  │
+├────────────┴──────────────────────────────────────────────────────────────────────┤
+│ Scene 2 · 4 bars × 4 = 16 bars   − +  ← →  Copy  Remove  Edit in Lanes   ▶ From here│
 └───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Scene bar:** always shown, above the lanes. One chip per scene; click one to edit it. While it plays in scene mode, the old one says *playing* and the new one
-  *next* until the pass ends. Double-click or **Rename** to rename. Each chip has a tiny strip, one bar per lane, lit when the lane is heard there. A chip can be dragged onto the song strip.
-  **New** is an empty scene: every lane keeps its pattern but is muted, and you build it up by un-muting. **Clone** copies the edited one. **Delete** asks first, and says how many blocks of the song it takes with it.
-- **Song strip:** shown once there are two scenes. The song is a row of blocks, each a scene played a number of whole cycles (×N), as wide as it is long, in the scene's colour (by order, no picker).
-  **Scene loop** (Play loops the scene you edit) and **Song** (Play plays the blocks) is saved with the song. **Loop** starts the song again at its end, and is remembered in this browser, not in the song. **Follow** makes the lanes show the
-  scene that sounds. The strip collapses.
-- **Blocks:** click to select (while stopped, Play and **▶ From here** start there); double-click or Enter cues it: while playing, it blinks and comes in when the current block ends. A click never changes what you hear. The selected block has − and + for its repeats,
-  earlier and later, copy, remove and cue. Keys, with the strip focused: ← → select, Shift+← → move, + − or 1 to 9 repeats, D copy, Delete remove, Enter cue or play from here, F follow. The right edge can be dragged for the repeats, a block dragged to move it
-  (Alt copies). The playing block fills as it goes and says *pass 2/4*.
+- **Truthful width.** A block is as wide as it plays: the scene's cycle (its longest audible pattern, in bars) times its repeats, at one fixed width per bar (`--song-bar-px`, 80 px; **− +** at the
+  top right zooms between 32 and 160 and is remembered). Nothing stretches to the screen: a one-block song leaves the right empty, and a long song scrolls sideways, following the playhead while it plays
+  (a wheel or touch scroll stops that until the next Play). The ruler counts bars (every bar, every 4 when zoomed out), with a faint line at each bar behind the blocks. A ×4 block of a 4-bar scene is 16 bars wide and
+  drawn as four equal tiles; the tile that plays is lit.
+  *To show one cycle per block instead,* a block would be drawn at the scene's length with ×N as a badge (the repeats then no longer show in the width).
+- **Scene library:** a card per scene (colour, name, length in bars, the lane strip). Click to pick the scene; the picked card offers **+ Add** (a block at the end) and **Edit in Lanes** (switches screen with that scene
+  selected). **+ New** makes an empty scene here too; Clone, Rename and Delete are on the Lanes screen. A card can be dragged onto the timeline.
+- **Header:** **Scene loop** (Play loops the scene you edit) and **Song** (Play plays the blocks), saved with the song; **Loop** starts the song again at its end (remembered in this browser, not in the song); **Follow** makes the lanes show the scene that
+  sounds (also on the Lanes screen); the song's total length and time.
+- **Blocks:** click to select (while stopped, Play starts there); double-click or Enter cues it: while playing, it blinks and comes in when the current block ends. A click never changes what you hear. The tools row under the timeline acts on the selected block:
+  − and + for its repeats, earlier and later, Copy, Remove, Edit in Lanes, Cue (while playing) and ▶ From here. Keys, with the timeline focused: ← → select, Shift+← → move, + − or 1 to 9 repeats, D copy, Delete remove,
+  Enter cue or play from here, F follow. The right edge can be dragged for the repeats, a block dragged to move it (Alt copies). The playing block fills as it goes and says *pass 2/4*. Space, undo and Escape work on both screens.
 - **Playhead:** the editors show the playhead only for the scene that sounds; if you are editing another one, it is hidden.
 - **Ideas:** in song mode, an idea you preview sounds in every block whose scene plays that pattern, and the panel says where.
 
@@ -262,7 +277,7 @@ placeholder chord and says so. A new chord over a rhythm keeps that rhythm, and 
 1. **Scenes.** In the scene bar, pick a scene. In the lanes, click a lane's pattern buttons to choose what it plays *in that scene*, and **M** to mute it there: a muted lane is a rest.
 2. **+ New** makes an empty scene (everything muted) to build up by un-muting; **Clone** copies this one. Change the copy.
 3. **Play a scene** by clicking its name while it plays. The old one says *playing* and the new one *next*, until the pass ends. Then all lanes change together, from the start of the scene.
-4. **A song.** In the song strip, **＋** (or dragging a scene chip) adds a block; set its repeats; reorder with the arrows. Switch to **Song** and press Play: the blocks play one after another, and the
+4. **A song.** On the **Song** screen, **+ Add** on a scene card (or **＋** in the timeline, or dragging a scene card) adds a block; set its repeats and reorder it with the tools under the timeline. Switch to **Song** (top left) and press Play: the blocks play one after another, and the
    song stops at its end, or starts again with **Loop**.
 5. **While it plays,** double-click a later block to cue it. The editors stay on the scene you chose, unless **Follow** is on.
 
@@ -450,7 +465,7 @@ Everything stops while it is open; Escape closes it and drops whatever is render
 1. **Format**: MP3 (the default, quality 128, **192**, 256 or 320 kbps), WAV (16-bit, lossless; what FL takes without re-encoding), or
    MIDI file (a lane's pattern, with Flow 13's drum choices, your recording, and the download at once when it was opened by
    *Export to FL Studio…*). The choice is remembered in this browser. A future FL Studio project would be one more format.
-2. **What**: *Whole song* (greyed out until the song strip has blocks), *This scene* with a **Loops** stepper (1 by default), or
+2. **What**: *Whole song* (greyed out until the song has blocks), *This scene* with a **Loops** stepper (1 by default), or
    *One lane in this scene* with a lane list. A lane is as long as the whole scene, so stems of one scene line up in a DAW.
 3. It shows the length and the tail the reverb and echo will need, the file name (`Song - Scene - Lane.mp3`), about how big,
    and *Rendered with the app's own sounds, not your connected device.* A lane says it skips the master compressor and limiter.

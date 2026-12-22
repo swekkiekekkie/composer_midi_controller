@@ -1,5 +1,5 @@
 /**
- * The scene bar (07, Flow 7, D77): one chip per scene, always shown, above the lanes and outside
+ * The scene bar (07, Flow 7, D77): one chip per scene, always shown, above the lanes on the Lanes screen, outside
  * anything that scrolls. Click a chip to edit that scene; while playing, it comes in at the end of
  * the loop. Double-click, or Rename, to rename it. Each chip carries a tiny strip, one bar per
  * lane, lit when the lane is heard in that scene. New is an empty scene (every lane muted: build it
@@ -15,7 +15,7 @@ import { getAppStore, useApp } from '../state/store';
 import { sceneColour } from './sceneColour';
 import { SceneLanes } from './SceneLanes';
 
-/** What a dragged scene chip carries, for the song strip to take. */
+/** What a dragged scene card on the Song screen carries, for the timeline to take. */
 export const SCENE_DRAG = 'application/x-composer-scene';
 
 function RenameInput({ name, onDone }: { name: string; onDone: (name: string | null) => void }) {
@@ -74,11 +74,6 @@ export function SceneBar() {
               data-scene={scene.name}
               data-state={state}
               data-current={isCurrent}
-              draggable={renaming !== scene.id}
-              onDragStart={(e) => {
-                e.dataTransfer.setData(SCENE_DRAG, scene.id); // drop it on the song strip to add a block
-                e.dataTransfer.effectAllowed = 'copy';
-              }}
               onClick={() => actions.changeScenes((s) => selectScene(s, scene.id))}
             >
               {renaming === scene.id ? (
