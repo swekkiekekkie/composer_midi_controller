@@ -81,6 +81,11 @@ export interface Lane {
   channel: number;
   /** Silent in playback. A listening switch, not an edit, so it isn't part of undo. */
   muted: boolean;
+  /**
+   * Fader position 0-100 (100 = unity, 0 = silent; engine/sound/mix.ts). Missing means the lane's
+   * default level, which follows its instrument. A listening level, not an edit, so not part of undo.
+   */
+  volume?: number;
   /** At least one (D10). */
   patterns: Pattern[];
   /** The one you see, and that plays in the current scene unless the lane rests. */

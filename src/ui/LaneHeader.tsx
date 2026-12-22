@@ -21,6 +21,7 @@ import { genreSounds, isSound } from '../engine/sound/genreSounds';
 import { getAppStore, useApp } from '../state/store';
 import { useTransport } from '../audio/transport';
 import { isOpxyName, useOutputName } from '../audio/midi';
+import { FADER_TOP, dbLabel, volumeOf } from '../engine/sound/mix';
 import { openRecord } from './record';
 import { openExport, saveMidi } from './exportMidi';
 import { mapKit } from './kitMapping';
@@ -224,9 +225,61 @@ function LaneMenu({ lane }: { lane: Lane }) {
   );
 }
 
+/**
+ * The lane's volume, always visible so "turn that one down" never needs focus. Double-click,
+ * Alt-click or Backspace/Delete puts it back to the lane's default. With a MIDI device as the
+ * output it only moves the browser's sounds, which the tooltip says; an OP-XY gets it as the
+ * track's volume (audio/deviceMix.ts).
+ */
+function LaneVolume({ lane, focused, browserOnly, opxy }: { lane: Lane; focused: boolean; browserOnly: boolean; opxy: boolean }) {
+  const [dragging, setDragging] = useState(false);
+  const actions = getAppStore().getState();
+  const volume = volumeOf(lane);
+  const reset = () => actions.setLaneVolume(lane.id, undefined);
+  return (
+    <div className={`lane-volume${browserOnly ? ' dimmed' : ''}`}>
+      <input
+        type="range"
+        min={0}
+        max={FADER_TOP}
+        step={1}
+        value={volume}
+        aria-label={`Volume for ${lane.name}`}
+        aria-valuetext={dbLabel(volume)}
+        title={
+          browserOnly
+            ? 'Browser sounds only. Set the level on the device. Double-click to reset.'
+            : opxy
+              ? 'Volume: sets this track’s level on the OP-XY once you move it. Never while recording. Double-click to reset.'
+              : 'Volume. Double-click to reset.'
+        }
+        onMouseDown={(e) => {
+          e.stopPropagation(); // moving the fader shouldn't move the focus
+          setDragging(true);
+        }}
+        onMouseUp={() => setDragging(false)}
+        onBlur={() => setDragging(false)}
+        onChange={(e) => actions.setLaneVolume(lane.id, Number(e.target.value))}
+        onClick={(e) => e.altKey && reset()}
+        onDoubleClick={reset}
+        onKeyDown={(e) => {
+          if (e.key === 'Backspace' || e.key === 'Delete') {
+            e.preventDefault();
+            e.stopPropagation(); // not the global Delete
+            reset();
+          }
+        }}
+      />
+      {(focused || dragging) && <span className="lane-volume-db">{dbLabel(volume)}</span>}
+    </div>
+  );
+}
+
 export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) {
   const waiting = useTransport((s) => s.waiting.includes(lane.id) || s.leaving !== null);
-  const opxy = isOpxyName(useOutputName() ?? undefined);
+  const outputName = useOutputName();
+  const opxy = isOpxyName(outputName ?? undefined);
+  const midiOut = outputName !== null;
   const actions = getAppStore().getState();
 
   return (
@@ -260,6 +313,7 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
         {focused && <LaneMenu lane={lane} />}
         {!focused && (lane.patterns.length > 1 || lane.resting) && <span className="lane-pattern" title={lane.resting ? 'Rests in this scene' : `Plays pattern ${currentPattern(lane).name}`}>{lane.resting ? 'rests' : currentPattern(lane).name}</span>}
       </div>
+      <LaneVolume lane={lane} focused={focused} browserOnly={midiOut && !opxy} opxy={opxy} />
       {focused && (
         <div className="lane-controls">
           <div className="lane-patterns">

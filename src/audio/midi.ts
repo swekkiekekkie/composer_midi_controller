@@ -319,6 +319,14 @@ export function sendNote(channel: number, pitch: number, velocity: number, onMs:
   trySend(out, [0x80 | ch, pitch & 0x7f, 0], offMs);
 }
 
+/** A controller change (CC 7 is a track's volume), right now or at a time in the performance.now() clock. */
+export function sendControl(channel: number, controller: number, value: number, atMs?: number): void {
+  const out = selectedOutput();
+  if (!out) return;
+  const ch = (channel - 1) & 0x0f;
+  trySend(out, [0xb0 | ch, controller & 0x7f, Math.max(0, Math.min(127, Math.round(value)))], atMs);
+}
+
 /** All notes off on the given channels, right now. Used on stop, so nothing hangs. */
 export function allNotesOff(channels: Iterable<number>): void {
   const out = selectedOutput();

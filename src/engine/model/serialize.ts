@@ -95,9 +95,12 @@ function upgrade(saved: Song | SongV3 | SongV2 | SongV1): Song {
       const saved = lane.sound as string;
       const sound = isFamilyId(saved) ? saved : (LEGACY_SOUNDS[saved] ?? defaultFamily(lane.function));
       const soundSettings = cleanSettings(lane.soundSettings);
+      const { volume: savedVolume, ...unvolumed } = rest;
+      const volume = typeof savedVolume === 'number' && savedVolume >= 0 && savedVolume <= 100 ? savedVolume : undefined;
       return {
-        ...rest,
+        ...unvolumed,
         sound,
+        ...(volume !== undefined ? { volume } : {}),
         ...(soundSettings ? { soundSettings } : {}),
         muted: lane.muted ?? false,
         resting: lane.resting ?? false,

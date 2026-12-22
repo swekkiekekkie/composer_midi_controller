@@ -26,6 +26,7 @@ import { clipRanges, type Range } from '../engine/model/ranges';
 import { currentPattern, patternTicks, type Id, type Lane, type LaneFunction, type Song, type SongKey, type Swing } from '../engine/model/types';
 import { addPattern, clonePattern, playPattern, removePattern } from '../engine/model/scenes';
 import type { Midi } from '../engine/theory/pitch';
+import { clampVolume } from '../engine/sound/mix';
 import { EMPTY_HISTORY, forget, record, redo, undo, type History, type Moved } from './history';
 
 export type Selection =
@@ -71,6 +72,8 @@ export interface AppState {
   addLane: (fn: LaneFunction) => void;
   /** Mute or unmute a lane. Not recorded for undo: it changes what you hear, not the music. */
   setLaneMuted: (laneId: Id, muted: boolean) => void;
+  /** The lane's fader position 0-100, or undefined for the lane's default. Not undoable, like muting. */
+  setLaneVolume: (laneId: Id, volume: number | undefined) => void;
   removeLane: (laneId: Id) => void;
   focusLane: (laneId: Id) => void;
   /** No lane focused, nothing selected, no panel open: the bottom bar says how to start (P11, D74). */
@@ -201,6 +204,18 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
 
     setLaneMuted: (laneId, muted) =>
       set((s) => ({ song: { ...s.song, lanes: s.song.lanes.map((l) => (l.id === laneId ? { ...l, muted } : l)) } })),
+
+    setLaneVolume: (laneId, volume) =>
+      set((s) => ({
+        song: {
+          ...s.song,
+          lanes: s.song.lanes.map((l) => {
+            if (l.id !== laneId) return l;
+            const { volume: _old, ...rest } = l;
+            return volume === undefined ? rest : { ...rest, volume: clampVolume(volume) };
+          }),
+        },
+      })),
 
     removeLane: (laneId) =>
       set((s) => {

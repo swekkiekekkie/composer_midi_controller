@@ -196,15 +196,27 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `harmony.ts` (state) | Computes the song's effective harmony once per song version, for the chord strip, the action bar and the note colours. |
 | `store.test.ts` | Undo for the whole song: the last edit anywhere, shown where it was, later edits elsewhere surviving, a removed lane's steps forgotten, through a clone into its original; muting without touching history, tempo limits, a lens change that changes no notes, and previews: heard but not in the song, kept as one undo step, dropped by any edit. |
 
+**Engine: sound, the mix** (`src/engine/sound/`)
+
+| File | What it does |
+|---|---|
+| `mix.ts` | A lane's level as one pure function used everywhere: the fader position 0–100 to a gain (-40 dB to 0 dB, linear in dB, 0 silent, no boost), its dB label, `volumeOf(lane)` (what you set, else the instrument's default), and CC 7 values and the per-channel levels for an OP-XY. |
+| `volumeDefaults.ts` | Where each instrument family's fader starts, measured so every family is equally loud (the quietest, the pluck, sets the target). |
+| `mix.test.ts`, `volumeDefaults.test.ts`, `deviceLevels.test.ts` | The taper, saving and cleaning `volume`, the defaults table, and which lane sets a shared channel. |
+
 **Audio** (`src/audio/`)
 
 | File | What it does |
 |---|---|
-| `context.ts` | The shared Web Audio context, created on first play, with a master gain and a gentle compressor. |
+| `context.ts` | The shared Web Audio context, created on first play, with the master from `master.ts` in front of its output. |
+| `master.ts` | The master chain, `buildMaster(ctx)`, written for any audio context so an offline render builds the same one: `MASTER_GAIN`, a gentle compressor, then a limiter (a second, hard compressor) so a loud mix cannot clip. Constants are exported from here only. |
+| `mixSync.ts` | Keeps each lane's fader at its volume while the song changes (a drag is heard at once, also on a quiet passage), and passes the changes to an OP-XY (never during a record pass). |
+| `deviceMix.ts` | A lane's volume as CC 7 on its channel for an OP-XY: only lanes whose volume you set, at play start and on change, unity when you reset one. |
+| `measure.ts` | A dev tool: plays one phrase per family through its patch offline and measures its loudness; behind the default volumes and the master's tuning (`e2e/levels.spec.ts`, `e2e/levels-guard.spec.ts`). |
 | `sounds.ts` | The browser preview sounds (D23): keys, stab, pad, pluck and bass as small synth voices, plus a synthesised drum kit (kick, rim, snare, clap, hats, ride, tambourine, shaker). |
 | `sounds.ts` | The synth patches behind the families, built in any audio context so they can be rendered ahead or played live, shaped by the families' own controls: Width (detune), Snap and Pluck (the filter's sweep), Shape (saw into square), Bark (a fast-fading bite), Air (a breathy top), Grit (fewer bits). |
 | `render.ts` | Rendering ahead (FR-SN7): each family into recordings with `OfflineAudioContext`, one every three semitones (drums per row), one at a time in the background, cached by family, Width and root; what's ready, and preparing what a lane will play. |
-| `buses.ts` | A chain per lane (Brightness as a filter and shelf, Warmth as drive, Tremolo as a slow wave on the level, Space and Echo as sends), one shared reverb (a generated tail) and one delay (a dotted 8th at the song's tempo). |
+| `buses.ts` | A chain per lane (Brightness as a filter and shelf, Warmth as drive, Tremolo as a slow wave on the level, a fader for the lane's Volume before the sends, Space and Echo as sends), one shared reverb (a generated tail) and one delay (a dotted 8th at the song's tempo). |
 | `voice.ts` | One note of a lane: its recording re-pitched, looped seamlessly for long notes, shaped by Attack and Length, into the lane's chain; the live patch while the recording isn't ready. |
 | `benchmark.ts` | `soundBenchmark()` in the console: how long rendering takes, and how many voices fit, live against recordings. |
 | `audition.ts` | Hearing notes as you place them (D32), drums through the kit map on an OP-XY: a short preview of one or more pitches on a lane's sound, through the browser sounds or the lane's MIDI channel, whether or not the loop plays, and also in muted lanes, since you're editing them. |
@@ -272,6 +284,9 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 |---|---|
 | `e2e/steps.ts` | Saves a numbered screenshot per scenario step to `e2e/screenshots/<scenario>/` (D25), emptying the folder when the test starts so only the latest run is there. |
 | `e2e/helpers.ts` | Shared scenario steps done with the mouse: a pretend OP-XY (an output that records every message with its time, an input that sends Start, Stop and keys, a cable that can be pulled and put back, a port that can refuse messages, and a browser that remembers the MIDI permission), a fresh start, adding and focusing lanes, entering a chord, clicking a note in, selecting beats, switching note colours, and opening, picking and keeping ideas. Also reading back notes, drum hits and what the chord strip says. |
+| `e2e/s24-lane-volume.spec.ts` | S24 in full: a volume slider in every lane header, read out in dB, silent at 0, not moved by undo, kept with the song, reset by Backspace or double-click without removing selected notes, and eight lanes in a row. |
+| `e2e/s25-lane-volume-opxy.spec.ts` | S25: with the pretend OP-XY, a lane's volume is CC 7 on its channel (only once you set it), again at play start, unity when reset, and nothing during a record pass. |
+| `e2e/levels.spec.ts`, `e2e/levels-guard.spec.ts` | Not scenarios: the loudness probe that prints every family's level, and the checks that the master keeps a loud mix under -0.5 dBFS, the default volumes balance every family, and a typical mix is not too quiet. They render offline and play nothing. |
 | `e2e/s2-reharmonise.spec.ts` | S2 in 4 bars: Cmaj7 Am7 Dm7 G7, D♭7 for G7 with the long answer to "Why?", A7 for Am7, and the chords opened up. |
 | `e2e/s11-way-there.spec.ts` | S11 steps 3–4: Cm and E♭maj7 typed, three ways through the two empty bars tried, and the slide kept. |
 | `e2e/s4-groove-first.spec.ts` | S4 steps 1 and 3–7: breakbeat drums over 2 bars, a groove previewed, a variation kept, only the kick row changed, softer hats added, a fill, and a chords lane answering the drums with a placeholder chord. |

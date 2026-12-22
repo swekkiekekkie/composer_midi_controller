@@ -5,6 +5,7 @@
  */
 
 import { settingsOf } from '../engine/sound/families';
+import { volumeOf } from '../engine/sound/mix';
 import type { Lane } from '../engine/model/types';
 import { laneInput } from './buses';
 import { audioContext } from './context';
@@ -27,12 +28,12 @@ export function fadeOf(length: number): number | null {
   return length >= 50 ? null : 0.06 * 25 ** (length / 50);
 }
 
-type PlayableLane = Pick<Lane, 'id' | 'sound' | 'soundSettings'>;
+type PlayableLane = Pick<Lane, 'id' | 'sound' | 'soundSettings' | 'volume'>;
 
 export function playLaneNote(lane: PlayableLane, pitch: number, time: number, duration: number, velocity: number): Voice {
   const ctx = audioContext();
   const settings = settingsOf(lane.sound, lane.soundSettings);
-  const dest = laneInput(lane.id, lane.sound, lane.soundSettings);
+  const dest = laneInput(lane.id, lane.sound, lane.soundSettings, volumeOf(lane));
   const patch = patchOf(lane.sound);
   const drum = !!patch.drum;
 

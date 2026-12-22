@@ -307,3 +307,30 @@ describe('patterns and undo', () => {
     expect(store.getState().preview!.idea.lane.currentPatternId).toBe(lane().patterns[0]!.id);
   });
 });
+
+describe('lane volume (T3)', () => {
+  it('sets and resets a lane volume without history, redo or preview changes', () => {
+    const store = createAppStore();
+    store.getState().addLane('bass');
+    const id = store.getState().song.lanes[0]!.id;
+    const before = store.getState();
+    store.getState().setLaneVolume(id, 40);
+    expect(store.getState().song.lanes[0]!.volume).toBe(40);
+    expect(store.getState().history).toBe(before.history);
+    expect(store.getState().preview).toBe(before.preview);
+    store.getState().setLaneVolume(id, 0);
+    expect(store.getState().song.lanes[0]!.volume).toBe(0);
+    store.getState().setLaneVolume(id, undefined);
+    expect('volume' in store.getState().song.lanes[0]!).toBe(false);
+  });
+
+  it('undo does not move it', () => {
+    const store = createAppStore();
+    store.getState().addLane('bass');
+    const id = store.getState().song.lanes[0]!.id;
+    store.getState().changeLane(id, (l) => ({ ...l, name: 'X' }));
+    store.getState().setLaneVolume(id, 30);
+    store.getState().undo();
+    expect(store.getState().song.lanes[0]!.volume).toBe(30);
+  });
+});
