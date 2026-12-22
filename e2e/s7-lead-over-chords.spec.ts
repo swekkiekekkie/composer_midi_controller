@@ -88,43 +88,49 @@ test('S7: clone and elaborate, then build scenes (steps 1–3, 5–8)', async ({
   await expect(page.getByRole('button', { name: 'Drums pattern 2' })).toHaveAttribute('aria-pressed', 'true');
   await step('drums-cloned');
 
-  // Step 8: scenes. The first one sparse, then more.
-  await page.getByRole('tab', { name: 'Scenes' }).click();
-  const cell = (scene: string, lane: string, pattern: string) => page.getByRole('group', { name: `${lane} in ${scene}` }).getByRole('button', { name: `${lane} pattern ${pattern}` });
-  await cell('Scene 1', 'Drums', '1').click();
-  await cell('Scene 1', 'Lead', '1').click(); // it was playing: now it rests
+  // Step 8: scenes. The first one sparse (the lead is muted: that is its rest), then more.
+  const mute = (lane: string) => page.getByRole('button', { name: `Mute ${lane}`, exact: true });
+  await page.getByRole('button', { name: 'Drums pattern 1' }).click();
+  await mute('Lead').click(); // it was playing in scene 1: now it is muted there
+  await expect(mute('Lead')).toHaveAttribute('aria-pressed', 'true');
   expect(await sceneGrid(page)).toEqual(['1 1 –']);
-  await page.getByRole('button', { name: '+ Scene' }).click();
-  await cell('Scene 2', 'Drums', '2').click();
-  await page.getByRole('button', { name: '+ Scene' }).click();
-  await cell('Scene 3', 'Chords', '2').click();
-  await cell('Scene 3', 'Lead', '1').click();
+  await page.getByRole('button', { name: 'Clone scene' }).click();
+  await page.getByRole('button', { name: 'Drums pattern 2' }).click();
+  await page.getByRole('button', { name: 'Clone scene' }).click();
+  await page.getByRole('button', { name: 'Chords pattern 2' }).click();
+  await mute('Lead').click();
   expect(await sceneGrid(page)).toEqual(['1 1 –', '1 2 –', '2 2 1']);
   await step('three-scenes');
+
+  // A new scene is empty: every lane muted. Deleting it asks first.
+  await page.getByRole('button', { name: 'New scene' }).click();
+  expect(await sceneGrid(page)).toEqual(['1 1 –', '1 2 –', '2 2 1', '– – –']);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Delete scene' }).click();
+  expect(await sceneGrid(page)).toEqual(['1 1 –', '1 2 –', '2 2 1']);
 
   // Switching while it plays: the scene waits for the loop to end.
   await page.getByLabel('Tempo', { exact: true }).fill('240');
   await page.getByRole('button', { name: 'Scene 1', exact: true }).click();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
-  const state = (scene: string) => page.locator(`[data-scene="${scene}"] .scene-state`);
-  await expect(state('Scene 1')).toHaveText('playing');
+  const state = (scene: string) => page.locator(`[data-scene="${scene}"]`);
+  await expect(state('Scene 1')).toHaveAttribute('data-state', 'playing');
   await page.waitForTimeout(400);
   await page.getByRole('button', { name: 'Scene 3', exact: true }).click();
-  await expect(state('Scene 3')).toHaveText('next');
-  await expect(state('Scene 1')).toHaveText('playing');
+  await expect(state('Scene 3')).toHaveAttribute('data-state', 'next');
+  await expect(state('Scene 1')).toHaveAttribute('data-state', 'playing');
   await step('scene-3-next');
-  await expect(state('Scene 3')).toHaveText('playing', { timeout: 6000 });
+  await expect(state('Scene 3')).toHaveAttribute('data-state', 'playing', { timeout: 6000 });
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
 
-  // Double-click a pattern to edit it, in its scene. There the lead clashes no more, and in scene 1 it rests.
-  await cell('Scene 1', 'Chords', '1').dblclick();
-  await expect(page.locator('.lane-row.focused')).toHaveAttribute('data-lane', 'Chords');
+  // Back in scene 1 to edit its chords. There the lead clashes no more, since it is muted.
+  await page.getByRole('button', { name: 'Scene 1', exact: true }).click();
+  await focusLane(page, 'Chords');
   await expect(chords).toHaveText(['Am', 'F', 'G']);
-  await expect(page.getByRole('button', { name: 'Mute Lead' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(mute('Lead')).toHaveAttribute('aria-pressed', 'true');
   await expect(soundsLike(page)).toHaveCount(0); // without the lead, the G is just a G
-  await step('back-in-lanes');
+  await step('back-in-scene-1');
   await page.waitForTimeout(600);
   await page.reload();
-  await page.getByRole('tab', { name: 'Scenes' }).click();
   expect(await sceneGrid(page)).toEqual(['1 1 –', '1 2 –', '2 2 1']);
 });

@@ -57,7 +57,6 @@ export interface AppState {
   /** The lane whose Sound panel is open (Flow 15). Only one panel at a time: this or Ideas. */
   soundPanel: Id | null;
   preview: { laneId: Id; idea: Idea } | null;
-  view: 'lanes' | 'scenes';
   /** The variations opened with "More like this", per lane, so they stay in the list. */
   variations: Record<Id, OpenVariations>;
   feelBefore: FeelBefore | null;
@@ -101,7 +100,6 @@ export interface AppState {
   renamePattern: (laneId: Id, patternId: Id, name: string) => void;
   /** Change scenes. Any idea being tried is dropped. */
   changeScenes: (edit: (song: Song) => Song) => void;
-  setView: (view: AppState['view']) => void;
 
   select: (selection: Selection | null) => void;
   setNoteColours: (on: boolean) => void;
@@ -170,7 +168,6 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     ideas: null,
     soundPanel: null,
     preview: null,
-    view: 'lanes',
     variations: {},
     feelBefore: null,
 
@@ -308,7 +305,6 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
         const changed = song.lanes.some((l) => l.currentPatternId !== s.song.lanes.find((o) => o.id === l.id)?.currentPatternId);
         return { song, ...(changed ? { selection: null, ideas: null, preview: null } : {}) };
       }),
-    setView: (view) => set({ view, selection: null, ideas: null, soundPanel: null, preview: null }),
 
     select: (selection) =>
       set((s) => {

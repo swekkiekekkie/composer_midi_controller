@@ -209,7 +209,6 @@ function ViewMenu() {
 export function TopBar() {
   const playing = useTransport((s) => s.playing);
   const song = useApp((s) => s.song);
-  const view = useApp((s) => s.view);
   const reading = useLookup((s) => s.reader !== null);
   const actions = getAppStore().getState();
 
@@ -226,14 +225,6 @@ export function TopBar() {
         </button>
         <SongMenu />
         <UndoButtons />
-        <div className="segmented" role="tablist" aria-label="View">
-          <button role="tab" aria-selected={view === 'lanes'} className={view === 'lanes' ? 'active' : ''} onClick={() => actions.setView('lanes')}>
-            Lanes
-          </button>
-          <button role="tab" aria-selected={view === 'scenes'} className={view === 'scenes' ? 'active' : ''} title="Which patterns play together" onClick={() => actions.setView('scenes')}>
-            Scenes
-          </button>
-        </div>
         <ViewMenu />
         <button className="more-button" aria-label="Words and genres" title="What the words mean, and what makes a genre" aria-expanded={reading} onClick={() => (reading ? closeReader() : openReader('genres'))}>
           ?

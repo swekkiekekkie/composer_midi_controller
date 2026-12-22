@@ -142,7 +142,7 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
   cursor: pointer;
 }
 .lane-header.focused { box-shadow: inset 3px 0 0 var(--accent); cursor: default; }
-.lane-title { display: flex; align-items: center; gap: 8px; min-height: 22px; }
+.lane-title { display: flex; align-items: center; gap: 6px; min-height: 22px; }
 .lane-name-input { width: 120px; padding: 1px 4px; font-weight: 600; }
 /* Mute: always visible, lit when on. */
 .lane-mute {
@@ -156,6 +156,8 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
   color: var(--muted);
 }
 .lane-mute.on { background: var(--accent); border-color: var(--accent); color: #111; }
+.lane-solo { width: 22px; height: 22px; padding: 0; font-size: 11px; font-weight: 700; line-height: 1; color: var(--muted); }
+.lane-solo.on { background: var(--fit-colour); border-color: var(--fit-colour); color: #111; }
 .lane-volume { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
 .lane-volume input[type='range'] { flex: 1; min-width: 0; height: 12px; margin: 0; cursor: pointer; accent-color: var(--accent); }
 .lane-volume-db { width: 52px; text-align: right; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -180,37 +182,46 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
 .pattern.on { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 600; }
 .pattern.waiting { animation: waiting 0.5s steps(1) infinite alternate; }
 @keyframes waiting { to { background: var(--accent-soft); color: var(--text); } }
-.lane-patterns { display: flex; flex-direction: column; gap: 4px; }
+.lane-patterns { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.lane-patterns .pattern-picker { display: contents; }
+.pattern-picker.compact .pattern, .lane-header:not(.focused) .pattern-add { min-width: 20px; padding: 0 5px; font-size: 11px; }
+.pattern-add { color: var(--muted); }
 .lane-clone { padding: 1px 8px; font-size: 12px; color: var(--text); }
-.lane-rests { margin: 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
-.lane-pattern { order: -1; margin-left: 4px; font-size: 11px; color: var(--muted); }
-.lane-title .lane-name { order: -2; }
+.lane-note { margin: 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.lane-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pattern-name-input { width: 90px; color: var(--text); }
 .menu-item { background: none; border-color: transparent; text-align: left; padding: 4px 0; }
 .menu-item:hover:not(:disabled) { text-decoration: underline; border-color: transparent; }
 .menu-item.danger { color: var(--danger); }
 
-/* ── Scenes ──────────────────────────────────────────────── */
+/* ── Scene bar ───────────────────────────────────────────── */
 
-.scene-switch { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
-.scenes-view { padding: 16px; overflow-x: auto; }
-.scenes-empty { padding: 16px; margin: 0; color: var(--muted); }
-.scene-grid { border-collapse: collapse; }
-.scene-grid th, .scene-grid td { padding: 8px 14px; border: 1px solid var(--line); text-align: left; font-weight: 400; vertical-align: middle; }
-.scene-grid thead th { border-top: none; font-weight: 600; }
-.scene-grid thead th:first-child { border: none; }
-.scene-grid td { min-width: 110px; }
-.scene-grid .muted { opacity: 0.5; }
-.scene-grid tr.current th[scope='row'] { box-shadow: inset 3px 0 0 var(--accent); }
-.scene-grid tr.current { background: #181a1e; }
-.scene-head { display: flex; align-items: center; gap: 8px; min-width: 190px; }
-.scene-name { flex: 1; padding: 2px 4px; background: none; border-color: transparent; text-align: left; font-weight: 600; }
-.scene-name:hover { border-color: var(--line-strong) !important; }
+.scene-bar { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+.scene-bar-label { font-size: 12px; color: var(--muted); }
+.scene-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+.scene-chip {
+  display: flex; flex-direction: column; align-items: stretch; gap: 3px; min-width: 64px; padding: 3px 8px 4px; cursor: pointer;
+  background: var(--bg); border: 1px solid var(--line-strong); border-bottom: 3px solid var(--scene-colour, var(--line-strong)); border-radius: 6px;
+}
+.scene-chip.current { background: var(--accent-soft); border-color: var(--accent); border-bottom-color: var(--scene-colour, var(--accent)); }
+.scene-chip.playing .scene-name { color: var(--accent); }
+.scene-chip.playing::after { content: ''; }
+.scene-chip.next .scene-name { animation: waiting 0.5s steps(1) infinite alternate; }
+.scene-name { padding: 0 2px; background: none; border: none; color: var(--text); font-weight: 600; text-align: left; cursor: pointer; }
+.scene-name-input { width: 110px; padding: 0 4px; font-weight: 600; }
+/* One bar per lane, lit when the lane is heard in the scene. */
+.scene-lanes { display: flex; gap: 2px; height: 3px; }
+.scene-lanes i { flex: 1; min-width: 3px; border-radius: 1px; background: var(--text); opacity: 0.8; }
+.scene-lanes i[data-muted='true'] { opacity: 0.15; }
+.scene-actions { display: flex; gap: 6px; }
+.scene-actions button { padding: 2px 10px; font-size: 12px; }
+.scene-actions .danger { color: var(--danger); }
+:root {
+  /* Scene colours, by order (sceneColour.ts). Delete these and that file to go back to none. */
+  --scene-0: #4f9dde; --scene-1: #e0a030; --scene-2: #5cba8a; --scene-3: #c86fd0;
+  --scene-4: #de6b6b; --scene-5: #46b7c9; --scene-6: #a4b84a; --scene-7: #d98b5b;
+}
 .name-input { width: 120px; background: var(--bg); border-color: var(--line-strong); }
-.scene-state { width: 46px; font-size: 11px; color: var(--muted); }
-.scene-state.playing, .scene-state.next { color: var(--accent); }
-.add-scene { margin: 10px 0 0; }
-.scenes-help { max-width: 620px; margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 
 /* ⋯ menus: rarely used settings, for a lane and for the view. */
 .more-menu { position: relative; }

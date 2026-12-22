@@ -3,12 +3,15 @@
  * say it (a new lane is named after its function, so "Chords · chords" would be noise).
  * Double-click the name to rename the lane.
  *
- * The mute button is always visible, so any lane can be silenced without focusing it.
- *
- * When focused, it also shows the lane's patterns with Clone (D10), its sound (P10), the
- * length (1, 2 or 4 bars, per pattern and undoable; a longer length leaves the new bars empty,
- * while ×2 repeats what's there), and undo and redo for this pattern only (F17). What you rarely
- * change, the preview sound, MIDI channel, an empty pattern, and removing a pattern or the lane, is behind ⋯.
+ * Three rows for every lane, focused or not (reconciliation O2, D77):
+ *   1. name, function, M (mute in this scene: that is what a rest is), S (solo, only while you listen),
+ *      and when focused ● record and ⋯
+ *   2. the volume slider
+ *   3. the pattern buttons [1][2][+]: which pattern the lane plays in the edited scene, and a new empty one
+ * When focused, it also shows Clone (D10), its sound (P10), and the length (per pattern and undoable; a
+ * longer length leaves the new bars empty, while ×2 repeats what's there). What you rarely change, the
+ * MIDI channel, pattern name, and removing a pattern or the lane, is behind ⋯. A short note line
+ * (`.lane-note`) below is for things to say about the lane.
  */
 
 import { useState } from 'react';
@@ -19,7 +22,7 @@ import { currentPattern, type Lane } from '../engine/model/types';
 import { family } from '../engine/sound/families';
 import { genreSounds, isSound } from '../engine/sound/genreSounds';
 import { getAppStore, useApp } from '../state/store';
-import { useTransport } from '../audio/transport';
+import { setSolo, useTransport } from '../audio/transport';
 import { isOpxyName, useOutputName } from '../audio/midi';
 import { FADER_TOP, dbLabel, volumeOf } from '../engine/sound/mix';
 import { openRecord } from './record';
@@ -130,7 +133,7 @@ function LaneMenu({ lane }: { lane: Lane }) {
   const actions = getAppStore().getState();
   const pattern = currentPattern(lane);
   return (
-    <MoreMenu label={`More for ${lane.name}`} title={midi ? 'MIDI channel, patterns, export, remove' : 'Patterns, export, remove'}>
+    <MoreMenu label={`More for ${lane.name}`} title={midi ? 'MIDI channel, pattern name, export, remove' : 'Pattern name, export, remove'}>
       {(close) => (
         <>
           {midi && (
@@ -169,15 +172,6 @@ function LaneMenu({ lane }: { lane: Lane }) {
               }}
             />
           </label>
-          <button
-            className="menu-item"
-            onClick={() => {
-              actions.newPattern(lane.id);
-              close();
-            }}
-          >
-            New empty pattern
-          </button>
           <button
             className="menu-item"
             title="This pattern as a MIDI file, for any DAW"
@@ -277,6 +271,8 @@ function LaneVolume({ lane, focused, browserOnly, opxy }: { lane: Lane; focused:
 
 export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) {
   const waiting = useTransport((s) => s.waiting.includes(lane.id) || s.leaving !== null);
+  const soloed = useTransport((s) => s.solo === lane.id);
+  const sceneName = useApp((s) => s.song.scenes.find((x) => x.id === s.song.currentSceneId)?.name ?? '');
   const outputName = useOutputName();
   const opxy = isOpxyName(outputName ?? undefined);
   const midiOut = outputName !== null;
@@ -294,11 +290,21 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
           className={`lane-mute${lane.muted ? ' on' : ''}`}
           aria-label={`Mute ${lane.name}`}
           aria-pressed={lane.muted}
-          title={lane.muted ? 'Unmute' : 'Mute'}
+          title={lane.muted ? `Unmute in ${sceneName}` : `Mute in ${sceneName}`}
           onMouseDown={(e) => e.stopPropagation()} // muting shouldn't move the focus
           onClick={() => actions.setLaneMuted(lane.id, !lane.muted)}
         >
           M
+        </button>
+        <button
+          className={`lane-solo${soloed ? ' on' : ''}`}
+          aria-label={`Solo ${lane.name}`}
+          aria-pressed={soloed}
+          title={soloed ? 'Hear all the lanes again' : 'Hear only this lane while you listen. Not saved, and not part of the scene.'}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={() => setSolo(soloed ? null : lane.id)}
+        >
+          S
         </button>
         {focused && opxy && (
           <button
@@ -311,28 +317,34 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
           </button>
         )}
         {focused && <LaneMenu lane={lane} />}
-        {!focused && lane.patterns.length > 1 && <span className="lane-pattern" title={`Plays pattern ${currentPattern(lane).name}`}>{currentPattern(lane).name}</span>}
       </div>
       <LaneVolume lane={lane} focused={focused} browserOnly={midiOut && !opxy} opxy={opxy} />
+      <div className="lane-patterns">
+        <PatternPicker
+          lane={lane}
+          playing={lane.currentPatternId}
+          waiting={waiting}
+          label={`${lane.name} patterns`}
+          compact={!focused}
+          onPick={(id) => actions.choosePattern(lane.id, id)}
+        />
+        <button
+          className="pattern pattern-add"
+          aria-label={`New empty pattern for ${lane.name}`}
+          title="A new, empty pattern, as long as this one"
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={() => actions.newPattern(lane.id)}
+        >
+          +
+        </button>
+      </div>
       {focused && (
         <div className="lane-controls">
-          <div className="lane-patterns">
-            <div className="mini-field">
-              <span>Patterns</span>
-              <button className="lane-clone" aria-label={`Clone pattern ${currentPattern(lane).name} of ${lane.name}`} title="Copy this pattern and go on with the copy. The original stays as it is." onClick={() => actions.cloneLanePattern(lane.id)}>
-                Clone
-              </button>
-            </div>
-            {lane.patterns.length > 1 && (
-              <PatternPicker
-                lane={lane}
-                playing={lane.currentPatternId}
-                waiting={waiting}
-                label={`${lane.name} patterns`}
-                rest={false}
-                onPick={(id) => id && actions.choosePattern(lane.id, id)}
-              />
-            )}
+          <div className="mini-field">
+            <span>Patterns</span>
+            <button className="lane-clone" aria-label={`Clone pattern ${currentPattern(lane).name} of ${lane.name}`} title="Copy this pattern and go on with the copy. The original stays as it is." onClick={() => actions.cloneLanePattern(lane.id)}>
+              Clone
+            </button>
           </div>
           <SoundChip lane={lane} />
           {opxy && lane.function === 'drums' && <KitControls lane={lane} />}
