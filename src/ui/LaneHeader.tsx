@@ -203,7 +203,7 @@ function LaneMenu({ lane }: { lane: Lane }) {
             disabled={lane.patterns.length === 1}
             onClick={() => {
               const used = scenesPlaying(song, lane, pattern.id).filter((name) => name !== song.scenes.find((s) => s.id === song.currentSceneId)?.name);
-              if (window.confirm(`Remove pattern ${pattern.name} of ${lane.name}? This can't be undone.${used.length ? ` ${lane.name} rests in ${used.join(', ')} then.` : ''}`)) actions.deletePattern(lane.id, pattern.id);
+              if (window.confirm(`Remove pattern ${pattern.name} of ${lane.name}? This can't be undone.${used.length ? ` ${lane.name} is muted in ${used.join(', ')} then.` : ''}`)) actions.deletePattern(lane.id, pattern.id);
               close();
             }}
           >
@@ -311,7 +311,7 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
           </button>
         )}
         {focused && <LaneMenu lane={lane} />}
-        {!focused && (lane.patterns.length > 1 || lane.resting) && <span className="lane-pattern" title={lane.resting ? 'Rests in this scene' : `Plays pattern ${currentPattern(lane).name}`}>{lane.resting ? 'rests' : currentPattern(lane).name}</span>}
+        {!focused && lane.patterns.length > 1 && <span className="lane-pattern" title={`Plays pattern ${currentPattern(lane).name}`}>{currentPattern(lane).name}</span>}
       </div>
       <LaneVolume lane={lane} focused={focused} browserOnly={midiOut && !opxy} opxy={opxy} />
       {focused && (
@@ -323,20 +323,19 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
                 Clone
               </button>
             </div>
-            {(lane.patterns.length > 1 || lane.resting) && (
+            {lane.patterns.length > 1 && (
               <PatternPicker
                 lane={lane}
-                playing={lane.resting ? null : lane.currentPatternId}
+                playing={lane.currentPatternId}
                 waiting={waiting}
                 label={`${lane.name} patterns`}
                 rest={false}
-                onPick={(id) => actions.choosePattern(lane.id, id)}
+                onPick={(id) => id && actions.choosePattern(lane.id, id)}
               />
             )}
           </div>
           <SoundChip lane={lane} />
           {opxy && lane.function === 'drums' && <KitControls lane={lane} />}
-          {lane.resting && <p className="lane-rests">Rests in this scene, so you don’t hear it. Pick a pattern to play it.</p>}
           <div className="mini-field">
             <span>Bars</span>
             <div className="segmented small" role="radiogroup" aria-label={`${lane.name} pattern length`}>

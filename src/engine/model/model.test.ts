@@ -3,6 +3,7 @@ import { getLens } from '../lenses/lenses';
 import { parseChordSymbol } from '../theory/chord';
 import { clearSpan, enterChord } from './chords';
 import { addNote, copyNotes, doublePattern, moveNotes, pasteNotes, stabGroup, toggleHit } from './notes';
+import { addLaneTo } from './scenes';
 import { parseSong, serializeSong } from './serialize';
 import { createLane, createSong } from './song';
 import { TICKS_PER_BAR, TICKS_PER_STEP } from './time';
@@ -206,7 +207,7 @@ describe('copy and paste', () => {
 describe('saving', () => {
   it('round-trips a song', () => {
     const song = createSong();
-    const withLane = { ...song, lanes: [enterChord(createLane(song, 'chords'), 0, BAR, chord('Am9'), texture)] };
+    const withLane = addLaneTo(song, enterChord(createLane(song, 'chords'), 0, BAR, chord('Am9'), texture));
     expect(parseSong(serializeSong(withLane))).toEqual(withLane);
   });
 
@@ -240,7 +241,7 @@ describe('saving', () => {
     void _drop;
     const v1 = { version: 1, tempo: 120, swing: { amount: 0, grid: 16 }, loopBars: 2, key: null, lensId: null, lanes: [{ ...lane, patterns: [pattern] }] };
     const song = parseSong(JSON.stringify(v1))!;
-    expect(song.version).toBe(4);
+    expect(song.version).toBe(5);
     expect(song.scenes).toHaveLength(1);
     expect(song.name).toBe('Untitled');
     expect(song.lanes[0]!.patterns[0]!.lengthBars).toBe(2);
@@ -251,7 +252,7 @@ describe('saving', () => {
     const { name: _name, ...v2 } = { ...createSong(), version: 2 };
     void _name;
     const song = parseSong(JSON.stringify(v2))!;
-    expect(song).toMatchObject({ version: 4, name: 'Untitled' });
+    expect(song).toMatchObject({ version: 5, name: 'Untitled' });
   });
 
   it('refuses a save without a name', () => {
@@ -261,7 +262,8 @@ describe('saving', () => {
   });
 
   it('loads a song saved before lanes could be muted', () => {
-    const song = { ...createSong(), lanes: [createLane(createSong(), 'bass')] };
+    const empty = createSong();
+    const song = addLaneTo(empty, createLane(empty, 'bass'));
     const old = JSON.parse(serializeSong(song));
     delete old.lanes[0].muted;
     expect(parseSong(JSON.stringify(old))!.lanes[0]!.muted).toBe(false);

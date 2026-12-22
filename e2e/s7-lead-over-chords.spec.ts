@@ -120,7 +120,7 @@ test('S7: clone and elaborate, then build scenes (steps 1–3, 5–8)', async ({
   await cell('Scene 1', 'Chords', '1').dblclick();
   await expect(page.locator('.lane-row.focused')).toHaveAttribute('data-lane', 'Chords');
   await expect(chords).toHaveText(['Am', 'F', 'G']);
-  await expect(page.locator('[data-lane="Lead"]')).toContainText('rests');
+  await expect(page.getByRole('button', { name: 'Mute Lead' })).toHaveAttribute('aria-pressed', 'true');
   await expect(soundsLike(page)).toHaveCount(0); // without the lead, the G is just a G
   await step('back-in-lanes');
   await page.waitForTimeout(600);

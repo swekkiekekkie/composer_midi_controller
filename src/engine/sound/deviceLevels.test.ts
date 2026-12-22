@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CC_VOLUME, ccValueOf, deviceLevels } from './mix';
 
-const lane = (channel: number, volume: number | undefined, extra: { muted?: boolean; resting?: boolean } = {}) => ({ channel, volume, muted: false, resting: false, ...extra });
+const lane = (channel: number, volume: number | undefined, extra: { muted?: boolean } = {}) => ({ channel, volume, muted: false, ...extra });
 
 describe('CC 7 values', () => {
   it('is the volume controller', () => expect(CC_VOLUME).toBe(7));
@@ -24,13 +24,12 @@ describe('what a channel is sent', () => {
     expect(deviceLevels([lane(1, 40), lane(1, 80), lane(1, 60)]).get(1)).toBe(ccValueOf(80));
   });
 
-  it('a lane that is muted or resting does not set the level while another is heard', () => {
+  it('a lane that is muted does not set the level while another is heard', () => {
     expect(deviceLevels([lane(1, 90, { muted: true }), lane(1, 50)]).get(1)).toBe(ccValueOf(50));
-    expect(deviceLevels([lane(1, 90, { resting: true }), lane(1, 50)]).get(1)).toBe(ccValueOf(50));
     expect(deviceLevels([lane(1, 50), lane(1, 90, { muted: true })]).get(1)).toBe(ccValueOf(50));
   });
 
   it('with none heard, the loudest of them', () => {
-    expect(deviceLevels([lane(1, 30, { muted: true }), lane(1, 70, { resting: true })]).get(1)).toBe(ccValueOf(70));
+    expect(deviceLevels([lane(1, 30, { muted: true }), lane(1, 70, { muted: true })]).get(1)).toBe(ccValueOf(70));
   });
 });

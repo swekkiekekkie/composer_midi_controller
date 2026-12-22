@@ -21,6 +21,7 @@
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import { TICKS_PER_QUARTER } from '../engine/model/time';
+import { isolateLaneIn } from '../engine/model/arrangement';
 import { currentPattern, patternTicks, type Id, type Song } from '../engine/model/types';
 import { eventsInWindow } from '../engine/playback/events';
 import { pulseMs, pulsesInWindow, nextOnGrid, CLOCK, START, STOP, type TransportMessage } from '../engine/playback/clock';
@@ -66,11 +67,13 @@ export function setSolo(laneId: Id | null): void {
   transportStore.setState({ solo: laneId });
 }
 
-/** The song as heard with a lane soloed: every other lane muted. */
+/**
+ * A part of the song as heard with a lane soloed: every other lane muted. Applied to each part after
+ * `partsOf`, because a part's mutes come from the sounding scene's cells and would undo it before.
+ */
 function soloed(song: Song): Song {
   const solo = transportStore.getState().solo;
-  if (!solo || !song.lanes.some((l) => l.id === solo)) return song;
-  return { ...song, lanes: song.lanes.map((l) => (l.id === solo ? { ...l, muted: false } : { ...l, muted: true })) };
+  return solo ? isolateLaneIn(song, solo) : song;
 }
 
 /** While playing one pass: where it ends, and whether Stop is already on its way. */
@@ -160,7 +163,7 @@ function timeAt(tick: number): number {
 }
 
 function run(): void {
-  const song = soloed(heardSong(getAppStore().getState())); // with the previewed idea, if any
+  const song = heardSong(getAppStore().getState()); // with the previewed idea, if any
   const t = now();
 
   if (song.tempo !== tempo) {
@@ -184,7 +187,8 @@ function run(): void {
       lastPulseMs = ms;
     }
   } else lastPulseMs = null;
-  const { parts, sounding: next } = partsOf(song, sounding ?? startSounding(song), scheduledUntil, until);
+  const { parts: heardParts, sounding: next } = partsOf(song, sounding ?? startSounding(song), scheduledUntil, until);
+  const parts = heardParts.map((p) => ({ ...p, song: soloed(p.song) }));
   sounding = next;
   scheduledUntil = until;
   if (next.origin !== origins.at(-1)?.origin) origins = [...origins.slice(-1), { since: next.origin, origin: next.origin }];

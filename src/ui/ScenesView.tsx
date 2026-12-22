@@ -5,12 +5,18 @@
  */
 
 import { useTransport } from '../audio/transport';
-import { copyScene, removeScene, sceneCell, selectScene, setCell } from '../engine/model/scenes';
-import type { Id } from '../engine/model/types';
+import { cellOf, copyScene, removeScene, selectScene, setCell } from '../engine/model/scenes';
+import type { Id, Lane, Scene } from '../engine/model/types';
 import { getAppStore, useApp } from '../state/store';
 import { EditableName } from './EditableName';
 import { MoreMenu } from './MoreMenu';
 import { PatternPicker } from './PatternPicker';
+
+/** The pattern the lane plays in the scene, or null when it is muted there (the old rest). */
+const sceneCell = (scene: Scene, lane: Lane): Id | null => {
+  const cell = cellOf(scene, lane);
+  return cell.muted ? null : cell.patternId;
+};
 
 export function ScenesView() {
   const song = useApp((s) => s.song);
@@ -20,7 +26,7 @@ export function ScenesView() {
   const actions = getAppStore().getState();
 
   const openPattern = (sceneId: Id, laneId: Id, patternId: Id) => {
-    actions.changeScenes((s) => setCell(selectScene(s, sceneId), sceneId, laneId, patternId));
+    actions.changeScenes((s) => setCell(selectScene(s, sceneId), sceneId, laneId, { patternId, muted: false }));
     actions.setView('lanes');
     actions.focusLane(laneId);
   };
@@ -87,11 +93,11 @@ export function ScenesView() {
                   <td key={lane.id} className={lane.muted ? 'muted' : ''}>
                     <PatternPicker
                       lane={lane}
-                      playing={sceneCell(song, scene, lane)}
+                      playing={sceneCell(scene, lane)}
                       waiting={current && waiting.includes(lane.id)}
                       label={`${lane.name} in ${scene.name}`}
                       rest
-                      onPick={(id) => actions.changeScenes((s) => setCell(s, scene.id, lane.id, id))}
+                      onPick={(id) => actions.changeScenes((s) => setCell(s, scene.id, lane.id, id === null ? { muted: true } : { patternId: id, muted: false }))}
                       onOpen={(id) => openPattern(scene.id, lane.id, id)}
                     />
                   </td>

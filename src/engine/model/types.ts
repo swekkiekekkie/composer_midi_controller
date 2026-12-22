@@ -79,7 +79,10 @@ export interface Lane {
   soundSettings?: Record<string, number>;
   /** MIDI channel, 1–16. */
   channel: number;
-  /** Silent in playback. A listening switch, not an edit, so it isn't part of undo. */
+  /**
+   * Silent in playback. Muting is per scene (it is the scene's cell); this is the projection of the
+   * edited scene's cell, kept in step by scenes.ts. Not an edit, so it isn't part of undo.
+   */
   muted: boolean;
   /**
    * Fader position 0-100 (100 = unity, 0 = silent; engine/sound/mix.ts). Missing means the lane's
@@ -88,20 +91,36 @@ export interface Lane {
   volume?: number;
   /** At least one (D10). */
   patterns: Pattern[];
-  /** The one you see, and that plays in the current scene unless the lane rests. */
+  /** The one you see: the projection of the edited scene's cell, kept in step by scenes.ts. */
   currentPatternId: Id;
-  /** Silent in the current scene (a "–" in the scene grid). */
-  resting: boolean;
   /** Drums only: which OP-XY note each row plays (kitMap.ts, D54). Row pitch to device note. */
   kitMap?: Record<string, Midi>;
 }
 
-/** Which pattern each lane plays, together (FR-P2). Null or missing: the lane rests. See scenes.ts. */
+/** What one lane does in one scene: which pattern, and whether it is muted there (D77). */
+export interface SceneCell {
+  patternId: Id;
+  muted: boolean;
+}
+
+/** Which pattern each lane plays, and whether it is muted, together (FR-P2). See scenes.ts. */
 export interface Scene {
   id: Id;
   name: string;
-  patterns: Record<Id, Id | null>;
+  /** One cell per lane. A missing cell reads as the lane's first pattern, muted. */
+  cells: Record<Id, SceneCell>;
 }
+
+/** One block of the song: a scene, played `repeats` whole cycles (arrangement.ts). */
+export interface Section {
+  id: Id;
+  sceneId: Id;
+  /** 1 to MAX_REPEATS. */
+  repeats: number;
+}
+
+/** What Play does: loop the edited scene, or play the arrangement. */
+export type PlayModeSetting = 'scene' | 'song';
 
 export interface SongKey {
   tonic: SpelledNote;
@@ -116,7 +135,7 @@ export interface Swing {
 }
 
 export interface Song {
-  version: 4;
+  version: 5;
   /** Shown in the song menu and used as the file name when saving to a file. */
   name: string;
   tempo: number;
@@ -128,11 +147,15 @@ export interface Song {
   lanes: Lane[];
   /** At least one. */
   scenes: Scene[];
+  /** The scene being edited. Its cells are projected onto the lanes (scenes.ts). */
   currentSceneId: Id;
+  /** The song: scenes in a row. May be empty. */
+  arrangement: Section[];
+  playMode: PlayModeSetting;
 }
 
-/** Whether you don't hear a lane: muted, or resting in this scene. */
-export const isSilent = (lane: Lane): boolean => lane.muted || lane.resting;
+/** Whether you don't hear a lane in the edited scene: it is muted there. */
+export const isSilent = (lane: Lane): boolean => lane.muted;
 
 /** How long a pattern is, in ticks. */
 export function patternTicks(pattern: Pattern): Tick {

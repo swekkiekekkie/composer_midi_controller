@@ -8,10 +8,20 @@ import { familiesFor, isFamilyId, LEGACY_SOUNDS, type FamilyId } from '../sound/
 import type { LaneFunction } from './types';
 import { newId } from './ids';
 import { MAX_PATTERN_BARS } from './time';
-import type { Note, Pattern, Song } from './types';
+import { clampRepeats } from './arrangement';
+import { project } from './scenes';
+import type { Lane, Note, Pattern, Scene, Section, Song } from './types';
 
+/** A lane as saved before version 5: it could rest in the scene being edited. */
+type LaneV4 = Lane & { resting?: boolean };
+/** A version 4 save: scenes say which pattern each lane plays (null: it rests), and the lanes say the rest. */
+type SongV4 = Omit<Song, 'version' | 'lanes' | 'scenes' | 'arrangement' | 'playMode'> & {
+  version: 4;
+  lanes: LaneV4[];
+  scenes: { id: string; name: string; patterns: Record<string, string | null> }[];
+};
 /** A version 3 save: one pattern per lane and no scenes. */
-type SongV3 = Omit<Song, 'version' | 'scenes' | 'currentSceneId'> & { version: 3 };
+type SongV3 = Omit<SongV4, 'version' | 'scenes' | 'currentSceneId'> & { version: 3 };
 /** A version 2 save: no song name yet. */
 type SongV2 = Omit<SongV3, 'version' | 'name'> & { version: 2 };
 /** A version 1 save: one song-wide loop length instead of one per pattern. */
@@ -25,10 +35,14 @@ function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null;
 }
 
-function isSong(v: unknown): v is Song | SongV3 | SongV2 | SongV1 {
-  if (!isObject(v) || ![1, 2, 3, 4].includes(v.version as number)) return false;
+type Saved = Song | SongV4 | SongV3 | SongV2 | SongV1;
+
+function isSong(v: unknown): v is Saved {
+  if (!isObject(v) || ![1, 2, 3, 4, 5].includes(v.version as number)) return false;
   if (v.version === 4 && !(Array.isArray(v.scenes) && v.scenes.every((s: unknown) => isObject(s) && typeof s.id === 'string' && isObject(s.patterns)) && v.scenes.some((s: unknown) => isObject(s) && s.id === v.currentSceneId))) return false;
-  if ((v.version === 3 || v.version === 4) && typeof v.name !== 'string') return false;
+  // A song with a scene it can't open is refused, but a damaged arrangement is repaired (cleanArrangement).
+  if (v.version === 5 && !(Array.isArray(v.scenes) && v.scenes.every((s: unknown) => isObject(s) && typeof s.id === 'string' && isObject(s.cells)) && v.scenes.some((s: unknown) => isObject(s) && s.id === v.currentSceneId))) return false;
+  if ((v.version as number) >= 3 && typeof v.name !== 'string') return false;
   if (typeof v.tempo !== 'number' || !isObject(v.swing)) return false;
   if (v.version === 1 && ![1, 2, 4].includes(v.loopBars as number)) return false;
   if (!Array.isArray(v.lanes)) return false;
@@ -62,8 +76,8 @@ function clampBars(n: unknown): number {
 }
 
 /** Bring older saves up to date, so they keep loading. */
-function upgrade(saved: Song | SongV3 | SongV2 | SongV1): Song {
-  let v2: SongV2 | SongV3 | Song;
+function upgrade(saved: Saved): Song {
+  let v2: SongV2 | SongV3 | SongV4 | Song;
   if (saved.version === 1) {
     // Version 1 had one loop length for the whole song; give it to every pattern.
     const { loopBars, ...rest } = saved;
@@ -79,30 +93,30 @@ function upgrade(saved: Song | SongV3 | SongV2 | SongV1): Song {
     v2 = saved;
   }
   // Version 2 had no song name.
-  const v3: SongV3 | Song = v2.version === 2 ? { ...v2, version: 3, name: 'Untitled' } : v2;
+  const v3: SongV3 | SongV4 | Song = v2.version === 2 ? { ...v2, version: 3, name: 'Untitled' } : v2;
   // Version 3 had no scenes, and called its one pattern "Pattern 1".
   const sceneId = newId('sc');
-  const song: Song =
+  const v4: SongV4 | Song =
     v3.version === 3
       ? {
           ...v3,
-          version: 4,
+          version: 4 as const,
           lanes: v3.lanes.map((l) => ({ ...l, patterns: l.patterns.map((p) => ({ ...p, name: p.name.replace(/^Pattern (?=\d+$)/, '') })) })),
           scenes: [{ id: sceneId, name: 'Scene 1', patterns: {} }],
           currentSceneId: sceneId,
         }
       : v3;
+  // Version 4 kept a scene's cells in the lanes while you were in it; version 5 gives each scene its own.
+  const song: Song = v4.version === 4 ? fromV4(v4) : v4;
   // Fields added within a version, and locks, which re-rolls needed and the Ideas panel doesn't.
-  return {
-    ...song,
-    lanes: song.lanes.map((lane) => {
+  const lanes = song.lanes.map((lane) => {
       const kitMap = cleanKitMap(lane.kitMap);
       const { kitMap: _saved, ...rest } = lane;
       // Sounds from before M7 become families (FR-SN8); settings outside 0–100 or not numbers are dropped.
       const saved = lane.sound as string;
       const sound = isFamilyId(saved) ? saved : (LEGACY_SOUNDS[saved] ?? defaultFamily(lane.function));
       const soundSettings = cleanSettings(lane.soundSettings);
-      const { volume: savedVolume, ...unvolumed } = rest;
+      const { volume: savedVolume, resting: _resting, ...unvolumed } = rest as typeof rest & { resting?: unknown };
       const volume = typeof savedVolume === 'number' && savedVolume >= 0 && savedVolume <= 100 ? savedVolume : undefined;
       return {
         ...unvolumed,
@@ -110,12 +124,66 @@ function upgrade(saved: Song | SongV3 | SongV2 | SongV1): Song {
         ...(volume !== undefined ? { volume } : {}),
         ...(soundSettings ? { soundSettings } : {}),
         muted: lane.muted ?? false,
-        resting: lane.resting ?? false,
         patterns: lane.patterns.map((p) => ({ ...withoutLocks(p), lengthBars: clampBars(p.lengthBars) })),
         ...(kitMap ? { kitMap } : {}),
       };
-    }),
-  };
+  });
+  const scenes = cleanScenes(song.scenes, lanes);
+  return project({
+    ...song,
+    lanes,
+    scenes,
+    arrangement: cleanArrangement(song.arrangement, scenes),
+    playMode: song.playMode === 'song' ? 'song' : 'scene',
+  });
+}
+
+/**
+ * Version 4 to 5. The scene being edited had its cells in the lanes (the pattern, and "resting"); the
+ * others had a pattern or null (a rest). A rest becomes "muted, with the lane's current pattern". The
+ * old lane-wide mute was heard in every scene, so it is copied into every scene: nothing you hear
+ * changes. The song gets an arrangement of its scenes in order when there are two or more.
+ */
+function fromV4(saved: SongV4): Song {
+  const scenes: Scene[] = saved.scenes.map((s) => ({
+    id: s.id,
+    name: s.name,
+    cells: Object.fromEntries(
+      saved.lanes.map((l) => {
+        const muted = l.muted ?? false;
+        if (s.id === saved.currentSceneId) return [l.id, { patternId: l.currentPatternId, muted: muted || (l.resting ?? false) }];
+        const id = s.patterns[l.id];
+        if (typeof id === 'string' && l.patterns.some((p) => p.id === id)) return [l.id, { patternId: id, muted }];
+        return [l.id, { patternId: l.currentPatternId, muted: true }];
+      }),
+    ),
+  }));
+  const arrangement: Section[] = scenes.length >= 2 ? scenes.map((s) => ({ id: newId('sec'), sceneId: s.id, repeats: 1 })) : [];
+  const { lanes, ...rest } = saved;
+  return { ...rest, version: 5, lanes: lanes as Lane[], scenes, arrangement, playMode: 'scene' };
+}
+
+/** Cells for the song's lanes only: a missing or dangling one is the lane's first pattern, muted. */
+function cleanScenes(scenes: Scene[], lanes: Lane[]): Scene[] {
+  return scenes.map((s) => ({
+    id: s.id,
+    name: typeof s.name === 'string' ? s.name : 'Scene',
+    cells: Object.fromEntries(
+      lanes.map((l) => {
+        const cell = (s.cells as Record<string, { patternId?: unknown; muted?: unknown } | undefined>)[l.id];
+        const valid = typeof cell?.patternId === 'string' && l.patterns.some((p) => p.id === cell.patternId);
+        return [l.id, { patternId: valid ? (cell!.patternId as string) : l.patterns[0]!.id, muted: cell ? cell.muted === true || !valid : true }];
+      }),
+    ),
+  }));
+}
+
+/** Blocks of unknown scenes are dropped, not refused: a refusal would lock you out of your own song. */
+function cleanArrangement(arrangement: unknown, scenes: Scene[]): Section[] {
+  if (!Array.isArray(arrangement)) return [];
+  return arrangement
+    .filter((x: unknown) => isObject(x) && typeof x.sceneId === 'string' && scenes.some((s) => s.id === x.sceneId))
+    .map((x: Record<string, unknown>) => ({ id: typeof x.id === 'string' ? x.id : newId('sec'), sceneId: x.sceneId as string, repeats: clampRepeats(Number(x.repeats)) }));
 }
 
 /** The song in `text`, or null if it isn't a valid saved song. */
