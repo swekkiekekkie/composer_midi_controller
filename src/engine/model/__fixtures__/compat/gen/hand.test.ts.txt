@@ -1,0 +1,41 @@
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { parseSong } from '../engine/model/serialize';
+import { eventsInWindow } from '../engine/playback/events';
+import { selectScene } from '../engine/model/scenes';
+import { TICKS_PER_BAR } from '../engine/model/time';
+
+const OUT = process.env.CG_OUT!;
+const n = (id: string, pitch: number, start: number, duration = 24, velocity = 100, extra = {}) => ({ id, pitch, start, duration, velocity, ...extra });
+const lane = (id: string, fn: string, extra: Record<string, unknown> = {}, patterns?: unknown[]) => ({
+  id, name: id, function: fn, sound: fn === 'drums' ? 'kit' : 'keys', channel: 1, muted: false, resting: false,
+  patterns: patterns ?? [{ id: id + 'p', name: 'Pattern 1', lengthBars: 2, notes: [n(id + 'n1', 60, 0), n(id + 'n2', 64, 96, 200), n(id + 'n3', 67, 600, 100, 90, { locked: true })], chordSpans: [] }],
+  currentPatternId: id + 'p', ...extra,
+});
+const base = { tempo: 128, swing: { amount: 0.5, grid: 16 }, key: null, lensId: 'house' };
+const songs: Record<string, unknown> = {
+  'v1-basic': { ...base, version: 1, loopBars: 2, lanes: [lane('a', 'chords', {}, [{ id: 'ap', name: 'Pattern 1', notes: [n('x', 60, 0), n('y', 64, 0)], chordSpans: [] }]), lane('b', 'drums', { sound: 'kit' }, [{ id: 'bp', name: 'Pattern 1', notes: [n('k', 36, 0), n('s', 38, 96, 24, 127)], chordSpans: [], lockedRows: [36] }])], currentPatternId: undefined },
+  'v1-loop1': { ...base, version: 1, loopBars: 1, lensId: null, lanes: [lane('a', 'bass', { sound: 'bass' }, [{ id: 'ap', name: 'Pattern 1', notes: [n('x', 40, 0, 48)], chordSpans: [] }])] },
+  'v1-loop4-nolanes': { ...base, version: 1, loopBars: 4, lanes: [] },
+  'v2-basic': { ...base, version: 2, lanes: [lane('a', 'chords'), lane('b', 'lead', { sound: 'pluck', muted: true }), lane('c', 'drums', { resting: true, sound: 'weird-old-sound' })] },
+  'v3-basic': { ...base, version: 3, name: 'Old song ünï', lanes: [lane('a', 'chords', { sound: 'pad' }), lane('b', 'bass', { sound: 'bass', resting: true })] },
+  'v3-lengths': { ...base, version: 3, name: 'Lens none', lensId: null, lanes: [lane('a', 'chords', {}, [{ id: 'ap', name: 'Pattern 1', lengthBars: 1, notes: [n('x', 60, 0), n('h', 62, 500)], chordSpans: [{ id: 's', start: 0, end: 96, chord: { root: { letter: 'C', accidental: 0 }, qualityId: 'maj7' } }] }]), lane('b', 'drums', { sound: 'kit' }, [{ id: 'bp', name: 'Pattern 1', lengthBars: 4, notes: [n('k', 36, 0), n('k2', 36, 1500)], chordSpans: [] }])] },
+  'v4-empty-scene-only': { ...base, version: 4, name: 'empty', lanes: [], scenes: [{ id: 'sc1', name: 'Scene 1', patterns: {} }], currentSceneId: 'sc1' },
+  'v4-dangling': { ...base, version: 4, name: 'dangling', lanes: [lane('a', 'chords'), lane('b', 'bass')], scenes: [{ id: 'sc1', name: 'A', patterns: {} }, { id: 'sc2', name: 'B', patterns: { a: 'nonexistent', b: null, ghost: 'ap' } }, { id: 'sc3', name: 'C', patterns: { a: 'ap' } }], currentSceneId: 'sc2' },
+  'v4-extremes': { version: 4, name: '🎹'.repeat(200), tempo: 300, swing: { amount: 1, grid: 8 }, key: { tonic: { letter: 'F', accidental: 1 }, mode: 'minor' }, lensId: 'no-such-lens',
+    lanes: [lane('a', 'lead', { channel: 16, sound: 'epiano', soundSettings: { brightness: 0, space: 100, junk: 500, bad: 'x' } }, [{ id: 'ap', name: 'x', lengthBars: 1, notes: [n('a1', 0, 0, 1, 1), n('a2', 127, 383, 99999, 127), n('a3', 60, 384), n('a4', 60, 9999)], chordSpans: [], readingOverrides: [{ start: 0, end: 96, instead: 'C', chord: { root: { letter: 'D', accidental: -1 }, qualityId: 'm7', bass: { letter: 'G', accidental: 0 } } }] }])],
+    scenes: [{ id: 'sc1', name: '', patterns: {} }], currentSceneId: 'sc1' },
+  'v4-lane-only-empty-pattern': { ...base, version: 4, name: 'empty pat', lanes: [lane('a', 'drums', { sound: 'kit808', kitMap: { '36': 60, '38': 127, 'x': 3, '42': 200 } }, [{ id: 'ap', name: '1', lengthBars: 4, notes: [], chordSpans: [] }])], scenes: [{ id: 'sc1', name: 'S', patterns: {} }], currentSceneId: 'sc1' },
+  'v4-no-muted-field': { ...base, version: 4, name: 'nomuted', lanes: [(() => { const l: any = lane('a', 'bass'); delete l.muted; delete l.resting; return l; })()], scenes: [{ id: 'sc1', name: 'S', patterns: {} }], currentSceneId: 'sc1' },
+};
+for (const s of Object.values(songs) as any[]) for (const l of s.lanes ?? []) if (s.version >= 3 && l.patterns[0].lengthBars === undefined) l.patterns[0].lengthBars = 2;
+it('hand', () => {
+  for (const [k, v] of Object.entries(songs)) {
+    const text = JSON.stringify(v);
+    const song = parseSong(text);
+    const events: Record<string, unknown[]> = {};
+    if (song) for (const sc of song.scenes) events[sc.id] = eventsInWindow(selectScene(song, sc.id), 0, 16 * TICKS_PER_BAR).map((e) => ({ l: e.laneId, p: e.pitch, v: e.velocity, t: Math.round(e.tick * 1e4) / 1e4, d: Math.round(e.duration * 1e4) / 1e4 }));
+    writeFileSync(`${OUT}/hand-${k}.json`, JSON.stringify({ kind: 'hand', oldLoads: !!song, text, events }));
+    console.log(k, !!song, song?.scenes.length);
+  }
+});

@@ -1,0 +1,91 @@
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { createAppStore } from '../state/store';
+import { createSong } from '../engine/model/song';
+import { serializeSong, parseSong } from '../engine/model/serialize';
+import { LENSES, getLens } from '../engine/lenses/lenses';
+import { FAMILIES } from '../engine/sound/families';
+import { ideasFor } from '../engine/ideas/ideas';
+import { wholeLane } from '../engine/ideas/scope';
+import { enterChord, labelSpan, overrideReading } from '../engine/model/chords';
+import { parseChordSymbol } from '../engine/theory/chord';
+import { addNote, deleteNotes, doublePattern, setPatternLength, toggleHit } from '../engine/model/notes';
+import { mapRow } from '../engine/model/kitMap';
+import { copyScene, removeScene, selectScene, setCell } from '../engine/model/scenes';
+import { eventsInWindow } from '../engine/playback/events';
+import { TICKS_PER_BAR } from '../engine/model/time';
+import { currentPattern, type LaneFunction, type Song } from '../engine/model/types';
+
+const OUT = process.env.CG_OUT!;
+let seed = 1;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
+Math.random = rnd;
+const pick = <T,>(a: readonly T[]): T => a[Math.floor(rnd() * a.length)]!;
+const int = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
+const FNS: LaneFunction[] = ['chords', 'bass', 'lead', 'drums'];
+const SYMS = ['Cmaj7', 'Am9', 'D♭7', 'Em7♭5', 'C6/9', 'C/G', 'Fm', 'G7', 'Bdim7', 'F♯m7'];
+const NAMES = ['Låt ✨', '歌 🎹🎹', 'x'.repeat(300), '', ' spaced  ', 'a"b\\c\n', 'Ünïcödé', '0'];
+
+export function eventsOf(song: Song) {
+  const out: Record<string, unknown[]> = {};
+  for (const sc of song.scenes) {
+    const s = selectScene(song, sc.id);
+    out[sc.id] = eventsInWindow(s, 0, 16 * TICKS_PER_BAR).map((e) => ({ l: e.laneId, p: e.pitch, v: e.velocity, t: Math.round(e.tick * 1e4) / 1e4, d: Math.round(e.duration * 1e4) / 1e4 }));
+  }
+  return out;
+}
+
+function randomSong(i: number): Song {
+  const st = createAppStore(createSong(pick(NAMES) || 'Song'));
+  const g = () => st.getState();
+  const lens = pick([null, ...LENSES.map((l) => l.id)]);
+  g().setLens(lens);
+  if (rnd() < 0.7) g().setKey({ tonic: { letter: pick(['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const), accidental: int(-1, 1) } as never, mode: pick(['major', 'minor'] as const) });
+  g().setTempo(pick([30, 300, int(60, 180), 120]));
+  g().setSwing({ amount: pick([0, 1, rnd()]), grid: pick([8, 16] as const) });
+  const nLanes = i % 23 === 0 ? 0 : int(1, 6);
+  for (let k = 0; k < nLanes; k++) g().addLane(i < 8 ? FNS[k % 4]! : pick(FNS));
+  const ops = int(5, 60);
+  for (let k = 0; k < ops; k++) {
+    const lanes = g().song.lanes;
+    if (!lanes.length) break;
+    const lane = pick(lanes);
+    const id = lane.id;
+    const op = int(0, 19);
+    try {
+      if (op === 0) { g().openIdeas(id); const fams = ideasFor(g().song, id, wholeLane(lane)); const ideas = fams.flatMap((f) => f.ideas).filter((x) => !x.unavailable && !x.current); if (ideas.length) { g().setPreview(pick(ideas)); g().keepPreview(rnd() < 0.3); } g().closeIdeas(); }
+      else if (op === 1) g().changeLane(id, (l) => addNote(l, { pitch: int(0, 127), start: int(0, 6 * 96 * 4 - 1), duration: int(1, 4000), velocity: int(1, 127) }).lane);
+      else if (op === 2) g().changeLane(id, (l) => deleteNotes(l, currentPattern(l).notes.slice(0, int(0, 3)).map((n) => n.id)));
+      else if (op === 3) g().changeLane(id, (l) => setPatternLength(l, pick([1, 2, 4] as const)));
+      else if (op === 4) g().changeLane(id, (l) => doublePattern(l));
+      else if (op === 5) g().cloneLanePattern(id);
+      else if (op === 6) g().newPattern(id);
+      else if (op === 7) g().choosePattern(id, rnd() < 0.3 ? null : pick(lane.patterns).id);
+      else if (op === 8) g().changeScenes((s) => copyScene(s, pick(s.scenes).id));
+      else if (op === 9) g().changeScenes((s) => selectScene(s, pick(s.scenes).id));
+      else if (op === 10) g().changeScenes((s) => setCell(s, pick(s.scenes).id, id, rnd() < 0.35 ? null : pick(lane.patterns).id));
+      else if (op === 11) g().setLaneMuted(id, rnd() < 0.5);
+      else if (op === 12 && lane.function === 'chords') g().changeLane(id, (l) => enterChord(l, int(0, 3) * 384, int(0, 3) * 384 + 384 * int(1, 1), parseChordSymbol(pick(SYMS))!, getLens(g().song.lensId).texture));
+      else if (op === 13 && lane.function === 'chords') g().changeLane(id, (l) => labelSpan(l, 0, 192, parseChordSymbol(pick(SYMS))!));
+      else if (op === 14 && lane.function === 'chords') g().changeLane(id, (l) => overrideReading(l, 0, 192, parseChordSymbol(pick(SYMS))!, parseChordSymbol(pick(SYMS))!));
+      else if (op === 15 && lane.function === 'drums') g().changeLane(id, (l) => mapRow(toggleHit(l, pick([36, 38, 42, 46, 56]), int(0, 15) * 24, 24, rnd() < 0.5), pick([36, 38, 42, 46, 56]), int(0, 127)));
+      else if (op === 16) g().changeLane(id, (l) => ({ ...l, sound: pick([...FAMILIES.map((f) => f.id), 'keys', 'stab', 'pad', 'pluck', 'bass', 'kit']), soundSettings: rnd() < 0.5 ? { brightness: int(0, 100), space: int(0, 100), length: pick([0, 100]) } : undefined }));
+      else if (op === 17) g().changeLane(id, (l) => ({ ...l, name: pick(NAMES), channel: int(1, 16) }));
+      else if (op === 18) g().changeScenes((s) => (s.scenes.length > 1 && rnd() < 0.3 ? removeScene(s, pick(s.scenes).id) : s));
+      else if (op === 19 && rnd() < 0.3) g().deletePattern(id, pick(lane.patterns).id);
+    } catch (e) { /* an op the real UI would not allow */ }
+  }
+  return g().song;
+}
+
+it('generate', () => {
+  const index: unknown[] = [];
+  for (let i = 0; i < 110; i++) {
+    seed = 1000 + i * 7919;
+    let song = randomSong(i);
+    const text = serializeSong(song);
+    if (!parseSong(text)) throw new Error('old refuses own song ' + i);
+    index.push(i);
+    writeFileSync(`${OUT}/rand-${String(i).padStart(3, '0')}.json`, JSON.stringify({ kind: 'random', text, events: eventsOf(song) }));
+  }
+});
