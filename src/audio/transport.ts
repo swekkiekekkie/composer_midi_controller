@@ -27,6 +27,7 @@ import { pulseMs, pulsesInWindow, nextOnGrid, CLOCK, START, STOP, type Transport
 import { partsOf, startSounding, waitingLanes, type Sounding } from '../engine/playback/switching';
 import { getAppStore, heardSong } from '../state/store';
 import { audioContext } from './context';
+import { sendDeviceLevels } from './deviceMix';
 import { allNotesOff, isMidiActive, isOpxyActive, isSyncActive, onDeviceTransport, sendNote, sendRealtime } from './midi';
 import { deviceNote } from '../engine/model/kitMap';
 import { type Voice } from './sounds';
@@ -270,6 +271,7 @@ export function play(options: { fromDevice?: boolean } = {}): void {
     // Render ahead what the lanes play, so the loop plays recordings as soon as they're ready.
     for (const lane of getAppStore().getState().song.lanes) prepare(lane.sound, lane.soundSettings, currentPattern(lane).notes.map((n) => n.pitch));
   }
+  if (!once) sendDeviceLevels(getAppStore().getState().song); // the levels you set, but never into a recording
   anchorTick = 0;
   const nowMs = performance.now();
   let startMs = nowMs + (options.fromDevice ? 5 : 50); // a tiny lead-in so the first beat isn't late

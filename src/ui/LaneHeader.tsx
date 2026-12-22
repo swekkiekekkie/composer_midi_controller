@@ -228,9 +228,10 @@ function LaneMenu({ lane }: { lane: Lane }) {
 /**
  * The lane's volume, always visible so "turn that one down" never needs focus. Double-click,
  * Alt-click or Backspace/Delete puts it back to the lane's default. With a MIDI device as the
- * output it only moves the browser's sounds, which the tooltip says.
+ * output it only moves the browser's sounds, which the tooltip says; an OP-XY gets it as the
+ * track's volume (audio/deviceMix.ts).
  */
-function LaneVolume({ lane, focused, browserOnly }: { lane: Lane; focused: boolean; browserOnly: boolean }) {
+function LaneVolume({ lane, focused, browserOnly, opxy }: { lane: Lane; focused: boolean; browserOnly: boolean; opxy: boolean }) {
   const [dragging, setDragging] = useState(false);
   const actions = getAppStore().getState();
   const volume = volumeOf(lane);
@@ -245,7 +246,13 @@ function LaneVolume({ lane, focused, browserOnly }: { lane: Lane; focused: boole
         value={volume}
         aria-label={`Volume for ${lane.name}`}
         aria-valuetext={dbLabel(volume)}
-        title={browserOnly ? 'Browser sounds only. Set the level on the device. Double-click to reset.' : 'Volume. Double-click to reset.'}
+        title={
+          browserOnly
+            ? 'Browser sounds only. Set the level on the device. Double-click to reset.'
+            : opxy
+              ? 'Volume: sets this track’s level on the OP-XY once you move it. Never while recording. Double-click to reset.'
+              : 'Volume. Double-click to reset.'
+        }
         onMouseDown={(e) => {
           e.stopPropagation(); // moving the fader shouldn't move the focus
           setDragging(true);
@@ -306,7 +313,7 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
         {focused && <LaneMenu lane={lane} />}
         {!focused && (lane.patterns.length > 1 || lane.resting) && <span className="lane-pattern" title={lane.resting ? 'Rests in this scene' : `Plays pattern ${currentPattern(lane).name}`}>{lane.resting ? 'rests' : currentPattern(lane).name}</span>}
       </div>
-      <LaneVolume lane={lane} focused={focused} browserOnly={midiOut && !opxy} />
+      <LaneVolume lane={lane} focused={focused} browserOnly={midiOut && !opxy} opxy={opxy} />
       {focused && (
         <div className="lane-controls">
           <div className="lane-patterns">

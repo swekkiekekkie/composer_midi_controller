@@ -40,3 +40,37 @@ export function dbLabel(pos: number): string {
 export function volumeOf(lane: Pick<Lane, 'volume' | 'sound'>): number {
   return lane.volume === undefined ? defaultVolumeOf(lane) : clampVolume(lane.volume);
 }
+
+/** The MIDI controller for a channel's volume (the OP-XY's track volume, CC 7). */
+export const CC_VOLUME = 7;
+
+/** A fader position as a controller value: the gain across 0-127, so the top is 127 (unity). Any audible position is at least 1. */
+export function ccValueOf(pos: number): number {
+  const p = clampVolume(pos);
+  return p <= 0 ? 0 : Math.max(1, Math.round(127 * gainOf(p)));
+}
+
+/**
+ * What to send to a device, per MIDI channel: only for lanes whose volume you set. A lane left at
+ * its default isn't sent anything, because the defaults balance the browser's synths (volumeDefaults.ts)
+ * and the device's own sounds have their own levels, which you set on it.
+ *
+ * Lanes can share a channel (a kit's rows, kitMap.ts). A channel has one level, so the loudest
+ * lane that is heard in the current scene wins; if none is heard, the loudest of them.
+ */
+export function deviceLevels(lanes: readonly Pick<Lane, 'channel' | 'volume' | 'muted' | 'resting'>[]): Map<number, number> {
+  const levels = new Map<number, number>();
+  const heard = new Map<number, boolean>();
+  for (const lane of lanes) {
+    if (lane.volume === undefined) continue;
+    const audible = !(lane.muted || lane.resting);
+    const value = ccValueOf(lane.volume);
+    const before = levels.get(lane.channel);
+    const beforeHeard = heard.get(lane.channel) ?? false;
+    if (before === undefined || (audible && !beforeHeard) || (audible === beforeHeard && value > before)) {
+      levels.set(lane.channel, value);
+      heard.set(lane.channel, audible);
+    }
+  }
+  return levels;
+}
