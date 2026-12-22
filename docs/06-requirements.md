@@ -40,7 +40,7 @@ throwaway timing test first (02, part 3) and joins at Core.
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
 | FR-L1 | A song has a key (read from the music or set), a tempo and a song-wide swing amount | P3, D18 | Proto |
-| FR-L2 | Each pattern has its own length: 1, 2 or 4 bars at full precision, nothing longer for now. There's no song-wide loop length. Lanes loop independently, and the editors line up on the longest pattern playing, with shorter patterns repeating faintly. Changing a length is an undoable edit to that lane | D19, D28 | Proto |
+| FR-L2 | Each pattern has its own length: any whole number of bars from 1 to 16 (chips 1, 2, 4, 8, 16, a stepper for the rest, and ×2 that cuts off at 16; shrinking keeps the notes past the end, hidden, with a one-line note saying how many).  There's no song-wide loop length. Lanes loop independently, and the editors line up on the longest pattern playing, with shorter patterns repeating faintly. Changing a length is an undoable edit to that lane | D19, D28, D76 | Proto |
 | FR-L3 | You add lanes with a function: chords, bass, lead, drums | D15 | Proto |
 | FR-L4 | More functions, such as pad or arpeggio | F1 | Later |
 | FR-L5 | You select a lane, and anything you enter goes into it | D15 | Proto |

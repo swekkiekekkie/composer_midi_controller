@@ -16,8 +16,8 @@
 
 import { useState } from 'react';
 import { functionName } from '../engine/model/song';
-import { doublePattern, setPatternLength } from '../engine/model/notes';
-import { LOOP_BAR_OPTIONS } from '../engine/model/time';
+import { doublePattern, hiddenPastEnd, setPatternLength } from '../engine/model/notes';
+import { LOOP_BAR_OPTIONS, MAX_PATTERN_BARS } from '../engine/model/time';
 import { currentPattern, type Lane } from '../engine/model/types';
 import { family } from '../engine/sound/families';
 import { genreSounds, isSound } from '../engine/sound/genreSounds';
@@ -269,6 +269,61 @@ function LaneVolume({ lane, focused, browserOnly, opxy }: { lane: Lane; focused:
   );
 }
 
+/** The pattern's length: chips for 1 2 4 8 16, a stepper for the exact bars, and ×2 (D76). */
+function LengthControl({ lane }: { lane: Lane }) {
+  const actions = getAppStore().getState();
+  const bars = currentPattern(lane).lengthBars;
+  const set = (n: number) => actions.changeLane(lane.id, (l) => setPatternLength(l, n));
+  const atCap = bars >= MAX_PATTERN_BARS;
+  const cut = bars * 2 > MAX_PATTERN_BARS;
+  return (
+    <div className="mini-field lane-length">
+      <span>Bars</span>
+      <div className="segmented small" role="radiogroup" aria-label={`${lane.name} pattern length`}>
+        {LOOP_BAR_OPTIONS.map((n) => {
+          const on = bars === n;
+          return (
+            <button key={n} role="radio" aria-checked={on} className={on ? 'active' : ''} onClick={() => set(n)}>
+              {n}
+            </button>
+          );
+        })}
+      </div>
+      <div className="length-stepper" role="group" aria-label="Pattern length in bars">
+        <button aria-label="One bar shorter" disabled={bars <= 1} onClick={() => set(bars - 1)}>
+          −
+        </button>
+        <span className="length-value">{bars}</span>
+        <button aria-label="One bar longer" disabled={atCap} onClick={() => set(bars + 1)}>
+          +
+        </button>
+      </div>
+      <button
+        className="lane-double"
+        aria-label={`Double ${lane.name} pattern`}
+        title={atCap ? `Already ${MAX_PATTERN_BARS} bars, the longest a pattern can be` : cut ? `Make the pattern twice as long, repeating what's in it. It would pass ${MAX_PATTERN_BARS} bars, so the copy is cut off at ${MAX_PATTERN_BARS}.` : "Make the pattern twice as long, repeating what's in it"}
+        disabled={atCap}
+        onClick={() => actions.changeLane(lane.id, doublePattern)}
+      >
+        ×2
+      </button>
+    </div>
+  );
+}
+
+/** After shrinking: what the pattern still keeps past its end. No dialog; undo covers it (D21, D61). */
+function HiddenNote({ lane }: { lane: Lane }) {
+  const { notes, spans, bars } = hiddenPastEnd(lane);
+  if (notes + spans === 0) return null;
+  const n = notes > 0 ? notes : spans;
+  const noun = notes > 0 ? (n === 1 ? 'note' : 'notes') : n === 1 ? 'chord' : 'chords';
+  return (
+    <p className="lane-note" aria-live="polite">
+      {n} {noun} after bar {bars} {n === 1 ? 'is' : 'are'} hidden. Make the pattern longer to get {n === 1 ? 'it' : 'them'} back.
+    </p>
+  );
+}
+
 export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) {
   const waiting = useTransport((s) => s.waiting.includes(lane.id) || s.leaving !== null);
   const soloed = useTransport((s) => s.solo === lane.id);
@@ -348,34 +403,8 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
           </div>
           <SoundChip lane={lane} />
           {opxy && lane.function === 'drums' && <KitControls lane={lane} />}
-          <div className="mini-field">
-            <span>Bars</span>
-            <div className="segmented small" role="radiogroup" aria-label={`${lane.name} pattern length`}>
-              {LOOP_BAR_OPTIONS.map((bars) => {
-                const on = currentPattern(lane).lengthBars === bars;
-                return (
-                  <button
-                    key={bars}
-                    role="radio"
-                    aria-checked={on}
-                    className={on ? 'active' : ''}
-                    onClick={() => actions.changeLane(lane.id, (l) => setPatternLength(l, bars))}
-                  >
-                    {bars}
-                  </button>
-                );
-              })}
-            </div>
-            <button
-              className="lane-double"
-              aria-label={`Double ${lane.name} pattern`}
-              title="Make the pattern twice as long, repeating what's in it"
-              disabled={currentPattern(lane).lengthBars >= 4}
-              onClick={() => actions.changeLane(lane.id, doublePattern)}
-            >
-              ×2
-            </button>
-          </div>
+          <LengthControl lane={lane} />
+          <HiddenNote lane={lane} />
         </div>
       )}
     </div>

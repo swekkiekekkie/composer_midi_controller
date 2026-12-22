@@ -319,6 +319,10 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
 
 /* ×2 next to the Bars switch: double the pattern, repeating its contents. */
 .lane-double { padding: 1px 6px; font-size: 12px; }
+.lane-length { flex-wrap: wrap; }
+.length-stepper { display: inline-flex; align-items: center; gap: 2px; }
+.length-stepper button { padding: 1px 6px; font-size: 12px; }
+.length-stepper .length-value { min-width: 2ch; text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; }
 
 /* Song name and menu (SongMenu.tsx), left in the top bar. */
 .song-menu { position: relative; display: flex; align-items: center; gap: 2px; }

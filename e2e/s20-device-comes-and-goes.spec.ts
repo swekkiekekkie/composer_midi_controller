@@ -12,7 +12,7 @@ test('S20: the OP-XY comes and goes', async ({ page }, testInfo) => {
   await freshStart(page);
   await addLane(page, 'Chords');
   await enterChord(page, 0, 15, 16, 'Am7');
-  await page.getByRole('radio', { name: '1' }).click(); // a 1-bar pattern: a new chord every 2 seconds
+  await page.getByRole('radio', { name: '1', exact: true }).click(); // a 1-bar pattern: a new chord every 2 seconds
   await output(page).selectOption('connect');
   await expect(output(page)).toHaveValue('out-1');
 

@@ -19,8 +19,8 @@ export const TICKS_PER_BEAT = TICKS_PER_QUARTER;
  */
 export type LoopBars = number;
 export const MAX_PATTERN_BARS = 16;
-/** The quick-pick lengths the lane header offers today (the OP-XY's own: up to 4 bars). */
-export const LOOP_BAR_OPTIONS = [1, 2, 4] as const;
+/** The quick-pick lengths in the lane header; the stepper next to them reaches the rest. */
+export const LOOP_BAR_OPTIONS = [1, 2, 4, 8, 16] as const;
 
 /** Whether `n` is a length a pattern can have: a whole number of bars, 1 to 16. */
 export function isPatternBars(n: unknown): n is LoopBars {

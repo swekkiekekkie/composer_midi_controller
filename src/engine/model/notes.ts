@@ -176,3 +176,18 @@ export function nextLevel(velocity: number): number {
   const level = hitLevel(velocity);
   return level === 'normal' ? ACCENT_VELOCITY : level === 'accent' ? GHOST_VELOCITY : NORMAL_VELOCITY;
 }
+
+/**
+ * What the current pattern keeps past its end: notes and chord spans starting at or after the
+ * last bar (hidden and silent after a shrink, back when it grows again, D76). `bars` is the
+ * length, so the note can say "after bar N".
+ */
+export function hiddenPastEnd(lane: Lane): { notes: number; spans: number; bars: number } {
+  const pattern = currentPattern(lane);
+  const end = loopTicks(pattern.lengthBars);
+  return {
+    notes: pattern.notes.filter((n) => n.start >= end).length,
+    spans: pattern.chordSpans.filter((s) => s.start >= end).length,
+    bars: pattern.lengthBars,
+  };
+}

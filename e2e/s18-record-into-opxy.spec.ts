@@ -27,7 +27,7 @@ test('S18: recording a lane into the OP-XY', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'More for Drums' }).click();
   await expect(page.getByLabel('Drums MIDI channel')).toHaveValue('2');
   await page.keyboard.press('Escape');
-  await page.getByRole('radio', { name: '1' }).click(); // a 1-bar drum pattern
+  await page.getByRole('radio', { name: '1', exact: true }).click(); // a 1-bar drum pattern
   await page.getByRole('button', { name: 'Map Kick to the OP-XY' }).click(); // drums play on the OP-XY once mapped (D54)
   await page.getByRole('button', { name: 'F3', exact: true }).click();
   await page.getByRole('button', { name: 'Done' }).click();

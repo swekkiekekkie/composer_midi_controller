@@ -7,7 +7,7 @@ import { wholeLane } from '../ideas/scope';
 import { getLens } from '../lenses/lenses';
 import { parseChordSymbol } from '../theory/chord';
 import { enterChord } from './chords';
-import { addNote, doublePattern, setPatternLength } from './notes';
+import { addNote, doublePattern, hiddenPastEnd, setPatternLength } from './notes';
 import { addLaneTo } from './scenes';
 import { parseSong, serializeSong } from './serialize';
 import { createLane, createSong } from './song';
@@ -261,5 +261,19 @@ describe('MIDI file of long patterns', () => {
       } else i += status >= 0xc0 && status < 0xe0 ? 1 : 2;
     }
     expect(at).toBe(n * 4 * 96);
+  });
+});
+
+describe('hiddenPastEnd', () => {
+  it('counts notes and chord spans at or past the new end, and nothing when it fits', () => {
+    const song = createSong();
+    let lane = bare(song, 'bass', 4);
+    lane = addNote(lane, { pitch: 36, start: 0, duration: STEP, velocity: 90 }).lane;
+    lane = addNote(lane, { pitch: 38, start: 2 * BAR, duration: STEP, velocity: 90 }).lane;
+    lane = addNote(lane, { pitch: 40, start: 3 * BAR + STEP, duration: STEP, velocity: 90 }).lane;
+    expect(hiddenPastEnd(lane)).toEqual({ notes: 0, spans: 0, bars: 4 });
+    expect(hiddenPastEnd(setPatternLength(lane, 2))).toEqual({ notes: 2, spans: 0, bars: 2 });
+    expect(hiddenPastEnd(setPatternLength(lane, 3))).toEqual({ notes: 1, spans: 0, bars: 3 });
+    expect(hiddenPastEnd(setPatternLength(setPatternLength(lane, 1), 4)).notes).toBe(0);
   });
 });

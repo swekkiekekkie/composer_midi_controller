@@ -76,7 +76,7 @@ when you keep something, or with Escape or its close button, which drop the prev
 ├────────────────────┼──────────────────────────────────────────────────────────────┤
 │ Stabs [M]      [⋯] │ │ Am9         │ Am9          │ Gm9  sounds like Gm9/A │ Gm9  │ │
 │   [    Ideas    ]  │  B ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
-│   Bars [1|2|4] ×2  │  G ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
+│   Bars [1|2|4|8|16] −3+ ×2  │  G ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
 │   [↶ Undo][↷ Redo] │  E ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
 │                    │  C ┤   ▬▬        ▬▬           ▬▬        ▬▬                   │
 ├────────────────────┼──────────────────────────────────────────────────────────────┤
@@ -98,7 +98,7 @@ when you keep something, or with Escape or its close button, which drop the prev
   - **Pattern buttons [1][2][+]:** the lit one is what the lane plays in the scene you are editing, muted or not (choosing one while it's muted doesn't un-mute it).
     **+** is a new empty pattern. While it plays, a pattern you pick comes in at the end of its own loop and blinks until then.
   - **Focused lane only:** **Clone**, its **Sound**, pattern length
-    (1, 2 or 4 bars, undoable, D28; picking a longer one leaves the new bars empty, while ×2 doubles
+    (chips 1, 2, 4, 8, 16 and a stepper − N + for the exact bars, 1 to 16, undoable, D28, D76; ×2 at more than 8 bars is cut off at 16, and its tooltip says so; after shrinking, a quiet line in the header says "N notes after bar B are hidden. Make the pattern longer to get them back.", with no dialog, and undo restores them; picking a longer one leaves the new bars empty, while ×2 doubles
     the pattern and repeats what's in it, D33). Undo and redo are in the top bar, for the whole song (D61).
   - **●** (red, only with an OP-XY as output): record this lane into it (Flow 9, D53).
   - **⋯:** what you rarely change: the preview sound (only those that suit the function, D31), the MIDI channel (only with a MIDI output, D53), the pattern's name, removing a pattern, and **Remove lane**, red and asking first, far from undo and redo (D30).
