@@ -115,3 +115,5 @@ button.drum-label.on { color: var(--text); background: var(--accent-soft); }
 /* Extra percussion rows (D68), shown on request. */
 button.drum-more { text-align: left; background: none; border: none; border-radius: 0; font-size: 11px; color: var(--muted); padding: 0 8px; line-height: 22px; }
 button.drum-more:hover { color: var(--text); }
+/* Every 4th bar number stands out in a long pattern, so you can count 16 bars (long patterns, 6). */
+.ruler-beat.four { color: var(--text); font-weight: 700; }

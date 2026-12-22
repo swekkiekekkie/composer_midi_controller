@@ -135,6 +135,19 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
 }
 .lane-row.focused { background: #181a1e; }
 
+/* Long patterns (6): above 4 bars a bar keeps its 4-bar width and the lanes scroll sideways as one, headers stuck at the left.
+   The scene bar and song strip sit outside this box. Up to 4 bars nothing here applies and the editors fit the screen. */
+.lanes-scroll { --bar-px: 240px; }
+.lanes-scroll.long {
+  overflow-x: auto;
+  /* Room inside the box for menus that open below the last lane, taken back so the layout doesn't grow. */
+  padding-bottom: 220px;
+  margin-bottom: -220px;
+}
+.lanes-scroll.long .lanes-view { min-width: calc(200px + var(--gutter) + var(--cycle-bars) * var(--bar-px)); }
+.lanes-scroll.long .lane-header { position: sticky; left: 0; z-index: 3; }
+.lanes-scroll.long .lane-header:focus-within { z-index: 4; }
+
 .lane-header {
   padding: 8px 12px;
   border-right: 1px solid var(--line);
