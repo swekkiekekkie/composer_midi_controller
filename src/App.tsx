@@ -22,7 +22,7 @@ export default function App() {
         className="main-area"
         // A click on the empty space below the lanes lets go of the lane (D74).
         onMouseDown={(e) => {
-          if (e.target === e.currentTarget || (e.target as Element).classList?.contains('lanes-view')) getAppStore().getState().unfocus();
+          if (e.target === e.currentTarget || (e.target as Element).classList?.contains('lanes-view') || (e.target as Element).classList?.contains('lanes-scroll')) getAppStore().getState().unfocus();
         }}
       >
         <LanesView />

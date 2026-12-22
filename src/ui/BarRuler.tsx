@@ -62,7 +62,7 @@ export function BarRuler({ lane }: { lane: Lane }) {
           const tick = beat * TICKS_PER_BEAT;
           const bar = tick % TICKS_PER_BAR === 0;
           return (
-            <div key={beat} className={`ruler-beat${bar ? ' bar' : ''}${tick >= length ? ' beyond' : ''}`} style={{ left: tickToX(tick, width, cycle), width: tickToX(TICKS_PER_BEAT, width, cycle) }}>
+            <div key={beat} className={`ruler-beat${bar ? ' bar' : ''}${bar && (tick / TICKS_PER_BAR) % 4 === 0 ? ' four' : ''}${tick >= length ? ' beyond' : ''}`} style={{ left: tickToX(tick, width, cycle), width: tickToX(TICKS_PER_BEAT, width, cycle) }}>
               {bar && tick / TICKS_PER_BAR + 1}
             </div>
           );

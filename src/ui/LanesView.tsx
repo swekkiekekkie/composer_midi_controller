@@ -4,12 +4,16 @@
  * chords, so you can see them while you work on the bass or a melody.
  */
 
+import { useRef } from 'react';
+import { TICKS_PER_BAR } from '../engine/model/time';
 import { useApp } from '../state/store';
 import { isSilent, type Lane } from '../engine/model/types';
 import { AddLane } from './AddLane';
 import { BarRuler } from './BarRuler';
 import { ChordStrip } from './ChordStrip';
 import { DrumGrid } from './DrumGrid';
+import { useCycle } from './grid';
+import { useFollowPlayhead } from './followPlayhead';
 import { LaneHeader } from './LaneHeader';
 import { LaneStrip } from './LaneStrip';
 import { PianoRoll } from './PianoRoll';
@@ -29,8 +33,15 @@ export function LanesView() {
   const focusedLaneId = useApp((s) => s.focusedLaneId);
   const lensId = useApp((s) => s.song.lensId);
 
+  // Up to 4 bars every editor fits the screen; above that, bars keep their 4-bar width and this scrolls sideways (long patterns, 6).
+  const cycleBars = useCycle() / TICKS_PER_BAR;
+  const long = cycleBars > 4;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useFollowPlayhead(scrollRef, long);
+
   return (
-    <div className="lanes-view">
+    <div ref={scrollRef} className={`lanes-scroll${long ? ' long' : ''}`}>
+    <div className="lanes-view" style={{ '--cycle-bars': cycleBars } as React.CSSProperties}>
       {lanes.map((lane) => {
         const focused = lane.id === focusedLaneId;
         return (
@@ -62,6 +73,7 @@ export function LanesView() {
           {lanes.length === 0 && (lensId ? 'Add a lane to start.' : 'Pick a genre if you like, then add a lane.')}
         </div>
       </div>
+    </div>
     </div>
   );
 }

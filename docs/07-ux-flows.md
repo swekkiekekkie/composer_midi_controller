@@ -105,6 +105,11 @@ when you keep something, or with Escape or its close button, which drop the prev
 - **Lengths:** lanes loop independently. Every editor spans the longest pattern that's playing, so
   bars line up across lanes, and a shorter pattern repeats faintly in the rest. You edit only the
   real bars, not the faint repeats.
+- **Above 4 bars the lanes scroll (D76):** up to 4 bars the editors fit the screen, as before. Longer than that, a bar keeps the width it has at 4 bars and the lanes
+  area scrolls sideways as one box, so bars stay lined up across lanes. The lane headers stay put at the left; the scene bar and song strip don't scroll. While playing,
+  the view follows the playhead (it jumps so the playhead sits about a quarter in from the left when it leaves the screen); scrolling by hand stops that until the next
+  Play. It follows only while the playhead is shown (not when another scene is sounding). Bar numbers are all shown, every 4th bold. The piano roll still scrolls
+  up and down by itself.
 - **Chord strip:** above every chords lane, also when it isn't focused, so you can see the chords
   while you work on the bass. Where the other lanes make a chord sound like something else, it says
   so in small print. Where you typed nothing, the chord your lanes imply shows faintly in italics.
