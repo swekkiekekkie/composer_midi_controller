@@ -100,7 +100,6 @@ test('S17b: a song in sync, from block to block and to its end', async ({ page }
   await showSong(page);
   await page.getByRole('button', { name: 'Add a block' }).click();
   await page.getByRole('menuitem', { name: 'All scenes, in order' }).click(); // two blocks
-  await page.getByRole('button', { name: 'Song', exact: true }).click(); // Play now plays the song
   await page.getByLabel('Output').selectOption('connect');
   await expect(page.getByLabel('Output')).toHaveValue('out-1');
   await step('two-blocks');
