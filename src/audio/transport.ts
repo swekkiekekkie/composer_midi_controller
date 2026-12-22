@@ -478,7 +478,7 @@ export function playPosition(): number | null {
   return tick - (markAt(tick)?.origin ?? 0);
 }
 
-/** Where the song is, for the song strip's moving fill: the block, how far into it, and which pass. Null when stopped. */
+/** Where the song is, for the Song screen's moving fill: the block, how far into it, and which pass. Null when stopped. */
 export function sectionPosition(): { sectionId: Id | null; sceneId: Id; pass: number; /** Ticks since the block began. */ within: number; /** One pass of it. */ cycle: number } | null {
   if (!timer) return null;
   const tick = Math.max(0, tickAt(now()));
