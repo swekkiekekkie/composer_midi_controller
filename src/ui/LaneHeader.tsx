@@ -17,7 +17,7 @@
 import { useState } from 'react';
 import { functionName } from '../engine/model/song';
 import { doublePattern, hiddenPastEnd, setPatternLength } from '../engine/model/notes';
-import { LOOP_BAR_OPTIONS, MAX_PATTERN_BARS } from '../engine/model/time';
+import { LOOP_BAR_OPTIONS, MAX_PATTERN_BARS, STEPS_PER_BAR } from '../engine/model/time';
 import { currentPattern, type Lane } from '../engine/model/types';
 import { family } from '../engine/sound/families';
 import { genreSounds, isSound } from '../engine/sound/genreSounds';
@@ -25,7 +25,8 @@ import { getAppStore, useApp } from '../state/store';
 import { setSolo, useTransport } from '../audio/transport';
 import { isOpxyName, useOutputName } from '../audio/midi';
 import { FADER_TOP, dbLabel, volumeOf } from '../engine/sound/mix';
-import { openRecord } from './record';
+import { openRecord, recordBlockReason } from './record';
+import { OPXY_MAX_PATTERN_STEPS } from '../engine/device/opxy';
 import { openExport, saveMidi } from './exportMidi';
 import { mapKit } from './kitMapping';
 import { unmappedUsed } from '../engine/model/kitMap';
@@ -270,7 +271,11 @@ function LaneVolume({ lane, focused, browserOnly, opxy }: { lane: Lane; focused:
 }
 
 /** The pattern's length: chips for 1 2 4 8 16, a stepper for the exact bars, and ×2 (D76). */
-function LengthControl({ lane }: { lane: Lane }) {
+function LengthControl({ lane, opxy }: { lane: Lane; opxy: boolean }) {
+  const dot = (n: number) =>
+    opxy && n * STEPS_PER_BAR > OPXY_MAX_PATTERN_STEPS ? (
+      <span className="opxy-dot" aria-hidden="true" title="Longer than the OP-XY can record (4 bars)" />
+    ) : null;
   const actions = getAppStore().getState();
   const bars = currentPattern(lane).lengthBars;
   const set = (n: number) => actions.changeLane(lane.id, (l) => setPatternLength(l, n));
@@ -285,6 +290,7 @@ function LengthControl({ lane }: { lane: Lane }) {
           return (
             <button key={n} role="radio" aria-checked={on} className={on ? 'active' : ''} onClick={() => set(n)}>
               {n}
+              {dot(n)}
             </button>
           );
         })}
@@ -294,6 +300,7 @@ function LengthControl({ lane }: { lane: Lane }) {
           −
         </button>
         <span className="length-value">{bars}</span>
+        {dot(bars)}
         <button aria-label="One bar longer" disabled={atCap} onClick={() => set(bars + 1)}>
           +
         </button>
@@ -332,6 +339,8 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
   const opxy = isOpxyName(outputName ?? undefined);
   const midiOut = outputName !== null;
   const actions = getAppStore().getState();
+  const [recordAsked, setRecordAsked] = useState(false);
+  const recordProblem = opxy ? recordBlockReason(lane) : null;
 
   return (
     <div
@@ -363,10 +372,11 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
         </button>
         {focused && opxy && (
           <button
-            className="lane-record"
+            className={`lane-record${recordProblem ? ' dimmed' : ''}`}
             aria-label={`Record ${lane.name} into the OP-XY`}
-            title="Record this pattern into the OP-XY: one pass, this lane alone, at the app's tempo"
-            onClick={() => openRecord(lane.id)}
+            aria-disabled={recordProblem ? true : undefined}
+            title={recordProblem ?? "Record this pattern into the OP-XY: one pass, this lane alone, at the app's tempo"}
+            onClick={() => (recordProblem ? setRecordAsked(true) : openRecord(lane.id))}
           >
             ●
           </button>
@@ -403,8 +413,13 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
           </div>
           <SoundChip lane={lane} />
           {opxy && lane.function === 'drums' && <KitControls lane={lane} />}
-          <LengthControl lane={lane} />
+          <LengthControl lane={lane} opxy={opxy} />
           <HiddenNote lane={lane} />
+          {recordAsked && recordProblem && (
+            <p className="lane-note" aria-live="polite">
+              {recordProblem} Playing the whole song live to the OP-XY works at any length.
+            </p>
+          )}
         </div>
       )}
     </div>
