@@ -96,14 +96,13 @@ describe('the arrangement', () => {
     expect(timeline(song)).toHaveLength(1);
   });
 
-  it('losing a scene takes its sections with it, and the last section going leaves scene mode', () => {
+  it('losing a scene takes its sections with it, and the last section going leaves an empty song', () => {
     let song = three();
-    song = { ...addSection(addSection(song, song.scenes[1]!.id), song.scenes[2]!.id), playMode: 'song' };
+    song = addSection(addSection(song, song.scenes[1]!.id), song.scenes[2]!.id);
     song = removeScene(song, song.scenes[1]!.id);
     expect(names(song)).toEqual(['Scene 3x1']);
-    expect(song.playMode).toBe('song');
     song = removeSection(song, song.arrangement[0]!.id);
-    expect(song.playMode).toBe('scene');
+    expect(song.arrangement).toEqual([]);
   });
 });
 

@@ -252,6 +252,6 @@ export async function showSong(page: Page): Promise<void> {
 }
 
 export async function showLanes(page: Page): Promise<void> {
-  await page.getByRole('tab', { name: 'Lanes', exact: true }).click();
+  await page.getByRole('tab', { name: 'Scene', exact: true }).click();
   await expect(page.locator('.lanes-view')).toBeVisible();
 }

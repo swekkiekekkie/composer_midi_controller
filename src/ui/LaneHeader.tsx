@@ -237,12 +237,12 @@ function LaneMenu({ lane }: { lane: Lane }) {
  * output it only moves the browser's sounds, which the tooltip says; an OP-XY gets it as the
  * track's volume (audio/deviceMix.ts).
  */
-function LaneVolume({ lane, browserOnly, opxy }: { lane: Lane; browserOnly: boolean; opxy: boolean }) {
+export function LaneVolume({ lane, browserOnly, opxy, vertical = false }: { lane: Lane; browserOnly: boolean; opxy: boolean; /** A tall fader with the readout above it: the mixer's. */ vertical?: boolean }) {
   const actions = getAppStore().getState();
   const volume = volumeOf(lane);
   const reset = () => actions.setLaneVolume(lane.id, undefined);
   return (
-    <div className={`lane-volume${browserOnly ? ' dimmed' : ''}`}>
+    <div className={`lane-volume${vertical ? ' vertical' : ''}${browserOnly ? ' dimmed' : ''}`}>
       <input
         type="range"
         min={0}

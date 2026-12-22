@@ -18,7 +18,7 @@ export default function App() {
   useFollowScene();
   const view = useApp((s) => s.view);
   return (
-    <div className="app">
+    <div className={`app${view === 'song' ? ' song-view' : ''}`}>
       <TopBar />
       {view === 'song' ? (
         <main className="main-area song-area">
