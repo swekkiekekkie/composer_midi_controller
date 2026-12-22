@@ -231,10 +231,10 @@ export function TopBar() {
         <SongMenu />
         <UndoButtons />
         <div className="segmented" role="tablist" aria-label="Screen">
-          <button role="tab" aria-selected={view === 'lanes'} className={view === 'lanes' ? 'active' : ''} title="Edit the lanes of a scene" onClick={() => actions.setView('lanes')}>
-            Lanes
+          <button role="tab" aria-selected={view === 'scene'} className={view === 'scene' ? 'active' : ''} title="Edit one scene, and hear it on a loop" onClick={() => actions.setView('scene')}>
+            Scene
           </button>
-          <button role="tab" aria-selected={view === 'song'} className={view === 'song' ? 'active' : ''} title="Arrange scenes into a song" onClick={() => actions.setView('song')}>
+          <button role="tab" aria-selected={view === 'song'} className={view === 'song' ? 'active' : ''} title="Edit the song, and hear all of it" onClick={() => actions.setView('song')}>
             Song
           </button>
         </div>

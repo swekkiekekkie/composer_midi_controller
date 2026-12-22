@@ -106,7 +106,7 @@ export function removeScene(song: Song, sceneId: Id): Song {
   if (at < 0 || song.scenes.length === 1) return song;
   const next = sceneId === song.currentSceneId ? selectScene(song, (song.scenes[at + 1] ?? song.scenes[at - 1])!.id) : song;
   const arrangement = next.arrangement.filter((x) => x.sceneId !== sceneId);
-  return { ...next, scenes: next.scenes.filter((s) => s.id !== sceneId), arrangement, playMode: arrangement.length === 0 ? 'scene' : next.playMode };
+  return { ...next, scenes: next.scenes.filter((s) => s.id !== sceneId), arrangement };
 }
 
 /** A lane joins the song: it plays in the edited scene, and is muted in the others. */

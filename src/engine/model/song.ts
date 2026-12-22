@@ -21,7 +21,6 @@ export function createSong(name = 'Untitled'): Song {
     scenes: [{ id: sceneId, name: 'Scene 1', cells: {} }],
     currentSceneId: sceneId,
     arrangement: [],
-    playMode: 'scene',
   };
 }
 

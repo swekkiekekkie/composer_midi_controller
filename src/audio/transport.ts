@@ -8,7 +8,7 @@
  * silent (D42). Another pattern or scene comes in at the end of the loop (switching.ts). A tempo
  * change re-anchors the clock at the current position, so the loop doesn't jump.
  *
- * Play does one of two things (song.playMode, D77): loop the edited scene, or play the arrangement, a
+ * Play does one of two things, by the tab you are on (`view` in the store, D81): on the Scene tab loop the edited scene, on the Song tab play the arrangement, a
  * block after another. A song that doesn't loop ends like a recorded pass does: Stop goes out just
  * before the pulse after its last tick, and the app stops a moment later. Nothing is sent at a block
  * boundary: the clock runs on.
@@ -54,8 +54,10 @@ const lookahead = () => (typeof document !== 'undefined' && document.hidden ? HI
 
 interface TransportState {
   playing: boolean;
-  /** Only this lane is heard: while recording it into the OP-XY (FR-R5). Not saved, not undone. */
+  /** Only this lane is heard: while recording it into the OP-XY (FR-R5), or from an S in the mixer or a lane header. Not saved, not undone. */
   solo: Id | null;
+  /** Lanes muted from the mixer for listening, over the whole song. Not saved, not undone, and not the scenes' own mute cells. */
+  listenMuted: Id[];
   /** Playing one pass to record, which stops by itself at the end. */
   once: boolean;
   /** Lanes whose other pattern comes in at the end of the loop. */
@@ -91,6 +93,7 @@ function saved(key: string): boolean {
 export const transportStore = createStore<TransportState>()(() => ({
   playing: false,
   solo: null,
+  listenMuted: [],
   once: false,
   waiting: [],
   leaving: null,
@@ -141,10 +144,10 @@ export function setPlayFrom(sectionId: Id | null): void {
   transportStore.setState({ from: sectionId });
 }
 
-/** What Play does now, from the song and the transport. Recording a lane always loops the edited scene. */
+/** What Play does now: the Song tab plays the song (when it has blocks), the Scene tab loops the edited scene. Recording a lane always loops the edited scene. */
 function playModeOf(song: Song): PlayMode {
   const { once, loop, cue } = transportStore.getState();
-  return song.playMode === 'song' && song.arrangement.length > 0 && !once ? { kind: 'song', loop, cue } : { kind: 'scene' };
+  return getAppStore().getState().view === 'song' && song.arrangement.length > 0 && !once ? { kind: 'song', loop, cue } : { kind: 'scene' };
 }
 
 /** Hear only this lane, or all of them again. */
@@ -152,13 +155,27 @@ export function setSolo(laneId: Id | null): void {
   transportStore.setState({ solo: laneId });
 }
 
+/** Mute a lane (or hear it again) from the mixer, while you listen. */
+export function setListenMuted(laneId: Id, muted: boolean): void {
+  const { listenMuted } = transportStore.getState();
+  if (listenMuted.includes(laneId) === muted) return;
+  transportStore.setState({ listenMuted: muted ? [...listenMuted, laneId] : listenMuted.filter((id) => id !== laneId) });
+}
+
+/** Back to hearing every lane as the scenes say: no mixer mute, no solo. */
+export function clearListening(): void {
+  transportStore.setState({ listenMuted: [], solo: null });
+}
+
 /**
- * A part of the song as heard with a lane soloed: every other lane muted. Applied to each part after
- * `partsOf`, because a part's mutes come from the sounding scene's cells and would undo it before.
+ * A part of the song as heard through the mixer: lanes muted there are muted, and with a lane soloed every
+ * other lane is muted (solo wins over a mute of its own lane). Applied to each part after `partsOf`, because
+ * a part's mutes come from the sounding scene's cells and would undo it before.
  */
-function soloed(song: Song): Song {
-  const solo = transportStore.getState().solo;
-  return solo ? isolateLaneIn(song, solo) : song;
+function listened(song: Song): Song {
+  const { solo, listenMuted } = transportStore.getState();
+  const muted = listenMuted.length ? { ...song, lanes: song.lanes.map((l) => (listenMuted.includes(l.id) && !l.muted ? { ...l, muted: true } : l)) } : song;
+  return solo ? isolateLaneIn(muted, solo) : muted;
 }
 
 /**
@@ -288,7 +305,7 @@ function run(): void {
   const before = sounding ?? (mode.kind === 'song' ? startSong(song, startIndex(song)) : startSounding(song));
   const { parts: heardParts, sounding: next, cueTaken } = partsOf(song, before, scheduledUntil, Math.min(ahead, finishing?.end ?? Infinity), mode);
   sounding = next;
-  if (cueTaken) transportStore.setState({ cue: null });
+  if (cueTaken || (mode.kind === 'scene' && transportStore.getState().cue)) transportStore.setState({ cue: null });
   if (next.ended !== undefined && !finishing) finishing = { end: next.ended, stopping: false }; // a song that doesn't loop reached its end
   const until = Math.min(ahead, finishing?.end ?? Infinity);
   if (finishing && !finishing.stopping && until >= finishing.end) endFinish(finishing);
@@ -301,7 +318,7 @@ function run(): void {
       lastPulseMs = ms;
     }
   } else lastPulseMs = null;
-  const parts = heardParts.map((p) => ({ ...p, song: soloed(p.song) }));
+  const parts = heardParts.map((p) => ({ ...p, song: listened(p.song) }));
   scheduledUntil = until;
   for (const p of parts) if (p.origin !== origins.at(-1)?.origin) origins = [...origins.slice(-3), { since: p.from, origin: p.origin, sceneId: p.sceneId, sectionId: p.sectionId, sectionOrigin: p.sectionOrigin, pass: p.pass, cycle: p.cycle }];
   tellState(song, mode);
@@ -492,7 +509,7 @@ export function sectionPosition(): { sectionId: Id | null; sceneId: Id; pass: nu
  */
 export function prepareSong(song: Song): void {
   for (const lane of song.lanes) prepare(lane.sound, lane.soundSettings, currentPattern(lane).notes.map((n) => n.pitch));
-  if (song.playMode === 'song') for (const { lane, pattern } of usedPatterns(song)) prepare(lane.sound, lane.soundSettings, pattern.notes.map((n) => n.pitch));
+  if (song.arrangement.length > 0) for (const { lane, pattern } of usedPatterns(song)) prepare(lane.sound, lane.soundSettings, pattern.notes.map((n) => n.pitch));
 }
 
 // This module holds playback state that the screen subscribes to. Swapping it in place while the

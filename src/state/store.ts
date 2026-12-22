@@ -57,8 +57,11 @@ export interface AppState {
   /** The lane whose Sound panel is open (Flow 15). Only one panel at a time: this or Ideas. */
   soundPanel: Id | null;
   preview: { laneId: Id; idea: Idea } | null;
-  /** Which screen: the lanes, or the song (the blocks in time). Remembered in this browser. */
-  view: 'lanes' | 'song';
+  /**
+   * Which tab, and so what Play does (D81): the Scene tab edits one scene and loops it, the Song tab edits
+   * the song and plays it. Remembered in this browser, not part of the song.
+   */
+  view: 'scene' | 'song';
   /** The variations opened with "More like this", per lane, so they stay in the list. */
   variations: Record<Id, OpenVariations>;
   feelBefore: FeelBefore | null;
@@ -123,9 +126,9 @@ const VIEW_KEY = 'composer.view.screen';
 
 function savedView(): AppState['view'] {
   try {
-    return globalThis.localStorage?.getItem(VIEW_KEY) === 'song' ? 'song' : 'lanes';
+    return globalThis.localStorage?.getItem(VIEW_KEY) === 'song' ? 'song' : 'scene'; // 'lanes' (before D81) and anything else is the Scene tab
   } catch {
-    return 'lanes';
+    return 'scene';
   }
 }
 

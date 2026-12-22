@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sceneCycleTicks, songTicks } from './arrangement';
 import { cellOf } from './scenes';
 import { parseSong, serializeSong } from './serialize';
 import { createLane, createSong } from './song';
@@ -75,7 +76,7 @@ describe('version 4 to 5', () => {
     const two = parseSong(withScenes(base, base.lanes as Record<string, unknown>[], [{ id: 'a', name: 'A', patterns: {} }, { id: 'b', name: 'B', patterns: {} }], 'a'))!;
     expect(two.arrangement.map((s) => [s.sceneId, s.repeats])).toEqual([['a', 1], ['b', 1]]);
     expect(new Set(two.arrangement.map((s) => s.id)).size).toBe(2);
-    expect(two.playMode).toBe('scene');
+    expect('playMode' in two).toBe(false);
     const one = parseSong(withScenes(base, base.lanes as Record<string, unknown>[], [{ id: 'a', name: 'A', patterns: {} }], 'a'))!;
     expect(one.arrangement).toEqual([]);
   });
@@ -99,15 +100,33 @@ describe('version 5 validation', () => {
   const saved = (patch: Record<string, unknown>) => parseSong(JSON.stringify({ ...song, scenes: [{ ...song.scenes[0]!, cells: { [song.lanes[0]!.id]: { patternId: song.lanes[0]!.currentPatternId, muted: false } } }], ...patch }));
 
   it('round-trips', () => {
-    const full = saved({ arrangement: [{ id: 'x', sceneId, repeats: 3 }], playMode: 'song' })!;
+    const full = saved({ arrangement: [{ id: 'x', sceneId, repeats: 1 }] })!;
     expect(parseSong(serializeSong(full))).toEqual(full);
-    expect(full.playMode).toBe('song');
+  });
+
+  it('an old save with playMode still loads, and the field is dropped (the tab is the mode, D81)', () => {
+    const old = saved({ arrangement: [{ id: 'x', sceneId, repeats: 1 }], playMode: 'song' })!;
+    expect(old).not.toBeNull();
+    expect('playMode' in old).toBe(false);
+    expect('playMode' in JSON.parse(serializeSong(old))).toBe(false);
+  });
+
+  it('a block saved with repeats becomes that many blocks of one, in place, the first keeping its id (D81)', () => {
+    const other = { id: 'b', sceneId, repeats: 2 };
+    const opened = saved({ arrangement: [{ id: 'x', sceneId, repeats: 3 }, other, { id: 'z', sceneId }] })!;
+    expect(opened.arrangement.map((s) => s.repeats)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(opened.arrangement[0]!.id).toBe('x');
+    expect(opened.arrangement[3]!.id).toBe('b');
+    expect(opened.arrangement[5]!.id).toBe('z');
+    expect(new Set(opened.arrangement.map((s) => s.id)).size).toBe(6);
+    expect(songTicks(opened)).toBe(6 * sceneCycleTicks(opened, sceneId)); // no time lost
   });
 
   it('drops sections of unknown scenes instead of refusing, and clamps repeats', () => {
     const opened = saved({ arrangement: [{ id: 'x', sceneId: 'gone', repeats: 2 }, { id: 'y', sceneId, repeats: 500 }, { sceneId, repeats: 0 }] })!;
-    expect(opened.arrangement.map((s) => [s.sceneId, s.repeats])).toEqual([[sceneId, 64], [sceneId, 1]]);
-    expect(opened.arrangement[1]!.id).toBeTruthy();
+    expect(opened.arrangement).toHaveLength(65); // 500 clamps to 64 blocks, repeats 0 to one
+    expect(opened.arrangement.every((s) => s.sceneId === sceneId && s.repeats === 1)).toBe(true);
+    expect(opened.arrangement[64]!.id).toBeTruthy();
     expect(saved({ arrangement: 'nonsense' })!.arrangement).toEqual([]);
   });
 

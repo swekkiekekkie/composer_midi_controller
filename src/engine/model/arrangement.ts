@@ -101,7 +101,7 @@ export function isolateLaneIn(song: Song, laneId: Id): Song {
 
 // ---- Editing the arrangement ------------------------------------------------------------
 
-const withArrangement = (song: Song, arrangement: Section[]): Song => ({ ...song, arrangement, playMode: arrangement.length === 0 ? 'scene' : song.playMode });
+const withArrangement = (song: Song, arrangement: Section[]): Song => ({ ...song, arrangement });
 
 /** A block of a scene at `at` (default: the end). */
 export function addSection(song: Song, sceneId: Id, at: number = song.arrangement.length, repeats = 1): Song {

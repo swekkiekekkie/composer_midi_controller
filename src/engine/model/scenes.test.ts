@@ -189,7 +189,7 @@ describe('scenes (FR-P2, S7 step 8)', () => {
     let song = songWith('drums');
     song = clone(copyScene(song, song.currentSceneId), 0);
     expect(parseSong(serializeSong(song))).toEqual(song);
-    const { scenes: _s, currentSceneId: _c, arrangement: _a, playMode: _p, ...rest } = song;
+    const { scenes: _s, currentSceneId: _c, arrangement: _a, ...rest } = song;
     const old = { ...rest, version: 3, lanes: [{ ...song.lanes[0]!, patterns: [{ ...song.lanes[0]!.patterns[0]!, name: 'Pattern 1' }], currentPatternId: song.lanes[0]!.patterns[0]!.id }] };
     const opened = parseSong(JSON.stringify(old))!;
     expect(opened.lanes[0]!.patterns[0]!.name).toBe('1');

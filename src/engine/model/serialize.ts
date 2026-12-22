@@ -129,12 +129,12 @@ function upgrade(saved: Saved): Song {
       };
   });
   const scenes = cleanScenes(song.scenes, lanes);
+  const { playMode: _playMode, ...kept } = song as Song & { playMode?: unknown }; // v5 saves from before D81 carry it; the tab is the mode now
   return project({
-    ...song,
+    ...kept,
     lanes,
     scenes,
     arrangement: cleanArrangement(song.arrangement, scenes),
-    playMode: song.playMode === 'song' ? 'song' : 'scene',
   });
 }
 
@@ -160,7 +160,7 @@ function fromV4(saved: SongV4): Song {
   }));
   const arrangement: Section[] = scenes.length >= 2 ? scenes.map((s) => ({ id: newId('sec'), sceneId: s.id, repeats: 1 })) : [];
   const { lanes, ...rest } = saved;
-  return { ...rest, version: 5, lanes: lanes as Lane[], scenes, arrangement, playMode: 'scene' };
+  return { ...rest, version: 5, lanes: lanes as Lane[], scenes, arrangement };
 }
 
 /** Cells for the song's lanes only: a missing or dangling one is the lane's first pattern, muted. */
@@ -181,9 +181,13 @@ function cleanScenes(scenes: Scene[], lanes: Lane[]): Scene[] {
 /** Blocks of unknown scenes are dropped, not refused: a refusal would lock you out of your own song. */
 function cleanArrangement(arrangement: unknown, scenes: Scene[]): Section[] {
   if (!Array.isArray(arrangement)) return [];
+  // Repeats are gone from the app (D81): a saved block of N repeats becomes N blocks of one, the first keeping its id.
   return arrangement
     .filter((x: unknown) => isObject(x) && typeof x.sceneId === 'string' && scenes.some((s) => s.id === x.sceneId))
-    .map((x: Record<string, unknown>) => ({ id: typeof x.id === 'string' ? x.id : newId('sec'), sceneId: x.sceneId as string, repeats: clampRepeats(Number(x.repeats)) }));
+    .flatMap((x: Record<string, unknown>) => {
+      const n = x.repeats === undefined ? 1 : clampRepeats(Number(x.repeats));
+      return Array.from({ length: n }, (_, i): Section => ({ id: i === 0 && typeof x.id === 'string' ? x.id : newId('sec'), sceneId: x.sceneId as string, repeats: 1 }));
+    });
 }
 
 /** The song in `text`, or null if it isn't a valid saved song. */

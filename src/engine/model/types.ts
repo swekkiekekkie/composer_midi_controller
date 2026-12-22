@@ -115,12 +115,9 @@ export interface Scene {
 export interface Section {
   id: Id;
   sceneId: Id;
-  /** 1 to MAX_REPEATS. */
+  /** Always 1 for what the app makes; a saved song with more is expanded into that many blocks on load (D81). The scheduler still honours it. */
   repeats: number;
 }
-
-/** What Play does: loop the edited scene, or play the arrangement. */
-export type PlayModeSetting = 'scene' | 'song';
 
 export interface SongKey {
   tonic: SpelledNote;
@@ -151,7 +148,6 @@ export interface Song {
   currentSceneId: Id;
   /** The song: scenes in a row. May be empty. */
   arrangement: Section[];
-  playMode: PlayModeSetting;
 }
 
 /** Whether you don't hear a lane in the edited scene: it is muted there. */

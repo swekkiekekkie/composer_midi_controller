@@ -112,7 +112,7 @@ export function SongScreen() {
   const scroller = useRef<HTMLDivElement>(null);
   const manualScroll = useRef(false);
   const list = song.arrangement;
-  const songMode = song.playMode === 'song' && list.length > 0;
+  const songMode = list.length > 0;
   const current = selected && list.some((s) => s.id === selected) ? selected : null;
   const playingIndex = songMode && playing ? list.findIndex((s) => s.id === sectionId) : -1;
   const totalBars = songTicks(song) / TICKS_PER_BAR;
@@ -170,7 +170,6 @@ export function SongScreen() {
     blocks.current.get(id)?.focus();
   };
   const startFrom = (id: Id) => {
-    if (song.playMode !== 'song') edit((s) => ({ ...s, playMode: 'song' }));
     setPlayFrom(id);
     play();
   };
@@ -255,25 +254,6 @@ export function SongScreen() {
   return (
     <section className="song-screen" aria-label="Song">
       <div className="song-head">
-        <div className="segmented small" role="group" aria-label="What Play does">
-          <button
-            aria-pressed={!songMode}
-            className={!songMode ? 'active' : ''}
-            title="Play loops the scene you are editing"
-            onClick={() => edit((s) => ({ ...s, playMode: 'scene' }))}
-          >
-            Scene loop
-          </button>
-          <button
-            aria-pressed={songMode}
-            className={songMode ? 'active' : ''}
-            disabled={list.length === 0}
-            title={list.length === 0 ? 'Add a block to the song first' : 'Play plays the blocks, one after another'}
-            onClick={() => edit((s) => ({ ...s, playMode: 'song' }))}
-          >
-            Song
-          </button>
-        </div>
         <button className={`song-loop${loop ? ' on' : ''}`} aria-pressed={loop} title="When the song ends, start again from the top. Remembered in this browser." onClick={() => setLoop(!loop)}>
           ⟲ Loop
         </button>
@@ -321,7 +301,7 @@ export function SongScreen() {
                     <button aria-label={`Add ${scene.name} to the song`} title="A block of this scene at the end of the song" onClick={() => edit((s) => addSection(s, scene.id))}>
                       + Add
                     </button>
-                    <button aria-label="Edit in Lanes" title="Go to the lanes with this scene, to change what it plays" onClick={() => getAppStore().getState().setView('lanes')}>
+                    <button aria-label="Edit in Lanes" title="Go to the lanes with this scene, to change what it plays" onClick={() => getAppStore().getState().setView('scene')}>
                       Edit in Lanes
                     </button>
                   </div>
@@ -454,7 +434,7 @@ export function SongScreen() {
               title="Go to the lanes with this block's scene"
               onClick={() => {
                 getAppStore().getState().changeScenes((s) => selectScene(s, sel.sceneId));
-                getAppStore().getState().setView('lanes');
+                getAppStore().getState().setView('scene');
               }}
             >
               Edit in Lanes
