@@ -27,6 +27,7 @@ import { isOpxyName, useOutputName } from '../audio/midi';
 import { FADER_TOP, dbLabel, volumeOf } from '../engine/sound/mix';
 import { openRecord, recordBlockReason } from './record';
 import { OPXY_MAX_PATTERN_STEPS } from '../engine/device/opxy';
+import { openLaneAudioExport } from './exportHub';
 import { openExport, saveMidi } from './exportMidi';
 import { mapKit } from './kitMapping';
 import { unmappedUsed } from '../engine/model/kitMap';
@@ -192,6 +193,16 @@ function LaneMenu({ lane }: { lane: Lane }) {
             }}
           >
             Export to FL Studio…
+          </button>
+          <button
+            className="menu-item"
+            title="This lane, or the whole scene or song, as a sound file"
+            onClick={() => {
+              openLaneAudioExport(lane.id);
+              close();
+            }}
+          >
+            Export audio…
           </button>
           <button
             className="menu-item danger"

@@ -26,9 +26,18 @@ export interface Master {
   input: AudioNode;
 }
 
-export function buildMaster(ctx: BaseAudioContext, destination: AudioNode = ctx.destination): Master {
+/**
+ * `bypass` keeps only the gain: no compressor, no limiter. A lane stem is rendered that way, so its
+ * level stays comparable to the same lane in the mix, which a compressor working on one lane alone
+ * would not give (and the compressor's lookahead would shift it a few milliseconds early).
+ */
+export function buildMaster(ctx: BaseAudioContext, destination: AudioNode = ctx.destination, bypass = false): Master {
   const gain = ctx.createGain();
   gain.gain.value = MASTER_GAIN;
+  if (bypass) {
+    gain.connect(destination);
+    return { input: gain };
+  }
   const compressor = ctx.createDynamicsCompressor();
   for (const [name, value] of Object.entries(COMPRESSOR)) compressor[name as keyof typeof COMPRESSOR].value = value;
   const limiter = ctx.createDynamicsCompressor();

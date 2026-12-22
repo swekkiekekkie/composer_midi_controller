@@ -245,8 +245,8 @@ Kept up to date as files are added or changed. Tests sit next to the code they t
 | `kitMapping.ts` | Mapping drum rows to the OP-XY (D54, D55): which row the kit dialog is for, the rows *Map kit* still has to go, a clicked key (played on the OP-XY and mapped), a note from the device (mapped the same way), Next or Skip, Unmap, Done and Escape. |
 | `KitDialog.tsx` | The kit dialog: the OP-XY's keyboard, F3 to E5, laid out like the device (black keys, square below, F♯ A♯ C♯ D♯ one and a half wide above), mapped rows as outline icons on their keys, the chosen key outlined, and "2 of 5" with Next or Skip for *Map kit*. |
 | `DrumIcon.tsx` | A small outline drawing per drum row (kick drum, rim and stick, snare, clap, hats closed and open, ride, tambourine, shaker). |
-| `exportMidi.ts` | Saving a pattern as a MIDI file (a download), and which lane the export dialog is for. |
-| `ExportDialog.tsx` | Export to FL Studio (Flow 13, D58, D60): the download at once, with your recording of dragging it from the downloads (`public/help/download-and-drag.gif`) and where in FL to drop it. For drums: a channel per drum or one kit. |
+| `exportMidi.ts` | Building and saving a pattern as a MIDI file (a download); `openExport` opens the Export dialog on that format. |
+| `ExportDialog.tsx` | The one Export dialog (Flow 13b, D78): format, scope, loops, quality, size, peak. Its MIDI format is Export to FL Studio (Flow 13, D58, D60): the download at once, with your recording of dragging it from the downloads (`public/help/download-and-drag.gif`) and where in FL to drop it. For drums: a channel per drum or one kit. |
 | `record.ts` | Which lane is being recorded into the OP-XY, opening (stop, solo) and closing (unsolo), and record-or-stop, shared by the dialog's buttons and Space, so nothing loops the lane into an armed OP-XY. |
 | `RecordDialog.tsx` | The dialog for recording into the OP-XY (Flow 9, D53): the track to select, the pattern length in steps, how to arm, which drum rows aren't mapped and so won't be recorded, then Record for one pass, "Recording one pass…", and "Done". |
 | `LaneHeader.tsx` | A lane's name, renamed by double-clicking. With an OP-XY as output, a red ● on the focused lane opens recording (D53), and a drums lane has *Map kit*, which opens the kit dialog for the rows the pattern plays (D54); the MIDI channel in ⋯ shows only with a MIDI output, and moving drums onto a channel another drums lane has mapped takes its map. The function is shown only when the name doesn't already say it, and can't be changed (D26). A mute button is always visible (D27). When focused: Ideas, its patterns with Clone, and the pattern length (chips 1 2 4 8 16, a − N + stepper, ×2 that cuts off at 16, and a `.lane-note` line when notes past a shortened end are hidden: D33, D76). Undo and redo are in the top bar (D61). Behind ⋯: sound, MIDI channel, naming, adding and removing patterns, Save as MIDI file, Export to FL Studio…, and removing the lane. |
@@ -586,3 +586,18 @@ Step 3 (scrolling lanes view, done): above 4 bars the lanes area is one horizont
 ## Song mode (built, D77)
 
 A song is a list of (scene, repeats); Play either loops the edited scene or plays the song (`docs/12-feature-designs/song-mode.md`, and `00-reconciliation.md` for how it fits with the other designs). Built in five steps, each green on its own: the model and migration (version 5: a scene owns a pattern and a mute flag per lane, `arrangement`, `playMode`); the scene bar and per-scene lane controls with the Scenes screen deleted; the scheduler (passes with a frozen cycle, `ended`, solo applied after `partsOf`, a cue); the song strip; polish (Follow, "heard where", these docs). Solo (`S`) is a transport switch on every lane. Not built: undo for scene and song edits (confirm before delete instead), drag-to-add from outside the page, a scene colour picker. Not checked by hand: sound, a real OP-XY (the pretend one in S17b only), and the drags (done with synthesised mouse events in S26).
+
+## Audio export (built, D78)
+
+Design and as-built notes: `docs/12-feature-designs/mp3-export.md`. Phases 0 to 4 are done; phase 5 (loop-ready tail folding, normalize, chunked rendering with progress) is not.
+
+| File | What it does |
+|---|---|
+| `src/audio/rig.ts`, `schedule.ts` | The chain as an object (live or offline, `bypassMaster` for stems) and the one note-scheduling loop live and export share. |
+| `src/audio/exportRender.ts` | The render: timeline, events, every recording made, offline rig, scheduled, rendered, cut after the tail, peak measured. `planFor` gives the dialog its length. |
+| `src/audio/exportTail.ts` | The sound chain's facts for the tail (reverb length, echo feedback, how long a note rings). |
+| `src/audio/mp3/encode.ts`, `mp3.worker.ts`, `encodeMp3.ts` | LAME in a worker: the float-to-16-bit and block loop (tested with the real library), the worker that loads `@breezystack/lamejs` lazily, and the main-thread function with progress, abort and `Mp3Unavailable` (the fallback). |
+| `src/engine/export/arrangement.ts`, `wav.ts`, `names.ts`, `measure.ts` | Pure: scope to timeline and events, the tail, the WAV file, file names, peak and trimming. |
+| `src/ui/exportHub.ts`, `download.ts`, `ExportDialog.tsx` | The dialog's state (remembered format and quality), the download anchor, the dialog. |
+| `src/ui/CreditsDialog.tsx`, `credits.ts`, `public/licenses/LGPL-3.0.txt` | Credits and licences, opened from View options. |
+| `e2e/s28-export-audio.spec.ts` | S28: scene and lane as WAV (header, duration, peak), as MP3 (frame sync, size per kbps, 128 vs 192), the credits, the WAV fallback when the encoder file is blocked, and an opt-in timing run (`EXPORT_PERF=1`). |

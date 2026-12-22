@@ -1,13 +1,13 @@
 /**
- * Getting a pattern out as a MIDI file (FR-D2, FR-D3, D58): downloading it, and which lane the
- * "Export to FL Studio" dialog is for.
+ * Getting a pattern out as a MIDI file (FR-D2, FR-D3, D58): building and downloading it. The
+ * "Export to FL Studio…" menu entry opens the Export dialog on this format (exportHub.ts).
  */
 
-import { createStore } from 'zustand/vanilla';
-import { useStore } from 'zustand';
 import { midiFileName, patternMidi, type DrumLayout } from '../engine/export/midiFile';
 import type { Id } from '../engine/model/types';
 import { getAppStore } from '../state/store';
+import { downloadBlob } from './download';
+import { openMidiExport } from './exportHub';
 
 /** The file for a lane's current pattern: its bytes and its name. */
 export function midiFor(laneId: Id, drums: DrumLayout = 'rows'): { bytes: Uint8Array; name: string } | null {
@@ -25,27 +25,9 @@ export function midiBlob(bytes: Uint8Array): Blob {
 export function saveMidi(laneId: Id, drums: DrumLayout = 'rows'): string | null {
   const file = midiFor(laneId, drums);
   if (!file) return null;
-  const url = URL.createObjectURL(midiBlob(file.bytes));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = file.name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  downloadBlob(midiBlob(file.bytes), file.name);
   return file.name;
 }
 
-const exportStore = createStore<{ laneId: Id | null }>()(() => ({ laneId: null }));
-
-export function useExport<T>(selector: (s: { laneId: Id | null }) => T): T {
-  return useStore(exportStore, selector);
-}
-
-export function openExport(laneId: Id): void {
-  exportStore.setState({ laneId });
-}
-
-export function closeExport(): void {
-  exportStore.setState({ laneId: null });
-}
+/** "Export to FL Studio…": opens the Export dialog on the MIDI file of this lane (exportHub.ts). */
+export const openExport = openMidiExport;

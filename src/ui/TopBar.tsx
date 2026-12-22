@@ -16,6 +16,7 @@ import type { Mode } from '../engine/theory/key';
 import { getAppStore, useApp } from '../state/store';
 import { canRedo, canUndo, nextStep } from '../state/history';
 import { closeReader, openReader, useLookup } from './lookup';
+import { openCredits } from './credits';
 import { MoreMenu } from './MoreMenu';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { SongMenu } from './SongMenu';
@@ -200,6 +201,9 @@ function ViewMenu() {
             </li>
           </ul>
           <p>Select one note to read what it is to its chord.</p>
+          <button className="quiet" onClick={openCredits}>
+            Credits and licences
+          </button>
         </div>
       )}
     </MoreMenu>
