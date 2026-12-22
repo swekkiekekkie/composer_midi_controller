@@ -2,7 +2,7 @@
  * Where each lane's sound goes (FR-SN2, FR-SN7, P10): a short chain per lane for the controls that are
  * heard at once, and one reverb and one delay shared by all lanes.
  *
- *   note → lane input → filter (Brightness) → drive (Warmth) → lane out → master
+ *   note → lane input → filter (Brightness) → drive (Warmth) → tremolo level → fader (Volume) → lane out → master
  *                                                         ↘ reverb send (Space) → reverb → master
  *                                                         ↘ delay send (Echo)  → delay  → master
  *
@@ -11,6 +11,7 @@
 
 import { settingsOf, type FamilyId, type SoundSettings } from '../engine/sound/families';
 import type { Id } from '../engine/model/types';
+import { gainOf } from '../engine/sound/mix';
 import { audioContext, masterOutput } from './context';
 
 interface LaneBus {
@@ -18,13 +19,17 @@ interface LaneBus {
   filter: BiquadFilterNode;
   shelf: BiquadFilterNode;
   drive: WaveShaperNode;
+  /** The lane's volume (mix.ts). Before `out`, so the reverb and echo sends follow it. */
+  fader: GainNode;
   out: GainNode;
   reverbSend: GainNode;
   delaySend: GainNode;
   /** Tremolo: a slow wave moving the lane's level (only on families that have it). */
   tremoloDepth: GainNode;
-  /** What it was last set to, so unchanged settings cost nothing. */
+  /** What the sound controls were last set to, so unchanged settings cost nothing. */
   key: string;
+  /** The fader position it was last set to. */
+  volume: number | null;
 }
 
 interface Shared {
@@ -102,6 +107,22 @@ function driveCurve(warmth: number): Float32Array<ArrayBuffer> {
   return curve;
 }
 
+/** Moves the fader, smoothed like every other control so a drag has no zipper noise. */
+function applyVolume(bus: LaneBus, volume: number): void {
+  if (bus.volume === volume) return;
+  bus.fader.gain.setTargetAtTime(gainOf(volume), audioContext().currentTime, 0.03);
+  bus.volume = volume;
+}
+
+/**
+ * Moves a lane's fader now, even when no note is being played (mixSync.ts). Does nothing for a lane
+ * that has no chain yet: laneInput sets the volume when it makes one.
+ */
+export function setBusVolume(laneId: Id, volume: number): void {
+  const bus = buses.get(laneId);
+  if (bus) applyVolume(bus, volume);
+}
+
 function apply(bus: LaneBus, settings: SoundSettings): void {
   const key = `${settings.brightness}|${settings.warmth}|${settings.space}|${settings.echo}|${settings.tremolo ?? 0}`;
   if (bus.key === key) return;
@@ -119,7 +140,7 @@ function apply(bus: LaneBus, settings: SoundSettings): void {
 }
 
 /** The input a lane's notes go into, set to its settings. */
-export function laneInput(laneId: Id, sound: FamilyId, settings: SoundSettings | undefined): AudioNode {
+export function laneInput(laneId: Id, sound: FamilyId, settings: SoundSettings | undefined, volume: number): AudioNode {
   const all = settingsOf(sound, settings);
   let bus = buses.get(laneId);
   if (!bus) {
@@ -134,6 +155,8 @@ export function laneInput(laneId: Id, sound: FamilyId, settings: SoundSettings |
     shelf.frequency.value = 3000;
     const drive = ctx.createWaveShaper();
     drive.oversample = '2x';
+    const fader = ctx.createGain();
+    fader.gain.value = gainOf(volume); // no ramp from 1 on a lane's first note
     const out = ctx.createGain();
     const reverbSend = ctx.createGain();
     const delaySend = ctx.createGain();
@@ -145,12 +168,13 @@ export function laneInput(laneId: Id, sound: FamilyId, settings: SoundSettings |
     tremoloDepth.gain.value = 0;
     tremolo.connect(tremoloDepth).connect(level.gain);
     tremolo.start();
-    input.connect(filter).connect(shelf).connect(drive).connect(level).connect(out).connect(masterOutput());
+    input.connect(filter).connect(shelf).connect(drive).connect(level).connect(fader).connect(out).connect(masterOutput());
     out.connect(reverbSend).connect(fx.reverb);
     out.connect(delaySend).connect(fx.delay);
-    bus = { input, filter, shelf, drive, out, reverbSend, delaySend, tremoloDepth, key: '' };
+    bus = { input, filter, shelf, drive, fader, out, reverbSend, delaySend, tremoloDepth, key: '', volume };
     buses.set(laneId, bus);
   }
   apply(bus, all);
+  applyVolume(bus, volume);
   return bus.input;
 }

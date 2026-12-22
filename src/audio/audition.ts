@@ -14,7 +14,7 @@ import { playLaneNote } from './voice';
 /** How long a preview sounds, in seconds. Short, so quick edits don't pile up. */
 const PREVIEW_S = 0.35;
 
-export function audition(lane: Pick<Lane, 'id' | 'sound' | 'soundSettings' | 'channel' | 'function' | 'kitMap'>, pitches: number[], velocity = 96): void {
+export function audition(lane: Pick<Lane, 'id' | 'sound' | 'soundSettings' | 'volume' | 'channel' | 'function' | 'kitMap'>, pitches: number[], velocity = 96): void {
   if (pitches.length === 0) return;
   if (isMidiActive()) {
     const now = performance.now();
