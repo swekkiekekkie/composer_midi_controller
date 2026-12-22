@@ -133,4 +133,57 @@ describe('swing (D18)', () => {
     const oneCycle = [0, 96, 300, 2 * bar, 2 * bar + 96, 2 * bar + 300].filter((t) => t < 3 * bar && !(t >= 3 * bar));
     expect(ticks.filter((t) => t < 6 * bar)).toEqual([...oneCycle, ...oneCycle.map((t) => t + 3 * bar)]);
   });
+
+  /** A lane of `bars` bars with a note of its own pitch on every bar line. */
+  const barLane = (bars: number, pitch: number, muted = false) => {
+    const base = createLane(createSong(), 'lead', bars);
+    const pattern = { ...base.patterns[0]!, notes: Array.from({ length: bars }, (_, b) => ({ id: `n${pitch}-${b}`, pitch, start: b * TICKS_PER_BAR, duration: TICKS_PER_BAR, velocity: 90 })) };
+    return { ...base, id: `lane${pitch}`, muted, patterns: [pattern], currentPatternId: pattern.id };
+  };
+
+  it('3 under 5 under 4 gives a cycle of 5: each lane restarts at bar 5', () => {
+    const song = { ...createSong(), lanes: [barLane(3, 60), barLane(5, 61), barLane(4, 62)] };
+    const cycle = songCycleTicks(song);
+    expect(cycle).toBe(5 * TICKS_PER_BAR);
+    const events = eventsInWindow(song, 0, 10 * TICKS_PER_BAR, cycle);
+    const at = (pitch: number) => events.filter((e) => e.pitch === pitch).map((e) => e.tick / TICKS_PER_BAR);
+    expect(at(60)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]); // 3-bar lane: bars 4 and 5 are its first two again
+    expect(at(61)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(at(62)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    // The last note of each pass is cut at the cycle end: the 4-bar lane's bar-4 note is its first note again.
+    expect(events.filter((e) => e.pitch === 62 && e.tick === 4 * TICKS_PER_BAR)[0]!.duration).toBe(TICKS_PER_BAR);
+  });
+
+  it('a window that straddles the cycle end plays the end of one pass and the start of the next, nothing twice', () => {
+    const song = { ...createSong(), lanes: [barLane(3, 60)] };
+    const cycle = 4 * TICKS_PER_BAR;
+    const straddle = eventsInWindow(song, 3.5 * TICKS_PER_BAR, 4.5 * TICKS_PER_BAR, cycle);
+    expect(straddle.map((e) => e.tick / TICKS_PER_BAR)).toEqual([4]); // bar 3's repeat began at 3.0, before the window
+    const wide = eventsInWindow(song, 2.5 * TICKS_PER_BAR, 5.5 * TICKS_PER_BAR, cycle);
+    expect(wide.map((e) => e.tick / TICKS_PER_BAR)).toEqual([3, 4, 5]);
+  });
+
+  it('every note exactly once across many small windows for lengths that do not divide the cycle', () => {
+    for (const [lane, cycleBars] of [[3, 4], [3, 5], [5, 8], [6, 16], [12, 16], [7, 3]] as const) {
+      const song = { ...createSong(), lanes: [barLane(lane, 60)] };
+      const cycle = cycleBars * TICKS_PER_BAR;
+      const total = 3 * cycle;
+      const ticks: number[] = [];
+      for (let from = 0; from < total; ) {
+        const to = Math.min(total, from + 13.7);
+        ticks.push(...eventsInWindow(song, from, to, cycle).map((e) => e.tick));
+        from = to;
+      }
+      const expected: number[] = [];
+      for (let c = 0; c < 3; c++) for (let off = 0; off < cycleBars; off += lane) for (let b = 0; b < lane && off + b < cycleBars; b++) expected.push((c * cycleBars + off + b) * TICKS_PER_BAR);
+      expect(ticks).toEqual(expected);
+    }
+  });
+
+  it('a muted long lane is skipped; the caller keeps it out of the cycle', () => {
+    const song = { ...createSong(), lanes: [barLane(3, 60), barLane(8, 61, true)] };
+    const events = eventsInWindow(song, 0, 6 * TICKS_PER_BAR, 3 * TICKS_PER_BAR);
+    expect(events.every((e) => e.pitch === 60)).toBe(true);
+    expect(events.length).toBe(6);
+  });
 });

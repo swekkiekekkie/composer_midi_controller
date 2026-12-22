@@ -44,6 +44,12 @@ export interface Sounding {
   pass: number;
   /** The patterns there were, to tell which are new. */
   known: Id[];
+  /**
+   * How long each of those patterns was, in bars, when the pass began. A pattern keeps this length until the
+   * pass ends, so a length edit applies at the next cycle end and never moves a loop under your ears (D76,
+   * reconciliation O6). A pattern that is not here (made since) counts at its current length.
+   */
+  lengths: Record<Id, number>;
   /** Song mode: the block that sounds. */
   section?: { id: Id; index: number };
   /** Song mode with Loop off: the tick where the song ends. Nothing sounds from there. */
@@ -77,7 +83,7 @@ const chosen = (song: Song, sceneId: Id): Sounding['lanes'] => {
  * The song as it sounds: today's notes, in the patterns that are sounding, with the lanes muted as
  * the sounding scene says. Its `currentSceneId` is the sounding scene.
  */
-export function soundingSong(song: Song, sounding: Pick<Sounding, 'sceneId' | 'lanes'>): Song {
+export function soundingSong(song: Song, sounding: Pick<Sounding, 'sceneId' | 'lanes'> & Partial<Pick<Sounding, 'lengths'>>): Song {
   const scene = song.scenes.find((s) => s.id === sounding.sceneId);
   return {
     ...song,
@@ -86,7 +92,9 @@ export function soundingSong(song: Song, sounding: Pick<Sounding, 'sceneId' | 'l
       const id = sounding.lanes[l.id];
       const muted = scene ? cellOf(scene, l).muted : l.muted;
       const patternId = id !== undefined && l.patterns.some((p) => p.id === id) ? id : l.currentPatternId; // new lane, or its pattern is gone
-      return patternId === l.currentPatternId && muted === l.muted ? l : { ...l, currentPatternId: patternId, muted };
+      const frozen = sounding.lengths ? { ...l, patterns: l.patterns.map((p) => (sounding.lengths![p.id] === undefined || sounding.lengths![p.id] === p.lengthBars ? p : { ...p, lengthBars: sounding.lengths![p.id]! })) } : l;
+      const same = frozen.patterns.every((p, i) => p === l.patterns[i]);
+      return patternId === l.currentPatternId && muted === l.muted && same ? l : { ...frozen, currentPatternId: patternId, muted };
     }),
   };
 }
@@ -97,7 +105,8 @@ const cycleOfLanes = (song: Song): Tick => cycleOfPlaying(song.lanes.map((l) => 
 /** A pass of a scene beginning at `at`: its lanes from the scene's cells, its cycle worked out now. */
 function beginPass(song: Song, base: Pick<Sounding, 'sceneId' | 'origin' | 'known' | 'section' | 'pass'>, at: number): Sounding {
   const lanes = chosen(song, base.sceneId);
-  return { ...base, lanes, passStart: at, cycle: cycleOfLanes(soundingSong(song, { sceneId: base.sceneId, lanes })), known: allPatterns(song) };
+  const lengths = Object.fromEntries(song.lanes.flatMap((l) => l.patterns.map((p) => [p.id, p.lengthBars] as const)));
+  return { ...base, lanes, passStart: at, cycle: cycleOfLanes(soundingSong(song, { sceneId: base.sceneId, lanes })), known: allPatterns(song), lengths };
 }
 
 /** The edited scene from `origin` (scene mode). */
@@ -122,6 +131,17 @@ export function waitingLanes(song: Song, sounding: Sounding, mode: PlayMode = { 
 /** The longest pattern you can hear; with nothing to hear, the longest there is. A thin wrapper of `sceneCycleTicks`. */
 export function cycleOf(song: Song, sceneId: Id = song.currentSceneId): Tick {
   return sceneCycleTicks(song, sceneId);
+}
+
+/**
+ * Where a lane that waits on a pattern change changes: the end of its own pass, or the end of the cycle if that
+ * comes first (every lane restarts there, so a 3-bar lane in a 4-bar cycle changes at bar 3 or at bar 4, whichever
+ * you reach first, never at bar 6). All in absolute ticks. `origin` is where the cycle began and the lane's passes
+ * count from it. `at` exactly on a boundary is that boundary.
+ */
+export function nextPassEnd(at: Tick, laneLength: Tick, cycle: Tick, origin: Tick): Tick {
+  const since = Math.max(0, at - origin);
+  return origin + Math.min(Math.ceil(since / laneLength) * laneLength, Math.ceil(since / cycle) * cycle);
 }
 
 /** The block after this one: by id, or at the same place if it was deleted meanwhile; or a cue. */
@@ -192,7 +212,7 @@ export function partsOf(song: Song, before: Sounding, from: number, to: number, 
           const lane = now.lanes.find((l) => l.id === id)!;
           const length = patternTicks(currentPattern(lane));
           // Its own loop end, but never past the pass: every lane restarts there.
-          return { id, end: Math.min(passEnd, sounding.passStart + Math.ceil((at - sounding.passStart) / length) * length) };
+          return { id, end: Math.min(passEnd, nextPassEnd(at, length, sounding.cycle, sounding.passStart)) };
         })
       : [];
     const change = Math.min(passEnd, ...waiting.map((w) => w.end));
