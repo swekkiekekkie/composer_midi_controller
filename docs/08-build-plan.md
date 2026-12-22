@@ -606,3 +606,8 @@ Design and as-built notes: `docs/12-feature-designs/mp3-export.md`. Phases 0 to 
 | `src/ui/CreditsDialog.tsx`, `credits.ts`, `public/licenses/LGPL-3.0.txt` | Credits and licences, opened from View options. |
 | `e2e/export-chunked.chromium.spec.ts` | Only with `CHROMIUM_PATH` set (a `chromium` project in `playwright.config.ts`): the windowed render equals the one-go render (to 4e-7), progress climbs, cancel stops it, the dialog shows a percentage. |
 | `e2e/s28-export-audio.spec.ts` | S28: scene and lane as WAV (header, duration, peak), as MP3 (frame sync, size per kbps, 128 vs 192), the credits, the WAV fallback when the encoder file is blocked, a loop-ready WAV of exactly the body's length with Normalize landing at -1 dBFS, Export all lanes, and an opt-in timing run (`EXPORT_PERF=1`). |
+
+
+## Compatibility with the deployed saves
+
+Songs saved by the build on GitHub Pages (fd68643, `version: 4`) are held in `src/engine/model/__fixtures__/compat/` (28 seeded random songs made with the old store/model, plus 11 hand-made version 1-4 saves) with the notes the old engine played per scene. `compat.test.ts` checks that each loads, round-trips, is structurally sound, loses nothing, becomes one block per scene in order, and that every scene sounds the same under the current engine. The README there says how to regenerate. Not covered: real user data, UI-made saves, the library/localStorage paths and forward compatibility (old build reading new saves).
