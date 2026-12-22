@@ -1,4 +1,9 @@
-/** A scene's lanes as tiny bars, one per lane, lit when the lane is heard in the scene. On the scene chip and on song blocks. */
+/**
+ * Which lanes a scene plays, as a small fixed-size column of cells, one per lane, top to bottom in the lane order:
+ * lit when the lane is heard in the scene, faint when it is muted there (a rest). On song blocks and on the scene
+ * library's cards it is vertical and keeps its size whatever the width of the block (D81); on the scene bar's
+ * chips CSS lays the same cells out as a short row.
+ */
 
 import { cellOf } from '../engine/model/scenes';
 import type { Scene, Song } from '../engine/model/types';
