@@ -5,6 +5,7 @@ import { LanesView } from './ui/LanesView';
 import { Reader } from './ui/Reader';
 import { RecordDialog } from './ui/RecordDialog';
 import { KitDialog } from './ui/KitDialog';
+import { CreditsDialog } from './ui/CreditsDialog';
 import { ExportDialog } from './ui/ExportDialog';
 import { SceneBar } from './ui/SceneBar';
 import { SongStrip } from './ui/SongStrip';
@@ -33,6 +34,7 @@ export default function App() {
       <RecordDialog />
       <KitDialog />
       <ExportDialog />
+      <CreditsDialog />
     </div>
   );
 }

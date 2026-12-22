@@ -84,10 +84,102 @@ test('S28: export the scene and a lane as WAV', async ({ page }, testInfo) => {
   const stemSaved = page.waitForEvent('download', { timeout: 90_000 });
   await dialog.getByRole('button', { name: 'Export', exact: true }).click();
   const stem = readWav(readFileSync((await (await stemSaved).path())!));
+  console.log(`peaks: scene ${scene.peak.toFixed(3)}, drum stem ${stem.peak.toFixed(3)}`);
   expect(stem.peak).toBeGreaterThan(0.01);
   expect(Math.abs(stem.seconds - scene.seconds)).toBeLessThan(6); // same body; tails differ with the lanes' effects
 
   // Step 4: Escape closes it.
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
+});
+
+const openSongExport = async (page: Page) => {
+  await page.getByRole('button', { name: 'Song menu' }).click();
+  await page.getByRole('menuitem', { name: 'Export…' }).click();
+  return page.getByRole('dialog', { name: 'Export' });
+};
+
+/** MPEG frame sync on the first bytes (eleven set bits, MPEG 1, layer 3). */
+const isMp3 = (bytes: Buffer) => bytes[0] === 0xff && (bytes[1]! & 0xfe) === 0xfa;
+
+/** S28 (MP3): the default format, at 192 and at 128 kbps, and the credits the encoder's licence asks for. */
+test('S28: export the scene as MP3, and the credits', async ({ page }, testInfo) => {
+  test.setTimeout(120_000);
+  const step = stepRecorder(page, testInfo, 's28-export-mp3');
+  await lanesWithMusic(page);
+
+  const dialog = await openSongExport(page);
+  await expect(dialog.getByRole('radio', { name: 'MP3' })).toBeChecked(); // the default
+  await expect(dialog.getByRole('combobox', { name: 'Quality' })).toHaveValue('192');
+  await expect(dialog).toContainText(/Untitled - .+\.mp3/);
+  const body = await lengthShown(page);
+  await step('dialog-mp3');
+
+  const started = Date.now();
+  const saved = page.waitForEvent('download', { timeout: 90_000 });
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+  const download = await saved;
+  console.log(`scene render+encode (mp3 192): ${Date.now() - started} ms`);
+  expect(download.suggestedFilename()).toMatch(/^Untitled - .+\.mp3$/);
+  const mp3 = readFileSync((await download.path())!);
+  expect(isMp3(mp3)).toBe(true);
+  const perSecond = (192 * 1000) / 8;
+  expect(mp3.length).toBeGreaterThan((body - 1) * perSecond);
+  expect(mp3.length).toBeLessThan((body + 14) * perSecond);
+  await expect(dialog).toContainText('Peak');
+  await step('saved');
+
+  // 128 kbps is a third smaller.
+  await dialog.getByRole('combobox', { name: 'Quality' }).selectOption('128');
+  const second = page.waitForEvent('download', { timeout: 90_000 });
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+  const small = readFileSync((await (await second).path())!);
+  expect(isMp3(small)).toBe(true);
+  expect(small.length / mp3.length).toBeGreaterThan(0.6);
+  expect(small.length / mp3.length).toBeLessThan(0.72);
+  await page.keyboard.press('Escape');
+
+  // The credits and the licence text.
+  await page.getByRole('button', { name: 'View options' }).click();
+  await page.getByRole('button', { name: 'Credits and licences' }).click();
+  const credits = page.getByRole('dialog', { name: 'Credits and licences' });
+  await expect(credits).toContainText('GNU Lesser General Public License');
+  await expect(credits.getByRole('link', { name: /github.com\/shijinyu\/lamejs/ })).toBeVisible();
+  const href = await credits.getByRole('link', { name: /GNU Lesser/ }).getAttribute('href');
+  const licence = await page.request.get(href!);
+  expect(licence.ok()).toBe(true);
+  expect(await licence.text()).toContain('GNU LESSER GENERAL PUBLIC LICENSE');
+  await step('credits');
+});
+
+/** If the encoder's own file can't load, the export still works: a WAV, and it says so. */
+test('S28: a WAV when the MP3 encoder cannot load', async ({ page }) => {
+  test.setTimeout(120_000);
+  await lanesWithMusic(page);
+  await page.route(/mp3\.worker|lamejs/, (route) => route.abort());
+  const dialog = await openSongExport(page);
+  const saved = page.waitForEvent('download', { timeout: 90_000 });
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+  const download = await saved;
+  expect(download.suggestedFilename()).toMatch(/\.wav$/);
+  readWav(readFileSync((await download.path())!));
+  await expect(dialog).toContainText('could not load');
+});
+
+/** A long song, for the numbers in the design doc: EXPORT_PERF=1 pnpm e2e e2e/s28-export-audio.spec.ts */
+test('S28: timing of a four minute export', async ({ page }) => {
+  test.skip(!process.env.EXPORT_PERF, 'a measurement, not a check');
+  test.setTimeout(300_000);
+  await lanesWithMusic(page);
+  const dialog = await openSongExport(page);
+  await dialog.getByLabel('Loops').fill('30');
+  console.log(`length shown: ${await lengthShown(page)} s`);
+  for (const format of ['WAV', 'MP3'] as const) {
+    await dialog.getByRole('radio', { name: format }).click();
+    const started = Date.now();
+    const saved = page.waitForEvent('download', { timeout: 280_000 });
+    await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+    const file = readFileSync((await (await saved).path())!);
+    console.log(`${format}: ${Date.now() - started} ms, ${file.length} bytes, ${(await dialog.getByRole('status').textContent())?.trim()}`);
+  }
 });

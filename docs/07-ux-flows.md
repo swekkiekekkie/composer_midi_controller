@@ -432,7 +432,7 @@ Dragging is as good as pasting (D57), and FL's own paste can't take notes from a
 
 1. **Save as MIDI file** downloads the pattern as `Song - Lane - 1.mid`: the notes as written (no swing), the song's tempo, its
    length in bars. Any DAW opens it.
-2. **Export to FL Studio…** opens a dialog, and the file downloads at once. It says to open the browser's downloads (the arrow at
+2. **Export to FL Studio…** opens the Export dialog (Flow 13b) on its MIDI file format, and the file downloads at once. It says to open the browser's downloads (the arrow at
    the top right) and drag the file from there onto FL, with your recording of doing just that. *Download again* is there too.
    That works in Firefox and Chrome (D59). A file dragged straight out of the page, which Chrome and Edge can make, lands on the
    desktop but FL refuses it, so there's no such tile (D60).
@@ -441,6 +441,24 @@ Dragging is as good as pasting (D57), and FL's own paste can't take notes from a
      and FL makes a channel for each, named Kick, Snare…, each playing its sample as it is.
    - **One kit (FPC):** one track on General MIDI drum notes, for the **piano roll** of a kit instrument.
    Chords, bass and lead go onto a channel's **piano roll**.
+
+### Flow 13b. Export as a sound file, or a MIDI file (D78, built)
+
+One **Export** dialog, from the song menu (**Export…**) and from a lane's ⋯ (**Export audio…**, with the lane chosen).
+Everything stops while it is open; Escape closes it and drops whatever is rendering.
+
+1. **Format**: MP3 (the default, quality 128, **192**, 256 or 320 kbps), WAV (16-bit, lossless; what FL takes without re-encoding), or
+   MIDI file (a lane's pattern, with Flow 13's drum choices, your recording, and the download at once when it was opened by
+   *Export to FL Studio…*). The choice is remembered in this browser. A future FL Studio project would be one more format.
+2. **What**: *Whole song* (greyed out until the song strip has blocks), *This scene* with a **Loops** stepper (1 by default), or
+   *One lane in this scene* with a lane list. A lane is as long as the whole scene, so stems of one scene line up in a DAW.
+3. It shows the length and the tail the reverb and echo will need, the file name (`Song - Scene - Lane.mp3`), about how big,
+   and *Rendered with the app's own sounds, not your connected device.* A lane says it skips the master compressor and limiter.
+4. **Export**: *Preparing sounds 3/12*, then *Rendering…* (no percentage: Firefox can't report it; a minute of music takes
+   a couple of seconds), then for MP3 *Encoding MP3 40%*, then the file downloads and the dialog says the **peak in dBFS** and
+   warns when it clips. If the MP3 encoder can't load, a WAV is saved instead, with a line saying so.
+5. Over 8 minutes it warns that it will take a while; over 15 it won't start.
+6. **Credits and licences** (View options, ⋯ at the top) names LAME and the library, with the licence and the source.
 
 
 ---

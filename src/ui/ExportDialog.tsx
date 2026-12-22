@@ -1,11 +1,12 @@
 /**
- * The one Export dialog (owner, Turn 49): a song, a scene or one lane of a scene as a sound file (WAV),
+ * The one Export dialog (owner, Turn 49): a song, a scene or one lane of a scene as a sound file (MP3 by default, or WAV),
  * or a lane's pattern as a MIDI file for FL Studio. Opens from the song menu and from a lane's menu
  * (exportHub.ts). Everything stops while it is open.
  *
  * The sound file is rendered with the app's own sounds (audio/exportRender.ts), whatever device is
  * connected. A lane stem skips the master's compressor and limiter, so its level is comparable to the
- * mix; the peak is measured and a clip is flagged. Rendering can't show progress (Firefox can't pause
+ * mix; the peak is measured and a clip is flagged. The MP3 is encoded in a worker (audio/mp3/) with a
+ * percentage; if its code can't load, a WAV is saved instead and it says so. Rendering can't show progress (Firefox can't pause
  * an offline render), so it says so, and Escape or Cancel simply drops the result.
  *
  * The MIDI format is the old "Export to FL Studio" dialog: the file downloads as it opens from the lane
@@ -14,6 +15,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { encodeMp3, mp3Blob, Mp3Unavailable } from '../audio/mp3/encodeMp3';
 import { ExportCancelled, LONG_EXPORT_SECONDS, MAX_EXPORT_SECONDS, planFor, renderExport, type Rendered } from '../audio/exportRender';
 import { encodeWav } from '../engine/export/wav';
 import type { ExportScope } from '../engine/export/arrangement';
@@ -22,7 +24,7 @@ import { toDb } from '../engine/export/measure';
 import type { DrumLayout } from '../engine/export/midiFile';
 import { getAppStore, useApp } from '../state/store';
 import { downloadBlob } from './download';
-import { closeHub, FORMATS, setHub, useHub, type Format } from './exportHub';
+import { closeHub, FORMATS, KBPS_CHOICES, setHub, useHub, type Format } from './exportHub';
 import { midiFor, saveMidi } from './exportMidi';
 
 /** Your recording of downloading a pattern in Firefox and dragging it into FL Studio (D59). */
@@ -41,7 +43,7 @@ function HowTo() {
 const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const megabytes = (bytes: number): string => (bytes < 1e5 ? `${Math.max(1, Math.round(bytes / 1e3))} kB` : `${(bytes / 1e6).toFixed(1)} MB`);
 
-type Status = { kind: 'idle' } | { kind: 'working'; text: string } | { kind: 'done'; name: string; peak: number; clipped: boolean } | { kind: 'error'; text: string };
+type Status = { kind: 'idle' } | { kind: 'working'; text: string } | { kind: 'done'; name: string; peak: number; clipped: boolean; note?: string } | { kind: 'error'; text: string };
 
 export function ExportDialog() {
   const open = useHub((s) => s.open);
@@ -50,7 +52,7 @@ export function ExportDialog() {
 }
 
 function Hub() {
-  const { format, scope: scopeKind, laneId, loops, autoMidi } = useHub((s) => s);
+  const { format, scope: scopeKind, laneId, loops, kbps, autoMidi } = useHub((s) => s);
   const song = useApp((s) => s.song);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [layout, setLayout] = useState<DrumLayout>('rows');
@@ -71,7 +73,7 @@ function Hub() {
   const plan = useMemo(() => (audio && scope ? planFor(song, scope) : null), [audio, scope, song]);
   const total = plan ? plan.bodySeconds + plan.tailSeconds : 0;
   const fileName = scope ? exportFileName(song, scope, format) : '';
-  const bytes = encodeWavBytes(total);
+  const bytes = format === 'mp3' ? Math.round((total * kbps * 1000) / 8) : wavBytes(total);
   const tooLong = total > MAX_EXPORT_SECONDS;
 
   // The MIDI file downloads as the dialog opens from the lane menu.
@@ -108,20 +110,33 @@ function Hub() {
         (phase, done, count) => setStatus({ kind: 'working', text: phase === 'preparing' ? `Preparing sounds ${done}/${count}` : 'Rendering…' }),
         control.signal,
       );
-      const file = await encode(rendered);
+      const file = await encode(rendered, control.signal);
       if (control.signal.aborted) return;
-      downloadBlob(file.blob, fileName);
-      setStatus({ kind: 'done', name: fileName, peak: rendered.peak, clipped: rendered.clipped });
+      downloadBlob(file.blob, file.name);
+      setStatus({ kind: 'done', name: file.name, peak: rendered.peak, clipped: rendered.clipped, note: file.note });
     } catch (e) {
       if (e instanceof ExportCancelled || control.signal.aborted) return;
       setStatus({ kind: 'error', text: e instanceof Error ? e.message : 'The export failed.' });
     }
   };
 
-  const encode = async (rendered: Rendered): Promise<{ blob: Blob }> => {
-    setStatus({ kind: 'working', text: 'Writing the file…' });
-    await new Promise((r) => setTimeout(r)); // let the text show before the (quick) copy
-    return { blob: new Blob([encodeWav(rendered.channels, rendered.rate, { bits: 16 }) as BlobPart], { type: 'audio/wav' }) };
+  /** The file for a render: an MP3 (encoded in a worker, with progress), or a WAV, which is also what a failed MP3 falls back to. */
+  const encode = async (rendered: Rendered, signal: AbortSignal): Promise<{ blob: Blob; name: string; note?: string }> => {
+    const wav = async (note?: string) => {
+      setStatus({ kind: 'working', text: 'Writing the file…' });
+      await new Promise((r) => setTimeout(r)); // let the text show before the (quick) copy
+      return { blob: new Blob([encodeWav(rendered.channels, rendered.rate, { bits: 16 }) as BlobPart], { type: 'audio/wav' }), name: fileName.replace(/\.mp3$/, '.wav'), note };
+    };
+    if (format !== 'mp3') return wav();
+    setStatus({ kind: 'working', text: 'Encoding MP3 0%' });
+    try {
+      const [left, right] = rendered.channels as [Float32Array, Float32Array];
+      const pieces = await encodeMp3(left, right ?? left, rendered.rate, kbps, (f) => setStatus({ kind: 'working', text: `Encoding MP3 ${Math.round(f * 100)}%` }), signal);
+      return { blob: mp3Blob(pieces), name: fileName };
+    } catch (e) {
+      if (e instanceof Mp3Unavailable) return wav('The MP3 encoder could not load, so this is a WAV.');
+      throw e;
+    }
   };
 
   const pick = (patch: Parameters<typeof setHub>[0]) => {
@@ -185,6 +200,19 @@ function Hub() {
                 </label>
               </div>
             </div>
+            {format === 'mp3' && (
+              <div className="export-row">
+                <span className="export-label">Quality</span>
+                <select aria-label="Quality" value={kbps} disabled={working} onChange={(e) => pick({ kbps: Number(e.target.value) })}>
+                  {KBPS_CHOICES.map((k) => (
+                    <option key={k} value={k}>
+                      {k} kbps
+                    </option>
+                  ))}
+                </select>
+                <span className="export-note">WAV is lossless, and what FL Studio takes without re-encoding.</span>
+              </div>
+            )}
             {scope && scope.kind !== 'song' && (
               <div className="export-row">
                 <span className="export-label">Loops</span>
@@ -214,6 +242,7 @@ function Hub() {
                 <>
                   Saved <b>{status.name}</b>. Peak {toDb(status.peak).toFixed(1)} dBFS.
                   {status.clipped && <span className="export-warning"> It clips: turn something down.</span>}
+                  {status.note && <span className="export-warning"> {status.note}</span>}
                 </>
               )}
               {status.kind === 'error' && <span className="export-warning">{status.text}</span>}
@@ -301,6 +330,6 @@ function Hub() {
 }
 
 /** WAV size of `seconds` of 16-bit stereo, the most the file can be (it is trimmed after the render). */
-function encodeWavBytes(seconds: number): number {
+function wavBytes(seconds: number): number {
   return Math.round(seconds * 44100) * 4 + 44;
 }
