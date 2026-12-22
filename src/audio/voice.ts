@@ -8,7 +8,7 @@ import { settingsOf } from '../engine/sound/families';
 import { volumeOf } from '../engine/sound/mix';
 import type { Lane } from '../engine/model/types';
 import { laneInput } from './buses';
-import { audioContext } from './context';
+import type { AudioRig } from './rig';
 import { RENDER_VELOCITY, recordingFor } from './render';
 import { patchOf } from './patches';
 import type { Voice } from './sounds';
@@ -30,10 +30,10 @@ export function fadeOf(length: number): number | null {
 
 type PlayableLane = Pick<Lane, 'id' | 'sound' | 'soundSettings' | 'volume'>;
 
-export function playLaneNote(lane: PlayableLane, pitch: number, time: number, duration: number, velocity: number): Voice {
-  const ctx = audioContext();
+export function playLaneNote(rig: AudioRig, lane: PlayableLane, pitch: number, time: number, duration: number, velocity: number): Voice {
+  const ctx = rig.ctx;
   const settings = settingsOf(lane.sound, lane.soundSettings);
-  const dest = laneInput(lane.id, lane.sound, lane.soundSettings, volumeOf(lane));
+  const dest = laneInput(rig, lane.id, lane.sound, lane.soundSettings, volumeOf(lane));
   const patch = patchOf(lane.sound);
   const drum = !!patch.drum;
 
@@ -53,6 +53,9 @@ export function playLaneNote(lane: PlayableLane, pitch: number, time: number, du
   env.connect(dest);
 
   if (!recording) {
+    // A render has no wall clock to clean up by and must not sound different from what it was prepared as:
+    // everything it plays is made first (render.ts prepareAll).
+    if (!rig.realtime) throw new Error(`No recording ready for ${lane.sound} at pitch ${pitch}: prepare the sounds before rendering`);
     // Not ready yet: the patch, live, through the same envelope and chain.
     const live = patch.build(ctx, env, pitch, time, duration, RENDER_VELOCITY, settings); // the envelope scales by velocity
     setTimeout(() => env.disconnect(), (end - ctx.currentTime + release * 2 + 2) * 1000);

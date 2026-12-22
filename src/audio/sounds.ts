@@ -202,6 +202,14 @@ export function buildTone(ctx: BaseAudioContext, dest: AudioNode, spec: ToneSpec
 }
 
 const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>();
+const randoms = new WeakMap<BaseAudioContext, () => number>();
+
+/** Make a context's noise repeatable: its noise buffer and where each hit starts in it use `rng` (rig.ts, for renders). */
+export function seedNoise(ctx: BaseAudioContext, rng: () => number): void {
+  randoms.set(ctx, rng);
+}
+
+const randomOf = (ctx: BaseAudioContext): (() => number) => randoms.get(ctx) ?? Math.random;
 
 /** A second of white noise, as a source to start and stop. Made once per context. */
 export function noise(ctx: BaseAudioContext): AudioBufferSourceNode {
@@ -209,7 +217,7 @@ export function noise(ctx: BaseAudioContext): AudioBufferSourceNode {
   if (!buffer) {
     buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < data.length; i++) data[i] = randomOf(ctx)() * 2 - 1;
     noiseBuffers.set(ctx, buffer);
   }
   const source = ctx.createBufferSource();
@@ -298,7 +306,7 @@ function playLayer(ctx: BaseAudioContext, dest: AudioNode, layer: DrumLayer, tim
       filter.Q.value = layer.q ?? 1;
       const env = decayingGain(ctx, t, layer.level * v, layer.decay, layer.attack);
       src.connect(filter).connect(env).connect(dest);
-      src.start(t, Math.random() * 0.5);
+      src.start(t, randomOf(ctx)() * 0.5);
       src.stop(t + layer.decay + 0.02);
       sources.push(src);
       return;
