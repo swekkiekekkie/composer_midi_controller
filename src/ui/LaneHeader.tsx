@@ -237,8 +237,7 @@ function LaneMenu({ lane }: { lane: Lane }) {
  * output it only moves the browser's sounds, which the tooltip says; an OP-XY gets it as the
  * track's volume (audio/deviceMix.ts).
  */
-function LaneVolume({ lane, focused, browserOnly, opxy }: { lane: Lane; focused: boolean; browserOnly: boolean; opxy: boolean }) {
-  const [dragging, setDragging] = useState(false);
+function LaneVolume({ lane, browserOnly, opxy }: { lane: Lane; browserOnly: boolean; opxy: boolean }) {
   const actions = getAppStore().getState();
   const volume = volumeOf(lane);
   const reset = () => actions.setLaneVolume(lane.id, undefined);
@@ -259,12 +258,7 @@ function LaneVolume({ lane, focused, browserOnly, opxy }: { lane: Lane; focused:
               ? 'Volume: sets this track’s level on the OP-XY once you move it. Never while recording. Double-click to reset.'
               : 'Volume. Double-click to reset.'
         }
-        onMouseDown={(e) => {
-          e.stopPropagation(); // moving the fader shouldn't move the focus
-          setDragging(true);
-        }}
-        onMouseUp={() => setDragging(false)}
-        onBlur={() => setDragging(false)}
+        onMouseDown={(e) => e.stopPropagation()} // moving the fader shouldn't move the focus
         onChange={(e) => actions.setLaneVolume(lane.id, Number(e.target.value))}
         onClick={(e) => e.altKey && reset()}
         onDoubleClick={reset}
@@ -276,7 +270,8 @@ function LaneVolume({ lane, focused, browserOnly, opxy }: { lane: Lane; focused:
           }
         }}
       />
-      {(focused || dragging) && <span className="lane-volume-db">{dbLabel(volume)}</span>}
+      {/* Always there, with a fixed width: a readout that came and went resized the slider under the pointer. */}
+      <span className="lane-volume-db">{dbLabel(volume)}</span>
     </div>
   );
 }
@@ -394,7 +389,7 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
         )}
         {focused && <LaneMenu lane={lane} />}
       </div>
-      <LaneVolume lane={lane} focused={focused} browserOnly={midiOut && !opxy} opxy={opxy} />
+      <LaneVolume lane={lane} browserOnly={midiOut && !opxy} opxy={opxy} />
       <div className="lane-patterns">
         <PatternPicker
           lane={lane}
