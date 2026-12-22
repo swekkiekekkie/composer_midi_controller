@@ -12,6 +12,7 @@
  */
 
 import { DRUM_ROWS } from '../lenses/drums';
+import { clean } from './names';
 import { TICKS_PER_QUARTER, type Tick } from '../model/time';
 import { currentPattern, patternTicks, type Lane, type Note, type Song } from '../model/types';
 
@@ -94,7 +95,6 @@ export function patternMidi(song: Song, lane: Lane, drums: DrumLayout = 'rows'):
 
 /** "Groove - Drums - 2.mid", with only letters, digits, spaces, dashes and underscores. */
 export function midiFileName(song: Song, lane: Lane): string {
-  const clean = (s: string) => s.replace(/[^\p{L}\p{N} _-]+/gu, '').trim();
   const parts = [clean(song.name) || 'Untitled', clean(lane.name), clean(currentPattern(lane).name)].filter(Boolean);
   return `${parts.join(' - ')}.mid`;
 }
