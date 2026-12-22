@@ -10,10 +10,12 @@ import { expect, test } from '@playwright/test';
 test('the master keeps a loud full mix under the ceiling', async ({ page }) => {
   await page.goto('/');
   const result = await page.evaluate(async () => {
-    const { phrase, db, rmsAndPeak, RATE, SECONDS } = await import(/* @vite-ignore */ '/src/audio/measure.ts');
-    const { buildMaster } = await import(/* @vite-ignore */ '/src/audio/master.ts');
-    const { patchOf } = await import(/* @vite-ignore */ '/src/audio/patches/index.ts');
-    const { settingsOf } = await import(/* @vite-ignore */ '/src/engine/sound/families.ts');
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const load = (path: string): Promise<any> => import(/* @vite-ignore */ path);
+    const { phrase, db, rmsAndPeak, RATE, SECONDS } = await load('/src/audio/measure.ts');
+    const { buildMaster } = await load('/src/audio/master.ts');
+    const { patchOf } = await load('/src/audio/patches/index.ts');
+    const { settingsOf } = await load('/src/engine/sound/families.ts');
     // The worst case a song can ask for: a lane of each role at full fader, every note at velocity 127
     // (playback scales a recording made at 100 by up to 1.3), all of it on the same beats.
     const lanes: [string, 'chords' | 'bass' | 'lead' | 'drums'][] = [['organ', 'chords'], ['epiano', 'chords'], ['sub', 'bass'], ['bell', 'lead'], ['kit808', 'drums']];
