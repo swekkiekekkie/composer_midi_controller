@@ -14,12 +14,18 @@ export default defineConfig({
   projects: [
     {
       name: 'firefox',
+      testIgnore: /chromium/,
       use: {
         ...devices['Desktop Firefox'],
         // Silent: the tests still play everything, but at zero volume, so you hear nothing.
         launchOptions: { firefoxUserPrefs: { 'media.volume_scale': '0.0' } },
       },
     },
+    // Chromium can pause an offline render (Firefox can't), so the windowed export is checked there; only when
+    // CHROMIUM_PATH names a Chromium: CHROMIUM_PATH=~/.cache/ms-playwright/chromium-1194/chrome-linux/chrome pnpm e2e e2e/chromium
+    ...(process.env.CHROMIUM_PATH
+      ? [{ name: 'chromium', testMatch: /chromium/, use: { ...devices['Desktop Chrome'], launchOptions: { executablePath: process.env.CHROMIUM_PATH, args: ['--autoplay-policy=no-user-gesture-required'] } } }]
+      : []),
   ],
   webServer: {
     command: 'pnpm dev',
