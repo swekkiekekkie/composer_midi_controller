@@ -7,7 +7,7 @@ import { rangeAt, type Range } from './ranges';
 import { ACCENT_VELOCITY, GHOST_VELOCITY, hitLevel, NORMAL_VELOCITY } from '../lenses/drums';
 import { newId } from './ids';
 import { octaveShiftInto } from './registers';
-import { loopTicks, type LoopBars, type Tick } from './time';
+import { isPatternBars, loopTicks, MAX_PATTERN_BARS, type LoopBars, type Tick } from './time';
 import { currentPattern, type Id, type Lane, type LaneFunction, type Note, type Pattern } from './types';
 
 export function withPattern(lane: Lane, change: (pattern: Pattern) => Pattern): Lane {
@@ -76,30 +76,37 @@ export function stabGroup(lane: Lane, noteId: Id): Id[] {
  * longer: the new bars start empty.
  */
 export function setPatternLength(lane: Lane, lengthBars: LoopBars): Lane {
+  if (!isPatternBars(lengthBars)) return lane;
   return withPattern(lane, (p) => (p.lengthBars === lengthBars ? p : { ...p, lengthBars }));
 }
 
 /**
- * Double the current pattern (1 to 2 bars, 2 to 4), filling the new half with a copy of what's
- * there: notes and chord spans. Whatever was hidden past the old length is replaced, so the
- * result is an exact repeat. A 4-bar pattern is left alone (D19).
+ * Double the current pattern, filling the new half with a copy of what's there: notes and
+ * chord spans. Whatever was hidden past the old length is replaced, so the result is an exact
+ * repeat. Past the cap it cuts off instead: 10 bars doubles to 16, and the last 4 bars of the
+ * copy are dropped (notes and chord spans that straddle bar 16 are clipped there, overrides
+ * that do are dropped). A pattern already at the cap is returned unchanged (D76).
  */
 export function doublePattern(lane: Lane): Lane {
   const pattern = currentPattern(lane);
-  if (pattern.lengthBars === 4) return lane;
+  if (pattern.lengthBars >= MAX_PATTERN_BARS) return lane;
   const length = loopTicks(pattern.lengthBars);
+  const newBars = Math.min(pattern.lengthBars * 2, MAX_PATTERN_BARS);
+  const newLength = loopTicks(newBars);
   const notes = pattern.notes
     .filter((n) => n.start < length)
     .map((n) => ({ ...n, duration: Math.min(n.duration, length - n.start) }));
   const spans = pattern.chordSpans
     .filter((s) => s.start < length)
     .map((s) => ({ ...s, end: Math.min(s.end, length) }));
+  const copies = notes.filter((n) => n.start + length < newLength).map((n) => ({ ...n, id: newId('n'), start: n.start + length, duration: Math.min(n.duration, newLength - length - n.start) }));
+  const spanCopies = spans.filter((s) => s.start + length < newLength).map((s) => ({ ...s, id: newId('s'), start: s.start + length, end: Math.min(s.end + length, newLength) }));
   return withPattern(lane, (p) => ({
     ...p,
-    lengthBars: (p.lengthBars * 2) as LoopBars,
-    notes: [...notes, ...notes.map((n) => ({ ...n, id: newId('n'), start: n.start + length }))],
-    chordSpans: [...spans, ...spans.map((s) => ({ ...s, id: newId('s'), start: s.start + length, end: s.end + length }))],
-    ...(p.readingOverrides ? { readingOverrides: p.readingOverrides.filter((o) => o.end <= length).flatMap((o) => [o, { ...o, start: o.start + length, end: o.end + length }]) } : {}),
+    lengthBars: newBars,
+    notes: [...notes, ...copies],
+    chordSpans: [...spans, ...spanCopies],
+    ...(p.readingOverrides ? { readingOverrides: p.readingOverrides.filter((o) => o.end <= length).flatMap((o) => [o, ...(o.end + length <= newLength ? [{ ...o, start: o.start + length, end: o.end + length }] : [])]) } : {}),
   }));
 }
 

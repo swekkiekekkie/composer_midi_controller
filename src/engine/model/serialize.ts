@@ -7,6 +7,7 @@ import { cleanKitMap } from './kitMap';
 import { familiesFor, isFamilyId, LEGACY_SOUNDS, type FamilyId } from '../sound/families';
 import type { LaneFunction } from './types';
 import { newId } from './ids';
+import { MAX_PATTERN_BARS } from './time';
 import type { Note, Pattern, Song } from './types';
 
 /** A version 3 save: one pattern per lane and no scenes. */
@@ -52,6 +53,12 @@ function withoutLocks(pattern: Pattern & { lockedRows?: unknown }): Pattern {
       return plain;
     }),
   };
+}
+
+/** A saved length as a legal one: rounded, at least 1 bar, at most the cap. The notes are kept either way. */
+function clampBars(n: unknown): number {
+  if (typeof n !== 'number' || !Number.isFinite(n)) return 4;
+  return Math.min(MAX_PATTERN_BARS, Math.max(1, Math.round(n)));
 }
 
 /** Bring older saves up to date, so they keep loading. */
@@ -104,7 +111,7 @@ function upgrade(saved: Song | SongV3 | SongV2 | SongV1): Song {
         ...(soundSettings ? { soundSettings } : {}),
         muted: lane.muted ?? false,
         resting: lane.resting ?? false,
-        patterns: lane.patterns.map(withoutLocks),
+        patterns: lane.patterns.map((p) => ({ ...withoutLocks(p), lengthBars: clampBars(p.lengthBars) })),
         ...(kitMap ? { kitMap } : {}),
       };
     }),

@@ -24,19 +24,19 @@ const notesOf = (lane: Lane) => currentPattern(lane).notes;
 const steps = (lane: Lane, p?: number) =>
   [...new Set(notesOf(lane).filter((n) => p === undefined || n.pitch === p).map((n) => n.start / TICKS_PER_STEP))].sort((a, b) => a - b);
 
-function emptyLane(song: Song, fn: LaneFunction, bars: 1 | 2 | 4 = 4): Lane {
+function emptyLane(song: Song, fn: LaneFunction, bars: number = 4): Lane {
   const l = createLane(song, fn, bars);
   return { ...l, patterns: [{ ...l.patterns[0]!, notes: [] }] };
 }
 
 function songWithChords(lensId: string | null, symbols: string[], more: LaneFunction[] = []): Song {
   let song = { ...createSong(), lensId };
-  let chords = emptyLane(song, 'chords', symbols.length as 1 | 2 | 4);
+  let chords = emptyLane(song, 'chords', symbols.length as number);
   symbols.forEach((s, bar) => {
     chords = enterChord(chords, bar * TICKS_PER_BAR, (bar + 1) * TICKS_PER_BAR, chord(s), getLens(lensId).texture);
   });
   song = { ...song, lanes: [chords] };
-  for (const fn of more) song = { ...song, lanes: [...song.lanes, emptyLane(song, fn, symbols.length as 1 | 2 | 4)] };
+  for (const fn of more) song = { ...song, lanes: [...song.lanes, emptyLane(song, fn, symbols.length as number)] };
   return song;
 }
 

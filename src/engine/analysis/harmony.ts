@@ -85,7 +85,7 @@ interface TypedSpan {
   chord: Chord;
 }
 
-interface Collected {
+export interface Collected {
   notes: Occurrence[];
   typed: TypedSpan[];
   overrides: ReadingOverride[];
@@ -129,7 +129,7 @@ function playedSpans(spans: TypedSpan[], notes: { pitch: number; start: Tick; du
 }
 
 /** Every sounding note and typed chord over the cycle, each pattern on repeat (step 1). */
-function collect(song: Song, cycle: Tick): Collected {
+export function collect(song: Song, cycle: Tick): Collected {
   const result: Collected = { notes: [], typed: [], overrides: [] };
   for (const lane of song.lanes) {
     if (isSilent(lane) || lane.function === 'drums') continue;
@@ -140,12 +140,15 @@ function collect(song: Song, cycle: Tick): Collected {
     const played = role === 'chords' ? playedSpans(pattern.chordSpans.map((s) => ({ start: s.start, end: s.end, chord: fromChordRef(s.chord) })), own, length) : [];
     for (let offset = 0; offset < cycle; offset += length) {
       if (role === 'chords') {
-        for (const span of played) result.typed.push({ ...span, start: offset + span.start, end: Math.min(offset + span.end, cycle) });
+        for (const span of played) {
+          if (offset + span.start < cycle) result.typed.push({ ...span, start: offset + span.start, end: Math.min(offset + span.end, cycle) });
+        }
         for (const o of pattern.readingOverrides ?? []) {
-          if (o.start < length) result.overrides.push({ ...o, start: offset + o.start, end: Math.min(offset + o.end, offset + length, cycle) });
+          if (o.start < length && offset + o.start < cycle) result.overrides.push({ ...o, start: offset + o.start, end: Math.min(offset + o.end, offset + length, cycle) });
         }
       }
       own.forEach((note, i) => {
+        if (offset + note.start >= cycle) return; // a partial last repeat: this note falls past the cycle
         result.notes.push({
           start: offset + note.start,
           end: Math.min(offset + Math.min(note.start + note.duration, length), cycle),

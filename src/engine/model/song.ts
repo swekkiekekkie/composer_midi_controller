@@ -83,9 +83,9 @@ export function lensDrumNotes(lens: Lens, loopBars: LoopBars): Note[] {
   });
 }
 
-/** A new lane's length: the longest pattern already in the song, or 4 bars. */
+/** A new lane's length: the longest pattern already in the song, but at most 4 bars (D76). */
 function defaultLength(song: Song): LoopBars {
-  return (songCycleTicks(song) / TICKS_PER_BAR) as LoopBars;
+  return Math.min(songCycleTicks(song) / TICKS_PER_BAR, 4);
 }
 
 export function createLane(song: Song, fn: LaneFunction, lengthBars: LoopBars = defaultLength(song)): Lane {
