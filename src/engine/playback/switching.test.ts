@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { addNote, setPatternLength } from '../model/notes';
-import { addSection, moveSection, removeSection, setRepeats, timeline } from '../model/arrangement';
+import { addSection, moveSection, removeSection, sceneCycleTicks, setRepeats, timeline } from '../model/arrangement';
 import { addLaneTo, clonePattern, copyScene, newScene, selectScene, setCell } from '../model/scenes';
 import { createLane, createSong } from '../model/song';
 import { TICKS_PER_BAR as BAR } from '../model/time';
 import type { Lane, Song } from '../model/types';
 import { eventsInWindow } from './events';
-import { partsOf, startSong, startSounding, waitingLanes, type PlayMode, type Sounding } from './switching';
+import { nextPassEnd, partsOf, startSong, startSounding, waitingLanes, type PlayMode, type Sounding } from './switching';
 
 /** A lane with patterns that each play one pitch on every bar line: 60, 61, 62… */
-function lane(song: Song, bars: 1 | 2 | 4, patterns: number): Lane {
+function lane(song: Song, bars: number, patterns: number): Lane {
   const base = createLane(song, 'lead', bars);
   const made = Array.from({ length: patterns }, (_, p) => ({
     ...base.patterns[0]!,
@@ -299,5 +299,107 @@ describe('song mode (D77)', () => {
     const first = run(song, SONG, 0.5);
     song = moveSection(song, song.arrangement[2]!.id, 1); // A, A, B
     expect(listen(song, first.sounding, 0.5 * BAR, 8 * BAR, SONG).heard).toEqual(['1: 60', '2: 61']);
+  });
+});
+
+describe('lengths that do not divide the cycle (long patterns, D76)', () => {
+  const SONG: PlayMode = { kind: 'song', loop: false };
+  const make = (...bars: number[]): Song => bars.reduce((song, b) => addLaneTo(song, lane(song, b, 2)), createSong());
+  const choose = (song: Song, i: number, p: number): Song => setCell(song, song.currentSceneId, song.lanes[i]!.id, { patternId: song.lanes[i]!.patterns[p]!.id });
+  const withBars = (song: Song, i: number, bars: number): Song => ({ ...song, lanes: song.lanes.map((l, k) => (k === i ? setPatternLength(l, bars) : l)) });
+
+  it('nextPassEnd: the lane’s own pass end or the cycle end, whichever comes first, counted from the origin', () => {
+    // 3-bar lane in a 4-bar cycle starting at tick 1000.
+    const o = 1000;
+    expect(nextPassEnd(o + 10, 3 * BAR, 4 * BAR, o)).toBe(o + 3 * BAR);
+    expect(nextPassEnd(o + 3 * BAR + 1, 3 * BAR, 4 * BAR, o)).toBe(o + 4 * BAR); // the second lane pass would end at 6, the cycle at 4
+    expect(nextPassEnd(o + 3 * BAR, 3 * BAR, 4 * BAR, o)).toBe(o + 3 * BAR); // exactly on a boundary is that boundary
+    expect(nextPassEnd(o, 3 * BAR, 4 * BAR, o)).toBe(o);
+    // Dividing lengths: 1 bar in a 4-bar cycle.
+    expect(nextPassEnd(o + BAR + 5, BAR, 4 * BAR, o)).toBe(o + 2 * BAR);
+    // A lane longer than the cycle ends at the cycle.
+    expect(nextPassEnd(o + 5, 8 * BAR, 4 * BAR, o)).toBe(o + 4 * BAR);
+    // 3 in 5: after bar 3 the next boundary is bar 5, not 6.
+    expect(nextPassEnd(o + 4 * BAR, 3 * BAR, 5 * BAR, o)).toBe(o + 5 * BAR);
+  });
+
+  it('a lane waiting on a change with length 3 in a cycle of 4 changes at bar 3 when it is in bar 2, at bar 4 when it is in bar 3', () => {
+    const song = make(4, 3);
+    const first = listen(song, startSounding(song), 0, 0.5 * BAR);
+    const wants = choose(song, 1, 1);
+    // Asked in bar 1: the 3-bar lane changes at bar 3 and plays its new pattern's bar 1 there; the 4-bar lane never waits.
+    const early = listen(wants, first.sounding, 0.5 * BAR, 4 * BAR);
+    expect(early.heard.filter((h) => h.endsWith('61'))).toEqual(['3: 61']);
+    // Asked in bar 3 (after its own pass ended): it waits for the cycle end at bar 4.
+    const mid = listen(song, first.sounding, 0.5 * BAR, 3.5 * BAR);
+    const late = listen(wants, mid.sounding, 3.5 * BAR, 5 * BAR);
+    expect(late.heard.filter((h) => h.endsWith('61'))).toEqual(['4: 61']);
+  });
+
+  it('3 under 5 under 4: the pass is 5 bars, every lane restarts at it, and every note plays exactly once', () => {
+    const song = make(3, 5, 4);
+    expect(sceneCycleTicks(song, song.currentSceneId)).toBe(5 * BAR);
+    const { heard } = listen(song, startSounding(song), 0, 10 * BAR);
+    // A note on every bar line of each lane. Per pass of 5 bars: the 3-bar lane at bars 0,1,2,3,4 (its first two
+    // bars again), the 5-bar lane at 0..4, the 4-bar lane at 0..3 and 4 (its first bar again).
+    const bars = heard.map((h) => Number(h.split(':')[0])).sort((x, y) => x - y);
+    expect(bars).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((b) => [b, b, b]));
+  });
+
+  it('a muted long lane does not lengthen the pass', () => {
+    let song = make(3, 8);
+    song = setCell(song, song.currentSceneId, song.lanes[1]!.id, { muted: true });
+    expect(sceneCycleTicks(song, song.currentSceneId)).toBe(3 * BAR);
+    expect(startSounding(song).cycle).toBe(3 * BAR);
+    expect(listen(song, startSounding(song), 0, 6 * BAR).heard).toEqual(['0: 60', '1: 60', '2: 60', '3: 60', '4: 60', '5: 60']);
+  });
+
+  it('a non-current scene’s cycle reads that scene’s cells, not the lanes’ projection', () => {
+    let song = make(3, 8);
+    song = copyScene(song, song.currentSceneId);
+    const [a, b] = [song.scenes[0]!.id, song.scenes[1]!.id];
+    song = setCell(song, b, song.lanes[1]!.id, { muted: true });
+    song = selectScene(song, a); // the lanes now show scene A (8 bars audible)
+    expect(sceneCycleTicks(song, a)).toBe(8 * BAR);
+    expect(sceneCycleTicks(song, b)).toBe(3 * BAR);
+    song = setCell(song, b, song.lanes[0]!.id, { muted: true }); // all muted in B: the longest there is
+    expect(sceneCycleTicks(song, b)).toBe(8 * BAR);
+  });
+
+  it('scene mode: a length changed mid-pass changes nothing until the pass ends, and the playhead never jumps', () => {
+    const song = make(4);
+    const start = listen(song, startSounding(song), 0, 1.5 * BAR);
+    const shorter = withBars(song, 0, 3);
+    // The pass in progress keeps its 4 bars (notes at 2, 3), then the next pass is 3 bars.
+    const rest = listen(shorter, start.sounding, 1.5 * BAR, 9 * BAR);
+    expect(rest.heard).toEqual(['2: 60', '3: 60', '4: 60', '5: 60', '6: 60', '7: 60', '8: 60']);
+    const longer = withBars(song, 0, 6);
+    // Longer: the running pass is still 4 bars (the new bars are empty anyway), and every note is on time.
+    const more = listen(longer, start.sounding, 1.5 * BAR, 9 * BAR);
+    expect(more.heard).toEqual(['2: 60', '3: 60', '4: 60', '5: 60', '6: 60', '7: 60']);
+    expect(more.sounding.cycle).toBe(6 * BAR);
+    expect(rest.sounding.cycle).toBe(3 * BAR);
+  });
+
+  it('scene mode: a lane lengthened mid-pass keeps its old length for the pass, so it does not re-phase', () => {
+    // A 2-bar lane under a 4-bar lane, made 3 bars mid-pass in bar 1: it still loops every 2 bars until bar 4.
+    const song = make(4, 2);
+    const start = listen(song, startSounding(song), 0, 1.5 * BAR);
+    const rest = listen(withBars(song, 1, 3), start.sounding, 1.5 * BAR, 4 * BAR);
+    expect(rest.heard).toEqual(['2: 60', '2: 60', '3: 60', '3: 60']);
+    const next = listen(withBars(song, 1, 3), rest.sounding, 4 * BAR, 8 * BAR);
+    // The next pass: the 3-bar lane restarts at bar 4 and plays its bars 0,1 (its notes; bar 2 is the empty new one), then bar 0 again at bar 7 (cut by the cycle).
+    expect(next.heard.sort()).toEqual(['4: 60', '4: 60', '5: 60', '5: 60', '6: 60', '7: 60', '7: 60']);
+  });
+
+  it('song mode: a length changed mid-pass applies from the next pass, in the block and across blocks', () => {
+    let song = make(2);
+    song = addSection(song, song.currentSceneId, 0, 3);
+    const first = listen(song, startSong(song, 0), 0, 0.5 * BAR, SONG);
+    const edited = withBars(song, 0, 4);
+    const rest = listen(edited, first.sounding, 0.5 * BAR, 20 * BAR, SONG);
+    // Pass 1 stays 2 bars, passes 2 and 3 are 4 bars: the song ends at bar 2 + 4 + 4 = 10.
+    expect(rest.sounding.ended).toBe(10 * BAR);
+    expect(rest.heard.slice(0, 3)).toEqual(['1: 60', '2: 60', '3: 60']);
   });
 });
