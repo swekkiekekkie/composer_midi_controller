@@ -140,6 +140,22 @@ export function duplicateSection(song: Song, sectionId: Id): Song {
   return addSection(song, original.sceneId, at + 1, original.repeats);
 }
 
+/** Every pattern any block of the song plays, with its lane: what to render ahead before a song plays. */
+export function usedPatterns(song: Song): { lane: Lane; pattern: Pattern }[] {
+  const seen = new Set<Id>();
+  const used: { lane: Lane; pattern: Pattern }[] = [];
+  for (const section of song.arrangement) {
+    const scene = song.scenes.find((s) => s.id === section.sceneId);
+    if (!scene) continue;
+    for (const { lane, pattern } of resolveScene(song, scene)) {
+      if (seen.has(pattern.id)) continue;
+      seen.add(pattern.id);
+      used.push({ lane, pattern });
+    }
+  }
+  return used;
+}
+
 /** How many blocks use a scene, for the delete confirm. */
 export function sectionsUsing(song: Song, sceneId: Id): number {
   return song.arrangement.filter((s) => s.sceneId === sceneId).length;

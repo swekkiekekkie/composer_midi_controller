@@ -8,6 +8,11 @@
  * silent (D42). Another pattern or scene comes in at the end of the loop (switching.ts). A tempo
  * change re-anchors the clock at the current position, so the loop doesn't jump.
  *
+ * Play does one of two things (song.playMode, D77): loop the edited scene, or play the arrangement, a
+ * block after another. A song that doesn't loop ends like a recorded pass does: Stop goes out just
+ * before the pulse after its last tick, and the app stops a moment later. Nothing is sent at a block
+ * boundary: the clock runs on.
+ *
  * Time runs on performance.now(), the clock Web MIDI timestamps use, so MIDI notes and clock pulses
  * are exact, and a Start from the device works even before the browser has allowed audio. Browser
  * sounds are scheduled on the audio clock through a smoothed offset between the two.
@@ -21,11 +26,11 @@
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import { TICKS_PER_QUARTER } from '../engine/model/time';
-import { isolateLaneIn } from '../engine/model/arrangement';
+import { isolateLaneIn, usedPatterns } from '../engine/model/arrangement';
 import { currentPattern, patternTicks, type Id, type Song } from '../engine/model/types';
 import { eventsInWindow } from '../engine/playback/events';
 import { pulseMs, pulsesInWindow, nextOnGrid, CLOCK, START, STOP, type TransportMessage } from '../engine/playback/clock';
-import { partsOf, startSounding, waitingLanes, type Sounding } from '../engine/playback/switching';
+import { partsOf, startSong, startSounding, waitingLanes, type PlayMode, type Sounding } from '../engine/playback/switching';
 import { getAppStore, heardSong } from '../state/store';
 import { audioContext } from './context';
 import { sendDeviceLevels } from './deviceMix';
@@ -56,11 +61,73 @@ interface TransportState {
   once: boolean;
   /** Lanes whose other pattern comes in at the end of the loop. */
   waiting: Id[];
-  /** The scene you hear, while the one you chose is waiting for the loop to end. */
+  /** Scene mode: the scene you hear, while the one you chose is waiting for the loop to end. */
   leaving: Id | null;
+  /** The scene you hear, in either mode. */
+  soundingSceneId: Id | null;
+  /** Song mode: the block that sounds, and which pass of it (from 1). */
+  sectionId: Id | null;
+  pass: number;
+  /** Song mode: start again from the top at the end. Remembered in this browser, not part of the song. */
+  loop: boolean;
+  /** Song mode: the block to jump to when the current one ends. */
+  cue: Id | null;
+  /** Song mode: the block Play starts from, or null for the top. */
+  from: Id | null;
 }
 
-export const transportStore = createStore<TransportState>()(() => ({ playing: false, solo: null, once: false, waiting: [], leaving: null }));
+const LOOP_KEY = 'composer.transport.loop';
+
+function savedLoop(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(LOOP_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export const transportStore = createStore<TransportState>()(() => ({
+  playing: false,
+  solo: null,
+  once: false,
+  waiting: [],
+  leaving: null,
+  soundingSceneId: null,
+  sectionId: null,
+  pass: 1,
+  loop: savedLoop(),
+  cue: null,
+  from: null,
+}));
+
+/** Whether a song that reaches its end starts again. */
+export function setLoop(loop: boolean): void {
+  try {
+    globalThis.localStorage?.setItem(LOOP_KEY, loop ? '1' : '0');
+  } catch {
+    // Not remembered; it still switches for this session.
+  }
+  transportStore.setState({ loop });
+}
+
+/**
+ * Pick a block of the song: while playing, jump to it when the current block ends (it blinks until then;
+ * the same block again takes the cue back); while stopped, Play starts from it.
+ */
+export function cueSection(sectionId: Id | null): void {
+  if (!timer) {
+    transportStore.setState({ from: sectionId });
+    return;
+  }
+  const { cue } = transportStore.getState();
+  transportStore.setState({ cue: cue === sectionId ? null : sectionId });
+}
+
+/** What Play does now, from the song and the transport. Recording a lane always loops the edited scene. */
+function playModeOf(song: Song): PlayMode {
+  const { once, loop, cue } = transportStore.getState();
+  return song.playMode === 'song' && song.arrangement.length > 0 && !once ? { kind: 'song', loop, cue } : { kind: 'scene' };
+}
 
 /** Hear only this lane, or all of them again. */
 export function setSolo(laneId: Id | null): void {
@@ -76,8 +143,11 @@ function soloed(song: Song): Song {
   return solo ? isolateLaneIn(song, solo) : song;
 }
 
-/** While playing one pass: where it ends, and whether Stop is already on its way. */
-let once: { end: number; stopping: boolean } | null = null;
+/**
+ * Where playing ends by itself, and whether Stop is already on its way: after the one pass of a
+ * recording, or at the end of a song that doesn't loop.
+ */
+let finishing: { end: number; stopping: boolean } | null = null;
 
 export function useTransport<T>(selector: (s: TransportState) => T): T {
   return useStore(transportStore, selector);
@@ -89,9 +159,23 @@ let anchorTick = 0;
 let tempo = 120;
 let scheduledUntil = 0; // absolute tick
 let sounding: Sounding | null = null;
-/** Where loops count from, and since when: the sound is scheduled a little ahead of the playhead. */
-let origins: { since: number; origin: number }[] = [];
+/** Where each pass began, and since when: the sound is scheduled a little ahead of the playhead. */
+interface Mark {
+  since: number;
+  /** Where the pass began. */
+  origin: number;
+  sceneId: Id;
+  sectionId: Id | null;
+  sectionOrigin: number;
+  pass: number;
+  cycle: number;
+}
+let origins: Mark[] = [];
+const markOf = (since: number, s: Sounding): Mark => ({ since, origin: s.passStart, sceneId: s.sceneId, sectionId: s.section?.id ?? null, sectionOrigin: s.origin, pass: s.pass, cycle: s.cycle });
 const voices = new Set<Voice>();
+/** The arrangement and scenes the sounds were last prepared for, so a change while playing prepares again. */
+let preparedFor: { arrangement: unknown; scenes: unknown } = { arrangement: null, scenes: null };
+const ctxMidi = () => isMidiActive();
 
 const secondsPerTick = (bpm: number) => 60 / (bpm * TICKS_PER_QUARTER);
 
@@ -176,8 +260,20 @@ function run(): void {
 
   if (scheduledUntil < tickAt(t - STALL_S)) scheduledUntil = tickAt(t); // missed: carry on from now, quietly
   const ahead = tickAt(t + lookahead());
-  const until = once ? Math.min(ahead, once.end) : ahead;
-  if (once && !once.stopping && until >= once.end) endOnce(once);
+  if (!ctxMidi() && (song.arrangement !== preparedFor.arrangement || song.scenes !== preparedFor.scenes)) {
+    preparedFor = { arrangement: song.arrangement, scenes: song.scenes };
+    prepareSong(song); // blocks or cells changed: render what they now use
+  }
+  const mode = playModeOf(song);
+  // What sounds in the window. The pass (its cycle, frozen when it began) is worked out before solo is
+  // applied, so soloing a lane never shortens it.
+  const before = sounding ?? (mode.kind === 'song' ? startSong(song, startIndex(song)) : startSounding(song));
+  const { parts: heardParts, sounding: next, cueTaken } = partsOf(song, before, scheduledUntil, Math.min(ahead, finishing?.end ?? Infinity), mode);
+  sounding = next;
+  if (cueTaken) transportStore.setState({ cue: null });
+  if (next.ended !== undefined && !finishing) finishing = { end: next.ended, stopping: false }; // a song that doesn't loop reached its end
+  const until = Math.min(ahead, finishing?.end ?? Infinity);
+  if (finishing && !finishing.stopping && until >= finishing.end) endFinish(finishing);
   if (until <= scheduledUntil) return;
   if (isSyncActive()) {
     for (const tick of pulsesInWindow(scheduledUntil, until)) {
@@ -187,13 +283,11 @@ function run(): void {
       lastPulseMs = ms;
     }
   } else lastPulseMs = null;
-  const { parts: heardParts, sounding: next } = partsOf(song, sounding ?? startSounding(song), scheduledUntil, until);
   const parts = heardParts.map((p) => ({ ...p, song: soloed(p.song) }));
-  sounding = next;
   scheduledUntil = until;
-  if (next.origin !== origins.at(-1)?.origin) origins = [...origins.slice(-1), { since: next.origin, origin: next.origin }];
-  tellWaiting(song);
-  const events = parts.flatMap((p) => eventsInWindow(p.song, p.from - p.origin, p.to - p.origin).map((e) => ({ ...e, tick: e.tick + p.origin })));
+  for (const p of parts) if (p.origin !== origins.at(-1)?.origin) origins = [...origins.slice(-3), { since: p.from, origin: p.origin, sceneId: p.sceneId, sectionId: p.sectionId, sectionOrigin: p.sectionOrigin, pass: p.pass, cycle: p.cycle }];
+  tellState(song, mode);
+  const events = parts.flatMap((p) => eventsInWindow(p.song, p.from - p.origin, p.to - p.origin, p.cycle).map((e) => ({ ...e, tick: e.tick + p.origin })));
   if (events.length === 0) return;
 
   const midi = isMidiActive();
@@ -221,10 +315,10 @@ function run(): void {
 }
 
 /**
- * The pass is scheduled up to its end: Stop goes out just before the pulse that would begin the
- * next pass, so the device records exactly one, and the app stops once that moment has passed.
+ * Playing is scheduled up to its end: Stop goes out just before the pulse that would begin what comes
+ * next, so the device records exactly one pass, and the app stops once that moment has passed.
  */
-function endOnce(pass: { end: number; stopping: boolean }): void {
+function endFinish(pass: { end: number; stopping: boolean }): void {
   pass.stopping = true;
   const endMs = timeAt(pass.end) * 1000;
   if (isSyncActive()) {
@@ -232,8 +326,8 @@ function endOnce(pass: { end: number; stopping: boolean }): void {
     sentTransportMs = endMs;
   }
   setTimeout(() => {
-    if (once !== pass) return;
-    once = null;
+    if (finishing !== pass) return;
+    finishing = null;
     stop({ fromDevice: true }); // Stop is already out
     transportStore.setState({ once: false });
   }, Math.max(0, endMs - performance.now()) + 80);
@@ -241,24 +335,36 @@ function endOnce(pass: { end: number; stopping: boolean }): void {
 
 /**
  * Record a lane's pattern into the OP-XY (FR-R5): from the top, Start, one pass of that lane alone,
- * and Stop at its end. The lane is soloed while it plays.
+ * and Stop at its end. The lane is soloed while it plays, and heard even when it is muted in the scene.
+ * Always the edited scene, whatever Play does.
  */
 export function playOnce(laneId: Id): void {
   const lane = getAppStore().getState().song.lanes.find((l) => l.id === laneId);
   if (!lane) return;
   if (timer) stop();
   setSolo(laneId);
-  once = { end: patternTicks(currentPattern(lane)), stopping: false };
+  finishing = { end: patternTicks(currentPattern(lane)), stopping: false };
   transportStore.setState({ once: true });
   play();
 }
 
-/** Tell the screen what's waiting, only when it changes. */
-function tellWaiting(song: Song): void {
-  const waiting = sounding ? waitingLanes(song, sounding) : [];
-  const leaving = sounding && sounding.sceneId !== song.currentSceneId ? sounding.sceneId : null;
+/** Tell the screen what's waiting and what sounds, only when it changes. */
+function tellState(song: Song, mode: PlayMode): void {
+  const waiting = sounding ? waitingLanes(song, sounding, mode) : [];
+  const leaving = sounding && mode.kind === 'scene' && sounding.sceneId !== song.currentSceneId ? sounding.sceneId : null;
+  const soundingSceneId = sounding?.sceneId ?? null;
+  const sectionId = sounding?.section?.id ?? null;
+  const pass = sounding?.pass ?? 1;
   const before = transportStore.getState();
-  if (before.leaving !== leaving || before.waiting.join() !== waiting.join()) transportStore.setState({ waiting, leaving });
+  if (before.leaving !== leaving || before.waiting.join() !== waiting.join() || before.soundingSceneId !== soundingSceneId || before.sectionId !== sectionId || before.pass !== pass) {
+    transportStore.setState({ waiting, leaving, soundingSceneId, sectionId, pass });
+  }
+}
+
+/** Where Play starts in song mode: the chosen block, else the top. */
+function startIndex(song: Song): number {
+  const from = transportStore.getState().from;
+  return Math.max(0, song.arrangement.findIndex((s) => s.id === from));
 }
 
 /**
@@ -272,10 +378,11 @@ export function play(options: { fromDevice?: boolean } = {}): void {
   tempo = getAppStore().getState().song.tempo;
   setEchoTempo(tempo);
   if (!isMidiActive()) {
-    // Render ahead what the lanes play, so the loop plays recordings as soon as they're ready.
-    for (const lane of getAppStore().getState().song.lanes) prepare(lane.sound, lane.soundSettings, currentPattern(lane).notes.map((n) => n.pitch));
+    const song = getAppStore().getState().song;
+    preparedFor = { arrangement: song.arrangement, scenes: song.scenes };
+    prepareSong(song);
   }
-  if (!once) sendDeviceLevels(getAppStore().getState().song); // the levels you set, but never into a recording
+  if (!finishing) sendDeviceLevels(getAppStore().getState().song); // the levels you set, but never into a recording
   anchorTick = 0;
   const nowMs = performance.now();
   let startMs = nowMs + (options.fromDevice ? 5 : 50); // a tiny lead-in so the first beat isn't late
@@ -295,8 +402,10 @@ export function play(options: { fromDevice?: boolean } = {}): void {
   }
   anchorTime = startMs / 1000;
   scheduledUntil = 0;
-  sounding = startSounding(heardSong(getAppStore().getState()));
-  origins = [{ since: 0, origin: 0 }];
+  const first = heardSong(getAppStore().getState());
+  sounding = playModeOf(first).kind === 'song' ? startSong(first, startIndex(first)) : startSounding(first);
+  origins = [markOf(0, sounding)];
+  transportStore.setState({ cue: null });
   timer = setInterval(run, INTERVAL_MS);
   run();
   transportStore.setState({ playing: true });
@@ -304,8 +413,8 @@ export function play(options: { fromDevice?: boolean } = {}): void {
 
 export function stop(options: { fromDevice?: boolean } = {}): void {
   if (!timer) return;
-  if (once) {
-    once = null; // stopped by hand during the pass
+  if (finishing) {
+    finishing = null; // stopped by hand during the pass, or the song
     transportStore.setState({ once: false });
   }
   clearInterval(timer);
@@ -322,7 +431,7 @@ export function stop(options: { fromDevice?: boolean } = {}): void {
     sentTransportMs = performance.now();
   }
   sounding = null;
-  transportStore.setState({ playing: false, waiting: [], leaving: null });
+  transportStore.setState({ playing: false, waiting: [], leaving: null, soundingSceneId: null, sectionId: null, pass: 1, cue: null });
 }
 
 export function togglePlay(): void {
@@ -330,16 +439,35 @@ export function togglePlay(): void {
   else play();
 }
 
+const markAt = (tick: number): Mark | undefined => origins.filter((o) => o.since <= tick).at(-1);
+
 /**
- * Ticks since the sounding scene began, or null when stopped. Each editor takes this modulo the cycle
- * it shows, since lanes can loop at different lengths.
+ * Ticks since the sounding pass began, or null when stopped. Each editor takes this modulo the cycle
+ * it shows, since lanes can loop at different lengths. Only meaningful in the editor of the sounding
+ * scene (grid.ts hides the playhead elsewhere).
  */
 export function playPosition(): number | null {
   if (!timer) return null;
   const tick = Math.max(0, tickAt(now()));
-  return tick - (origins.filter((o) => o.since <= tick).at(-1)?.origin ?? 0);
+  return tick - (markAt(tick)?.origin ?? 0);
 }
 
+/** Where the song is, for the song strip's moving fill: the block, how far into it, and which pass. Null when stopped. */
+export function sectionPosition(): { sectionId: Id | null; sceneId: Id; pass: number; /** Ticks since the block began. */ within: number; /** One pass of it. */ cycle: number } | null {
+  if (!timer) return null;
+  const tick = Math.max(0, tickAt(now()));
+  const mark = markAt(tick);
+  return mark ? { sectionId: mark.sectionId, sceneId: mark.sceneId, pass: mark.pass, within: tick - mark.sectionOrigin, cycle: mark.cycle } : null;
+}
+
+/**
+ * Render ahead what the song plays, so it plays recordings as soon as they're ready: the lanes' current
+ * patterns, and in song mode every pattern any block uses.
+ */
+export function prepareSong(song: Song): void {
+  for (const lane of song.lanes) prepare(lane.sound, lane.soundSettings, currentPattern(lane).notes.map((n) => n.pitch));
+  if (song.playMode === 'song') for (const { lane, pattern } of usedPatterns(song)) prepare(lane.sound, lane.soundSettings, pattern.notes.map((n) => n.pitch));
+}
 
 // This module holds playback state that the screen subscribes to. Swapping it in place while the
 // dev server runs would leave two copies (Space playing one, the buttons watching the other), so a

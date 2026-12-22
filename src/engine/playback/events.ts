@@ -31,7 +31,18 @@ export function swingOffset(start: Tick, swing: Swing): number {
   return swing.amount * 0.25 * pair;
 }
 
-export function eventsInWindow(song: Song, from: number, to: number): NoteEvent[] {
+/**
+ * The notes to play in [from, to), in ticks since the pass began. `cycle` is how long the pass lasts: the
+ * caller works it out once, from the scene as you hear it (arrangement.ts `sceneCycleTicks`), and keeps it
+ * for the whole pass. It is an argument because the song handed in here may be a stem or a solo, whose
+ * lanes are muted, and a muted lane mustn't shorten the pass (reconciliation C1).
+ *
+ * Every lane loops at its own pattern length inside the cycle, from the cycle's start, and is cut at its
+ * end: a 1-bar drum loop repeats four times in a 4-bar cycle, and a 3-bar lane in a 4-bar cycle plays its
+ * first bar again at bar 4, then everything restarts. When every length divides the cycle, that is just
+ * each lane looping at its own length. A window can cover the end of one cycle and the start of the next.
+ */
+export function eventsInWindow(song: Song, from: number, to: number, cycle: Tick): NoteEvent[] {
   const events: NoteEvent[] = [];
 
   for (const lane of song.lanes) {
@@ -42,23 +53,28 @@ export function eventsInWindow(song: Song, from: number, to: number): NoteEvent[
     // Window edges are fractional ticks, so take every pass the window touches and let the
     // range check below decide. (Rounding `to - 1` here once skipped the first step of a pass
     // whenever a window ended less than a tick after the loop end.)
-    const firstPass = Math.floor(from / length);
-    const lastPass = Math.floor(to / length);
-    for (let pass = firstPass; pass <= lastPass; pass++) {
-      for (const note of notes) {
-        if (note.start >= length) continue; // beyond a shortened pattern: kept, but silent
-        const tick = pass * length + note.start;
-        if (tick < from || tick >= to) continue;
-        // A note never rings past the loop end, so it can't overlap its own next pass.
-        const start = note.start + swingOffset(note.start, song.swing);
-        const end = Math.min(note.start + note.duration, length);
-        events.push({
-          laneId: lane.id,
-          pitch: note.pitch,
-          velocity: note.velocity,
-          tick: pass * length + start,
-          duration: Math.max(1, end + swingOffset(end, song.swing) - start),
-        });
+    const firstCycle = Math.floor(from / cycle);
+    const lastCycle = Math.floor(to / cycle);
+    for (let c = firstCycle; c <= lastCycle; c++) {
+      const cycleEnd = (c + 1) * cycle;
+      for (let offset = 0; offset < cycle; offset += length) {
+        const base = c * cycle + offset;
+        if (base + length <= from || base >= to) continue;
+        for (const note of notes) {
+          if (note.start >= length) continue; // beyond a shortened pattern: kept, but silent
+          const tick = base + note.start;
+          if (tick >= cycleEnd || tick < from || tick >= to) continue;
+          // A note never rings past its loop end, so it can't overlap its own next pass, nor past the cycle end.
+          const start = note.start + swingOffset(note.start, song.swing);
+          const end = Math.min(note.start + note.duration, length, cycle - offset);
+          events.push({
+            laneId: lane.id,
+            pitch: note.pitch,
+            velocity: note.velocity,
+            tick: base + start,
+            duration: Math.max(1, end + swingOffset(end, song.swing) - start),
+          });
+        }
       }
     }
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSection, clampRepeats, duplicateSection, exportSections, isolateLane, moveSection, removeSection, sceneCycleTicks, sectionsUsing, setRepeats, songTicks, timeline } from './arrangement';
+import { addSection, clampRepeats, isolateLaneIn, usedPatterns, duplicateSection, exportSections, isolateLane, moveSection, removeSection, sceneCycleTicks, sectionsUsing, setRepeats, songTicks, timeline } from './arrangement';
 import { addLaneTo, copyScene, newScene, removeScene, selectScene, setCell } from './scenes';
 import { createLane, createSong } from './song';
 import { TICKS_PER_BAR as BAR } from './time';
@@ -116,5 +116,24 @@ describe('isolating a lane', () => {
     expect(alone.lanes.map((l) => l.muted)).toEqual([false, true]);
     expect(song.lanes[0]!.muted).toBe(true);
     expect(cycle).toBe(4 * BAR); // the 4-bar lane is heard in the song as it was
+  });
+
+  it('solo is applied to what sounds, after the scene decided the mutes: it unmutes the lane and mutes the others', () => {
+    let song = songWith(1, 4);
+    song = setCell(song, song.currentSceneId, song.lanes[0]!.id, { muted: true });
+    const cycle = sceneCycleTicks(song, song.currentSceneId); // worked out before: the 4-bar lane is heard
+    const soloed = isolateLaneIn(song, song.lanes[0]!.id);
+    expect(soloed.lanes.map((l) => l.muted)).toEqual([false, true]);
+    expect(isolateLaneIn(song, 'nope')).toBe(song);
+    expect(cycle).toBe(4 * BAR);
+  });
+
+  it('lists every pattern any block uses, once', () => {
+    let song = songWith(1, 1);
+    song = { ...song, lanes: song.lanes.map((l) => ({ ...l, patterns: [...l.patterns, { ...l.patterns[0]!, id: `${l.id}-b`, name: '2' }] })) };
+    song = copyScene(song, song.currentSceneId);
+    song = setCell(song, song.currentSceneId, song.lanes[0]!.id, { patternId: `${song.lanes[0]!.id}-b` });
+    song = addSection(addSection(addSection(song, song.scenes[0]!.id), song.scenes[1]!.id), song.scenes[0]!.id);
+    expect(usedPatterns(song).map((u) => u.pattern.name)).toEqual(['1', '1', '2']);
   });
 });

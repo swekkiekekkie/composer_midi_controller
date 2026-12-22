@@ -8,7 +8,7 @@
 
 import { useState } from 'react';
 import { useTransport } from '../audio/transport';
-import { sectionsUsing } from '../engine/model/arrangement';
+import { addSection, sectionsUsing } from '../engine/model/arrangement';
 import { cellOf, copyScene, MAX_SCENE_NAME, newScene, removeScene, renameScene, selectScene } from '../engine/model/scenes';
 import type { Id } from '../engine/model/types';
 import { getAppStore, useApp } from '../state/store';
@@ -112,6 +112,15 @@ export function SceneBar() {
         </button>
         <button className="danger" aria-label="Delete scene" disabled={song.scenes.length === 1} title={song.scenes.length === 1 ? 'The last scene can’t be deleted' : 'Delete this scene'} onClick={remove}>
           Delete
+        </button>
+      </div>
+      {/* Temporary, until the song strip (phase 4): enough to hear song mode. */}
+      <div className="scene-actions song-temp">
+        <button aria-pressed={song.playMode === 'song'} disabled={song.arrangement.length === 0} title="What Play does" onClick={() => actions.changeScenes((s) => ({ ...s, playMode: s.playMode === 'song' ? 'scene' : 'song' }))}>
+          {song.playMode === 'song' ? 'Song' : 'Scene loop'}
+        </button>
+        <button title="Add every scene to the song, in order" onClick={() => actions.changeScenes((s) => s.scenes.reduce((acc, sc) => addSection(acc, sc.id), s))}>
+          Add all scenes
         </button>
       </div>
     </nav>
