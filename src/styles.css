@@ -231,7 +231,7 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
 .song-label { color: var(--muted); }
 .song-length { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
 .strip-toggle { background: none; border-color: transparent; color: var(--muted); padding: 0 4px !important; }
-.song-loop.on { background: var(--accent-soft); border-color: var(--accent); }
+.song-loop.on, .song-follow.on { background: var(--accent-soft); border-color: var(--accent); }
 .song-body { margin-top: 6px; }
 .song-blocks { display: flex; gap: 3px; align-items: stretch; overflow-x: auto; padding-bottom: 2px; min-height: 52px; position: relative; }
 .song-empty { margin: 0; align-self: center; color: var(--muted); font-size: 12px; }

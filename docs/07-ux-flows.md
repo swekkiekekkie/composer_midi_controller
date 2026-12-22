@@ -35,11 +35,13 @@ Collected from the earlier docs. Each screen below should be checked against the
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ TOP BAR   transport · song name ▾ · ↶ ↷ · [Lanes|Scenes] · tempo · swing · key ·  │
-│           lens · output · to-do                                                   │
+│ TOP BAR   transport · song name ▾ · ↶ ↷ · tempo · swing · key · genre · output    │
+├───────────────────────────────────────────────────────────────────────────────────┤
+│ SCENE BAR    Scene 1  Scene 2 …            + New · Clone · Rename · Delete        │
+│ SONG STRIP   Scene loop | Song · From here · Loop · Follow · the blocks of the song │
 ├───────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                   │
-│ MAIN AREA    the Lanes view or the Scenes view                                    │
+│ MAIN AREA    the lanes                                                            │
 │                                                                                   │
 ├───────────────────────────────────────────────────────────────────────────────────┤
 │ ACTION BAR   appears when something is selected, or                               │
@@ -47,8 +49,8 @@ Collected from the earlier docs. Each screen below should be checked against the
 └───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-The view switch lives in the top bar, next to play: it's only two choices, so it doesn't need its
-own row. The song settings sit in one slim row with no boxes (D52): what you change while listening,
+There is one view, the lanes, with the scene bar and the song strip above them (D77); the old
+Scenes screen is gone. The song settings sit in one slim row with no boxes (D52): what you change while listening,
 tempo and swing (with its **8ths/16ths** switch), stays a live control with a short grey label beside
 it; what you set once, key, lens and output, is a quiet chip showing its value, which opens its list
 on a click.
@@ -84,19 +86,22 @@ when you keep something, or with Escape or its close button, which drop the prev
 └────────────────────┴──────────────────────────────────────────────────────────────┘
 ```
 
-- **Lane header:** name and mute. Click a header to focus that lane. With more than one pattern, it also says
-  which one plays, or that the lane rests in this scene. Who plays it (app or device) comes later.
+- **Lane header** (D77), three rows for every lane, focused or not: name, function, **M**, **S**, and when focused ● and ⋯; the volume slider; the
+  pattern buttons **[1][2][+]**. Click a header to focus that lane. Who plays it (app or device) comes later. Below them, the focused lane has Clone, Sound and
+  the length; a line of small print (`.lane-note`) is for things to say about the lane.
   - **Name:** double-click to rename. The function is shown under the name only when the name
     doesn't already say it, so a new chords lane reads "Chords" once, not twice. The function is
     fixed once the lane exists (D26).
-  - **Mute [M]:** always visible, lit when on. A listening switch, not an edit, so undo doesn't
-    touch it (D27).
-  - **Focused lane only:** its patterns with **Clone**, its **Sound**, pattern length
+  - **Mute [M]:** always visible, lit when on, and per scene: *Mute in Verse*. A muted lane in a scene is the rest that scenes used to have, and it keeps its
+    pattern, so un-muting comes back to it. Muting is heard at once, even while the loop runs. Not an edit, so undo doesn't touch it (D27, D77).
+  - **Solo [S]:** hear only this lane while you listen. Not saved, not part of the scene.
+  - **Pattern buttons [1][2][+]:** the lit one is what the lane plays in the scene you are editing, muted or not (choosing one while it's muted doesn't un-mute it).
+    **+** is a new empty pattern. While it plays, a pattern you pick comes in at the end of its own loop and blinks until then.
+  - **Focused lane only:** **Clone**, its **Sound**, pattern length
     (1, 2 or 4 bars, undoable, D28; picking a longer one leaves the new bars empty, while ×2 doubles
     the pattern and repeats what's in it, D33). Undo and redo are in the top bar, for the whole song (D61).
   - **●** (red, only with an OP-XY as output): record this lane into it (Flow 9, D53).
-  - **⋯:** what you rarely change: the preview sound (only those that suit the function, D31), the MIDI channel (only with a MIDI output, D53), the pattern's name, a new
-    empty pattern, removing a pattern, and **Remove lane**, red and asking first, far from undo and redo (D30).
+  - **⋯:** what you rarely change: the preview sound (only those that suit the function, D31), the MIDI channel (only with a MIDI output, D53), the pattern's name, removing a pattern, and **Remove lane**, red and asking first, far from undo and redo (D30).
 - **Lengths:** lanes loop independently. Every editor spans the longest pattern that's playing, so
   bars line up across lanes, and a shorter pattern repeats faintly in the rest. You edit only the
   real bars, not the faint repeats.
@@ -114,25 +119,31 @@ when you keep something, or with Escape or its close button, which drop the prev
 
 ---
 
-## The Scenes view
+## The scene bar and the song strip (D77)
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ ■ Song ▾ [Lanes|Scenes] ⋯ ? │ Tempo 122 │ …                                         │
-├───────────────────────────────────────────────────────────────────────────────────┤
-│                        Chords      Drums       Lead                               │
-│   Scene 1  playing ⋯   [1] 2       [1] 2        1                                 │
-│   Scene 2          ⋯   [1] 2        1 [2]       1                                 │
-│ ▌ Scene 3  next    ⋯    1 [2]       1 [2]      [1]                                │
-│ + Scene                                                                           │
-│ Click a scene's name to play it. Click a pattern to use it there…                 │
+│ Scenes  [Intro ▬▬▬▬] [Verse ▬▬▬▬] [Chorus ▬▬▬▬]        + New  Clone  Rename  Delete │
+│ Song  [Scene loop|Song]  ▶ From here  ⟲ Loop  Follow                5 bars · 0:10    │
+│ ┌────────────┬────────────────────────────┬──────────────┐                           │
+│ │Intro    ×2 │ Verse                   ×4 │ Chorus    ×2 │  ＋                       │
+│ │▬▬▬▬        │ ▬▬▬▬                       │ ▬▬▬▬         │                           │
+│ │░░░░ pass 1/2                                                                       │
+│ └────────────┴────────────────────────────┴──────────────┘                           │
 └───────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Every cell shows all patterns of that lane, with the one it plays lit. None lit: the lane rests. Double-click a pattern to open it in the Lanes
-view, in that scene. Marks for "changed since print" come with printing.
-
-In the Lanes view, a small row of scenes appears above the lanes as soon as there are two.
+- **Scene bar:** always shown, above the lanes. One chip per scene; click one to edit it. While it plays in scene mode, the old one says *playing* and the new one
+  *next* until the pass ends. Double-click or **Rename** to rename. Each chip has a tiny strip, one bar per lane, lit when the lane is heard there. A chip can be dragged onto the song strip.
+  **New** is an empty scene: every lane keeps its pattern but is muted, and you build it up by un-muting. **Clone** copies the edited one. **Delete** asks first, and says how many blocks of the song it takes with it.
+- **Song strip:** shown once there are two scenes. The song is a row of blocks, each a scene played a number of whole cycles (×N), as wide as it is long, in the scene's colour (by order, no picker).
+  **Scene loop** (Play loops the scene you edit) and **Song** (Play plays the blocks) is saved with the song. **Loop** starts the song again at its end, and is remembered in this browser, not in the song. **Follow** makes the lanes show the
+  scene that sounds. The strip collapses.
+- **Blocks:** click to select (while stopped, Play and **▶ From here** start there); double-click or Enter cues it: while playing, it blinks and comes in when the current block ends. A click never changes what you hear. The selected block has − and + for its repeats,
+  earlier and later, copy, remove and cue. Keys, with the strip focused: ← → select, Shift+← → move, + − or 1 to 9 repeats, D copy, Delete remove, Enter cue or play from here, F follow. The right edge can be dragged for the repeats, a block dragged to move it
+  (Alt copies). The playing block fills as it goes and says *pass 2/4*.
+- **Playhead:** the editors show the playhead only for the scene that sounds; if you are editing another one, it is hidden.
+- **Ideas:** in song mode, an idea you preview sounds in every block whose scene plays that pattern, and the panel says where.
 
 ---
 
@@ -241,12 +252,14 @@ placeholder chord and says so. A new chord over a rhythm keeps that rhythm, and 
 4. **Compare:** click 1 and 2. While it plays, the other comes in at the end of the loop, and its number blinks until then. An idea you're trying
    goes along.
 
-### Flow 7. Compose scenes (FR-P2, FR-P3)
+### Flow 7. Compose scenes, and a song (FR-P2, FR-P3, FR-P6)
 
-1. **Scenes.** Click patterns to choose what each lane plays, or the lit one to let it rest.
-2. **+ Scene** copies the current scene. Change the copy.
-3. **Play a scene** by clicking its name. The old one says *playing* and the new one *next*, until the longest pattern ends. Then all lanes
-   change together, from the start of the scene.
+1. **Scenes.** In the scene bar, pick a scene. In the lanes, click a lane's pattern buttons to choose what it plays *in that scene*, and **M** to mute it there: a muted lane is a rest.
+2. **+ New** makes an empty scene (everything muted) to build up by un-muting; **Clone** copies this one. Change the copy.
+3. **Play a scene** by clicking its name while it plays. The old one says *playing* and the new one *next*, until the pass ends. Then all lanes change together, from the start of the scene.
+4. **A song.** In the song strip, **＋** (or dragging a scene chip) adds a block; set its repeats; reorder with the arrows. Switch to **Song** and press Play: the blocks play one after another, and the
+   song stops at its end, or starts again with **Loop**.
+5. **While it plays,** double-click a later block to cue it. The editors stay on the scene you chose, unless **Follow** is on.
 
 ### Flow 8. Ask why (FR-X1–X3)
 

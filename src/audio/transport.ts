@@ -70,6 +70,8 @@ interface TransportState {
   pass: number;
   /** Song mode: start again from the top at the end. Remembered in this browser, not part of the song. */
   loop: boolean;
+  /** The edited scene follows the block that sounds (song mode). Remembered in this browser. */
+  follow: boolean;
   /** Song mode: the block to jump to when the current one ends. */
   cue: Id | null;
   /** Song mode: the block Play starts from, or null for the top. */
@@ -77,10 +79,11 @@ interface TransportState {
 }
 
 const LOOP_KEY = 'composer.transport.loop';
+const FOLLOW_KEY = 'composer.transport.follow';
 
-function savedLoop(): boolean {
+function saved(key: string): boolean {
   try {
-    return globalThis.localStorage?.getItem(LOOP_KEY) === '1';
+    return globalThis.localStorage?.getItem(key) === '1';
   } catch {
     return false;
   }
@@ -95,10 +98,21 @@ export const transportStore = createStore<TransportState>()(() => ({
   soundingSceneId: null,
   sectionId: null,
   pass: 1,
-  loop: savedLoop(),
+  loop: saved(LOOP_KEY),
+  follow: saved(FOLLOW_KEY),
   cue: null,
   from: null,
 }));
+
+/** Whether the edited scene follows the block that sounds. */
+export function setFollow(follow: boolean): void {
+  try {
+    globalThis.localStorage?.setItem(FOLLOW_KEY, follow ? '1' : '0');
+  } catch {
+    // Not remembered; it still switches for this session.
+  }
+  transportStore.setState({ follow });
+}
 
 /** Whether a song that reaches its end starts again. */
 export function setLoop(loop: boolean): void {

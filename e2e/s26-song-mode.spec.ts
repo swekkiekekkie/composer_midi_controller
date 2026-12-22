@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { addLane, enterChord, freshStart } from './helpers.ts';
+import { addLane, enterChord, freshStart, ideasPanel, openIdeas, pickIdea } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 /**
@@ -116,6 +116,22 @@ test('S26: a song from scenes', async ({ page }, testInfo) => {
   await expect(block('Scene 3')).toHaveAttribute('data-state', 'playing', { timeout: 4000 });
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   await page.getByRole('button', { name: /Loop/ }).click();
+
+  // Step 6b: Follow makes the lanes show the scene that sounds. An idea previewed in song mode says where it is heard.
+  await page.getByRole('button', { name: 'Follow' }).click();
+  await block('Scene 1').click();
+  await page.getByRole('button', { name: /From here/ }).click();
+  await expect(page.locator('.scene-chip[data-current="true"]')).toHaveAttribute('data-scene', 'Scene 1');
+  await expect(page.locator('.scene-chip[data-current="true"]')).toHaveAttribute('data-scene', 'Scene 2', { timeout: 4000 });
+  await step('following');
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await page.getByRole('button', { name: 'Follow' }).click();
+  await chip('Scene 3').click();
+  await openIdeas(page, 'Drums');
+  await pickIdea(page, 'Grooves', 'Busy hats');
+  await expect(ideasPanel(page).getByTestId('heard-where')).toContainText('Heard where pattern 1 plays in the song: Scene 1, Scene 3');
+  await step('heard-where');
+  await page.keyboard.press('Escape');
 
   // Step 7: delete a scene the song uses. The confirm says so, and its block goes with it.
   await chip('Scene 2').click();

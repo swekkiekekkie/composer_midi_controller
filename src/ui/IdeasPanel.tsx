@@ -22,6 +22,7 @@ import type { Idea, IdeaFamily, Scope } from '../engine/ideas/types';
 import { DRUM_ROW_BY_PITCH } from '../engine/lenses/drums';
 import { getLens } from '../engine/lenses/lenses';
 import { coversRange } from '../engine/model/ranges';
+import { scenesHearing } from '../engine/model/arrangement';
 import { currentPattern, patternTicks, type Id, type Lane } from '../engine/model/types';
 import { getAppStore, useApp } from '../state/store';
 import { genreForLens } from '../teach/genres';
@@ -226,6 +227,7 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
             )}
             {active.from && <span className="ideas-from">From {active.from}.</span>}
             {active.heard && <span className="ideas-from">Hear it in {active.heard}.</span>}
+            <HeardWhere lane={lane} />
             {why && active.why && (
               <dl className="why" aria-label={`Why ${active.name}`}>
                 <WhyLine name="Why it works" text={active.why.why} />
@@ -253,6 +255,22 @@ function Panel({ lane, scope }: { lane: Lane; scope: Scope }) {
       </footer>
       {lane.function === 'drums' && <FeelLine own={active?.swing} />}
     </section>
+  );
+}
+
+/**
+ * In song mode a previewed idea sounds in every block whose scene plays this pattern, not only in the scene
+ * you are editing, so when the song plays you may hear nothing of it for a while. Say where.
+ */
+function HeardWhere({ lane }: { lane: Lane }) {
+  const song = useApp((s) => s.song);
+  if (song.playMode !== 'song' || song.arrangement.length === 0) return null;
+  const pattern = currentPattern(lane);
+  const where = scenesHearing(song, lane.id, pattern.id);
+  return (
+    <span className="ideas-from" data-testid="heard-where">
+      {where.length ? `Heard where pattern ${pattern.name} plays in the song: ${where.join(', ')}.` : `No block of the song plays pattern ${pattern.name} of ${lane.name} unmuted, so you won't hear it in the song.`}
+    </span>
   );
 }
 

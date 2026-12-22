@@ -156,6 +156,23 @@ export function usedPatterns(song: Song): { lane: Lane; pattern: Pattern }[] {
   return used;
 }
 
+/**
+ * The names of the scenes of the song, in order, where a lane plays this pattern and is heard: the blocks of the
+ * arrangement count, not scenes nobody plays. For "heard where" in the Ideas panel: a previewed idea
+ * sounds in every block that uses its pattern.
+ */
+export function scenesHearing(song: Song, laneId: Id, patternId: Id): string[] {
+  const names: string[] = [];
+  for (const section of song.arrangement) {
+    const scene = song.scenes.find((s) => s.id === section.sceneId);
+    const lane = song.lanes.find((l) => l.id === laneId);
+    if (!scene || !lane || names.includes(scene.name)) continue;
+    const cell = cellOf(scene, lane);
+    if (!cell.muted && cell.patternId === patternId) names.push(scene.name);
+  }
+  return names;
+}
+
 /** How many blocks use a scene, for the delete confirm. */
 export function sectionsUsing(song: Song, sceneId: Id): number {
   return song.arrangement.filter((s) => s.sceneId === sceneId).length;

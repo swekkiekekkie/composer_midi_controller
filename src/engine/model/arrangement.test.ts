@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSection, clampRepeats, isolateLaneIn, usedPatterns, duplicateSection, exportSections, isolateLane, moveSection, removeSection, sceneCycleTicks, sectionsUsing, setRepeats, songTicks, timeline } from './arrangement';
+import { scenesHearing, addSection, clampRepeats, isolateLaneIn, usedPatterns, duplicateSection, exportSections, isolateLane, moveSection, removeSection, sceneCycleTicks, sectionsUsing, setRepeats, songTicks, timeline } from './arrangement';
 import { addLaneTo, copyScene, newScene, removeScene, selectScene, setCell } from './scenes';
 import { createLane, createSong } from './song';
 import { TICKS_PER_BAR as BAR } from './time';
@@ -135,5 +135,16 @@ describe('isolating a lane', () => {
     song = setCell(song, song.currentSceneId, song.lanes[0]!.id, { patternId: `${song.lanes[0]!.id}-b` });
     song = addSection(addSection(addSection(song, song.scenes[0]!.id), song.scenes[1]!.id), song.scenes[0]!.id);
     expect(usedPatterns(song).map((u) => u.pattern.name)).toEqual(['1', '1', '2']);
+  });
+
+  it('says which scenes of the song hear a pattern: muted cells and scenes outside the song do not', () => {
+    let song = songWith(1);
+    const lane = song.lanes[0]!.id;
+    const pattern = song.lanes[0]!.patterns[0]!.id;
+    song = copyScene(copyScene(song, song.currentSceneId), song.currentSceneId); // scenes 1, 3, 2
+    song = setCell(song, song.scenes[1]!.id, lane, { muted: true });
+    song = addSection(addSection(addSection(song, song.scenes[0]!.id), song.scenes[1]!.id), song.scenes[0]!.id);
+    expect(scenesHearing(song, lane, pattern)).toEqual(['Scene 1']);
+    expect(scenesHearing({ ...song, arrangement: [] }, lane, pattern)).toEqual([]);
   });
 });

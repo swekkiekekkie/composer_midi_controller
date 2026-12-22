@@ -16,10 +16,11 @@
  */
 
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { cueSection, play, sectionPosition, setLoop, setPlayFrom, stop, useTransport } from '../audio/transport';
+import { cueSection, play, sectionPosition, setFollow, setLoop, setPlayFrom, stop, useTransport } from '../audio/transport';
 import { addSection, duplicateSection, moveSection, removeSection, sectionTicks, setRepeats, MAX_REPEATS } from '../engine/model/arrangement';
 import type { Id, Section, Song } from '../engine/model/types';
 import { getAppStore, useApp } from '../state/store';
+import { selectScene } from '../engine/model/scenes';
 import { SCENE_DRAG } from './SceneBar';
 import { sceneColour } from './sceneColour';
 import { SceneLanes } from './SceneLanes';
@@ -81,6 +82,7 @@ export function SongStrip() {
   const cue = useTransport((s) => s.cue);
   const loop = useTransport((s) => s.loop);
   const from = useTransport((s) => s.from);
+  const follow = useTransport((s) => s.follow);
   const [selected, setSelected] = useState<Id | null>(null);
   const [open, setOpen] = useState(true);
   const [adding, setAdding] = useState(false);
@@ -111,6 +113,15 @@ export function SongStrip() {
       for (const el of bars.values()) el.style.transform = 'scaleX(0)';
     };
   }, [playing, songMode]);
+
+  // Follow: the edited scene goes along with the block that sounds. Selection and an open Ideas panel are
+  // dropped, as for any scene change.
+  useEffect(() => {
+    if (!follow || !playing || !sectionId) return;
+    const live = getAppStore().getState().song;
+    const scene = live.arrangement.find((s) => s.id === sectionId)?.sceneId;
+    if (scene && scene !== live.currentSceneId) getAppStore().getState().changeScenes((s) => selectScene(s, scene));
+  }, [follow, playing, sectionId]);
 
   // Keep the playing block in view in a long song.
   useEffect(() => {
@@ -151,6 +162,7 @@ export function SongStrip() {
     else if (e.key === '-' || e.key === '_') edit((s) => setRepeats(s, current, list[at]!.repeats - 1));
     else if (/^[1-9]$/.test(e.key)) edit((s) => setRepeats(s, current, Number(e.key)));
     else if (e.key.toLowerCase() === 'd') edit((s) => duplicateSection(s, current));
+    else if (e.key.toLowerCase() === 'f') setFollow(!follow);
     else if (e.key === 'Delete' || e.key === 'Backspace') {
       const neighbour = list[at + 1] ?? list[at - 1];
       edit((s) => removeSection(s, current));
@@ -238,6 +250,9 @@ export function SongStrip() {
         </button>
         <button className={`song-loop${loop ? ' on' : ''}`} aria-pressed={loop} title="When the song ends, start again from the top. Remembered in this browser." onClick={() => setLoop(!loop)}>
           ⟲ Loop
+        </button>
+        <button className={`song-follow${follow ? ' on' : ''}`} aria-pressed={follow} title="While the song plays, the lanes show the scene that sounds (F)" onClick={() => setFollow(!follow)}>
+          Follow
         </button>
         <span className="song-length">{list.length ? songLength(song) : ''}</span>
       </div>
