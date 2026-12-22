@@ -114,3 +114,7 @@ Someone with FL Studio, five minutes each:
 2. In Chrome: drag a `.mid` from a test page onto FL's piano roll and channel rack. If it lands, the drag needs no setup at all.
 3. With a clipboard viewer (NirSoft InsideClipboard), *Copy to MIDI clipboard* in FL: which formats show? If one is
    "Standard MIDI File", a helper becomes thinkable.
+
+## Recording length gate (long patterns, step 4)
+
+The gate is 4 bars, 64 steps, at x1; the owner confirmed that a 3-bar (48-step) pattern records. Longer patterns can't be recorded into the OP-XY; playing the whole song live to it works at any length. Stretching a pattern (x2) and recording across scene switches are parked, not built. Not tested on a real OP-XY yet.

@@ -2,9 +2,11 @@
 
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
-import { midiStore, onOutputLost, setSync } from '../audio/midi';
+import { isOpxyActive, midiStore, onOutputLost, setSync } from '../audio/midi';
 import { playOnce, setSolo, stop, transportStore } from '../audio/transport';
-import type { Id } from '../engine/model/types';
+import { opxyRecordProblem } from '../engine/device/opxy';
+import { type Id, type Lane } from '../engine/model/types';
+import { getAppStore } from '../state/store';
 
 interface RecordState {
   laneId: Id | null;
@@ -18,8 +20,20 @@ export function useRecord<T>(selector: (s: RecordState) => T): T {
   return useStore(recordStore, selector);
 }
 
+/** The OP-XY can't take this lane's pattern (too long): never open the dialog or play a pass for it. */
+function blocked(laneId: Id | null): boolean {
+  const lane = getAppStore().getState().song.lanes.find((l) => l.id === laneId);
+  return !!lane && isOpxyActive() && opxyRecordProblem(lane) !== null;
+}
+
+/** The reason a lane can't be recorded into the OP-XY now, or null (also null when the output isn't an OP-XY). */
+export function recordBlockReason(lane: Lane): string | null {
+  return isOpxyActive() ? opxyRecordProblem(lane) : null;
+}
+
 /** Open the dialog for a lane: playback stops, and only that lane is heard. */
 export function openRecord(laneId: Id): void {
+  if (blocked(laneId)) return;
   stop();
   setSolo(laneId);
   recordStore.setState({ laneId, recorded: false });
@@ -55,6 +69,7 @@ export function recordOrStop(): void {
     stop();
     return;
   }
+  if (blocked(laneId)) return;
   if (!midiStore.getState().sync) setSync(true);
   recordStore.setState({ recorded: false });
   playOnce(laneId);

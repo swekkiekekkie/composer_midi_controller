@@ -468,6 +468,8 @@ input[type='range'] { width: 64px; accent-color: var(--accent); padding: 0; bord
 
 /* Recording into the OP-XY (FR-R5, D53). */
 .lane-record { width: 22px; height: 22px; padding: 0; line-height: 1; color: var(--danger); background: none; border-color: transparent; font-size: 13px; }
+.lane-record.dimmed { opacity: 0.4; }
+.opxy-dot { display: inline-block; width: 5px; height: 5px; margin-left: 3px; border-radius: 50%; background: var(--danger); vertical-align: middle; }
 .lane-record:hover { border-color: var(--danger); }
 .record-steps { margin: 12px 16px 0 0; padding-left: 36px; display: flex; flex-direction: column; gap: 10px; line-height: 1.45; }
 .record-note { margin: 12px 16px 0; color: var(--muted); font-size: 13px; }
