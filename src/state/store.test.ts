@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getLens } from '../engine/lenses/lenses';
 import { enterChord } from '../engine/model/chords';
 import { toggleHit } from '../engine/model/notes';
+import { copyScene, removeScene, selectScene } from '../engine/model/scenes';
 import { TICKS_PER_BAR } from '../engine/model/time';
 import { currentPattern } from '../engine/model/types';
 import { parseChordSymbol } from '../engine/theory/chord';
@@ -94,6 +95,40 @@ describe('muting', () => {
     store.getState().setLaneMuted(id, true);
     expect(store.getState().song.lanes[0]!.muted).toBe(true);
     expect(store.getState().history.past).toHaveLength(0);
+  });
+
+  it('is per scene: it writes the edited scene’s cell and leaves the others alone', () => {
+    const store = createAppStore();
+    store.getState().addLane('bass');
+    const id = store.getState().song.lanes[0]!.id;
+    store.getState().changeScenes((s) => copyScene(s, s.currentSceneId));
+    store.getState().setLaneMuted(id, true);
+    const { song } = store.getState();
+    expect(song.scenes.map((s) => s.cells[id]!.muted)).toEqual([false, true]);
+    store.getState().changeScenes((s) => selectScene(s, s.scenes[0]!.id));
+    expect(store.getState().song.lanes[0]!.muted).toBe(false);
+  });
+
+  it('choosing a pattern writes the cell, and undo shows the pattern in the cell too', () => {
+    const store = createAppStore();
+    store.getState().addLane('bass');
+    const id = store.getState().song.lanes[0]!.id;
+    store.getState().cloneLanePattern(id);
+    store.getState().changeLane(id, (l) => ({ ...l, patterns: l.patterns.map((p) => (p.id === l.currentPatternId ? { ...p, lengthBars: 2 } : p)) }));
+    store.getState().choosePattern(id, store.getState().song.lanes[0]!.patterns[0]!.id);
+    store.getState().undo(); // the edit was in the clone: shows it, and plays it in this scene
+    const { song } = store.getState();
+    expect(song.scenes[0]!.cells[id]!.patternId).toBe(song.lanes[0]!.patterns[1]!.id);
+    expect(song.lanes[0]!.currentPatternId).toBe(song.lanes[0]!.patterns[1]!.id);
+  });
+
+  it('removing a scene mid-playback does not break what is heard', () => {
+    const store = createAppStore();
+    store.getState().addLane('bass');
+    store.getState().changeScenes((s) => copyScene(s, s.currentSceneId));
+    store.getState().changeScenes((s) => removeScene(s, s.currentSceneId));
+    expect(heardSong(store.getState()).scenes).toHaveLength(1);
+    expect(heardSong(store.getState()).currentSceneId).toBe(store.getState().song.scenes[0]!.id);
   });
 });
 

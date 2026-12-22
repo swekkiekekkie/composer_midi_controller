@@ -30,7 +30,7 @@ describe('sendControl', () => {
     const sent = pretendOpxy();
     const midi = await import('./midi');
     const { sendDeviceChanges, sendDeviceLevels } = await import('./deviceMix');
-    const lane = (channel: number, volume?: number) => ({ channel, ...(volume === undefined ? {} : { volume }), muted: false, resting: false }) as never;
+    const lane = (channel: number, volume?: number) => ({ channel, ...(volume === undefined ? {} : { volume }), muted: false }) as never;
     const song = (...lanes: unknown[]) => ({ lanes }) as never;
     sendDeviceLevels(song(lane(1, 100))); // no output yet
     expect(sent).toEqual([]);

@@ -11,15 +11,17 @@ import { songCycleTicks, type Lane, type LaneFunction, type Note, type Song } fr
 export function createSong(name = 'Untitled'): Song {
   const sceneId = newId('sc');
   return {
-    version: 4,
+    version: 5,
     name,
     tempo: 120,
     swing: { amount: 0, grid: 16 },
     key: null,
     lensId: null,
     lanes: [],
-    scenes: [{ id: sceneId, name: 'Scene 1', patterns: {} }],
+    scenes: [{ id: sceneId, name: 'Scene 1', cells: {} }],
     currentSceneId: sceneId,
+    arrangement: [],
+    playMode: 'scene',
   };
 }
 
@@ -108,6 +110,5 @@ export function createLane(song: Song, fn: LaneFunction, lengthBars: LoopBars = 
       },
     ],
     currentPatternId: patternId,
-    resting: false,
   };
 }

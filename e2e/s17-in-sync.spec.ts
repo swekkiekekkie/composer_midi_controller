@@ -82,3 +82,42 @@ test('S17: recording into the OP-XY in sync', async ({ page }, testInfo) => {
   await page.getByLabel('Output').selectOption('out-1');
   await expect(page.locator('.chip.warning')).toHaveCount(0);
 });
+
+/**
+ * S17b, song mode in sync (song-mode design, 4.5): the song plays its blocks with no Start or Stop between
+ * them and the clock runs on without a hitch; when it ends, Stop goes out just before the pulse after its
+ * last tick, and not a pulse more has been sent.
+ */
+test('S17b: a song in sync, from block to block and to its end', async ({ page }, testInfo) => {
+  const step = stepRecorder(page, testInfo, 's17b-song-in-sync');
+  await mockOpxy(page);
+  await freshStart(page);
+  await addLane(page, 'Chords');
+  await enterChord(page, 0, 15, 16, 'Am7');
+  await page.getByRole('radio', { name: '1', exact: true }).click(); // one bar per scene
+  await page.getByLabel('Tempo', { exact: true }).fill('240'); // a bar lasts a second
+  await page.getByRole('button', { name: 'Clone scene' }).click();
+  await page.getByRole('button', { name: 'Add a block' }).click();
+  await page.getByRole('menuitem', { name: 'All scenes, in order' }).click(); // two blocks
+  await page.getByRole('button', { name: 'Song', exact: true }).click(); // Play now plays the song
+  await page.getByLabel('Output').selectOption('connect');
+  await expect(page.getByLabel('Output')).toHaveValue('out-1');
+  await step('two-blocks');
+
+  await page.waitForTimeout(300);
+  await forget(page);
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible({ timeout: 8000 }); // the song stopped by itself
+  await step('ended');
+
+  const starts = await sentWith(page, START);
+  const stops = await sentWith(page, STOP);
+  expect(starts).toHaveLength(1); // none between the blocks
+  expect(stops).toHaveLength(1);
+  const pulses = (await sentWith(page, CLOCK)).filter((t) => t >= starts[0]! && t < stops[0]!);
+  expect(pulses).toHaveLength(2 * 96); // two bars of 24 per beat, and not one more
+  const interval = 60000 / (240 * 24);
+  for (let i = 1; i < pulses.length; i++) expect(pulses[i]! - pulses[i - 1]!).toBeCloseTo(interval, 0); // steady across the block boundary
+  expect(Math.abs(stops[0]! - (pulses[0]! + 2 * 96 * interval))).toBeLessThan(2); // Stop sits just before the pulse after the end
+  expect((await sentWith(page, 0x93)).length).toBeGreaterThan(1);
+});

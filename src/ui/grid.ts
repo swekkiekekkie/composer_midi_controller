@@ -62,6 +62,10 @@ export function repeatOffsets(patternLength: Tick, cycle: Tick): Tick[] {
 /** The playhead position in ticks within the displayed cycle, updated every frame while playing. */
 export function usePlayhead(): Tick | null {
   const playing = useTransport((s) => s.playing);
+  // The playhead counts from the sounding scene: hide it in the editors of another scene (song mode, D77).
+  const elsewhere = useTransport((s) => s.soundingSceneId !== null);
+  const sounding = useTransport((s) => s.soundingSceneId);
+  const edited = useApp((s) => s.song.currentSceneId);
   const cycle = useCycle();
   const [tick, setTick] = useState<Tick | null>(null);
   useEffect(() => {
@@ -73,5 +77,5 @@ export function usePlayhead(): Tick | null {
     });
     return () => cancelAnimationFrame(frame);
   }, [playing, cycle]);
-  return playing ? tick : null;
+  return playing && !(elsewhere && sounding !== edited) ? tick : null;
 }

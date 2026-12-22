@@ -56,14 +56,14 @@ export function ccValueOf(pos: number): number {
  * and the device's own sounds have their own levels, which you set on it.
  *
  * Lanes can share a channel (a kit's rows, kitMap.ts). A channel has one level, so the loudest
- * lane that is heard in the current scene wins; if none is heard, the loudest of them.
+ * lane that is heard in the edited scene wins; if none is heard, the loudest of them.
  */
-export function deviceLevels(lanes: readonly Pick<Lane, 'channel' | 'volume' | 'muted' | 'resting'>[]): Map<number, number> {
+export function deviceLevels(lanes: readonly Pick<Lane, 'channel' | 'volume' | 'muted'>[]): Map<number, number> {
   const levels = new Map<number, number>();
   const heard = new Map<number, boolean>();
   for (const lane of lanes) {
     if (lane.volume === undefined) continue;
-    const audible = !(lane.muted || lane.resting);
+    const audible = !lane.muted;
     const value = ccValueOf(lane.volume);
     const before = levels.get(lane.channel);
     const beforeHeard = heard.get(lane.channel) ?? false;

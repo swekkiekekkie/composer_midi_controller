@@ -136,9 +136,9 @@ throwaway timing test first (02, part 3) and joins at Core.
 | ID | Requirement | Source | Priority |
 |---|---|---|---|
 | FR-P1 | Each lane holds patterns. Clone the current one in a single action, or keep an idea on a clone. An empty pattern, renaming and removing are in the lane's ⋯ | D10, D47 | Proto |
-| FR-P2 | A scene grid: one pattern per lane per scene, or a rest. Add a scene as a copy of the current one | F14, D47 | Proto |
-| FR-P3 | Switching patterns or scenes while playing takes effect at the next loop boundary: a pattern at the end of its own loop, a scene when the longest pattern ends. What's waiting shows. A pattern just made is heard at once | P7, D47 | Proto |
-| FR-P6 | Play scenes one after another, as a song | V2 | Core |
+| FR-P2 | Scenes: in each scene every lane has a pattern and a mute flag (muting a lane in a scene is the rest). The scene bar always shows; New is an empty scene (all lanes muted), Clone copies the edited one, Rename, Delete. No separate scenes screen | F14, D47, D77 | Proto |
+| FR-P3 | Switching patterns or scenes while playing takes effect at the next loop boundary: a pattern at the end of its own loop, a scene when the longest pattern ends (a pass, whose length is fixed when it begins). Muting is heard at once. In song mode a click on a scene changes nothing you hear; only a cue does. What's waiting shows. A pattern just made is heard at once | P7, D47 | Proto |
+| FR-P6 | Play scenes one after another, as a song: a list of (scene, repeats), repeats being whole cycles of the scene. Play loops the scene or plays the song, which stops at its end or loops; the song strip shows and edits it | V2, D77 | Core (built) |
 | FR-P4 | More than 9 patterns per lane in the app. Only those you print need to fit the device | P4 | Core |
 | FR-P5 | When a lane no longer fits another (after a length change), offer to regenerate now or add a to-do | D24 | Core |
 

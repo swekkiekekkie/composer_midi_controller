@@ -7,6 +7,9 @@
  * Choosing, cloning or removing patterns and scenes isn't undone: a clone is itself the way back. Song-wide
  * settings (name, tempo, swing, key, lens) and mute aren't part of any lane's history.
  *
+ * A scene owns its cells (a pattern and a mute flag per lane); the lanes' `currentPatternId` and `muted` are
+ * the projection of the edited scene's cell. Only engine/model/scenes.ts writes them, so go through it.
+ *
  * A previewed idea (R1 in the redesign) lives next to the song, never in it: it's drawn as ghost
  * notes and played, but not saved or undone, until you keep it. Editing anything drops it, since
  * it was worked out from the song as it was. Selecting something else in the lane keeps it, worked
@@ -24,7 +27,7 @@ import type { Idea, OpenVariations, Scope } from '../engine/ideas/types';
 import { createLane, createSong } from '../engine/model/song';
 import { clipRanges, type Range } from '../engine/model/ranges';
 import { currentPattern, patternTicks, type Id, type Lane, type LaneFunction, type Song, type SongKey, type Swing } from '../engine/model/types';
-import { addPattern, clonePattern, playPattern, removePattern } from '../engine/model/scenes';
+import { addLaneTo, addPattern, clonePattern, removeLaneFrom, removePattern, setCell } from '../engine/model/scenes';
 import type { Midi } from '../engine/theory/pitch';
 import { clampVolume } from '../engine/sound/mix';
 import { EMPTY_HISTORY, forget, record, redo, undo, type History, type Moved } from './history';
@@ -54,7 +57,6 @@ export interface AppState {
   /** The lane whose Sound panel is open (Flow 15). Only one panel at a time: this or Ideas. */
   soundPanel: Id | null;
   preview: { laneId: Id; idea: Idea } | null;
-  view: 'lanes' | 'scenes';
   /** The variations opened with "More like this", per lane, so they stay in the list. */
   variations: Record<Id, OpenVariations>;
   feelBefore: FeelBefore | null;
@@ -70,7 +72,7 @@ export interface AppState {
   restoreFeel: () => void;
 
   addLane: (fn: LaneFunction) => void;
-  /** Mute or unmute a lane. Not recorded for undo: it changes what you hear, not the music. */
+  /** Mute or unmute a lane in the edited scene (that is what a rest is). Not recorded for undo. */
   setLaneMuted: (laneId: Id, muted: boolean) => void;
   /** The lane's fader position 0-100, or undefined for the lane's default. Not undoable, like muting. */
   setLaneVolume: (laneId: Id, volume: number | undefined) => void;
@@ -88,8 +90,8 @@ export interface AppState {
   undo: () => void;
   redo: () => void;
 
-  /** Play another pattern of the lane in this scene, or let it rest (null). */
-  choosePattern: (laneId: Id, patternId: Id | null) => void;
+  /** Play another pattern of the lane in the edited scene. */
+  choosePattern: (laneId: Id, patternId: Id) => void;
   /** Copy the current pattern and go on with the copy (D10). */
   cloneLanePattern: (laneId: Id) => void;
   /** An empty pattern, as long as the current one. */
@@ -98,7 +100,6 @@ export interface AppState {
   renamePattern: (laneId: Id, patternId: Id, name: string) => void;
   /** Change scenes. Any idea being tried is dropped. */
   changeScenes: (edit: (song: Song) => Song) => void;
-  setView: (view: AppState['view']) => void;
 
   select: (selection: Selection | null) => void;
   setNoteColours: (on: boolean) => void;
@@ -144,11 +145,11 @@ export function heardSong(state: Pick<AppState, 'song' | 'preview'>): Song {
 }
 
 /** After another pattern comes up in a lane: nothing's selected, and an open Ideas panel goes on with it. */
-function onOtherPattern(s: AppState, lane: Lane): Partial<AppState> {
+function onOtherPattern(s: AppState, song: Song, laneId: Id): Partial<AppState> {
+  const lane = song.lanes.find((l) => l.id === laneId)!;
   const selection = s.selection?.laneId === lane.id ? null : s.selection;
   if (s.ideas?.laneId !== lane.id) return { selection };
   const scope = wholeLane(lane);
-  const song = replaceLane(s.song, lane);
   return { selection, ideas: { laneId: lane.id, scope }, preview: s.preview && { laneId: lane.id, idea: ideaElsewhere(song, lane, scope, s.variations[lane.id] ?? {}, s.preview.idea) } };
 }
 
@@ -167,7 +168,6 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
     ideas: null,
     soundPanel: null,
     preview: null,
-    view: 'lanes',
     variations: {},
     feelBefore: null,
 
@@ -198,12 +198,12 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
 
     addLane: (fn) =>
       set((s) => {
-        const lane = createLane(s.song, fn); // plays in this scene, and rests in the others
-        return { song: { ...s.song, lanes: [...s.song.lanes, lane] }, focusedLaneId: lane.id, selection: null, ideas: null, preview: null };
+        const lane = createLane(s.song, fn); // plays in this scene, and is muted in the others
+        return { song: addLaneTo(s.song, lane), focusedLaneId: lane.id, selection: null, ideas: null, preview: null };
       }),
 
     setLaneMuted: (laneId, muted) =>
-      set((s) => ({ song: { ...s.song, lanes: s.song.lanes.map((l) => (l.id === laneId ? { ...l, muted } : l)) } })),
+      set((s) => ({ song: setCell(s.song, s.song.currentSceneId, laneId, { muted }) })),
 
     setLaneVolume: (laneId, volume) =>
       set((s) => ({
@@ -219,10 +219,11 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
 
     removeLane: (laneId) =>
       set((s) => {
-        const lanes = s.song.lanes.filter((l) => l.id !== laneId);
+        const song = removeLaneFrom(s.song, laneId);
+        const lanes = song.lanes;
         const history = forget(s.history, laneId);
         return {
-          song: { ...s.song, lanes },
+          song,
           history,
           focusedLaneId: s.focusedLaneId === laneId ? (lanes[0]?.id ?? null) : s.focusedLaneId,
           selection: s.selection?.laneId === laneId ? null : s.selection,
@@ -265,32 +266,32 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
 
     choosePattern: (laneId, patternId) =>
       set((s) => {
-        const before = s.song.lanes.find((l) => l.id === laneId);
-        const lane = before && playPattern(before, patternId);
-        if (!lane || lane === before) return {};
-        return { song: replaceLane(s.song, lane), ...(lane.currentPatternId === before.currentPatternId ? {} : onOtherPattern(s, lane)) };
+        const song = setCell(s.song, s.song.currentSceneId, laneId, { patternId });
+        if (song === s.song) return {};
+        const changed = song.lanes.find((l) => l.id === laneId)!.currentPatternId !== s.song.lanes.find((l) => l.id === laneId)!.currentPatternId;
+        return { song, ...(changed ? onOtherPattern(s, song, laneId) : {}) };
       }),
     cloneLanePattern: (laneId) =>
       set((s) => {
-        const before = s.song.lanes.find((l) => l.id === laneId);
-        if (!before) return {};
-        const lane = clonePattern(before);
-        return { song: replaceLane(s.song, lane), focusedLaneId: laneId, ...onOtherPattern(s, lane) };
+        if (!s.song.lanes.some((l) => l.id === laneId)) return {};
+        const song = clonePattern(s.song, laneId);
+        return { song, focusedLaneId: laneId, ...onOtherPattern(s, song, laneId) };
       }),
     newPattern: (laneId) =>
       set((s) => {
         const before = s.song.lanes.find((l) => l.id === laneId);
         if (!before) return {};
-        const lane = addPattern(before, { lengthBars: currentPattern(before).lengthBars, notes: [], chordSpans: [] });
-        return { song: replaceLane(s.song, lane), ...onOtherPattern(s, lane) };
+        const song = addPattern(s.song, laneId, { lengthBars: currentPattern(before).lengthBars, notes: [], chordSpans: [] });
+        return { song, ...onOtherPattern(s, song, laneId) };
       }),
     deletePattern: (laneId, patternId) =>
       set((s) => {
         const before = s.song.lanes.find((l) => l.id === laneId);
-        const lane = before && removePattern(before, patternId);
-        if (!lane || lane === before) return {};
+        const song = removePattern(s.song, laneId, patternId);
+        if (!before || song === s.song) return {};
         const history = forget(s.history, laneId, patternId);
-        return { song: replaceLane(s.song, lane), history, ...(lane.currentPatternId === before.currentPatternId ? {} : onOtherPattern(s, lane)) };
+        const changed = song.lanes.find((l) => l.id === laneId)!.currentPatternId !== before.currentPatternId;
+        return { song, history, ...(changed ? onOtherPattern(s, song, laneId) : {}) };
       }),
     renamePattern: (laneId, patternId, name) => {
       const trimmed = name.trim().slice(0, 12);
@@ -304,7 +305,6 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
         const changed = song.lanes.some((l) => l.currentPatternId !== s.song.lanes.find((o) => o.id === l.id)?.currentPatternId);
         return { song, ...(changed ? { selection: null, ideas: null, preview: null } : {}) };
       }),
-    setView: (view) => set({ view, selection: null, ideas: null, soundPanel: null, preview: null }),
 
     select: (selection) =>
       set((s) => {
@@ -341,8 +341,7 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
       const before = song.lanes.find((l) => l.id === preview.laneId);
       if (!before) return;
       if (onClone) {
-        const lane = clonePattern(before, currentPattern(preview.idea.lane));
-        set((s) => ({ song: replaceLane(s.song, lane), selection: null, ideas: null, preview: null }));
+        set((s) => ({ song: clonePattern(s.song, before.id, currentPattern(preview.idea.lane)), selection: null, ideas: null, preview: null }));
         return;
       }
       get().changeLane(preview.laneId, (l) => ({ ...l, patterns: preview.idea.lane.patterns }));
@@ -364,10 +363,10 @@ export function createAppStore(initial: Song = createSong(), initialId = 'unsave
  */
 function shown(s: AppState, moved: Moved): Partial<AppState> {
   const other = moved.lane.currentPatternId !== moved.patternId;
-  const lane = other ? playPattern(moved.lane, moved.patternId) : moved.lane;
-  const song = replaceLane(s.song, lane);
-  const base = { ...s, song };
-  return { song, history: moved.history, focusedLaneId: lane.id, selection: null, preview: null, ...(other ? onOtherPattern(base, lane) : wholeScope(s.ideas, lane)) };
+  const restored = replaceLane(s.song, moved.lane);
+  const song = other ? setCell(restored, restored.currentSceneId, moved.lane.id, { patternId: moved.patternId }) : restored;
+  const lane = song.lanes.find((l) => l.id === moved.lane.id)!;
+  return { song, history: moved.history, focusedLaneId: lane.id, selection: null, preview: null, ...(other ? onOtherPattern({ ...s, song }, song, lane.id) : wholeScope(s.ideas, lane)) };
 }
 
 function wholeScope(ideas: AppState['ideas'], lane: Lane): Partial<AppState> {

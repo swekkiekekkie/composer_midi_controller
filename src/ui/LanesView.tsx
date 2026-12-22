@@ -13,7 +13,6 @@ import { DrumGrid } from './DrumGrid';
 import { LaneHeader } from './LaneHeader';
 import { LaneStrip } from './LaneStrip';
 import { PianoRoll } from './PianoRoll';
-import { SceneSwitch } from './ScenesView';
 
 function Editor({ lane }: { lane: Lane }) {
   if (lane.function === 'drums') return <DrumGrid lane={lane} />;
@@ -32,7 +31,6 @@ export function LanesView() {
 
   return (
     <div className="lanes-view">
-      <SceneSwitch />
       {lanes.map((lane) => {
         const focused = lane.id === focusedLaneId;
         return (

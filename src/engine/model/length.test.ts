@@ -8,6 +8,7 @@ import { getLens } from '../lenses/lenses';
 import { parseChordSymbol } from '../theory/chord';
 import { enterChord } from './chords';
 import { addNote, doublePattern, setPatternLength } from './notes';
+import { addLaneTo } from './scenes';
 import { parseSong, serializeSong } from './serialize';
 import { createLane, createSong } from './song';
 import { isPatternBars, MAX_PATTERN_BARS, TICKS_PER_BAR as BAR, TICKS_PER_STEP as STEP } from './time';
@@ -104,11 +105,16 @@ describe('saves with odd lengths', () => {
       delete old.scenes;
       delete old.currentSceneId;
     }
+    if (v === 4) old.scenes = [{ id: song.currentSceneId, name: 'Scene 1', patterns: {} }];
+    if (v <= 4) {
+      delete old.arrangement;
+      delete old.playMode;
+    }
     const loaded = parseSong(JSON.stringify(old))!;
     return currentPattern(loaded.lanes[0]!);
   };
 
-  it.each([1, 2, 3, 4])('clamps lengthBars in a version %i save and keeps the notes', (v) => {
+  it.each([1, 2, 3, 4, 5])('clamps lengthBars in a version %i save and keeps the notes', (v) => {
     expect(lengthOf(v, 7.5).lengthBars).toBe(8);
     expect(lengthOf(v, 2.4).lengthBars).toBe(2);
     expect(lengthOf(v, 0).lengthBars).toBe(1);
@@ -120,7 +126,7 @@ describe('saves with odd lengths', () => {
 
   it('round-trips an 8-bar song', () => {
     const song = createSong();
-    const s = { ...song, lanes: [createLane(song, 'chords', 8)] };
+    const s = addLaneTo(song, createLane(song, 'chords', 8));
     expect(parseSong(serializeSong(s))).toEqual(s);
   });
 });
