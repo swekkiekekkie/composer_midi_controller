@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import { addLane, enterChord, forget, freshStart, makeBusy, mockOpxy, press, sentWith } from './helpers.ts';
+import { addLane, enterChord, forget, freshStart, makeBusy, mockOpxy, press, sentWith, showSong } from './helpers.ts';
 import { stepRecorder } from './steps.ts';
 
 const CLOCK = 0xf8;
@@ -97,6 +97,7 @@ test('S17b: a song in sync, from block to block and to its end', async ({ page }
   await page.getByRole('radio', { name: '1', exact: true }).click(); // one bar per scene
   await page.getByLabel('Tempo', { exact: true }).fill('240'); // a bar lasts a second
   await page.getByRole('button', { name: 'Clone scene' }).click();
+  await showSong(page);
   await page.getByRole('button', { name: 'Add a block' }).click();
   await page.getByRole('menuitem', { name: 'All scenes, in order' }).click(); // two blocks
   await page.getByRole('button', { name: 'Song', exact: true }).click(); // Play now plays the song

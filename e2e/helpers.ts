@@ -244,3 +244,14 @@ export const pressKey = (page: Page, note: number) =>
 /** The pitches of the notes the app sent with this first byte (note-on and channel). */
 export const sentPitches = (page: Page, status: number) =>
   page.evaluate((b) => (window as unknown as { opxy: Opxy }).opxy.sent.filter((m) => m.data[0] === b).map((m) => m.data[1]!), status);
+
+/** The two screens, from the top bar. */
+export async function showSong(page: Page): Promise<void> {
+  await page.getByRole('tab', { name: 'Song', exact: true }).click();
+  await expect(page.locator('.song-screen')).toBeVisible();
+}
+
+export async function showLanes(page: Page): Promise<void> {
+  await page.getByRole('tab', { name: 'Lanes', exact: true }).click();
+  await expect(page.locator('.lanes-view')).toBeVisible();
+}
