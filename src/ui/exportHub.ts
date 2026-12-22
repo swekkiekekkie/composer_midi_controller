@@ -29,6 +29,10 @@ export interface HubState {
   loops: number;
   /** MP3 quality, kilobits per second. */
   kbps: number;
+  /** Scene and lane scopes: fold the tail onto the start so the file loops (WAV only). */
+  loopReady: boolean;
+  /** Bring the peak to -1 dBFS. */
+  normalize: boolean;
   /** The MIDI file downloads as the dialog opens (the lane menu's "Export to FL Studio…"). */
   autoMidi: boolean;
 }
@@ -65,7 +69,7 @@ const rememberFormat = (format: Format) => {
   }
 };
 
-export const hubStore = createStore<HubState>()(() => ({ open: false, format: 'mp3', scope: 'scene', laneId: null, loops: 1, kbps: 192, autoMidi: false }));
+export const hubStore = createStore<HubState>()(() => ({ open: false, format: 'mp3', scope: 'scene', laneId: null, loops: 1, kbps: 192, loopReady: false, normalize: false, autoMidi: false }));
 
 export function useHub<T>(selector: (s: HubState) => T): T {
   return useStore(hubStore, selector);
@@ -73,7 +77,7 @@ export function useHub<T>(selector: (s: HubState) => T): T {
 
 function begin(state: Partial<HubState>): void {
   stop(); // Everything stops while exporting, as when switching songs.
-  hubStore.setState({ open: true, loops: 1, kbps: savedKbps(), autoMidi: false, laneId: null, ...state });
+  hubStore.setState({ open: true, loops: 1, kbps: savedKbps(), loopReady: false, normalize: false, autoMidi: false, laneId: null, ...state });
 }
 
 /** From the song menu: the whole song when it has blocks, else the scene being edited. */

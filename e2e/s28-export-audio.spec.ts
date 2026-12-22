@@ -183,3 +183,73 @@ test('S28: timing of a four minute export', async ({ page }) => {
     console.log(`${format}: ${Date.now() - started} ms, ${file.length} bytes, ${(await dialog.getByRole('status').textContent())?.trim()}`);
   }
 });
+
+/** The exact length a scope's body should be (the engine's own sum), in frames at 44.1 kHz. */
+const bodyFrames = (page: Page, kind: 'scene' | 'lane') =>
+  page.evaluate(async (k) => {
+    const { getAppStore } = await import('/src/state/store.ts' as string);
+    const { planFor } = await import('/src/audio/exportRender.ts' as string);
+    const song = getAppStore().getState().song;
+    const scene = song.scenes.find((s: { id: string }) => s.id === song.currentSceneId) ?? song.scenes[0]!;
+    const scope = k === 'scene' ? { kind: 'scene' as const, sceneId: scene.id, loops: 1 } : { kind: 'lane' as const, sceneId: scene.id, laneId: song.lanes[0]!.id, loops: 1 };
+    return Math.round(planFor(song, scope).bodySeconds * 44100);
+  }, kind);
+
+/** S28 (loop-ready, normalize): the tail wraps to the start, so the file is exactly the body; MP3 is off the table. */
+test('S28: a loop-ready WAV is exactly the body long, and normalize lands on -1 dBFS', async ({ page }) => {
+  test.setTimeout(120_000);
+  await lanesWithMusic(page);
+  const dialog = await openSongExport(page);
+  const frames = await bodyFrames(page, 'scene');
+
+  // Plain: the body plus a tail.
+  await dialog.getByRole('radio', { name: 'WAV' }).click();
+  let saved = page.waitForEvent('download', { timeout: 90_000 });
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+  const plain = readWav(readFileSync((await (await saved).path())!));
+  expect(plain.seconds * 44100).toBeGreaterThan(frames + 1000);
+
+  // Loop-ready: forces WAV (the MP3 choice is disabled, and says why), and ends exactly at the body.
+  await dialog.getByRole('radio', { name: 'MP3' }).click();
+  await dialog.getByLabel('Loop-ready (tail wraps to the start)').check();
+  await expect(dialog.getByRole('radio', { name: 'WAV' })).toBeChecked();
+  await expect(dialog.getByRole('radio', { name: 'MP3' })).toBeDisabled();
+  await expect(dialog).toContainText('encoder padding');
+  await expect(dialog.locator('b').first()).toContainText(/\.wav$/);
+  saved = page.waitForEvent('download', { timeout: 90_000 });
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+  const loop = readWav(readFileSync((await (await saved).path())!));
+  expect(Math.round(loop.seconds * 44100)).toBe(frames);
+  expect(loop.peak).toBeGreaterThan(0.05);
+
+  // Normalize on top: the peak is -1 dBFS (0.891), and the dialog says from what.
+  await dialog.getByLabel('Normalize to -1 dBFS').check();
+  saved = page.waitForEvent('download', { timeout: 90_000 });
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+  const normal = readWav(readFileSync((await (await saved).path())!));
+  expect(Math.round(normal.seconds * 44100)).toBe(frames);
+  expect(normal.peak).toBeGreaterThan(0.885);
+  expect(normal.peak).toBeLessThan(0.895);
+  await expect(dialog).toContainText('normalized to -1.0 dBFS');
+
+  // The lane scope has the same option.
+  await dialog.getByRole('radio', { name: /One lane/ }).check();
+  await expect(dialog.getByLabel('Loop-ready (tail wraps to the start)')).toBeVisible();
+});
+
+/** S28 (all lanes): a file per lane of the scene, one after another. */
+test('S28: export all lanes saves one WAV per lane', async ({ page }) => {
+  test.setTimeout(120_000);
+  await lanesWithMusic(page);
+  const dialog = await openSongExport(page);
+  await dialog.getByRole('radio', { name: 'WAV' }).click();
+  await expect(dialog).toContainText('multiple downloads');
+  const names: string[] = [];
+  page.on('download', (d) => names.push(d.suggestedFilename()));
+  await dialog.getByRole('button', { name: 'Export all lanes' }).click();
+  await expect(dialog).toContainText('Lane 1/2', { timeout: 20_000 });
+  await expect(dialog).toContainText('Saved 2 files', { timeout: 60_000 });
+  expect(names).toHaveLength(2);
+  expect(names[0]).toMatch(/ - Chords\.wav$/);
+  expect(names[1]).toMatch(/ - Drums\.wav$/);
+});
