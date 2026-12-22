@@ -13,9 +13,19 @@ export const STEPS_PER_BAR = 16; // 4/4 only, for now
 export const TICKS_PER_BAR = TICKS_PER_STEP * STEPS_PER_BAR;
 export const TICKS_PER_BEAT = TICKS_PER_QUARTER;
 
-/** A pattern is 1, 2 or 4 bars at full precision (D19). Each pattern has its own length. */
+/**
+ * A pattern is a whole number of bars, 1 to 16 (D76; it was 1, 2 or 4 before, D19). Each
+ * pattern has its own length.
+ */
+export type LoopBars = number;
+export const MAX_PATTERN_BARS = 16;
+/** The quick-pick lengths the lane header offers today (the OP-XY's own: up to 4 bars). */
 export const LOOP_BAR_OPTIONS = [1, 2, 4] as const;
-export type LoopBars = (typeof LOOP_BAR_OPTIONS)[number];
+
+/** Whether `n` is a length a pattern can have: a whole number of bars, 1 to 16. */
+export function isPatternBars(n: unknown): n is LoopBars {
+  return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= MAX_PATTERN_BARS;
+}
 
 export function loopTicks(bars: LoopBars): Tick {
   return bars * TICKS_PER_BAR;

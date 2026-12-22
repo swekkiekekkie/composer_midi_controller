@@ -230,8 +230,8 @@ describe('saving', () => {
       .toEqual(first.map((n) => [n.pitch, n.start]).sort());
     expect(doubled.chordSpans.map((s) => [s.start, s.end])).toEqual([[0, TICKS_PER_BAR], [TICKS_PER_BAR, 2 * TICKS_PER_BAR]]);
     expect(new Set(doubled.notes.map((n) => n.id)).size).toBe(doubled.notes.length);
-    const four = createLane(createSong(), 'bass', 4);
-    expect(doublePattern(four)).toBe(four);
+    const capped = createLane(createSong(), 'bass', 16);
+    expect(doublePattern(capped)).toBe(capped);
   });
 
   it('upgrades a version 1 save: the song-wide loop becomes each pattern length', () => {

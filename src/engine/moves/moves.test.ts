@@ -19,17 +19,17 @@ import { MELODY_MOVES, scaleAt } from './melody';
 import { SPREADS } from './spread';
 
 const chord = (s: string) => parseChordSymbol(s)!;
-const empty = (song: Song, fn: LaneFunction, bars: 1 | 2 | 4): Lane => {
+const empty = (song: Song, fn: LaneFunction, bars: number): Lane => {
   const l = createLane(song, fn, bars);
   return { ...l, patterns: [{ ...l.patterns[0]!, notes: [] }] };
 };
 /** One chord per bar. An empty name is an empty bar. */
 function songWith(lensId: string | null, symbols: string[], more: LaneFunction[] = []): Song {
   let song = { ...createSong(), lensId };
-  let lane = empty(song, 'chords', symbols.length as 1 | 2 | 4);
+  let lane = empty(song, 'chords', symbols.length as number);
   symbols.forEach((s, i) => s && (lane = enterChord(lane, i * BAR, (i + 1) * BAR, chord(s), getLens(lensId).texture)));
   song = { ...song, lanes: [lane] };
-  for (const fn of more) song = { ...song, lanes: [...song.lanes, empty(song, fn, symbols.length as 1 | 2 | 4)] };
+  for (const fn of more) song = { ...song, lanes: [...song.lanes, empty(song, fn, symbols.length as number)] };
   return song;
 }
 const withLane = (song: Song, lane: Lane): Song => ({ ...song, lanes: song.lanes.map((l) => (l.id === lane.id ? lane : l)) });

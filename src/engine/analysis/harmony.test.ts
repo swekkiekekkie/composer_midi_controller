@@ -9,7 +9,7 @@ import { analyseHarmony, type HarmonySpan } from './harmony';
 
 type N = [pitch: number, start: number, duration: number];
 
-function lane(song: Song, fn: LaneFunction, bars: 1 | 2 | 4, notes: N[]): Lane {
+function lane(song: Song, fn: LaneFunction, bars: number, notes: N[]): Lane {
   let l = createLane(song, fn, bars);
   l = { ...l, patterns: [{ ...l.patterns[0]!, notes: [] }] };
   for (const [pitch, start, duration] of notes) l = addNote(l, { pitch, start, duration, velocity: 90 }).lane;

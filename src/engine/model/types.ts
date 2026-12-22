@@ -136,7 +136,8 @@ export function patternTicks(pattern: Pattern): Tick {
 
 /**
  * The cycle every editor shows: the longest current pattern, so all lanes line up. Shorter
- * patterns repeat inside it (lengths are 1, 2 or 4 bars, so they always divide it evenly).
+ * patterns repeat inside it; a length that doesn't divide it evenly (3 bars in 4) leaves a
+ * partial last repeat, which is cut at the cycle end.
  */
 export function songCycleTicks(song: Song): Tick {
   if (song.lanes.length === 0) return loopTicks(4);

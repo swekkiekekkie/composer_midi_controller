@@ -305,7 +305,7 @@ export function LaneHeader({ lane, focused }: { lane: Lane; focused: boolean }) 
               className="lane-double"
               aria-label={`Double ${lane.name} pattern`}
               title="Make the pattern twice as long, repeating what's in it"
-              disabled={currentPattern(lane).lengthBars === 4}
+              disabled={currentPattern(lane).lengthBars >= 4}
               onClick={() => actions.changeLane(lane.id, doublePattern)}
             >
               ×2
