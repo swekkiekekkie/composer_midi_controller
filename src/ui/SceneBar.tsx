@@ -8,11 +8,15 @@
 
 import { useState } from 'react';
 import { useTransport } from '../audio/transport';
-import { addSection, sectionsUsing } from '../engine/model/arrangement';
-import { cellOf, copyScene, MAX_SCENE_NAME, newScene, removeScene, renameScene, selectScene } from '../engine/model/scenes';
+import { sectionsUsing } from '../engine/model/arrangement';
+import { copyScene, MAX_SCENE_NAME, newScene, removeScene, renameScene, selectScene } from '../engine/model/scenes';
 import type { Id } from '../engine/model/types';
 import { getAppStore, useApp } from '../state/store';
 import { sceneColour } from './sceneColour';
+import { SceneLanes } from './SceneLanes';
+
+/** What a dragged scene chip carries, for the song strip to take. */
+export const SCENE_DRAG = 'application/x-composer-scene';
 
 function RenameInput({ name, onDone }: { name: string; onDone: (name: string | null) => void }) {
   const [text, setText] = useState(name);
@@ -70,6 +74,11 @@ export function SceneBar() {
               data-scene={scene.name}
               data-state={state}
               data-current={isCurrent}
+              draggable={renaming !== scene.id}
+              onDragStart={(e) => {
+                e.dataTransfer.setData(SCENE_DRAG, scene.id); // drop it on the song strip to add a block
+                e.dataTransfer.effectAllowed = 'copy';
+              }}
               onClick={() => actions.changeScenes((s) => selectScene(s, scene.id))}
             >
               {renaming === scene.id ? (
@@ -90,12 +99,7 @@ export function SceneBar() {
                   {scene.name}
                 </button>
               )}
-              <span className="scene-lanes" aria-hidden="true">
-                {song.lanes.map((lane) => {
-                  const cell = cellOf(scene, lane);
-                  return <i key={lane.id} data-for-lane={lane.name} data-muted={cell.muted} data-pattern={lane.patterns.find((p) => p.id === cell.patternId)?.name} title={`${lane.name}: ${cell.muted ? 'muted' : `pattern ${lane.patterns.find((p) => p.id === cell.patternId)?.name}`}`} />;
-                })}
-              </span>
+              <SceneLanes song={song} scene={scene} />
             </div>
           );
         })}
@@ -112,15 +116,6 @@ export function SceneBar() {
         </button>
         <button className="danger" aria-label="Delete scene" disabled={song.scenes.length === 1} title={song.scenes.length === 1 ? 'The last scene can’t be deleted' : 'Delete this scene'} onClick={remove}>
           Delete
-        </button>
-      </div>
-      {/* Temporary, until the song strip (phase 4): enough to hear song mode. */}
-      <div className="scene-actions song-temp">
-        <button aria-pressed={song.playMode === 'song'} disabled={song.arrangement.length === 0} title="What Play does" onClick={() => actions.changeScenes((s) => ({ ...s, playMode: s.playMode === 'song' ? 'scene' : 'song' }))}>
-          {song.playMode === 'song' ? 'Song' : 'Scene loop'}
-        </button>
-        <button title="Add every scene to the song, in order" onClick={() => actions.changeScenes((s) => s.scenes.reduce((acc, sc) => addSection(acc, sc.id), s))}>
-          Add all scenes
         </button>
       </div>
     </nav>

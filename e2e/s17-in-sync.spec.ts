@@ -97,8 +97,9 @@ test('S17b: a song in sync, from block to block and to its end', async ({ page }
   await page.getByRole('radio', { name: '1', exact: true }).click(); // one bar per scene
   await page.getByLabel('Tempo', { exact: true }).fill('240'); // a bar lasts a second
   await page.getByRole('button', { name: 'Clone scene' }).click();
-  await page.getByRole('button', { name: 'Add all scenes' }).click(); // two blocks
-  await page.getByRole('button', { name: 'Scene loop' }).click(); // now Song
+  await page.getByRole('button', { name: 'Add a block' }).click();
+  await page.getByRole('menuitem', { name: 'All scenes, in order' }).click(); // two blocks
+  await page.getByRole('button', { name: 'Song', exact: true }).click(); // Play now plays the song
   await page.getByLabel('Output').selectOption('connect');
   await expect(page.getByLabel('Output')).toHaveValue('out-1');
   await step('two-blocks');

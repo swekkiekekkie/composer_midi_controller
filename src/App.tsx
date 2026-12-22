@@ -7,6 +7,7 @@ import { RecordDialog } from './ui/RecordDialog';
 import { KitDialog } from './ui/KitDialog';
 import { ExportDialog } from './ui/ExportDialog';
 import { SceneBar } from './ui/SceneBar';
+import { SongStrip } from './ui/SongStrip';
 import { TopBar } from './ui/TopBar';
 import { useKeyboard } from './ui/useKeyboard';
 
@@ -16,6 +17,7 @@ export default function App() {
     <div className="app">
       <TopBar />
       <SceneBar />
+      <SongStrip />
       <main
         className="main-area"
         // A click on the empty space below the lanes lets go of the lane (D74).

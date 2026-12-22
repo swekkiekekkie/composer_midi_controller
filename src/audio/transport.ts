@@ -123,6 +123,11 @@ export function cueSection(sectionId: Id | null): void {
   transportStore.setState({ cue: cue === sectionId ? null : sectionId });
 }
 
+/** Where Play starts in song mode (the block you picked), without touching what is playing. */
+export function setPlayFrom(sectionId: Id | null): void {
+  transportStore.setState({ from: sectionId });
+}
+
 /** What Play does now, from the song and the transport. Recording a lane always loops the edited scene. */
 function playModeOf(song: Song): PlayMode {
   const { once, loop, cue } = transportStore.getState();
